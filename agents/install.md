@@ -13,7 +13,7 @@ From a clean account to one writable project workspace. Linux; macOS skips step 
 4. Start at login (systemd --user): `mdhouse service install` — it replaces the background copy;
    `mdhouse service status` · `mdhouse service uninstall`; at boot: `loginctl enable-linger $USER`
 5. Open http://127.0.0.1:7777/mdhouse/<project>/README.md — tick the task; the file now has `- [x]`
-6. Optional — Agent Bus: nothing to do when it is installed — a new mdhouse finds its socket (`auto`; the start line says `agent-bus: on — …`); else `mdhouse --agent-bus on` (saved). With no default agent set, the daemon prepares `~/mdhouse` (`AGENTS.md`, `CLAUDE.md`), starts an assistant in tmux session `mdhouse` and makes it Ask AI's default — [agent-bus.md](https://github.com/parf/mdhouse/blob/main/doc/agent-bus.md)
+6. Optional — Agent Bus: nothing to do when it is installed — a new mdhouse finds its socket (`auto`; the start line says `agent-bus: on — …`); else `mdhouse --agent-bus on` (saved). With no default agent set, the daemon prepares `~/mdhouse` (`AGENTS.md`, `CLAUDE.md`), starts an assistant in tmux session `mdhouse` (`tmux -L mdhouse attach -t mdhouse`) and makes it Ask AI's default — [agent-bus.md](https://github.com/parf/mdhouse/blob/main/doc/agent-bus.md)
 
 - Port taken → add `--port <n>` to step 3 (saved) and use it in the URL
 - Stop: `mdhouse exit` (a service: `systemctl --user stop mdhouse.service`)
