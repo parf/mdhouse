@@ -45,6 +45,12 @@ export type FirstLaunchOutcome = { outcome: 'skipped' | 'gave-up'; reason: strin
 
 /** The dedicated tmux session. */
 export const SESSION = 'mdhouse';
+
+/** mdhouse's own tmux server (`tmux -L`): `MDHOUSE_TMUX_SOCKET`, else `mdhouse`. */
+export const tmuxServer = (env: NodeJS.ProcessEnv = process.env): string => env.MDHOUSE_TMUX_SOCKET || 'mdhouse';
+
+/** The command that attaches to the dedicated session. */
+export const attachCommand = (env: NodeJS.ProcessEnv = process.env): string => `tmux -L ${tmuxServer(env)} attach -t ${SESSION}`;
 /** Launcher and runtime pairs, in the order tried; the runtime is also the name's first part. */
 export const LAUNCHERS = [
   { bin: 'ab-claude', runtime: 'claude' },
@@ -235,7 +241,7 @@ async function attempt(o: FirstLaunchOptions, say: (line: string) => void): Prom
     const path = env.PATH ?? '';
     const tmux = Bun.which('tmux', { PATH: path });
     if (!tmux) return { outcome: 'skipped', reason: 'tmux is not on PATH' };
-    const socket = o.tmuxSocket ?? (env.MDHOUSE_TMUX_SOCKET || 'mdhouse');
+    const socket = o.tmuxSocket ?? tmuxServer(env);
     const tenv = tmuxEnv(env);
     const where = `tmux -L ${socket} session ${SESSION}`;
     const tmuxRun = (...args: string[]) => run([tmux, '-L', socket, ...args], tenv, TMUX_MS);

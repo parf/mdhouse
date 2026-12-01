@@ -4,7 +4,7 @@ import { mkdir, mkdtemp, realpath, rm } from 'node:fs/promises';
 import { tmpdir, userInfo } from 'node:os';
 import { join } from 'node:path';
 import { accountSocket, MACOS_SOCKET_DIR } from '../src/lib/agent-bus';
-import { agentName, firstLaunch, gate, launcherArgs, newSessionArgs, SESSION, takeLock, tmuxEnv, type FirstLaunchOptions } from '../src/lib/first-launch';
+import { agentName, attachCommand, firstLaunch, tmuxServer, gate, launcherArgs, newSessionArgs, SESSION, takeLock, tmuxEnv, type FirstLaunchOptions } from '../src/lib/first-launch';
 import * as files from '../src/lib/first-launch-files';
 import { Prefs } from '../src/lib/prefs';
 import { testPort } from './ports';
@@ -156,6 +156,8 @@ describe('first launch — pieces', () => {
     expect(argv.slice(0, 13)).toEqual(['/usr/bin/tmux', '-L', 'mdhouse', 'new-session', '-d', '-s', 'mdhouse', '-c', '/h/mdhouse', '-e', 'AGENT_BUS_ADDR=/s.sock', '-e', 'AGENT_BUS_NAME=#claude/mdhouse@box']);
     expect(argv.at(-1)).toBe('ab-claude');
     expect(argv).not.toContain('send-keys');
+    expect([tmuxServer({}), tmuxServer({ MDHOUSE_TMUX_SOCKET: 'x' })]).toEqual(['mdhouse', 'x']);
+    expect(attachCommand({})).toBe('tmux -L mdhouse attach -t mdhouse');
   });
 
   test('one account-socket search: macOS adds its socket directory; an empty override names no directory', () => {
