@@ -176,7 +176,7 @@ appendFileSync(log!, JSON.stringify({
   launcher, args: rest, cwd: process.cwd(), pid: process.ppid, at: Date.now(),
   name: process.env.AGENT_BUS_NAME ?? null, addr: process.env.AGENT_BUS_ADDR ?? null,
   abEnv: Object.keys(process.env).filter((k) => k.startsWith('AGENT_BUS_')).sort(),
-  tmuxEnv: ['TMUX', 'TMUX_PANE'].filter((k) => k in process.env),
+  tmux: process.env.TMUX ?? null,
 }) + '\\n');
 `,
 );
@@ -208,7 +208,17 @@ interface Sandbox {
   busPid: number | null;
 }
 
-function sandbox(name: string, o: { launchers?: boolean } = {}): Sandbox {
+const PAIRS = [
+  ['ab-claude', 'claude'],
+  ['ab-codex', 'codex'],
+  ['ab-opencode', 'opencode'],
+] as const;
+
+/**
+ * `launchers: false` puts no ab-* on PATH; `runtimes` lists the runtime stubs placed beside them (all by default).
+ * Per-launcher behavior comes from the mode file, one `ab-<x>=<serve|hang|exit>` per line (default serve).
+ */
+function sandbox(name: string, o: { launchers?: boolean; runtimes?: string[] } = {}): Sandbox {
   const base = mkdtempSync(join(tmpdir(), `first-launch-${name}-`));
   const short = mkdtempSync('/tmp/mdhfl-');
   ownDirs.add(base);
@@ -234,19 +244,21 @@ function sandbox(name: string, o: { launchers?: boolean } = {}): Sandbox {
   for (const d of [sb.home, sb.cfg, sb.run, sb.abDir, sb.tmuxDir, sb.notes, sb.shims]) mkdirSync(d, { recursive: true, mode: 0o700 });
   writeFileSync(join(sb.notes, 'a.md'), '# Notes\n\nA first-launch smoke document.\n');
   writeFileSync(sb.launchLog, '');
-  for (const l of ['ab-claude', 'ab-codex', 'ab-opencode']) {
+  for (const [l, rt] of PAIRS) {
     const p = join(sb.shims, l);
     writeFileSync(
       p,
       `#!/bin/sh
 # Fake ${l}: records the start, then serves on the sandbox bus through agent-bus run — no provider.
 "${TOOL.bun}" "${RECORD}" "${sb.launchLog}" "${l}" "$@" || exit 1
-mode=$(cat "${sb.modeFile}" 2>/dev/null || echo serve)
+mode=$(sed -n 's/^${l}=//p' "${sb.modeFile}" 2>/dev/null)
 [ "$mode" = hang ] && exec sleep 3600
-exec "${TOOL.agentBus}" --addr="$AGENT_BUS_ADDR" run "$AGENT_BUS_NAME" "${ANSWER}"
+[ "$mode" = exit ] && exit 1
+exec "${TOOL.agentBus}" --addr="$AGENT_BUS_ADDR" run --allow=@owner "$AGENT_BUS_NAME" "${ANSWER}"
 `,
     );
     chmodSync(p, 0o755);
+    if (o.runtimes === undefined || o.runtimes.includes(rt)) setRuntime(sb, rt, true);
   }
   const path = [...(o.launchers === false ? [] : [sb.shims]), TOOLBIN, '/usr/bin', '/bin'].join(':');
   sb.env = {
@@ -265,6 +277,53 @@ exec "${TOOL.agentBus}" --addr="$AGENT_BUS_ADDR" run "$AGENT_BUS_NAME" "${ANSWER
   // tmux -L <name> puts its socket at $TMUX_TMPDIR/tmux-<uid>/<name>
   tmuxServers.add(tmuxSock(sb));
   return sb;
+}
+
+/** Places or removes a runtime stub (`claude`, `codex`, `opencode`) beside the launchers; it is never run. */
+function setRuntime(sb: Sandbox, rt: string, on: boolean): void {
+  const p = join(sb.shims, rt);
+  if (!on) return void rmSync(p, { force: true });
+  writeFileSync(p, `#!/bin/sh\necho "fake ${rt}: not a provider" >&2\nexit 1\n`);
+  chmodSync(p, 0o755);
+}
+const setModes = (sb: Sandbox, modes: Record<string, 'serve' | 'hang' | 'exit'>): void =>
+  writeFileSync(
+    sb.modeFile,
+    Object.entries(modes)
+      .map(([l, m]) => `${l}=${m}\n`)
+      .join(''),
+  );
+
+/** Runs `agent-bus run <name>` (the fake answer) as an owned group: an agent alive outside any tmux session. */
+function outsideAgent(sb: Sandbox, name: string): ChildProcess {
+  return startOwned([TOOL.agentBus, `--addr=${sb.sock}`, 'run', '--allow=@owner', name, ANSWER], { HOME: sb.home, PATH: '/usr/bin:/bin', USER: LOGIN, LOGNAME: LOGIN }, join(sb.base, 'outside-agent.log'), RUN_LIMIT_S);
+}
+
+/** Binds `path` in a process of our own, then SIGKILLs it: the socket file stays with no listener. */
+async function staleSocket(sb: Sandbox, path: string): Promise<void> {
+  const holder = startOwned([TOOL.bun, '-e', `Bun.listen({ unix: ${JSON.stringify(path)}, socket: { data() {} } }); setInterval(() => {}, 1000);`], sb.env, join(sb.base, 'holder.log'), 60);
+  const end = Date.now() + 5000;
+  while (!existsSync(path) && Date.now() < end) await Bun.sleep(100);
+  await Bun.sleep(200);
+  try {
+    process.kill(-holder.pid!, 'SIGKILL');
+  } catch {}
+  const gone = Date.now() + 3000;
+  while (alive(holder.pid!) && Date.now() < gone) await Bun.sleep(50);
+  if (!alive(holder.pid!)) groups.delete(holder.pid!);
+}
+
+async function realm(sb: Sandbox): Promise<string> {
+  return String((await busGet(sb, '/status')).realm);
+}
+
+async function waitAgent(sb: Sandbox, name: string, ms = 10_000): Promise<boolean> {
+  const end = Date.now() + ms;
+  while (Date.now() < end) {
+    if ((await busAgents(sb, name)).some((a) => (a.readers ?? 0) > 0)) return true;
+    await Bun.sleep(300);
+  }
+  return false;
 }
 
 const tmuxSock = (sb: Sandbox, name = sb.tmuxName): string => join(sb.tmuxDir, `tmux-${process.getuid!()}`, name);
@@ -380,7 +439,8 @@ async function waitLine(md: Md, re: RegExp, ms: number): Promise<string | null> 
   }
   return null;
 }
-const OUTCOME = /^(wired Ask AI to |skipped — |gave up — )/;
+/** The last line of every first launch: wired now, already wired (`Ask AI uses`), skipped or gave up. */
+const OUTCOME = /^(wired Ask AI to |Ask AI uses |skipped — |gave up — )/;
 
 async function serves(md: Md): Promise<boolean> {
   const res = await fetch(`${md.base}/`, { signal: AbortSignal.timeout(5000) }).catch(() => null);
@@ -453,7 +513,8 @@ function launchChecks(c: string, sb: Sandbox, l: any, o: { instruction: boolean 
   check(c, 'launcher cwd is ~/mdhouse', l.cwd === realpathSync(ws(sb)), l.cwd);
   check(c, 'launcher talks to the sandbox socket', l.addr === sb.sock, l.addr);
   check(c, 'launcher env carries only AGENT_BUS_ADDR and AGENT_BUS_NAME', JSON.stringify(l.abEnv) === '["AGENT_BUS_ADDR","AGENT_BUS_NAME"]', l.abEnv);
-  check(c, 'launcher env has no TMUX/TMUX_PANE', l.tmuxEnv.length === 0, l.tmuxEnv);
+  // the pane's own TMUX is set by tmux for the pane; it must name the private server, never an inherited one
+  check(c, 'launcher TMUX is the private server', l.tmux === null || String(l.tmux).startsWith(`${tmuxSock(sb)},`), l.tmux);
   const hasInstr = l.launcher === 'ab-opencode' ? l.args.join('\u0000') === `--prompt\u0000${INSTRUCTION}` : l.args.length === 1 && l.args[0] === INSTRUCTION;
   if (o.instruction) check(c, 'new agent got the instruction once', hasInstr, l.args);
   else check(c, 'relaunched agent got no instruction', l.args.length === 0, l.args);
@@ -481,7 +542,7 @@ async function apiRoundTrip(c: string, md: Md, name: string): Promise<void> {
   const ab = await getJson(md, '/api/ab').catch((e) => ({ error: String(e) }));
   check(c, '/api/ab connected, default = [agent]', ab.connected === true && JSON.stringify(ab.default) === JSON.stringify([name]), { connected: ab.connected, default: ab.default, error: ab.error });
   const roots = await getJson(md, '/api/roots');
-  const p = `/${roots.roots[0].id}/a.md`;
+  const p = `${roots.roots[0].id}/a.md`;
   const res = await fetch(`${md.base}/api/ab/send`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', origin: md.base },
@@ -580,7 +641,7 @@ cases.fresh = async () => {
   const name = await wiredChecks(c, md, line);
   workspaceChecks(c, sb);
   const l = launches(sb);
-  check(c, 'one launcher start', l.length === 1, l);
+  check(c, 'one launcher start: ab-claude, the first pair', l.length === 1 && l[0]?.launcher === 'ab-claude', l);
   if (l[0]) launchChecks(c, sb, l[0], { instruction: true });
   if (name) {
     await apiRoundTrip(c, md, name);
@@ -595,8 +656,9 @@ cases.fresh = async () => {
   // repeated start: reuse, no second launch or instruction
   const r = 'repeat';
   const md2 = await startMd(sb, { tag: 'repeat' });
-  const line2 = await waitLine(md2, /^(reusing |wired Ask AI to |skipped — |gave up — )/, WIRED_MS);
-  check(r, 'second start reuses the agent', !!line2 && line2.startsWith('reusing '), { line2, lines: flLines(md2) });
+  const line2 = await waitLine(md2, OUTCOME, WIRED_MS);
+  check(r, 'second start reuses the agent: Ask AI uses it', line2 === `Ask AI uses ${name}`, { line2, lines: flLines(md2) });
+  check(r, 'waited on the running session, launched nothing', flLines(md2).some((l) => l.includes('session mdhouse is running — waiting for')) && !flLines(md2).some((l) => l.startsWith('starting ')), flLines(md2));
   await Bun.sleep(1500);
   check(r, 'still one launcher start', launches(sb).length === 1, launches(sb).length);
   check(r, 'still one tmux session', sessions(sb).length === 1, sessions(sb));
@@ -611,7 +673,8 @@ cases.fresh = async () => {
   check(k, 'precondition: private tmux server gone', sessions(sb).length === 0);
   const md3 = await startMd(sb, { tag: 'tmux-killed' });
   const line3 = await waitLine(md3, OUTCOME, WIRED_MS);
-  check(k, 'restart outcome', !!line3, { line3, lines: flLines(md3) });
+  check(k, 'relaunched the wired name: Ask AI uses it', line3 === `Ask AI uses ${name}`, { line3, lines: flLines(md3) });
+  check(k, 'relaunch line carries no startup instruction', flLines(md3).some((l) => l.startsWith(`starting ab-claude as ${name}`) && !l.includes('startup instruction')), flLines(md3));
   const all = launches(sb);
   check(k, 'exactly one relaunch', all.length === 2, all.length);
   if (all[1]) launchChecks(k, sb, all[1], { instruction: false });
@@ -622,6 +685,20 @@ cases.fresh = async () => {
   await stopMd(md3);
   const otherAfter = sessions(sb, 'user-other');
   check(k, "user's other tmux server untouched", JSON.stringify(otherAfter) === JSON.stringify(other), { before: other, after: otherAfter });
+
+  // the wired name's runtime is gone → the next pair replaces it, instructed and rewired
+  const g = 'runtime-gone';
+  setRuntime(sb, 'claude', false);
+  run([TOOL.tmux, '-S', tmuxSock(sb), 'kill-server'], sb.env, 5);
+  const md4 = await startMd(sb, { tag: 'runtime-gone' });
+  const line4 = await waitLine(md4, OUTCOME, WIRED_MS);
+  const name4 = await wiredChecks(g, md4, line4);
+  check(g, 'rewired to the codex pair', !!name4?.startsWith('#codex/mdhouse@'), name4);
+  const l4 = launches(sb);
+  check(g, 'one more launch: ab-codex', l4.length === 3 && l4[2]?.launcher === 'ab-codex', l4.map((x) => x.launcher));
+  if (l4[2]) launchChecks(g, sb, l4[2], { instruction: true });
+  if (name4) await apiRoundTrip(g, md4, name4);
+  await stopMd(md4);
   killTmux(otherSock);
   await stopBus(sb);
 };
@@ -632,12 +709,10 @@ cases.concurrent = async () => {
   const sb = sandbox(c);
   await startBus(sb);
   const [a, b] = await Promise.all([startMd(sb, { tag: 'a' }), startMd(sb, { tag: 'b' })]);
-  const [la, lb] = await Promise.all([waitLine(a, /^(reusing |wired Ask AI to |skipped — |gave up — )/, WIRED_MS), waitLine(b, /^(reusing |wired Ask AI to |skipped — |gave up — )/, WIRED_MS)]);
-  // let the loser finish its own attempt
-  await Promise.all([waitLine(a, OUTCOME, 5000), waitLine(b, OUTCOME, 5000)]);
+  const [la, lb] = await Promise.all([waitLine(a, OUTCOME, WIRED_MS), waitLine(b, OUTCOME, WIRED_MS)]);
   say(`   a: ${JSON.stringify(flLines(a))}\n   b: ${JSON.stringify(flLines(b))}`);
   const wired = [la, lb].filter((l) => l?.startsWith('wired Ask AI to '));
-  check(c, 'at least one start wired Ask AI', wired.length >= 1, { la, lb });
+  check(c, 'a start wired Ask AI; every outcome names the same agent or the lock', wired.length >= 1 && new Set([la, lb].map((l) => l?.replace(/^(wired Ask AI to |Ask AI uses )/, '') ?? 'none').filter((x) => !x.startsWith('skipped — another start holds '))).size === 1, { la, lb });
   check(c, 'no start gave up', ![...flLines(a), ...flLines(b)].some((l) => l.startsWith('gave up')), { a: flLines(a), b: flLines(b) });
   check(c, 'one launcher start', launches(sb).length === 1, launches(sb));
   check(c, 'one tmux session', sessions(sb).length === 1, sessions(sb));
@@ -717,14 +792,8 @@ cases['bus-absent'] = async () => {
 cases.stale = async () => {
   const c = 'stale';
   const sb = sandbox(c);
-  // bind the account socket in a process of our own, then SIGKILL it so the file stays with no listener
-  const holder = startOwned([TOOL.bun, '-e', `Bun.listen({ unix: ${JSON.stringify(sb.sock)}, socket: { data() {} } }); setInterval(() => {}, 1000);`], sb.env, join(sb.base, 'holder.log'), 60);
-  const end = Date.now() + 5000;
-  while (!existsSync(sb.sock) && Date.now() < end) await Bun.sleep(100);
-  process.kill(-holder.pid!, 'SIGKILL');
-  await Bun.sleep(300);
-  groups.delete(holder.pid!);
-  check(c, 'precondition: stale socket file exists', existsSync(sb.sock) && lstatSync(sb.sock).isSocket());
+  await staleSocket(sb, sb.sock);
+  check(c,'precondition: stale socket file exists', existsSync(sb.sock) && lstatSync(sb.sock).isSocket());
   const before = prefsText(sb);
   const md = await startMd(sb, { tag: 'stale' });
   const line = await waitLine(md, OUTCOME, SKIP_MS);
@@ -735,29 +804,181 @@ cases.stale = async () => {
   await stopMd(md);
 };
 
-/** The bus is up, but no ab-* launcher is on PATH. */
+/** The bus is up, but no launcher+runtime pair is on PATH: no ab-* at all, or ab-* without their runtimes. */
 cases['no-launcher'] = async () => {
-  const c = 'no-launcher';
-  const sb = sandbox(c, { launchers: false });
-  check(c, 'precondition: no ab-* on PATH', ['ab-claude', 'ab-codex', 'ab-opencode'].every((l) => run(['sh', '-c', `command -v ${l}`], sb.env, 5).code !== 0));
+  for (const [tag, o] of [
+    ['no-ab', { launchers: false }],
+    ['no-runtime', { runtimes: [] as string[] }],
+  ] as const) {
+    const c = `no-launcher/${tag}`;
+    const sb = sandbox(tag, o);
+    const onPath = (b: string) => run(['sh', '-c', `command -v ${b}`], sb.env, 5).code === 0;
+    check(c, 'precondition: no complete pair on PATH', PAIRS.every(([l, rt]) => !(onPath(l) && onPath(rt))));
+    await startBus(sb);
+    const before = prefsText(sb);
+    const md = await startMd(sb, { tag });
+    const line = await waitLine(md, OUTCOME, SKIP_MS);
+    check(c, 'skipped — no launcher with its runtime on PATH', !!line && line.startsWith('skipped — no launcher with its runtime on PATH'), { line, lines: flLines(md) });
+    check(c, 'mdhouse serves', await serves(md));
+    nothingSaved(c, sb, before);
+    check(c, 'no launch, no tmux session, no lock', launches(sb).length === 0 && sessions(sb).length === 0 && !existsSync(join(sb.home, '.mdhouse-first-launch.lock')));
+    await stopMd(md);
+    await stopBus(sb);
+  }
+};
+
+/** Pairs in order: a launcher that exits before registering hands over to the next pair; all failing saves nothing. */
+cases.pairs = async () => {
+  {
+    const c = 'pairs/fallback';
+    const sb = sandbox('fallback');
+    setModes(sb, { 'ab-claude': 'exit' });
+    await startBus(sb);
+    const md = await startMd(sb, { tag: 'fallback' });
+    const line = await waitLine(md, OUTCOME, WIRED_MS);
+    const name = await wiredChecks(c, md, line);
+    check(c, 'wired the codex pair', !!name?.startsWith('#codex/mdhouse@'), name);
+    check(c, 'logged ab-claude ended before registering', flLines(md).some((l) => /^ab-claude ended before #claude\/mdhouse@\S+ registered/.test(l)), flLines(md));
+    const l = launches(sb);
+    check(c, 'launched ab-claude then ab-codex', JSON.stringify(l.map((x) => x.launcher)) === '["ab-claude","ab-codex"]', l.map((x) => x.launcher));
+    for (const x of l) launchChecks(`${c}/${x.launcher}`, sb, x, { instruction: true });
+    if (name) await apiRoundTrip(c, md, name);
+    await stopMd(md);
+    killTmux(tmuxSock(sb));
+    await stopBus(sb);
+  }
+  for (const [tag, drop, runtimes] of [
+    // only ab-codex + codex on PATH
+    ['codex-only', ['ab-claude', 'ab-opencode'], ['codex']],
+    // ab-claude is first but its runtime is missing
+    ['claude-runtime-missing', [] as string[], ['codex', 'opencode']],
+  ] as const) {
+    const c = `pairs/${tag}`;
+    const sb = sandbox(tag, { runtimes: [...runtimes] });
+    for (const l of drop) rmSync(join(sb.shims, l));
+    await startBus(sb);
+    const md = await startMd(sb, { tag });
+    const line = await waitLine(md, OUTCOME, WIRED_MS);
+    const name = await wiredChecks(c, md, line);
+    check(c, 'wired the codex pair', !!name?.startsWith('#codex/mdhouse@'), name);
+    const l = launches(sb);
+    check(c, 'launched only ab-codex', JSON.stringify(l.map((x) => x.launcher)) === '["ab-codex"]', l.map((x) => x.launcher));
+    if (l[0]) launchChecks(c, sb, l[0], { instruction: true });
+    await stopMd(md);
+    killTmux(tmuxSock(sb));
+    await stopBus(sb);
+  }
+  {
+    const c = 'pairs/all-fail';
+    const sb = sandbox('allfail');
+    setModes(sb, { 'ab-claude': 'exit', 'ab-codex': 'exit', 'ab-opencode': 'exit' });
+    await startBus(sb);
+    const before = prefsText(sb);
+    const md = await startMd(sb, { tag: 'allfail' });
+    const line = await waitLine(md, OUTCOME, WIRED_MS);
+    check(c, 'gave up — no launcher started an agent', line === 'gave up — no launcher started an agent', { line, lines: flLines(md) });
+    check(c, 'tried each pair once', JSON.stringify(launches(sb).map((x) => x.launcher)) === '["ab-claude","ab-codex","ab-opencode"]', launches(sb).map((x) => x.launcher));
+    const oc = launches(sb)[2];
+    if (oc) launchChecks(c, sb, oc, { instruction: true });
+    check(c, 'mdhouse serves', await serves(md));
+    nothingSaved(c, sb, before);
+    check(c, 'lock removed', !existsSync(join(sb.home, '.mdhouse-first-launch.lock')));
+    await stopMd(md);
+    killTmux(tmuxSock(sb));
+    await stopBus(sb);
+  }
+};
+
+/** Discovery tries every listed dir in order: a stale socket first, then a live one — the live one wins. */
+cases.discovery = async () => {
+  const c = 'discovery';
+  const sb = sandbox(c);
+  const staleDir = join(sb.short, 'st');
+  mkdirSync(staleDir, { mode: 0o700 });
+  const staleSock = join(staleDir, `user-${LOGIN}.sock`);
+  await staleSocket(sb, staleSock);
+  check(c, 'precondition: stale socket first in the list', existsSync(staleSock) && lstatSync(staleSock).isSocket());
   await startBus(sb);
-  const before = prefsText(sb);
-  const md = await startMd(sb, { tag: 'nolauncher' });
-  const line = await waitLine(md, OUTCOME, SKIP_MS + 10_000);
-  check(c, 'gave up or skipped, not wired', !!line && !line.startsWith('wired'), { line, lines: flLines(md) });
-  check(c, 'mdhouse serves', await serves(md));
-  nothingSaved(c, sb, before);
-  check(c, 'no tmux session', sessions(sb).length === 0);
-  check(c, 'lock removed', !existsSync(join(sb.home, '.mdhouse-first-launch.lock')));
+  const md = await startMd(sb, { tag: 'discovery', env: { MDHOUSE_AB_SOCKET_DIRS: `${staleDir}:${sb.abDir}` } });
+  const line = await waitLine(md, OUTCOME, WIRED_MS);
+  await wiredChecks(c, md, line);
+  check(c, 'logged the live socket', flLines(md).includes(`bus ready at ${sb.sock}`), flLines(md));
   await stopMd(md);
+  killTmux(tmuxSock(sb));
   await stopBus(sb);
+};
+
+/** The `mdhouse` session must be bound (session env) to an agent on the verified socket. */
+cases.session = async () => {
+  {
+    // bound here: reused whatever its runtime; nothing launched
+    const c = 'session/bound';
+    const sb = sandbox('bound');
+    await startBus(sb);
+    const name = `#codex/mdhouse@${await realm(sb)}`;
+    run([TOOL.tmux, '-L', sb.tmuxName, 'new-session', '-d', '-s', 'mdhouse', '-e', `AGENT_BUS_ADDR=${sb.sock}`, '-e', `AGENT_BUS_NAME=${name}`, '--', TOOL.agentBus, `--addr=${sb.sock}`, 'run', '--allow=@owner', name, ANSWER], sb.env, 5);
+    check(c, 'precondition: bound codex agent alive', await waitAgent(sb, name));
+    const before = sessions(sb);
+    const md = await startMd(sb, { tag: 'bound' });
+    const line = await waitLine(md, OUTCOME, WIRED_MS);
+    const got = await wiredChecks(c, md, line);
+    check(c, 'reused the live codex agent although ab-claude comes first', got === name, got);
+    check(c, 'nothing launched', launches(sb).length === 0, launches(sb));
+    check(c, 'session untouched', JSON.stringify(sessions(sb)) === JSON.stringify(before), sessions(sb));
+    if (got) await apiRoundTrip(c, md, got);
+    await stopMd(md);
+    killTmux(tmuxSock(sb));
+    await stopBus(sb);
+  }
+  for (const [tag, bind] of [
+    ['unbound', [] as string[]],
+    ['other-socket', ['-e', 'AGENT_BUS_ADDR=/tmp/elsewhere.sock', '-e', 'AGENT_BUS_NAME=#claude/mdhouse@elsewhere']],
+  ] as const) {
+    const c = `session/${tag}`;
+    const sb = sandbox(tag);
+    await startBus(sb);
+    run([TOOL.tmux, '-L', sb.tmuxName, 'new-session', '-d', '-s', 'mdhouse', ...bind, '--', 'sleep', '3600'], sb.env, 5);
+    const before = sessions(sb);
+    check(c, 'precondition: a session "mdhouse" exists', before.length === 1, before);
+    const prefsBefore = prefsText(sb);
+    const md = await startMd(sb, { tag });
+    const line = await waitLine(md, OUTCOME, SKIP_MS);
+    check(c, 'gave up — session not bound to an agent on the socket', !!line && line.startsWith('gave up — tmux -L ') && line.endsWith(`session mdhouse is not bound to an agent on ${sb.sock}`), { line, lines: flLines(md) });
+    check(c, 'no wait, no launch', launches(sb).length === 0, launches(sb));
+    check(c, 'session untouched', JSON.stringify(sessions(sb)) === JSON.stringify(before), sessions(sb));
+    nothingSaved(c, sb, prefsBefore);
+    check(c, 'lock removed', !existsSync(join(sb.home, '.mdhouse-first-launch.lock')));
+    await stopMd(md);
+    killTmux(tmuxSock(sb));
+    await stopBus(sb);
+  }
+  {
+    // a same-named agent alive outside any session is passed over; the next pair is launched
+    const c = 'session/outside-live';
+    const sb = sandbox('outside');
+    await startBus(sb);
+    const claude = `#claude/mdhouse@${await realm(sb)}`;
+    outsideAgent(sb, claude);
+    check(c, 'precondition: #claude/mdhouse alive outside tmux', await waitAgent(sb, claude));
+    const md = await startMd(sb, { tag: 'outside' });
+    const line = await waitLine(md, OUTCOME, WIRED_MS);
+    const got = await wiredChecks(c, md, line);
+    check(c, 'wired the codex pair', !!got?.startsWith('#codex/mdhouse@'), got);
+    check(c, 'logged the claude name as live outside — not used', flLines(md).some((l) => l.startsWith(`${claude} is live outside`) && l.endsWith('not used')), flLines(md));
+    const l = launches(sb);
+    check(c, 'launched only ab-codex', JSON.stringify(l.map((x) => x.launcher)) === '["ab-codex"]', l.map((x) => x.launcher));
+    if (l[0]) launchChecks(c, sb, l[0], { instruction: true });
+    await stopMd(md);
+    killTmux(tmuxSock(sb));
+    await stopBus(sb);
+  }
 };
 
 /** The launcher starts but the agent never registers: give up after the 120 s cap, save nothing. */
 cases['never-registers'] = async () => {
   const c = 'never-registers';
   const sb = sandbox(c);
-  writeFileSync(sb.modeFile, 'hang');
+  setModes(sb, { 'ab-claude': 'hang' });
   await startBus(sb);
   const before = prefsText(sb);
   const md = await startMd(sb, { tag: 'hang' });
@@ -827,7 +1048,7 @@ cases.preserve = async () => {
 
 // ---------------------------------------------------------------- main
 
-const order = ['never-registers', 'fresh', 'concurrent', 'service', 'client', 'bus-absent', 'stale', 'no-launcher', 'preserve'];
+const order = ['never-registers', 'fresh', 'concurrent', 'service', 'client', 'bus-absent', 'stale', 'discovery', 'no-launcher', 'pairs', 'session', 'preserve'];
 const chosen = ONLY ?? order;
 for (const n of chosen) if (!cases[n]) throw new Error(`unknown case ${n}; cases: ${order.join(', ')}`);
 const realBefore = realState();
