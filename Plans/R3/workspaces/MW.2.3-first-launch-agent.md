@@ -18,11 +18,16 @@ instance has no configured endpoint or default agent. Respect explicit Bus off a
   Give a newly started assistant the same installed-reference instruction once.
 - [ ] When the assistant is reachable on the selected bus, make that endpoint and agent the
   instance defaults so Ask AI can send to it without setup. Update the install runbook.
+- [ ] In the starter instructions, require answers to user requests received through Agent Bus to
+  go back through Agent Bus on the request's return route. Keep the rule in the installed guide.
+- [ ] In Settings → Instance → Agent Bus, show how to attach to the managed `mdhouse` tmux session.
 
 ## Acceptance
 
 - Fresh configuration reaches a working default in Ask AI. Verify a round trip through an isolated
   bus, plus the generated files and the instruction's absolute path from the installed package.
+- The starter instruction includes the reply route rule. The attach command shown in Settings
+  targets the same tmux server and session the bootstrap creates.
 - Repeated and concurrent starts leave one session and one agent. Existing files and explicit
   settings are preserved. Client-only commands do not bootstrap.
 - Bus absent or stale, launcher unavailable, or agent fails to register: mdhouse still serves;
