@@ -48,7 +48,11 @@ const GAVE_UP_MS = 170_000;
 const WIRED_MS = 60_000;
 const SKIP_MS = 20_000;
 const REFERENCE = realpathSync(join(SRC, 'agents', 'README.md'));
-const INSTRUCTION = `Read and follow ${REFERENCE}.`;
+/** The instruction as the code under test builds it; the checks below also look for each required sentence on their own. */
+const { startupInstruction } = (await import(join(SRC, 'src', 'lib', 'first-launch-files.ts'))) as { startupInstruction: (ref: string) => string };
+const INSTRUCTION = startupInstruction(REFERENCE);
+const READ_REF = `Read and follow ${REFERENCE}.`;
+const REPLY_ROUTE = 'Always answer user requests received through Agent Bus through Agent Bus on the request’s return route, including topic and tag.';
 const LINE = 'mdhouse  first-launch: ';
 
 const which = (cmd: string): string => {
@@ -504,7 +508,9 @@ function workspaceChecks(c: string, sb: Sandbox): void {
   check(c, '~/mdhouse is a directory', existsSync(dir) && statSync(dir).isDirectory());
   const read = (f: string) => (existsSync(join(dir, f)) ? readFileSync(join(dir, f), 'utf8') : null);
   check(c, 'README.md content', read('README.md') === '# mdhouse\n\nThe mdhouse workspace: Markdown projects, one per folder, and the home of the local Ask AI assistant.\n', read('README.md'));
-  check(c, 'AGENTS.md names the installed reference by absolute path', read('AGENTS.md') === `# Agent instructions\n\n${INSTRUCTION}\n`, read('AGENTS.md'));
+  check(c, 'AGENTS.md is the startup instruction', read('AGENTS.md') === `# Agent instructions\n\n${INSTRUCTION}\n`, read('AGENTS.md'));
+  check(c, 'AGENTS.md names the installed reference by absolute path', !!read('AGENTS.md')?.includes(READ_REF), read('AGENTS.md'));
+  check(c, 'AGENTS.md requires replies on the return route', !!read('AGENTS.md')?.includes(REPLY_ROUTE), read('AGENTS.md'));
   check(c, 'reference path is absolute and exists', REFERENCE.startsWith('/') && existsSync(REFERENCE), REFERENCE);
   check(c, 'CLAUDE.md content', read('CLAUDE.md') === 'Read AGENTS.md.\n', read('CLAUDE.md'));
 }
@@ -516,7 +522,11 @@ function launchChecks(c: string, sb: Sandbox, l: any, o: { instruction: boolean 
   // the pane's own TMUX is set by tmux for the pane; it must name the private server, never an inherited one
   check(c, 'launcher TMUX is the private server', l.tmux === null || String(l.tmux).startsWith(`${tmuxSock(sb)},`), l.tmux);
   const hasInstr = l.launcher === 'ab-opencode' ? l.args.join('\u0000') === `--prompt\u0000${INSTRUCTION}` : l.args.length === 1 && l.args[0] === INSTRUCTION;
-  if (o.instruction) check(c, 'new agent got the instruction once', hasInstr, l.args);
+  if (o.instruction) {
+    check(c, 'new agent got the instruction once', hasInstr, l.args);
+    const text = String(l.args[l.args.length - 1] ?? '');
+    check(c, 'instruction names the installed reference and the reply route', text.includes(READ_REF) && text.includes(REPLY_ROUTE), text);
+  }
   else check(c, 'relaunched agent got no instruction', l.args.length === 0, l.args);
 }
 
@@ -564,9 +574,18 @@ async function apiRoundTrip(c: string, md: Md, name: string): Promise<void> {
 
 // ---------------------------------------------------------------- browser (CDP)
 
-async function browserRoundTrip(c: string, md: Md, name: string): Promise<void> {
-  if (!BROWSER) return void say(`⚠️ ${c}: browser round trip skipped (--no-browser)`);
-  if (!check(c, 'Chrome available (CDP_PORT from safe-smoke)', !!CDP_PORT)) return;
+interface Tab {
+  send: (method: string, params?: object) => Promise<any>;
+  evalJs: (expr: string) => Promise<any>;
+  until: (expr: string, ms: number) => Promise<boolean>;
+  shot: (file: string) => Promise<void>;
+  view: (w: number, h: number, scheme: 'light' | 'dark') => Promise<void>;
+}
+
+/** Opens a tab in safe-smoke's Chrome, runs `fn` and closes the tab; false when there is no Chrome. */
+async function withTab(c: string, fn: (t: Tab) => Promise<void>): Promise<boolean> {
+  if (!BROWSER) return void say(`⚠️ ${c}: browser check skipped (--no-browser)`), false;
+  if (!check(c, 'Chrome available (CDP_PORT from safe-smoke)', !!CDP_PORT)) return false;
   const cdp = `http://127.0.0.1:${CDP_PORT}`;
   const tab = (await (await fetch(`${cdp}/json/new?about:blank`, { method: 'PUT', signal: AbortSignal.timeout(5000) })).json()) as { id: string; webSocketDebuggerUrl: string };
   const sock = new WebSocket(tab.webSocketDebuggerUrl);
@@ -598,9 +617,28 @@ async function browserRoundTrip(c: string, md: Md, name: string): Promise<void> 
     }
     return false;
   };
+  const shot = async (file: string): Promise<void> => {
+    const r = await send('Page.captureScreenshot', { format: 'png' });
+    writeFileSync(join(OUT, file), Buffer.from(r.data, 'base64'));
+    say(`   screenshot ${join(OUT, file)}`);
+  };
+  const view = async (w: number, h: number, scheme: 'light' | 'dark'): Promise<void> => {
+    await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: w <= 720 });
+    await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] });
+  };
   try {
+    await fn({ send, evalJs, until, shot, view });
+  } finally {
+    sock.close();
+    await fetch(`${cdp}/json/close/${tab.id}`, { signal: AbortSignal.timeout(5000) }).catch(() => {});
+  }
+  return true;
+}
+
+async function browserRoundTrip(c: string, md: Md, name: string): Promise<void> {
+  await withTab(c, async ({ send, evalJs, until, shot, view }) => {
     const roots = await getJson(md, '/api/roots');
-    await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
+    await view(1280, 900, 'light');
     await send('Page.navigate', { url: `${md.base}/${roots.roots[0].id}/a.md` });
     if (!check(c, 'browser: Ask button on the document', await until(`!!document.querySelector('.ab-btn')`, 15_000))) return;
     await evalJs(`document.querySelector('.ab-btn').click()`);
@@ -610,13 +648,43 @@ async function browserRoundTrip(c: string, md: Md, name: string): Promise<void> 
     await evalJs(`document.querySelector('.ab-panel .ab-bar button.default').click()`);
     const answered = await until(`[...document.querySelectorAll('.ab-panel .ab-msg.agent')].some((e) => e.textContent.includes('fake-answer'))`, 30_000);
     check(c, 'browser: answer shown in Ask AI', answered, await evalJs(`document.querySelector('.ab-panel .ab-log')?.textContent?.slice(0, 300)`));
-    const shot = await send('Page.captureScreenshot', { format: 'png' });
-    writeFileSync(join(OUT, 'ask-ai.png'), Buffer.from(shot.data, 'base64'));
-    say(`   screenshot ${join(OUT, 'ask-ai.png')}`);
-  } finally {
-    sock.close();
-    await fetch(`${cdp}/json/close/${tab.id}`, { signal: AbortSignal.timeout(5000) }).catch(() => {});
-  }
+    await shot('ask-ai.png');
+  });
+}
+
+/**
+ * Settings → Instance → Agent Bus shows the attach command of first launch's session: the private server
+ * (MDHOUSE_TMUX_SOCKET) and session `mdhouse`, labelled by whether first launch wired an agent there.
+ * Screenshots in light and dark, desktop and 390 px.
+ */
+async function settingsHint(c: string, md: Md, managed: boolean): Promise<void> {
+  const want = `tmux -L ${md.sb.tmuxName} attach -t mdhouse`;
+  const cfg = await getJson(md, '/api/ab/config');
+  check(c, '/api/ab/config instance.attach', cfg.instance?.attach?.command === want && cfg.instance?.attach?.managed === managed, cfg.instance?.attach);
+  await withTab(c, async ({ send, evalJs, until, shot, view }) => {
+    for (const [w, h, scheme] of [
+      [1280, 900, 'light'],
+      [1280, 900, 'dark'],
+      [390, 844, 'light'],
+      [390, 844, 'dark'],
+    ] as const) {
+      const tag = `${w}-${scheme}`;
+      await view(w, h, scheme);
+      await send('Page.navigate', { url: `${md.base}/settings?tab=instance` });
+      // the Agent Bus section is a <details>, collapsed while the bus is off
+      await until(`!!document.querySelector('.settings-ab')`, 15_000);
+      await evalJs(`(() => { const d = document.querySelector('.settings-ab')?.closest('details'); if (d && !d.open) d.querySelector('summary').click(); })()`);
+      const shown = await until(`document.querySelector('.settings-ab .ab-attach code')?.textContent === ${JSON.stringify(want)}`, 15_000);
+      const text = await evalJs(`document.querySelector('.settings-ab .ab-attach')?.textContent ?? null`);
+      check(c, `browser ${tag}: attach command shown`, shown, text);
+      check(c, `browser ${tag}: labelled ${managed ? 'as the local assistant' : 'as the automatic local session, not set up yet'}`, managed ? String(text).startsWith('Attach to the local assistant: ') : String(text).startsWith("mdhouse's automatic local session — not set up yet."), text);
+      const fits = await evalJs(`(() => { const e = document.querySelector('.settings-ab .ab-attach'); if (!e) return null; const r = e.getBoundingClientRect(); return { right: r.right, vw: innerWidth, scroll: document.documentElement.scrollWidth }; })()`);
+      check(c, `browser ${tag}: hint fits the width, no horizontal scroll`, !!fits && fits.right <= fits.vw && fits.scroll <= fits.vw, fits);
+      await evalJs(`document.querySelector('.settings-ab .ab-attach')?.scrollIntoView({ block: 'center' })`);
+      await Bun.sleep(300);
+      await shot(`settings-attach-${c.replace(/\//g, '-')}-${tag}.png`);
+    }
+  });
 }
 
 // ---------------------------------------------------------------- cases
@@ -646,6 +714,7 @@ cases.fresh = async () => {
   if (name) {
     await apiRoundTrip(c, md, name);
     await browserRoundTrip(c, md, name);
+    await settingsHint(c, md, true);
   }
   check(c, 'mdhouse serves', await serves(md));
   await stopMd(md);
@@ -783,6 +852,7 @@ cases['bus-absent'] = async () => {
   check(c, 'skipped — no account socket', line === 'skipped — no account socket', { line, lines: flLines(md) });
   check(c, 'mdhouse serves', await serves(md));
   nothingSaved(c, sb, before);
+  await settingsHint(c, md, false);
   check(c, 'no side effects: no ~/mdhouse, no tmux, no launch, no lock', !existsSync(ws(sb)) && !existsSync(tmuxSock(sb)) && launches(sb).length === 0 && !existsSync(join(sb.home, '.mdhouse-first-launch.lock')));
   await stopMd(md);
   check(c, 'real agent-bus socket dirs never opened (strace)', realBusTouches(trace).length === 0, realBusTouches(trace).slice(0, 5));
@@ -1040,6 +1110,8 @@ cases.preserve = async () => {
     check(v, want, l === want, { line: l, lines: flLines(m) });
     await Bun.sleep(1000);
     check(v, 'mdhouse serves', await serves(m));
+    // the bus is on, nothing managed: the hint names the automatic local session as not set up
+    if (tag === 'custom-default') await settingsHint(v, m, false);
     await stopMd(m);
     check(v, 'prefs.json byte for byte', prefsText(sb) === before, { before, after: prefsText(sb) });
     check(v, 'no workspace, launch or tmux', !existsSync(ws(sb)) && launches(sb).length === 0 && sessions(sb).length === 0);

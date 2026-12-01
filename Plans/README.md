@@ -737,7 +737,8 @@ removes that field, all empty removes the entry. Malformed project config is una
 Server-provisioned credentials stay server-only: no web token field, returned secret, localStorage or argv.
 A project endpoint never inherits the instance credential; endpoint change/clear discards its old credential.
 
-GET `/api/ab/config` supplies no-connect metadata for Settings: instance endpoint/default/filter and
+GET `/api/ab/config` supplies no-connect metadata for Settings: instance endpoint/default/filter, `attach`
+(`{command, managed}`: `attachCommand()` from `lib/first-launch.ts`, managed once first launch wired), and
 project endpoint/default/revision plus boolean `hasCredential`. It does not register/mint/list/send.
 POST `/api/roots/ab` accepts exactly `{id,endpoint,default,rev}` behind admin/same-origin/reference guards.
 Fresh locked policy/revision/admin checks and atomic prefs installation preserve state on stale/IO failure;

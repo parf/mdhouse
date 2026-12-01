@@ -46,6 +46,7 @@ import { loadRegistrations, readRegistration, registrationLookup } from './lib/a
 import type { Schedule } from 'ai-agent-bus-sdk';
 import { advanceDestination, readFlowRunDocument, readFlowRunMeta } from './lib/flow-run-markdown';
 import { loadFlowCatalog, type LoadedFlowPackage } from './lib/flow-package';
+import { attachCommand } from './lib/first-launch';
 import { AB_ACTIONS, abTargets, AgentBus, badPatterns, defaultSocket, passes, requestText, safeError, validEndpoint, validTarget, type AbAction, type Endpoint } from './lib/agent-bus';
 import { stat } from 'node:fs/promises';
 import { createHash, randomBytes } from 'node:crypto';
@@ -822,7 +823,11 @@ export async function serve(opts: ServeOptions) {
    * saved state and public settings — never a credential, only whether there is one. A staleness check.
    */
   const abRevOf = (r: Root, saved: boolean, ab: SpaceAbPublic): string => sha256({ id: r.id, path: r.path, saved, ...ab });
-  /** The Agent Bus settings a page edits: the instance's and every project's — read from memory and prefs, never the bus. */
+  /**
+   * The Agent Bus settings a page edits: the instance's and every project's — read from memory and prefs, never the bus.
+   * `instance.attach` is the command for first launch's tmux session, from its own server and session names; `managed`
+   * says first launch has wired an agent there.
+   */
   const abConfig = () => {
     prefs.refresh();
     const ab = prefs.agentBus;
@@ -834,7 +839,8 @@ export async function serve(opts: ServeOptions) {
         ? { hasCredential: false, rev, error: AB_UNREADABLE }
         : { ...(own.endpoint ? { endpoint: own.endpoint } : {}), hasCredential: own.hasCredential, ...(own.default ? { default: own.default } : {}), rev };
     }
-    return { enabled: ab.enabled, instance: { endpoint: ab.socket || defaultSocket(), hasCredential: !!ab.token, default: ab.default, filter: ab.filter }, roots };
+    const attach = { command: attachCommand(), managed: prefs.firstLaunch !== null };
+    return { enabled: ab.enabled, instance: { endpoint: ab.socket || defaultSocket(), hasCredential: !!ab.token, default: ab.default, filter: ab.filter, attach }, roots };
   };
   const memoryPolicy = (path: string): PolicyView => {
     prefs.refresh();

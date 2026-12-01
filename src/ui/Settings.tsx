@@ -1149,6 +1149,12 @@ function AgentBusSettings({
           Enable the Agent Bus integration: <code>mdhouse --agent-bus</code>
         </p>
       )}
+      {config?.instance.attach && (
+        <p class="settings-hint ab-attach">
+          {config.instance.attach.managed ? 'Attach to the local assistant: ' : "mdhouse's automatic local session — not set up yet. Its attach command: "}
+          <code>{config.instance.attach.command}</code>
+        </p>
+      )}
       {config?.enabled && (
         <>
           <p class="settings-hint">

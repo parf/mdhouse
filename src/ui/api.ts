@@ -157,7 +157,14 @@ export interface AbSpace {
 /** `GET /api/ab/config`: the stored settings, read without reaching any bus. */
 export interface AbConfig {
   enabled: boolean;
-  instance: { endpoint: string; hasCredential: boolean; default: string[]; filter?: string[] };
+  instance: {
+    endpoint: string;
+    hasCredential: boolean;
+    default: string[];
+    filter?: string[];
+    /** The command that attaches to first launch's tmux session; `managed`: first launch has wired an agent there. */
+    attach?: { command: string; managed: boolean };
+  };
   /** Every project but the reference, by root id. */
   roots: Record<string, AbSpace>;
 }

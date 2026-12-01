@@ -5,6 +5,7 @@
 ### Added
 
 - **Ask AI sets itself up on first launch**: with Agent Bus on and no default endpoint or agent, mdhouse starts an assistant (the first Agent Bus launcher whose runtime is installed: Claude, Codex or OpenCode) in `~/mdhouse`, in the tmux session `mdhouse` on its own server (`tmux -L mdhouse attach -t mdhouse`), and makes it Ask AI's default once it is reachable on the bus. Explicit settings are kept; without the bus, a launcher or tmux nothing changes.
+- **Settings → Instance → Agent Bus** shows the command that attaches to the local assistant's tmux session (`tmux -L mdhouse attach -t mdhouse`). Before first launch has set the session up, it says so.
 - Agent Bus: the macOS socket directory `/usr/local/var/run/agent-bus` is searched too.
 
 - Server: Team projects can be set Public (read-only) for visitors without GitHub sign-in: `POST /api/team` `action: 'public'`. Guests read only Public projects — documents, tree, search, files and live updates — and nothing else; without a Public project sign-in works as before.

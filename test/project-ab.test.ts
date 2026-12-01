@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { askAdminRevoke, askDaemon, askRemove } from '../src/lib/control';
 import { AgentBus, BusError, safeError, validEndpoint, type AbEvent } from '../src/lib/agent-bus';
+import { newSessionArgs } from '../src/lib/first-launch';
 import { Prefs } from '../src/lib/prefs';
 import { Registry } from '../src/lib/roots';
 import { serve } from '../src/server';
@@ -222,7 +223,7 @@ describe('Prefs — a project Agent Bus entry', () => {
 
 type Cfg = {
   enabled: boolean;
-  instance: { endpoint: string; hasCredential: boolean; default: string[]; filter: string[] };
+  instance: { endpoint: string; hasCredential: boolean; default: string[]; filter: string[]; attach: { command: string; managed: boolean } };
   roots: Record<string, { endpoint?: string; hasCredential: boolean; default?: string[]; rev: string; error?: string }>;
 };
 
@@ -277,13 +278,38 @@ async function start(port: number, o: { echo?: boolean; hold?: boolean } = {}) {
 const busCalls = (t: { inst: { calls: string[] }; space: { calls: string[] } }) => t.inst.calls.length + t.space.calls.length;
 
 describe('GET /api/ab/config and POST /api/roots/ab', () => {
+  test("config: instance.attach is first launch's tmux server and session; managed once first launch wired", async () => {
+    const t = await start(testPort(61700));
+    const was = process.env.MDHOUSE_TMUX_SOCKET;
+    // The bootstrap's own session argv: the server after -L, the session after -s.
+    const expected = () => {
+      const argv = newSessionArgs('tmux', process.env.MDHOUSE_TMUX_SOCKET || 'mdhouse', '/w', '/s.sock', '#claude/mdhouse@h', ['ab-claude']);
+      return `tmux -L ${argv[argv.indexOf('-L') + 1]} attach -t ${argv[argv.indexOf('-s') + 1]}`;
+    };
+    try {
+      delete process.env.MDHOUSE_TMUX_SOCKET;
+      expect((await t.config()).instance.attach).toEqual({ command: 'tmux -L mdhouse attach -t mdhouse', managed: false });
+      expect((await t.config()).instance.attach.command).toBe(expected());
+      process.env.MDHOUSE_TMUX_SOCKET = 'mdh-test';
+      expect((await t.config()).instance.attach.command).toBe('tmux -L mdh-test attach -t mdhouse');
+      expect((await t.config()).instance.attach.command).toBe(expected());
+      expect(await t.prefs.wireFirstLaunch(() => true, { socket: t.inst.socket, agent: '#claude/mdhouse@h', at: new Date().toISOString() })).toBe(true);
+      expect((await t.config()).instance.attach.managed).toBe(true);
+      expect(busCalls(t)).toBe(0);
+    } finally {
+      if (was === undefined) delete process.env.MDHOUSE_TMUX_SOCKET;
+      else process.env.MDHOUSE_TMUX_SOCKET = was;
+      await t.stop();
+    }
+  });
+
   test('config: every project root, nothing secret, no connection; a save neither', async () => {
     const t = await start(testPort(61700));
     try {
       const cookie = await adminLogin(testPort(61700));
       const cfg = await t.config();
       expect(cfg.enabled).toBe(true);
-      expect(cfg.instance).toEqual({ endpoint: t.inst.socket, hasCredential: true, default: ['#claude/inst@h'], filter: expect.any(Array) });
+      expect(cfg.instance).toEqual({ endpoint: t.inst.socket, hasCredential: true, default: ['#claude/inst@h'], filter: expect.any(Array), attach: { command: expect.any(String), managed: false } });
       expect(Object.keys(cfg.roots).sort()).toEqual([t.idOf(t.keep), t.idOf(t.ses)].sort());
       for (const r of Object.values(cfg.roots)) expect(r).toEqual({ hasCredential: false, rev: expect.stringMatching(/^[0-9a-f]{64}$/) });
       expect((await t.setAb(t.keep, t.space.socket, ['#claude/space@h'], cookie)).status).toBe(200);
