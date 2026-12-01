@@ -69,6 +69,9 @@ The product term is **Markdown workspace**. The four profiles are settled in
 - `~/mdhouse/<project>` is the standard always-RW directory for mdhouse-based development.
 - `install.md` is a step-by-step installation runbook an AI agent can execute.
 - Installation is safe to repeat.
+- First launch connects Ask AI to a dedicated local agent when Agent Bus is running and no
+  instance connection is configured. Its workspace is `~/mdhouse`.
+  [№MW.2.3](TODO.md#MW.2.3)
 - Agent Bus works out of the box after installation. An instance-wide endpoint is the fallback;
   a space may select its own endpoint, which takes precedence for documents in that root. Agent
   targets resolve separately: an explicit right-panel choice wins over `<!-- AB: name -->`, which
