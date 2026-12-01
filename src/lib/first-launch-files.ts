@@ -1,6 +1,7 @@
 /** The `~/mdhouse` workspace and the installed-reference instruction for the first-launch Ask AI assistant. */
 import { constants, realpathSync, statSync } from 'node:fs';
-import { lstat, mkdir, open } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
+import { link, lstat, mkdir, open, unlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -41,9 +42,10 @@ const NEW_FILE = constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | con
 
 /**
  * Creates `<home>/mdhouse` when missing, then each absent README.md, AGENTS.md and CLAUDE.md.
- * Never overwrites, appends to or follows an existing entry: a name that exists in any form,
- * including one a concurrent start just made, counts as present. Returns the directory and the
- * absolute paths it created. Throws `symlink` or `not-a-directory` for an unusable `<home>/mdhouse`,
+ * Each file is written and fsynced under a unique temp name, then hard-linked into place, so a
+ * final name never holds a partial file. Never overwrites, appends to or follows an existing entry:
+ * a name that exists in any form, including one a concurrent start just made, counts as present.
+ * Returns the directory and the absolute paths it created. Throws `symlink` or `not-a-directory` for an unusable `<home>/mdhouse`,
  * `io` for any other failure.
  */
 export async function ensureWorkspace(home: string, ref: string = installedReference()): Promise<{ dir: string; created: string[] }> {
@@ -61,23 +63,51 @@ export async function ensureWorkspace(home: string, ref: string = installedRefer
 
   for (const [name, text] of files(ref)) {
     const path = join(dir, name);
-    let fh;
-    try {
-      fh = await open(path, NEW_FILE, 0o644);
-    } catch (err) {
-      if ((err as NodeJS.ErrnoException).code === 'EEXIST') continue;
-      throw io(path, err);
-    }
+    if (await createFile(dir, name, text)) created.push(path);
+  }
+  return { dir, created };
+}
+
+/** Writes `text` to a fresh temp file in `dir`, fsyncs it and links it to `name`. False when `name` exists. Removes only its own temp file. */
+async function createFile(dir: string, name: string, text: string): Promise<boolean> {
+  const path = join(dir, name);
+  const tmp = join(dir, `.${name}.${process.pid}.${randomUUID()}.tmp`);
+  let fh;
+  try {
+    fh = await open(tmp, NEW_FILE, 0o644);
+  } catch (err) {
+    throw io(tmp, err);
+  }
+  try {
     try {
       await fh.writeFile(text);
-    } catch (err) {
-      throw io(path, err);
+      await fh.sync();
     } finally {
       await fh.close();
     }
-    created.push(path);
+    try {
+      await link(tmp, path);
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code === 'EEXIST') return false;
+      throw err;
+    }
+    await syncDir(dir);
+    return true;
+  } catch (err) {
+    throw err instanceof FirstLaunchError ? err : io(path, err);
+  } finally {
+    await unlink(tmp).catch(() => {});
   }
-  return { dir, created };
+}
+
+/** Fsyncs a directory so a new link survives a crash. */
+async function syncDir(dir: string): Promise<void> {
+  const fh = await open(dir, constants.O_RDONLY | constants.O_DIRECTORY);
+  try {
+    await fh.sync();
+  } finally {
+    await fh.close();
+  }
 }
 
 function io(path: string, err: unknown): FirstLaunchError {

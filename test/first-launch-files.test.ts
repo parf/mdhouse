@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { ensureWorkspace, FirstLaunchError, installedReference, startupInstruction } from '../src/lib/first-launch-files';
@@ -82,6 +82,42 @@ describe('ensureWorkspace', () => {
     expect(new Set(all).size).toBe(4);
   }));
 
+  test('never shows a partial file and leaves no temp files', withHome(async (home) => {
+    for (let round = 0; round < 20; round++) {
+      const root = join(home, String(round));
+      mkdirSync(root);
+      const dir = join(root, 'mdhouse');
+      const seen: string[] = [];
+      let done = false;
+      const watch = (async () => {
+        while (!done) {
+          try {
+            seen.push(readFileSync(join(dir, 'AGENTS.md'), 'utf8'));
+          } catch {
+            // Not created yet.
+          }
+          await Bun.sleep(0);
+        }
+      })();
+      await Promise.all(Array.from({ length: 8 }, () => ensureWorkspace(root, REF)));
+      done = true;
+      await watch;
+      const full = readFileSync(join(dir, 'AGENTS.md'), 'utf8');
+      expect(seen.filter((t) => t !== full)).toEqual([]);
+      expect(readdirSync(dir).sort()).toEqual(['AGENTS.md', 'CLAUDE.md', 'README.md']);
+    }
+  }));
+
+  test('keeps another writer\'s temp file', withHome(async (home) => {
+    const dir = join(home, 'mdhouse');
+    mkdirSync(dir);
+    const foreign = join(dir, '.AGENTS.md.1.other.tmp');
+    writeFileSync(foreign, 'theirs');
+    await ensureWorkspace(home, REF);
+    expect(readFileSync(foreign, 'utf8')).toBe('theirs');
+    expect(readdirSync(dir).sort()).toEqual(['.AGENTS.md.1.other.tmp', 'AGENTS.md', 'CLAUDE.md', 'README.md']);
+  }));
+
   test('does not follow a symlinked file', withHome(async (home) => {
     const dir = join(home, 'mdhouse');
     const target = join(home, 'target');
@@ -93,6 +129,7 @@ describe('ensureWorkspace', () => {
     expect(r.created).toEqual([join(dir, 'AGENTS.md')]);
     expect(readFileSync(target, 'utf8')).toBe('outside\n');
     expect(existsSync(join(home, 'dangling'))).toBe(false);
+    expect(readdirSync(dir).sort()).toEqual(['AGENTS.md', 'CLAUDE.md', 'README.md']);
   }));
 
   test('refuses a symlinked folder', withHome(async (home) => {
