@@ -45,6 +45,8 @@ default agent, it uses the first account socket whose daemon answers and:
 
 - creates `~/mdhouse` with `README.md`, `AGENTS.md` and `CLAUDE.md` when missing — existing files are kept;
   `AGENTS.md` says `Read and follow <install>/agents/README.md.` (absolute path of the running install)
+  and `Always answer user requests received through Agent Bus through Agent Bus on the request’s return
+  route, including topic and tag.`
 - reuses the assistant bound to tmux session `mdhouse` on mdhouse's own tmux server (never a same-named agent
   elsewhere), else starts there, in `~/mdhouse`, the first Agent Bus launcher whose runtime is installed —
   `ab-claude` + `claude`, `ab-codex` + `codex`, `ab-opencode` + `opencode`; one that exits early → the next —
