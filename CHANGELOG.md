@@ -4,6 +4,9 @@
 
 ### Added
 
+- **Ask AI sets itself up on first launch**: with Agent Bus on and no default endpoint or agent, mdhouse starts an assistant (the first Agent Bus launcher whose runtime is installed: Claude, Codex or OpenCode) in `~/mdhouse`, in the tmux session `mdhouse` on its own server (`tmux -L mdhouse attach -t mdhouse`), and makes it Ask AI's default once it is reachable on the bus. Explicit settings are kept; without the bus, a launcher or tmux nothing changes.
+- Agent Bus: the macOS socket directory `/usr/local/var/run/agent-bus` is searched too.
+
 - Server: Team projects can be set Public (read-only) for visitors without GitHub sign-in: `POST /api/team` `action: 'public'`. Guests read only Public projects — documents, tree, search, files and live updates — and nothing else; without a Public project sign-in works as before.
 - **New Markdown file** appears beside the view shortcuts when you hover over a document's breadcrumb. Name the file and it opens in the editor. `.md` is added when the name has no Markdown suffix.
 - **Public** in **Settings → Access → project → Groups**: No Grant or Read-Only for visitors without sign-in. A visitor of a public project reads it with a **Sign in** link where Settings would be, and no write controls.

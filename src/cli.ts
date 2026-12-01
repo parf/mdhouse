@@ -21,6 +21,8 @@ import { logHints } from './lib/loghint';
 import { exposedNote, exposureOk, hashPassword, hostIsLocal, parseCidr, validLogin } from './lib/access';
 import { checkNameArgs } from './lib/project-name';
 import { abLine, badPatterns } from './lib/agent-bus';
+import { firstLaunch } from './lib/first-launch';
+import * as firstLaunchFiles from './lib/first-launch-files';
 
 const USAGE = `mdhouse — a Markdown workspace on your own machine
 
@@ -937,3 +939,6 @@ console.log(
 if (opts.open) openBrowser(url);
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) process.on(signal, shutdown);
+
+// First launch (MW.2.3): only here, in the serving daemon, after listen; in the background — it never blocks or fails serving.
+void firstLaunch({ prefs, files: firstLaunchFiles });

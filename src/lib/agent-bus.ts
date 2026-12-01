@@ -106,14 +106,30 @@ export const useSystemSocketDir = (dir?: string): void => {
   systemDir = dir ?? '/run/agent-bus';
 };
 
-/** The login's account socket — `$XDG_RUNTIME_DIR/agent-bus/user-<login>.sock`, else the system one — and whether it exists now. */
-export function accountSocket(env = process.env, login = userInfo().username): { path: string; found: boolean; tried: string[] } {
+/** Where the macOS daemon keeps its sockets (`agent-bus-setup` under launchd). */
+export const MACOS_SOCKET_DIR = '/usr/local/var/run/agent-bus';
+
+/** Where the login's account socket is looked for, in order: `$XDG_RUNTIME_DIR/agent-bus`, `/run/agent-bus`, on macOS `/usr/local/var/run/agent-bus`. */
+function socketCandidates(env: NodeJS.ProcessEnv, login: string, platform: string): string[] {
   const file = `user-${login}.sock`;
   // MDHOUSE_AB_SOCKET_DIRS (colon-separated) replaces the search: a sandbox or a test names the only directories to look in.
-  const dirs = env.MDHOUSE_AB_SOCKET_DIRS ? env.MDHOUSE_AB_SOCKET_DIRS.split(':').filter(Boolean) : [env.XDG_RUNTIME_DIR ? `${env.XDG_RUNTIME_DIR}/agent-bus` : '', systemDir].filter(Boolean);
-  const tried = dirs.map((d) => `${d}/${file}`);
+  // Set but empty: no directory — a sandbox fails closed.
+  const dirs = env.MDHOUSE_AB_SOCKET_DIRS !== undefined
+    ? env.MDHOUSE_AB_SOCKET_DIRS.split(':').filter(Boolean)
+    : [env.XDG_RUNTIME_DIR ? `${env.XDG_RUNTIME_DIR}/agent-bus` : '', systemDir, platform === 'darwin' ? MACOS_SOCKET_DIR : ''].filter(Boolean);
+  return dirs.map((d) => `${d}/${file}`);
+}
+
+/** The login's account socket — the first candidate that exists, else the system one — and whether it exists now. */
+export function accountSocket(env = process.env, login = userInfo().username, platform = process.platform): { path: string; found: boolean; tried: string[] } {
+  const tried = socketCandidates(env, login, platform);
   const hit = tried.find((p) => existsSync(p));
-  return hit ? { path: hit, found: true, tried } : { path: `${tried.length && env.MDHOUSE_AB_SOCKET_DIRS ? tried[0] : `${systemDir}/${file}`}`, found: false, tried };
+  return hit ? { path: hit, found: true, tried } : { path: tried.length && env.MDHOUSE_AB_SOCKET_DIRS ? tried[0]! : `${systemDir}/user-${login}.sock`, found: false, tried };
+}
+
+/** Every candidate account socket that exists now, in search order: a stale first one leaves the next to try. */
+export function accountSockets(env = process.env, login = userInfo().username, platform = process.platform): string[] {
+  return socketCandidates(env, login, platform).filter((p) => existsSync(p));
 }
 
 /** The account socket: `$XDG_RUNTIME_DIR/agent-bus`, else `/run/agent-bus`. */

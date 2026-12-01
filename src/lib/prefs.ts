@@ -108,7 +108,32 @@ interface PrefsFile {
    * instance's in its place.
    */
   agentBusSpaces?: unknown;
+  /**
+   * What first launch wired (MW.2.3, `lib/first-launch.ts`): the endpoint and agent it made the instance defaults.
+   * Kept as read; an older mdhouse keeps it and treats `agentBus.socket` / `default` as the user's own.
+   */
+  abFirstLaunch?: unknown;
 }
+
+/** First launch's provenance record: the instance endpoint and default agent it set, and when. */
+export interface FirstLaunchRecord {
+  socket: string;
+  agent: string;
+  at: string;
+}
+
+/** The parts of the instance Agent Bus settings first launch decides on. */
+export interface FirstLaunchView {
+  stored: boolean | 'auto';
+  socket: string;
+  default: string[];
+}
+
+const firstLaunchRecord = (raw: unknown): FirstLaunchRecord | null => {
+  if (typeof raw !== 'object' || raw === null) return null;
+  const { socket, agent, at } = raw as Record<string, unknown>;
+  return typeof socket === 'string' && socket && typeof agent === 'string' && agent && typeof at === 'string' ? { socket, agent, at } : null;
+};
 
 /**
  * A project's own Agent Bus settings, each optional: its endpoint, the credential for that endpoint
@@ -862,6 +887,30 @@ export class Prefs {
       data.agentBus = { ...data.agentBus, ...patch };
     });
     return this.agentBus;
+  }
+
+  /** First launch's provenance record, or null when there is none or it is malformed. */
+  get firstLaunch(): FirstLaunchRecord | null {
+    this.refresh();
+    return firstLaunchRecord(this.data.abFirstLaunch);
+  }
+
+  /**
+   * Makes `rec.socket` and `rec.agent` the instance endpoint and default agents and records `rec`, in one write —
+   * only while `still` holds for the file as it is inside the write lock (a Settings edit made meanwhile wins).
+   * Never changes `enabled`. Returns whether it wrote.
+   */
+  async wireFirstLaunch(still: (now: FirstLaunchView, prev: FirstLaunchRecord | null) => boolean, rec: FirstLaunchRecord): Promise<boolean> {
+    return this.mutate((data, unchanged) => {
+      const ab = data.agentBus;
+      if (!still({ stored: ab.enabled, socket: ab.socket, default: [...ab.default] }, firstLaunchRecord(data.abFirstLaunch))) {
+        unchanged();
+        return false;
+      }
+      data.agentBus = { ...ab, socket: rec.socket, default: [rec.agent] };
+      data.abFirstLaunch = { ...rec };
+      return true;
+    });
   }
 
   /** Replace the allow list. */
