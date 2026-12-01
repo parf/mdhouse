@@ -3,6 +3,9 @@
 Read the writing rules below before writing plans, questions, issues or decisions. mdhouse reads
 plain Markdown. Then choose the skill for your task.
 
+When a user request arrives through Agent Bus, always send the answer through Agent Bus. Use the
+request's full return route, including its topic and tag.
+
 ## Writing rules
 
 - [Plans](plans.md) — plan files, task IDs, decisions, sprints, reviews and archiving
