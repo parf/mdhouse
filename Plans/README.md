@@ -611,6 +611,12 @@ deadline by default. `--timeout <seconds>` sets 1–3600 seconds. `scripts/passi
 fixtures and its own probe, delegates server/Chrome lifecycle to that helper, and cleans up when
 the test body reaches its five-minute deadline.
 
+`scripts/first-launch-smoke.ts` is the end-to-end acceptance check for first-launch Ask AI. Each case
+gets its own temp HOME, config and runtime dir, `MDHOUSE_AB_SOCKET_DIRS`, a private tmux server, an
+env built from scratch, a sandboxed `agent-busd`, and fake `ab-*` launchers that use `agent-bus run`.
+It runs every child under `timeout --kill-after` in a captured group. It never uses the real daemon or
+:7777. Under safe-smoke it uses only Chrome (`CDP_PORT`).
+
 
 ## Projects in Settings
 
