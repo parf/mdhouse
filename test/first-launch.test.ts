@@ -193,11 +193,12 @@ describe('first launch — against a fake bus, a fake launcher and a private tmu
     expect(out).toEqual({ outcome: 'wired', agent: '#claude/mdhouse@box' });
     const ws = join(w.home, 'mdhouse');
     const ref = files.installedReference();
-    expect(readFileSync(join(ws, 'AGENTS.md'), 'utf8')).toContain(`Read and follow ${ref}.`);
+    expect(readFileSync(join(ws, 'AGENTS.md'), 'utf8')).toContain(`${files.startupInstruction(ref)}\n`);
+    expect(files.startupInstruction(ref)).toContain(files.REPLY_ROUTE_RULE);
     expect(readFileSync(join(ws, 'CLAUDE.md'), 'utf8')).toBe('Read AGENTS.md.\n');
     const [one, ...more] = w.launches();
     expect(more).toEqual([]);
-    expect(one).toContain(`arg=Read and follow ${ref}.\n`);
+    expect(one).toContain(`arg=Read and follow ${ref}. ${files.REPLY_ROUTE_RULE}\n`);
     expect(one).toContain(`cwd=${ws}\n`);
     expect(one).toContain(`addr=${w.socket}\n`);
     expect(one).toContain('name=#claude/mdhouse@box\n');

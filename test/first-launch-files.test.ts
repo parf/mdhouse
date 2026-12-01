@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { ensureWorkspace, FirstLaunchError, installedReference, startupInstruction } from '../src/lib/first-launch-files';
+import { ensureWorkspace, FirstLaunchError, installedReference, REPLY_ROUTE_RULE, startupInstruction } from '../src/lib/first-launch-files';
 
 const REF = '/opt/mdhouse/agents/README.md';
 
@@ -38,7 +38,9 @@ describe('installedReference', () => {
 
 describe('startupInstruction', () => {
   test('is one line naming the reference', () => {
-    expect(startupInstruction(REF)).toBe(`Read and follow ${REF}.`);
+    expect(startupInstruction(REF)).toBe(`Read and follow ${REF}. Always answer user requests received through Agent Bus through Agent Bus on the request’s return route, including topic and tag.`);
+    expect(startupInstruction(REF)).not.toContain('\n');
+    expect(startupInstruction(REF)).toEndWith(REPLY_ROUTE_RULE);
   });
 });
 
@@ -50,7 +52,7 @@ describe('ensureWorkspace', () => {
     expect(r.created).toEqual([dir, join(dir, 'README.md'), join(dir, 'AGENTS.md'), join(dir, 'CLAUDE.md')]);
     expect(lstatSync(dir).mode & 0o777).toBe(0o700 & ~process.umask());
     expect(readFileSync(join(dir, 'CLAUDE.md'), 'utf8')).toBe('Read AGENTS.md.\n');
-    expect(readFileSync(join(dir, 'AGENTS.md'), 'utf8')).toContain(startupInstruction(REF));
+    expect(readFileSync(join(dir, 'AGENTS.md'), 'utf8')).toBe(`# Agent instructions\n\nRead and follow ${REF}. Always answer user requests received through Agent Bus through Agent Bus on the request’s return route, including topic and tag.\n`);
     expect(readFileSync(join(dir, 'README.md'), 'utf8')).toStartWith('# mdhouse\n');
   }));
 
@@ -66,6 +68,7 @@ describe('ensureWorkspace', () => {
     const r = await ensureWorkspace(home, REF);
     expect(r.created).toEqual([join(dir, 'README.md'), join(dir, 'CLAUDE.md')]);
     expect(readFileSync(join(dir, 'AGENTS.md'), 'utf8')).toBe('mine\n');
+    expect(readFileSync(join(dir, 'AGENTS.md'), 'utf8')).not.toContain(REPLY_ROUTE_RULE);
   }));
 
   test('a second run creates nothing', withHome(async (home) => {

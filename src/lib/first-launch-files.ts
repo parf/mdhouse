@@ -29,8 +29,11 @@ export function installedReference(): string {
   throw new FirstLaunchError('reference-missing', 'mdhouse: the reference agents/README.md is missing — a broken install');
 }
 
-/** The one-line instruction given once to a newly started assistant. */
-export const startupInstruction = (ref: string): string => `Read and follow ${ref}.`;
+/** The rule that sends an Agent Bus request's answer back on its return route. */
+export const REPLY_ROUTE_RULE = 'Always answer user requests received through Agent Bus through Agent Bus on the request’s return route, including topic and tag.';
+
+/** The one-line instruction given once to a newly started assistant and written into AGENTS.md. */
+export const startupInstruction = (ref: string): string => `Read and follow ${ref}. ${REPLY_ROUTE_RULE}`;
 
 const files = (ref: string): [string, string][] => [
   ['README.md', '# mdhouse\n\nThe mdhouse workspace: Markdown projects, one per folder, and the home of the local Ask AI assistant.\n'],
