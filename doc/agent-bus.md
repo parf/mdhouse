@@ -38,6 +38,19 @@ The start line says which:
 
 Settings → Agent Bus: the default agents, which names to list.
 
+### First launch: Ask AI connects by itself
+
+When the daemon starts with Agent Bus on and no default endpoint or agent set, it:
+
+- creates `~/mdhouse` with `README.md`, `AGENTS.md` and `CLAUDE.md` when missing — existing files are kept;
+  `AGENTS.md` says `Read and follow <install>/agents/README.md.` (absolute path of the running install)
+- reuses a working assistant in the tmux session `mdhouse`, else starts one Agent Bus launcher
+  (Codex, Claude or OpenCode) there in `~/mdhouse` and gives it that instruction once
+- once the assistant answers on the bus, saves it as the default endpoint and agent
+
+Bus off, an explicit default, or no launcher → nothing changes, mdhouse still serves. Under `npx`/`bunx` the
+path points into the package cache and goes stale when the cache is cleared — install with `npm i -g`.
+
 ## Open a page from an agent
 
 An agent sends `#mdhouse@<host>` a JSON request on topic `mdhouse.ctl`; `ask help` lists the ops.
