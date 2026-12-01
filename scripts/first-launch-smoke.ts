@@ -605,8 +605,8 @@ async function browserRoundTrip(c: string, md: Md, name: string): Promise<void> 
     if (!check(c, 'browser: Ask button on the document', await until(`!!document.querySelector('.ab-btn')`, 15_000))) return;
     await evalJs(`document.querySelector('.ab-btn').click()`);
     if (!check(c, 'browser: Agent Bus panel opens', await until(`!!document.querySelector('.ab-panel')`, 5000))) return;
-    const target = await until(`[...document.querySelectorAll('.ab-panel .ab-to .ab-name, .ab-panel .ab-to')].some((e) => e.textContent.includes(${JSON.stringify(name)}))`, 10_000);
-    check(c, 'browser: default agent preselected', target, await evalJs(`document.querySelector('.ab-panel .ab-to')?.textContent`));
+    const target = await until(`[...document.querySelectorAll('.ab-panel .ab-to .ab-chip.alive')].some((e) => e.title === ${JSON.stringify(name)})`, 10_000);
+    check(c, 'browser: default agent preselected and alive', target, await evalJs(`[...document.querySelectorAll('.ab-panel .ab-to .ab-chip')].map((e) => e.className + ' ' + e.title)`));
     await evalJs(`document.querySelector('.ab-panel .ab-bar button.default').click()`);
     const answered = await until(`[...document.querySelectorAll('.ab-panel .ab-msg.agent')].some((e) => e.textContent.includes('fake-answer'))`, 30_000);
     check(c, 'browser: answer shown in Ask AI', answered, await evalJs(`document.querySelector('.ab-panel .ab-log')?.textContent?.slice(0, 300)`));
@@ -1004,10 +1004,11 @@ cases.preserve = async () => {
   const mine = '# My own instructions\n';
   writeFileSync(join(ws(sb), 'AGENTS.md'), mine);
   symlinkSync(join(sb.base, 'nowhere.md'), join(ws(sb), 'CLAUDE.md'));
-  // a project override on the served folder
+  // a project override on the served folder (project settings apply to a saved project)
   mkdirSync(dirname(prefsPath(sb)), { recursive: true });
   const notes = realpathSync(sb.notes);
-  writeFileSync(prefsPath(sb), JSON.stringify({ agentBusSpaces: { [notes]: { default: ['#project-agent'] } } }, null, 2));
+  // an existing prefs.json keeps what it says: agentBus.enabled 'auto' as a fresh one starts
+  writeFileSync(prefsPath(sb), JSON.stringify({ saved: [notes], agentBus: { enabled: 'auto' }, agentBusSpaces: { [notes]: { default: ['#project-agent'] } } }, null, 2));
   const md = await startMd(sb, { tag: 'override' });
   const line = await waitLine(md, OUTCOME, WIRED_MS);
   const name = await wiredChecks(c, md, line);
@@ -1025,8 +1026,8 @@ cases.preserve = async () => {
   // explicit instance settings: each one skips and leaves prefs byte for byte
   const variants: [string, object, string][] = [
     ['enabled-false', { agentBus: { enabled: false } }, 'skipped — agent bus is off'],
-    ['custom-socket', { agentBus: { socket: join(sb.short, 'other.sock') } }, 'skipped — instance endpoint is set'],
-    ['custom-default', { agentBus: { default: ['#someone-else'] } }, 'skipped — default agents are set'],
+    ['custom-socket', { agentBus: { enabled: 'auto', socket: join(sb.short, 'other.sock') } }, 'skipped — instance endpoint is set'],
+    ['custom-default', { agentBus: { enabled: 'auto', default: ['#someone-else'] } }, 'skipped — default agents are set'],
   ];
   for (const [tag, p, want] of variants) {
     const v = `preserve/${tag}`;
