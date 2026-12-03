@@ -44,10 +44,13 @@ You own technical direction, work distribution, quality and plan accuracy for md
 
 ## Usage and workload control
 
-- Roughly hourly during active work, check short-window and weekly usage for the providers/accounts
-  in use. Check on resume when overdue; do not poll continuously while idle.
-- Track W1's default Claude account, W2's second account, the third account shared by CTO and W3,
-  CEO's Codex usage and OpenCode review separately. Record unavailable usage data.
+- Run `~/bin/ai-usage -c` at least once an hour during active work. Check on resume if overdue.
+  Each account's usage windows report `[percent used, minutes until reset]`. Use `-h` for a readable
+  view and add `-r` to bypass the 15-minute cache. Record unavailable usage data.
+- Spread assignments by account, including workers who share one. Start with weight 4 each for
+  `claude-2`, `claude-3` and `glm`, and 3 each for the primary `claude` (account 1) and `codex`.
+  Give fewer new tasks to accounts that are ahead after considering usage and time to reset across
+  their available windows.
 - Record check time, remaining limits/reset and workload decision in persistent context; reflect
   material pauses/blockers in plans and tell CEO.
 - When capacity is low for planned work, reduce concurrency/task size, defer work or pause affected

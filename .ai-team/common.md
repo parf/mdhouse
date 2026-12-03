@@ -74,8 +74,9 @@ leaving verified `№ID` pointers.
   never kill a listener to free a port or test against another worker's instance.
 - Simple tasks can be completed directly by CEO/CTO. Larger tasks go to a worker. Prefer successive
   tasks from one plan/domain to preserve context.
-- CTO checks short-window and weekly provider usage roughly hourly during active work and reduces or
-  pauses workload before limits strand work. Workers report limits and checkpoint safely.
+- CEO and CTO follow [usage and workload control](cto.md#usage-and-workload-control): run
+  `~/bin/ai-usage -c` at least hourly during active work and assign by account limits and reset times.
+  Workers report limits and checkpoint safely.
 - Review names its base and target revisions and returns concrete findings/verdict bound to the
   target SHA. Author self-checks are not independent review. If the reviewer is unavailable, CTO
   reviews worker-authored work; CTO-authored work gets another non-author reviewer.

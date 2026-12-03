@@ -72,8 +72,7 @@ Plans are the durable record of scope and progress; Agent Bus messages carry ass
 coordination and results. Unfinished work must not exist only in private agent context.
 
 CTO also owns [usage and workload control](cto.md#usage-and-workload-control): during active work it
-checks provider limits roughly hourly and reduces or pauses workers when capacity is low. Idle teams
-do not poll continuously.
+checks account usage at least hourly and adjusts assignments to available capacity and reset times.
 
 ## Start and status
 
