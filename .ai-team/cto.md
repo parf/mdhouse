@@ -44,11 +44,12 @@ You own technical direction, work distribution, quality and plan accuracy for md
 
 ## Usage and workload control
 
-- Run `~/bin/ai-usage -c` at least once an hour during active work. Check on resume if overdue.
-  Each account's usage windows report `[percent used, minutes until reset]`. Use `-h` for a readable
-  view and add `-r` to bypass the 15-minute cache. Record unavailable usage data.
-- Spread assignments by account, including workers who share one. Start with weight 4 each for
-  `claude-2`, `claude-3` and `glm`, and 3 each for the primary `claude` (account 1) and `codex`.
+- Run `~/bin/ai-usage -c` at least once an hour during active work. Refresh an overdue snapshot on
+  resume and before assigning workers. Each account's usage windows report `[percent used, minutes
+  until reset]`. Use `-h` for a readable view and add `-r` to bypass the 15-minute cache. Record
+  unavailable usage data.
+- Count shared accounts once. Among eligible accounts, start with weight 4 each for `claude-2`,
+  `claude-3` and `glm`, and 3 each for the primary `claude` (account 1) and `codex`.
   Give fewer new tasks to accounts that are ahead after considering usage and time to reset across
   their available windows.
 - Record check time, remaining limits/reset and workload decision in persistent context; reflect
