@@ -1,3 +1,11 @@
+# W2 account 2 stop — 2026-12-04
+
+- Owner paused Claude account 2. Keep `#md/w2` stopped and route new work to eligible accounts.
+- No active work or owned uncommitted changes. MW.2.3 is integrated at `75bf6c2` and recorded in
+  the [closed plan](../../Plans/R3/workspaces/done/MW.2.3-first-launch-agent.md).
+- The optional Asana workspaces/projects listing is waiting for owner authorization in the
+  connector. Resume it on an eligible account if requested.
+
 # W2 handoff — 2026-11-06 18:50 (-05:00)
 
 - Task/plan: none active. Last finished: №MW.10 Projects Settings (integrated be56acd).
