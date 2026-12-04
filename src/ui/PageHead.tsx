@@ -1,4 +1,5 @@
 import { dirUrl as rootPageUrl } from '../lib/urls';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { flowPageUrl } from './flow-model';
 import { useTeam } from './team';
 import { IconClock, IconDiff, IconDoc, IconGit, IconGitMark, IconStar, IconUser } from './icons';
@@ -52,10 +53,10 @@ function Link(props: { href: string; go: (url: string) => void; class?: string; 
  * GIT, then the git view's tabs, for the folder at `dirUrl` — the folder page's header, and a document's
  * title row for its project. `view` marks the open tab; null marks none.
  */
-export function HeadTabs({ dirUrl, view, repo, go, flowHref, flowOn }: { dirUrl: string; view: HomeView | null; repo: boolean; go: (url: string) => void; flowHref?: string; flowOn?: boolean }) {
+export function HeadTabs({ dirUrl, view, repo, go, flowHref, flowOn, fitTitle }: { dirUrl: string; view: HomeView | null; repo: boolean; go: (url: string) => void; flowHref?: string; flowOn?: boolean; fitTitle?: string }) {
   // Active Team access: every tab here is a Git view or Run Flow, which it refuses — none offered.
   if (useTeam()) return null;
-  return (
+  const links = (
     <div class="tabs head-tabs" role="tablist">
       {repo && (
         <Link class="git-tab" role="tab" selected={view !== null} href={`${dirUrl}?git`} go={go} title="What changed here, by commit">
@@ -76,6 +77,78 @@ export function HeadTabs({ dirUrl, view, repo, go, flowHref, flowOn }: { dirUrl:
           <span>Run Flow</span>
         </Link>
       )}
+    </div>
+  );
+  return fitTitle === undefined ? links : <FittedHeadTabs title={fitTitle} repo={repo} flowHref={flowHref}>{links}</FittedHeadTabs>;
+}
+
+/** Keep the title and links on one line when they fit, otherwise give the links a disclosure. */
+function FittedHeadTabs({ title, repo, flowHref, children }: { title: string; repo: boolean; flowHref?: string; children: preact.ComponentChildren }) {
+  const nav = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const [compact, setCompact] = useState(false);
+  const [open, setOpen] = useState<'hover' | 'click' | false>(false);
+
+  useLayoutEffect(() => {
+    const row = nav.current?.parentElement;
+    if (!row) return;
+    const fit = () => {
+      // Measure the same items at their unwrapped widths, even while the disclosure is closed.
+      row.setAttribute('data-measure-nav', '');
+      const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+      const width = Array.from(row.children).reduce((sum, item) => sum + item.getBoundingClientRect().width, gap * (row.children.length - 1));
+      row.removeAttribute('data-measure-nav');
+      const overflow = width > row.clientWidth;
+      setCompact(overflow);
+      if (!overflow) setOpen(false);
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(row);
+    return () => observer.disconnect();
+  }, [title, repo, flowHref]);
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    const outside = (e: PointerEvent) => {
+      if (!nav.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const escape = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setOpen(false);
+      if (nav.current?.contains(document.activeElement)) button.current?.focus();
+    };
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('keydown', escape);
+    return () => {
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('keydown', escape);
+    };
+  }, [open]);
+
+  return (
+    <div
+      ref={nav}
+      class="doc-project-nav"
+      data-compact={compact ? '' : undefined}
+      onPointerEnter={(e) => {
+        if (compact && e.pointerType === 'mouse') setOpen((v) => v || 'hover');
+      }}
+      onPointerLeave={() => {
+        if (!nav.current?.contains(document.activeElement)) setOpen((v) => v === 'hover' ? false : v);
+      }}
+      onFocusOut={(e) => {
+        if (!nav.current?.contains(e.relatedTarget as Node | null)) setOpen(false);
+      }}
+    >
+      <button ref={button} type="button" class="doc-project-toggle" hidden={!compact} aria-expanded={!!open} onClick={() => setOpen((v) => v === 'click' ? false : 'click')}>
+        Project <span aria-hidden="true">▾</span>
+      </button>
+      <div class="doc-project-links" hidden={compact && !open} onClick={(e) => {
+        if (compact && e.defaultPrevented) setOpen(false);
+      }}>
+        {children}
+      </div>
     </div>
   );
 }

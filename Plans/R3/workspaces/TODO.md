@@ -537,6 +537,7 @@ No package is done before shared runner/permission checks pass; tracker-free out
 ## Header layout consistency
 
 - [x] MW.15 Align page-header first rows with the sidebar header band → [№MW.15](../../done/R3.md#MW.15) <a id="MW.15"></a>
+- [x] MW.15a Fit document project links into a dropdown when needed → [№MW.15a](../../done/R3.md#MW.15a) <a id="MW.15a"></a>
 
 ## Standalone viewer product
 

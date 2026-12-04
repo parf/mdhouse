@@ -1262,7 +1262,7 @@ export function Doc({
         <div class="doc-title-row">
           <h1 class="doc-title">
             {!phone && <button class="mark" onClick={onAbout} title="About mdhouse" aria-label="About mdhouse" />}
-            {title}
+            <span class="doc-title-text">{title}</span>
             {!phone && chips}
             {/* The file's favorite beside its views: a filled star stays, the outline one shows on hover — the same mark as ★ in the actions. */}
             {!phone && !viewer && (
@@ -1281,7 +1281,7 @@ export function Doc({
             )}
           </h1>
           {/* The project's places, as its folder page has them: GIT, then Recent … Files. A phone has its bottom bar. */}
-          {!phone && rootDirUrl && <HeadTabs dirUrl={rootDirUrl} view={null} repo={rootInRepo} go={onNavigate} flowHref={flowPageUrl(rootDirUrl, doc.rel)} />}
+          {!phone && rootDirUrl && <HeadTabs dirUrl={rootDirUrl} view={null} repo={rootInRepo} go={onNavigate} flowHref={flowPageUrl(rootDirUrl, doc.rel)} fitTitle={title} />}
           {phone && editBtn}
           {phone && (
             <button

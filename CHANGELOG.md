@@ -26,6 +26,7 @@
 
 ### Fixed
 
+- Long document titles get the space they need. The project links move into a Project dropdown when the full row would wrap.
 - Blue 🔵 notes in Markdown Q&A use the full row width and no longer overlap the next item.
 
 ## 2.3.4 — 2026-11-20

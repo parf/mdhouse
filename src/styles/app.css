@@ -860,11 +860,28 @@ main {
 /* The folder the document lives in, not the path that leads to it. */
 .crumbs .crumb.here { font-size: 15px; font-weight: 650; color: var(--dir); letter-spacing: -0.01em; }
 .crumbs > span:has(.here) { display: flex; align-items: baseline; }
-/* The title, the project's tabs and the ⚙ share one line; the title takes the room, and gives way down to a few
-   words before the tabs and ⚙ go to the next line together, as on a folder page. */
+/* Fit the project's links beside the full title, or give them a compact disclosure. */
 .doc-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
 .doc-title-row > .doc-title { flex: 1 1 10em; min-width: 0; }
-.doc-title-row > .head-tabs { margin-left: auto; }
+.doc-title-row:has(.doc-project-nav) { flex-wrap: nowrap; }
+.doc-title-text { min-width: 0; overflow-wrap: anywhere; }
+.doc-project-nav { position: relative; flex: none; margin-left: auto; }
+.doc-title-row .doc-project-nav .head-tabs { flex-wrap: nowrap; }
+.doc-project-toggle {
+  padding: 5px 9px; font: inherit; font-size: 12px; color: var(--fg-muted);
+  background: var(--bg-raised); border: 1px solid var(--border); border-radius: var(--radius); cursor: pointer;
+}
+.doc-project-toggle:hover, .doc-project-toggle[aria-expanded="true"] { background: var(--bg-hover); }
+.doc-title-row:not([data-measure-nav]) .doc-project-nav[data-compact] .doc-project-links {
+  position: absolute; inset-inline-end: 0; inset-block-start: 100%; z-index: 20; width: max-content;
+  padding: 4px; border: 1px solid var(--border-strong); border-radius: var(--radius);
+  background: var(--bg-raised); box-shadow: 0 4px 12px #0002;
+}
+.doc-title-row:not([data-measure-nav]) .doc-project-nav[data-compact] .head-tabs { flex-direction: column; }
+.doc-title-row:not([data-measure-nav]) .doc-project-nav[data-compact] .head-tabs > a { margin: 0; }
+.doc-title-row[data-measure-nav] > .doc-title { flex: none; width: max-content; }
+.doc-title-row[data-measure-nav] .doc-project-toggle { display: none; }
+.doc-title-row[data-measure-nav] .doc-project-links { display: block; }
 .notice-gear { float: right; margin-top: calc((var(--head-band) - 26px) / 2); }
 .head-gear { margin-left: auto; }
 .doc-title { font-size: 22px; font-weight: 680; letter-spacing: -0.02em; margin: 4px 0 6px; color: var(--doc-title);

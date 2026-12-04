@@ -357,7 +357,8 @@ contents list, so a heading link and its contents entry cannot disagree.
 - **One header** (`src/ui/PageHead.tsx`) for a folder page and its git view: logo; folder name —
   on the folder page a link to its git view, everywhere else to the folder page; on the right
   GIT / Recent / Mine / Changes / Commits / Files (GIT, Changes, Commits, Files only inside a repo) and ⚙; `?git=favs` has no tab.
-  A document's title row has the same tabs for its project (`HeadTabs`); on a phone, its ⋯ sheet has the git view.
+  A document's title row has the same tabs for its project (`HeadTabs`). The Project dropdown holds
+  the tabs when the full title and links cannot fit side by side. On a phone, the ⋯ sheet has the git view.
 - **Folder pages** are built in the browser from the tree payload it already holds; they cost
   no request.
 
