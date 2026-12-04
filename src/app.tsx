@@ -484,9 +484,11 @@ function App({ entry: first }: { entry: AdminEntry }) {
       return;
     }
 
-    void reloadTree();
-    setRevision((n) => n + 1);
-    if (WANTS_RECENTS.has(tab)) void reloadRecents();
+    if (msg.root === rootId) {
+      void reloadTree();
+      if (WANTS_RECENTS.has(tab)) void reloadRecents();
+    }
+    if (msg.root === rootId || msg.root === dirTarget?.rootId) setRevision((n) => n + 1);
 
     // File notifications may change content; root Git notifications change metadata/history.
     if (doc && msg.root === doc.root) {
