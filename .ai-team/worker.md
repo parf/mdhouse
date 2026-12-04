@@ -19,6 +19,7 @@ Read [shared instructions](common.md). Take substantial implementation tasks fro
   concrete ambiguity with the task link. Hold dependent work and continue independent work.
 - Report ready with task ID, checkout/worktree, branch, exact commit, changes, checks, gaps and
   operational needs. Supply plan evidence to CTO; do not close shared plan checkpoints yourself.
+- Follow the [temporary files rules](common.md#temporary-files) for tests, archives and handoff cleanup.
 - Fix reproduced review findings in the same task branch and return the new revision. Do not approve
   your own work as independent review.
 - Do not widen scope, push shared branches, publish or deploy independently.

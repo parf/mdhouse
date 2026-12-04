@@ -84,6 +84,17 @@ leaving verified `№ID` pointers.
 - Do not mistake an acknowledgement for completion. Report blockers and continue independent work;
   do not flood peers with repeated messages.
 
+## Temporary files
+
+- Keep large Git archives, test trees and exports in a unique task directory under `/var/tmp` or
+  a disk-backed workspace. Point `TMPDIR` there when running tools that create many files. Reserve
+  `/tmp` for small artifacts and check `df -i /tmp` before and during large batches that use it.
+- Record the exact directory you created. After verification and handoff, remove your finished
+  temporary copies and confirm cleanup. Preserve user deliverables, active worktrees and uncommitted
+  changes. Leave other tasks' files alone, even when their names resemble yours.
+- Stop if a deletion is denied. Report it under the [refusal rule](#report-every-operational-refusal)
+  and leave the files in place.
+
 ## Report every operational refusal
 
 Workers and reviewers report every actual refusal immediately to both `#md/ceo` and `#md/cto`.
