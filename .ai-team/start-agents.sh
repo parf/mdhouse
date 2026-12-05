@@ -9,6 +9,8 @@ roles=0
 stop=0
 kitty_socket=${KITTY_LISTEN_ON:-}
 kitty_bg_image=${KITTY_BG_IMAGE:-$HOME/.config/kitty/bg/md.png}
+# Claude accounts 2 and 3 are on hold until Parf resumes them.
+paused_roles=(cto w2 w3)
 
 usage() {
     cat <<'EOF'
@@ -16,7 +18,7 @@ Usage: start-agents.sh [--run | --stop] [--roles] [--to KITTY_SOCKET]
 
 Without --run, show help, Kitty availability and current team status only.
 
-Open six Kitty tabs, each in its own .ai-team/<role>/ starting directory:
+Open Kitty tabs for the available roles, each in .ai-team/<role>/:
   md/ceo      #md/ceo       ab-codex
   MDH-CTO     #md/cto       ab-claude -3
   MDH-W1      #md/w1        ab-claude
@@ -29,7 +31,7 @@ All sessions receive KITTY_LISTEN_ON so CTO can read tab status lines.
 With --run, an unavailable socket starts a detached Kitty with remote control,
 then the team starts inside it. Without --run, no windows or agents are started.
 Existing conversations resume through ab-*; live names are never taken over.
-Active team roles are kept; --run opens tabs only for missing roles.
+Active team roles are kept; --run opens tabs only for missing roles outside the hold.
 
   --run              Open tabs for missing team roles; each new session is told
                      to read its role (sent, not waited for)
@@ -140,6 +142,14 @@ is_active() {
         <<< "$agents" >/dev/null
 }
 
+is_paused() {
+    local role
+    for role in "${paused_roles[@]}"; do
+        if [[ $role == "$1" ]]; then return 0; fi
+    done
+    return 1
+}
+
 # A launched session reads its AGENTS.md only when asked, so tell each one once
 # its bus name is live.
 role_message() {
@@ -177,9 +187,13 @@ tell_roles() {
     return "$failed"
 }
 
+roles_of=(ceo cto w1 w2 w3 review)
 missing=0
-for name in "${expected_names[@]}"; do
-    if ! is_active "$name"; then
+paused=0
+for i in "${!expected_names[@]}"; do
+    if is_paused "${roles_of[i]}"; then
+        ((paused += 1))
+    elif ! is_active "${expected_names[i]}"; then
         ((missing += 1))
     fi
 done
@@ -191,11 +205,11 @@ else
     echo 'No registered mdhouse-tagged agents.'
 fi
 
-printf 'Team roles: %d active, %d missing.\n' "$(( ${#expected_names[@]} - missing ))" "$missing"
-roles_of=(ceo cto w1 w2 w3 review)
+printf 'Team roles: %d active, %d missing, %d on hold.\n' "$(( ${#expected_names[@]} - missing - paused ))" "$missing" "$paused"
 if (( roles )); then
     active=()
     for i in "${!expected_names[@]}"; do
+        if is_paused "${roles_of[i]}"; then continue; fi
         is_active "${expected_names[i]}" && active+=("${roles_of[i]}:${expected_names[i]}")
     done
     if ((${#active[@]} == 0)); then
@@ -209,7 +223,7 @@ if (( ! run )); then
     exit 0
 fi
 if (( missing == 0 )); then
-    echo 'All mdhouse team roles are active; no tabs opened.'
+    echo 'All available mdhouse roles are active; no tabs opened.'
     exit 0
 fi
 
@@ -247,6 +261,10 @@ fi
 launch_agent() {
     local role=$1 title=$2 name=$3 description=$4 launcher=$5
     shift 5
+    if is_paused "$role"; then
+        printf 'On hold: %s (%s).\n' "$title" "$name"
+        return
+    fi
     if is_active "$name"; then
         printf 'Keeping %s (%s): already active.\n' "$title" "$name"
         return

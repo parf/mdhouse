@@ -90,6 +90,9 @@ Without `--run` or `--stop`, the script is status-only. It never invokes raw `co
 session identity, resume and Agent Bus integration always go through the corresponding `ab-*`
 launcher.
 
+Claude accounts 2 and 3 are on hold. The team launcher skips `#md/w2`, `#md/cto` and `#md/w3` until
+Parf resumes them. Route work to eligible accounts during the hold.
+
 ## Notes
 
 Kitty and the Agent Bus `ab-*` launchers are required parts of the team. The launcher uses a
