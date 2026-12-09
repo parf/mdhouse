@@ -100,7 +100,7 @@ export interface SidebarProps {
   teamMe?: TeamMe | null;
   onLogout?: () => void;
   /** A project action from the chooser: add an existing folder, or create a new project. */
-  onProjectAction: (action: 'add' | 'create') => void;
+  onProjectAction?: (action: 'add' | 'create') => void;
   /** Changes when only other files than Markdown change: an ALL tree lists them again. */
   filesRev: number;
   /** The root's views: their tabs show the tree narrowed to them. */
@@ -124,7 +124,7 @@ export function Sidebar(props: SidebarProps) {
   const { state, tree, query } = props;
   const wide = state === 'open';
   const StateIcon = STATE_ICON[state];
-  // A guest's pages are read-only too, but it is not a Viewer: no Viewer badge or tag, and no project actions.
+  // A guest's pages are read-only too, with no Viewer badge or tag.
   const guest = useGuest();
   const viewer = useViewer() && !guest;
   const team = useTeam();
@@ -252,8 +252,8 @@ export function Sidebar(props: SidebarProps) {
             onPick={props.onPickRoot}
             above={wide ? 2 : 1}
             max={wide ? 44 : 28}
-            actions={guest ? undefined : PROJECT_ACTIONS}
-            onAction={(id) => props.onProjectAction(id as 'add' | 'create')}
+            actions={props.onProjectAction ? PROJECT_ACTIONS : undefined}
+            onAction={(id) => props.onProjectAction?.(id as 'add' | 'create')}
           />
         </div>
       )}

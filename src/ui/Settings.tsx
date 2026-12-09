@@ -30,6 +30,8 @@ interface Props {
   go: (url: string) => void;
   /** What the latest `#admin=` sign-in link came to, if there was one. */
   entry: { outcome: AdminEntry };
+  admin: AdminState | null;
+  refreshAdmin: (clear?: boolean) => Promise<void>;
   /** The address's query: `?tab=instance`, `?project=<id>`; Projects otherwise. */
   search?: string;
   /** The project on screen elsewhere: Projects opens on it. */
@@ -89,21 +91,13 @@ const ENTRY_NOTE: Partial<Record<AdminEntry, string>> = {
  * Adding takes a folder's full path and an access the administrator chooses; the server checks the
  * folder. Nothing completes or lists paths here — `mdhouse <dir>` in a terminal can.
  */
-export function Settings({ roots, onChanged, gear, options, onOptions, rootUrl, go, entry, search = '', rootId, addProjectRequest }: Props) {
+export function Settings({ roots, onChanged, gear, options, onOptions, rootUrl, go, entry, admin, refreshAdmin, search = '', rootId, addProjectRequest }: Props) {
   const params = new URLSearchParams(search);
   const tab = params.get('tab') === 'instance' ? 'instance' : 'projects';
   const [busy, setBusy] = useState<string | null>(null);
-  // Unknown until the server answers; protected controls stay off until it says `admin`.
-  const [admin, setAdmin] = useState<AdminState | null>(null);
   const [adminError, setAdminError] = useState('');
   const isAdmin = admin?.admin === true;
   const viewer = isViewer(options);
-  const loadAdmin = () =>
-    api.admin().then(
-      (a) => setAdmin(a),
-      () => setAdmin({ admin: false }),
-    );
-  useEffect(() => void loadAdmin(), [entry]);
   // Add project is closed until asked for — `/settings#add-project` (the project chooser's Add new Project) opens it,
   // the form in sight and its path field focused once it is usable.
   const [addOpen, setAddOpen] = useState(() => location.hash === '#add-project');
@@ -119,8 +113,7 @@ export function Settings({ roots, onChanged, gear, options, onOptions, rootUrl, 
   /** The refusal's text; an administrator denial also turns the protected controls off. */
   const refused = (err: unknown): string => {
     if (!isAdminDenial(err)) return (err as Error).message;
-    setAdmin({ admin: false });
-    void loadAdmin();
+    void refreshAdmin(true);
     return SESSION_ENDED;
   };
   const signOut = async () => {
@@ -130,7 +123,7 @@ export function Settings({ roots, onChanged, gear, options, onOptions, rootUrl, 
     } catch (err) {
       setAdminError((err as Error).message);
     }
-    await loadAdmin();
+    await refreshAdmin(true);
   };
   // The edit scheme as typed; saved on Enter or leaving the field, put back when the server refuses it.
   const [scheme, setScheme] = useState(options.editScheme);

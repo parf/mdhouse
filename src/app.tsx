@@ -3,7 +3,7 @@ import { adminEntry, onAdminEntry, type AdminEntry } from './ui/admin-entry';
 import { render } from 'preact';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { hasUnsaved, openTarget } from './ui/tab-presence';
-import { api, ApiError, connectLive, liveListeners, type DocPayload, type LiveMessage, type RootInfo, type Settings as Options, type TeamMe, type UiTree } from './ui/api';
+import { api, ApiError, connectLive, liveListeners, type AdminState, type DocPayload, type LiveMessage, type RootInfo, type Settings as Options, type TeamMe, type UiTree } from './ui/api';
 import { pageTitle, rootLabel } from './ui/format';
 import { accessBadge, customName } from './ui/project-groups';
 import { StoredRwTag, ViewerBadge, ViewerContext } from './ui/viewer';
@@ -189,6 +189,23 @@ function App({ entry: first }: { entry: AdminEntry }) {
   const currentDocPath = useRef(docPath);
   currentDocPath.current = docPath;
   const onSettings = route.kind === 'settings';
+  const [admin, setAdmin] = useState<AdminState | null>(null);
+  const adminRead = useRef(0);
+  const refreshAdmin = useCallback(async (clear = false) => {
+    const read = ++adminRead.current;
+    if (clear) setAdmin({ admin: false });
+    const result = await api.admin().catch(() => ({ admin: false }));
+    if (read === adminRead.current) setAdmin(result);
+  }, []);
+  useEffect(() => {
+    if (optionsLoaded && (onSettings || (!viewer && !options.team))) void refreshAdmin();
+  }, [optionsLoaded, onSettings, viewer, options.team, entry, refreshAdmin]);
+  useEffect(() => {
+    if (admin?.expiresAt === undefined) return;
+    const expiry = setTimeout(() => setAdmin((current) => current === admin ? { admin: false } : current), Math.max(0, admin.expiresAt - Date.now()));
+    return () => clearTimeout(expiry);
+  }, [admin]);
+  const canManageProjects = !noWrites && !options.team && admin?.admin === true;
   const onUsers = route.kind === 'users';
   const accessTitle = onUsers ? accessTitles[accessDirectory(new URLSearchParams(full.slice(path.length)))] : '';
   const onRag = route.kind === 'rag';
@@ -823,7 +840,7 @@ function App({ entry: first }: { entry: AdminEntry }) {
           onPickRoot={pickRoot}
           teamMe={teamMe}
           onLogout={() => void logout()}
-          onProjectAction={(a) => go(a === 'add' ? '/settings#add-project' : `${dirUrl(rootId, '')}?new-project`)}
+          onProjectAction={canManageProjects ? (a) => go(a === 'add' ? '/settings#add-project' : `${dirUrl(rootId, '')}?new-project`) : undefined}
           onTab={(tab) => {
             setQuery('');
             setTab(tab);
@@ -877,6 +894,8 @@ function App({ entry: first }: { entry: AdminEntry }) {
             rootUrl={(id) => dirPageUrl('', id)}
             go={go}
             entry={entry}
+            admin={admin}
+            refreshAdmin={refreshAdmin}
             search={full.slice(path.length)}
             rootId={rootId}
             addProjectRequest={addProjectRequest}
