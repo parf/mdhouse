@@ -231,7 +231,7 @@ findings in the 0.4.0 review, two recommendations were wrong, and this step caug
 ## Agent Bus — own client, own agent — 2026-10-13
 
 - Own small client over Bun `fetch({unix})`, not `@agent-bus/client`: that one is local only, and mdhouse ships on npm.
-- mdhouse talks as its own agent `#mdhouse@<host>`: a reply needs a registered inbox; the login's own inbox has one reader.
+- mdhouse talks as its own agent `#mdhouse`: a reply needs a registered inbox; the login's own inbox has one reader.
 - `AGENT_BUS_*` from the environment is never read: a mdhouse started from an AI session's shell would act as that session.
 - On and off from the CLI only; any page the server admits may send while it is on.
 

@@ -61,7 +61,7 @@ describe('labels', () => {
 describe('the sync command', () => {
   test('the folder is filled in and quoted only when it needs it; the names stay placeholders', () => {
     expect(syncCommand('/home/me/notes')).toBe(
-      "mdhouse-rag-sync sync --root /home/me/notes --filescan '#filescan/<name>@<host>' --rag '#rag/<name>@<host>' --namespace <ns> --table <table> --apply --until-done",
+      "mdhouse-rag-sync sync --root /home/me/notes --filescan '#filescan/<name>' --rag '#rag/<name>' --namespace <ns> --table <table> --apply --until-done",
     );
     expect(syncCommand('/home/me/my notes')).toContain("--root '/home/me/my notes' ");
   });

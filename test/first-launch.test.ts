@@ -10,7 +10,7 @@ import { Prefs } from '../src/lib/prefs';
 import { testPort } from './ports';
 
 const login = userInfo().username;
-const ME = '#mdhouse@h';
+const ME = '#mdhouse';
 
 /**
  * A fake `agent-busd` on the sandbox's account socket: identity/status (realm `box`), register, token, `/ls` (an agent
@@ -132,7 +132,7 @@ const untouched = (w: { home: string; tmux: (...a: string[]) => { exitCode: numb
 
 describe('first launch — pieces', () => {
   test('the gate: on or auto, no instance endpoint, no default — or what first launch itself wired', () => {
-    const prev = { socket: '/s', agent: '#claude/mdhouse@box', at: 't' };
+    const prev = { socket: '/s', agent: '#claude/mdhouse', at: 't' };
     expect(gate({ stored: 'auto', socket: '', default: [] }, null)).toEqual({ kind: 'fresh' });
     expect(gate({ stored: true, socket: '', default: [] }, prev)).toEqual({ kind: 'fresh' });
     expect(gate({ stored: false, socket: '', default: [] }, null)).toEqual({ skip: 'agent bus is off' });
@@ -146,14 +146,14 @@ describe('first launch — pieces', () => {
   });
 
   test('the name, the launcher argv, the scrubbed environment and the session argv', () => {
-    expect(agentName('claude', 'Box.Example')).toBe('#claude/mdhouse@box.example');
+    expect(agentName('claude')).toBe('#claude/mdhouse');
     expect(launcherArgs('ab-claude', 'claude', 'Read and follow /r.')).toEqual(['ab-claude', 'Read and follow /r.']);
     expect(launcherArgs('ab-codex', 'codex', 'go')).toEqual(['ab-codex', 'go']);
     expect(launcherArgs('ab-opencode', 'opencode', 'go')).toEqual(['ab-opencode', '--prompt', 'go']);
     expect(launcherArgs('ab-claude', 'claude', null)).toEqual(['ab-claude']);
     expect(tmuxEnv({ PATH: '/b', AGENT_BUS_TOKEN: 't', AGENT_BUS_ADDR: 'a', TMUX: 'x', TMUX_PANE: '%1', HOME: '/h' })).toEqual({ PATH: '/b', HOME: '/h' });
-    const argv = newSessionArgs('/usr/bin/tmux', 'mdhouse', '/h/mdhouse', '/s.sock', '#claude/mdhouse@box', ['ab-claude']);
-    expect(argv.slice(0, 13)).toEqual(['/usr/bin/tmux', '-L', 'mdhouse', 'new-session', '-d', '-s', 'mdhouse', '-c', '/h/mdhouse', '-e', 'AGENT_BUS_ADDR=/s.sock', '-e', 'AGENT_BUS_NAME=#claude/mdhouse@box']);
+    const argv = newSessionArgs('/usr/bin/tmux', 'mdhouse', '/h/mdhouse', '/s.sock', '#claude/mdhouse', ['ab-claude']);
+    expect(argv.slice(0, 13)).toEqual(['/usr/bin/tmux', '-L', 'mdhouse', 'new-session', '-d', '-s', 'mdhouse', '-c', '/h/mdhouse', '-e', 'AGENT_BUS_ADDR=/s.sock', '-e', 'AGENT_BUS_NAME=#claude/mdhouse']);
     expect(argv.at(-1)).toBe('ab-claude');
     expect(argv).not.toContain('send-keys');
     expect([tmuxServer({}), tmuxServer({ MDHOUSE_TMUX_SOCKET: 'x' })]).toEqual(['mdhouse', 'x']);
@@ -192,7 +192,7 @@ describe('first launch — against a fake bus, a fake launcher and a private tmu
   test('a fresh configuration: workspace, one launch with the instruction, wired', async () => {
     const w = await world();
     const out = await firstLaunch(w.opt());
-    expect(out).toEqual({ outcome: 'wired', agent: '#claude/mdhouse@box' });
+    expect(out).toEqual({ outcome: 'wired', agent: '#claude/mdhouse' });
     const ws = join(w.home, 'mdhouse');
     const ref = files.installedReference();
     expect(readFileSync(join(ws, 'AGENTS.md'), 'utf8')).toContain(`${files.startupInstruction(ref)}\n`);
@@ -203,24 +203,24 @@ describe('first launch — against a fake bus, a fake launcher and a private tmu
     expect(one).toContain(`arg=Read and follow ${ref}. ${files.REPLY_ROUTE_RULE}\n`);
     expect(one).toContain(`cwd=${ws}\n`);
     expect(one).toContain(`addr=${w.socket}\n`);
-    expect(one).toContain('name=#claude/mdhouse@box\n');
+    expect(one).toContain('name=#claude/mdhouse\n');
     expect(one).toContain('token=unset\n');
     expect(one).toContain('session=unset\n');
     const ab = w.prefs.agentBus;
-    expect([ab.socket, ab.default, ab.stored]).toEqual([w.socket, ['#claude/mdhouse@box'], 'auto']);
-    expect(w.prefs.firstLaunch).toMatchObject({ socket: w.socket, agent: '#claude/mdhouse@box' });
+    expect([ab.socket, ab.default, ab.stored]).toEqual([w.socket, ['#claude/mdhouse'], 'auto']);
+    expect(w.prefs.firstLaunch).toMatchObject({ socket: w.socket, agent: '#claude/mdhouse' });
     expect(existsSync(join(w.home, '.mdhouse-first-launch.lock'))).toBe(false);
     expect(w.daemon!.seen).toContain('GET /may-send');
     // the sandbox's directory only: never /run/agent-bus or $XDG_RUNTIME_DIR/agent-bus
     expect(accountSocket(w.env).tried).toEqual([w.socket]);
-    expect(w.lines.at(-1)).toBe('wired Ask AI to #claude/mdhouse@box');
+    expect(w.lines.at(-1)).toBe('wired Ask AI to #claude/mdhouse');
   });
 
   test('the next start finds its agent alive: no session, launch or instruction more', async () => {
     const w = await world();
     await firstLaunch(w.opt());
     const out = await firstLaunch(w.opt());
-    expect(out).toEqual({ outcome: 'ready', agent: '#claude/mdhouse@box' });
+    expect(out).toEqual({ outcome: 'ready', agent: '#claude/mdhouse' });
     expect(w.launches()).toHaveLength(1);
     expect(w.tmux('list-sessions', '-F', '#{session_name}').stdout.toString()).toBe(`${SESSION}\n`);
   });
@@ -231,11 +231,11 @@ describe('first launch — against a fake bus, a fake launcher and a private tmu
     w.tmux('kill-server');
     writeFileSync(w.alive, '');
     const out = await firstLaunch(w.opt());
-    expect(out).toEqual({ outcome: 'ready', agent: '#claude/mdhouse@box' });
+    expect(out).toEqual({ outcome: 'ready', agent: '#claude/mdhouse' });
     const launches = w.launches();
     expect(launches).toHaveLength(2);
     expect(launches[1]).not.toContain('arg=');
-    expect(launches[1]).toContain('name=#claude/mdhouse@box\n');
+    expect(launches[1]).toContain('name=#claude/mdhouse\n');
   });
 
   test('concurrent starts: one session, one launch, one instruction', async () => {
@@ -247,10 +247,10 @@ describe('first launch — against a fake bus, a fake launcher and a private tmu
   });
 
   test('a session not bound to this bus is never waited on: no launch, its pane untouched', async () => {
-    for (const make of [(w: Awaited<ReturnType<typeof world>>) => w.tmux('new-session', '-d', '-s', SESSION, 'sleep 300'), (w: Awaited<ReturnType<typeof world>>) => w.bound('#claude/mdhouse@box', '/other/bus.sock')]) {
+    for (const make of [(w: Awaited<ReturnType<typeof world>>) => w.tmux('new-session', '-d', '-s', SESSION, 'sleep 300'), (w: Awaited<ReturnType<typeof world>>) => w.bound('#claude/mdhouse', '/other/bus.sock')]) {
       const w = await world();
       expect(make(w).exitCode).toBe(0);
-      w.daemon!.extra.add('#claude/mdhouse@box');
+      w.daemon!.extra.add('#claude/mdhouse');
       expect(await firstLaunch(w.opt())).toEqual({ outcome: 'gave-up', reason: `tmux -L ${w.tmuxSocket} session ${SESSION} is not bound to an agent on ${w.socket}` });
       expect(w.launches()).toEqual([]);
       expect(w.prefs.agentBus.default).toEqual([]);
@@ -260,41 +260,41 @@ describe('first launch — against a fake bus, a fake launcher and a private tmu
 
   test('the agent of the managed session is reused whatever its runtime, before any launcher is chosen', async () => {
     const w = await world();
-    expect(w.bound('#codex/mdhouse@box').exitCode).toBe(0);
-    setTimeout(() => w.daemon!.extra.add('#codex/mdhouse@box'), 200);
-    expect(await firstLaunch(w.opt())).toEqual({ outcome: 'wired', agent: '#codex/mdhouse@box' });
+    expect(w.bound('#codex/mdhouse').exitCode).toBe(0);
+    setTimeout(() => w.daemon!.extra.add('#codex/mdhouse'), 200);
+    expect(await firstLaunch(w.opt())).toEqual({ outcome: 'wired', agent: '#codex/mdhouse' });
     expect(w.launches()).toEqual([]);
   });
 
   test('a managed session whose agent has no reader is waited for, never taken as alive', async () => {
     const w = await world();
-    expect(w.bound('#codex/mdhouse@box').exitCode).toBe(0);
-    w.daemon!.dormant.add('#codex/mdhouse@box');
+    expect(w.bound('#codex/mdhouse').exitCode).toBe(0);
+    w.daemon!.dormant.add('#codex/mdhouse');
     const out = await firstLaunch(w.opt({ waitMs: 300 }));
     expect(out.outcome).toBe('gave-up');
-    expect('reason' in out && out.reason).toContain('#codex/mdhouse@box did not register within');
+    expect('reason' in out && out.reason).toContain('#codex/mdhouse did not register within');
     expect(w.launches()).toEqual([]);
   });
 
   test('a same-named alive record without a managed session is not used: that name is passed over', async () => {
     const w = await world({ launchers: ['ab-claude', 'ab-codex'], runtimes: ['claude', 'codex'] });
-    w.daemon!.extra.add('#claude/mdhouse@box');
-    expect(await firstLaunch(w.opt())).toEqual({ outcome: 'wired', agent: '#codex/mdhouse@box' });
+    w.daemon!.extra.add('#claude/mdhouse');
+    expect(await firstLaunch(w.opt())).toEqual({ outcome: 'wired', agent: '#codex/mdhouse' });
     const [one, ...more] = w.launches();
     expect(more).toEqual([]);
-    expect(one).toContain('name=#codex/mdhouse@box\n');
-    expect(w.lines).toContain(`#claude/mdhouse@box is live outside tmux -L ${w.tmuxSocket} session ${SESSION} — not used`);
+    expect(one).toContain('name=#codex/mdhouse\n');
+    expect(w.lines).toContain(`#claude/mdhouse is live outside tmux -L ${w.tmuxSocket} session ${SESSION} — not used`);
     const only = await world();
-    only.daemon!.extra.add('#claude/mdhouse@box');
+    only.daemon!.extra.add('#claude/mdhouse');
     expect(await firstLaunch(only.opt())).toEqual({ outcome: 'gave-up', reason: 'no launcher started an agent' });
     expect(only.launches()).toEqual([]);
   });
 
   test('another start makes the session first: its bound agent is waited for; an unbound one is not', async () => {
     const w = await world({ race: true });
-    setTimeout(() => w.daemon!.extra.add('#codex/mdhouse@box'), 200);
-    const raced = await firstLaunch(w.opt({ env: { ...w.env, FL_RACE: '1', FL_RACE_ADDR: w.socket, FL_RACE_NAME: '#codex/mdhouse@box' } }));
-    expect(raced).toEqual({ outcome: 'wired', agent: '#codex/mdhouse@box' });
+    setTimeout(() => w.daemon!.extra.add('#codex/mdhouse'), 200);
+    const raced = await firstLaunch(w.opt({ env: { ...w.env, FL_RACE: '1', FL_RACE_ADDR: w.socket, FL_RACE_NAME: '#codex/mdhouse' } }));
+    expect(raced).toEqual({ outcome: 'wired', agent: '#codex/mdhouse' });
     expect(w.launches()).toEqual([]);
     const v = await world({ race: true });
     expect(await firstLaunch(v.opt({ env: { ...v.env, FL_RACE: '1' } }))).toEqual({ outcome: 'gave-up', reason: `tmux -L ${v.tmuxSocket} session ${SESSION} is not bound to an agent on ${v.socket}` });
@@ -316,7 +316,7 @@ describe('first launch — against a fake bus, a fake launcher and a private tmu
     const w = await world();
     const out = await firstLaunch(w.opt({ env: { ...w.env, FL_NOREG: '1' }, waitMs: 500 }));
     expect(out.outcome).toBe('gave-up');
-    expect('reason' in out && out.reason).toContain('#claude/mdhouse@box did not register within');
+    expect('reason' in out && out.reason).toContain('#claude/mdhouse did not register within');
     expect(w.tmux('has-session', '-t', `=${SESSION}`).exitCode).toBe(0);
     expect([w.prefs.agentBus.socket, w.prefs.agentBus.default, w.prefs.firstLaunch]).toEqual(['', [], null]);
     // the next start waits for that session rather than launching into it
@@ -330,7 +330,7 @@ describe('first launch — against a fake bus, a fake launcher and a private tmu
     const run = firstLaunch(w.opt({ env: { ...w.env, FL_NOREG: '1' }, waitMs: 3_000 }));
     await Bun.sleep(300);
     await w.prefs.setAgentBus({ default: ['#codex/mine@box'] });
-    w.daemon!.extra.add('#claude/mdhouse@box');
+    w.daemon!.extra.add('#claude/mdhouse');
     expect(await run).toEqual({ outcome: 'skipped', reason: 'the settings changed meanwhile' });
     expect([w.prefs.agentBus.socket, w.prefs.agentBus.default, w.prefs.firstLaunch]).toEqual(['', ['#codex/mine@box'], null]);
   });
@@ -343,7 +343,7 @@ describe('first launch — against a fake bus, a fake launcher and a private tmu
     const v = await world();
     v.daemon!.st.maySend = false;
     const out = await firstLaunch(v.opt());
-    expect(out).toEqual({ outcome: 'gave-up', reason: `${ME} may not send to #claude/mdhouse@box` });
+    expect(out).toEqual({ outcome: 'gave-up', reason: `${ME} may not send to #claude/mdhouse` });
     expect(v.prefs.agentBus.default).toEqual([]);
   });
 
@@ -379,28 +379,28 @@ describe('first launch — against a fake bus, a fake launcher and a private tmu
     writeFileSync(join(first, `user-${login}.sock`), '');
     const env = { ...w.env, MDHOUSE_AB_SOCKET_DIRS: `${first}:${w.socks}` };
     expect(accountSocket(env).path).toBe(join(first, `user-${login}.sock`));
-    expect(await firstLaunch(w.opt({ env }))).toEqual({ outcome: 'wired', agent: '#claude/mdhouse@box' });
+    expect(await firstLaunch(w.opt({ env }))).toEqual({ outcome: 'wired', agent: '#claude/mdhouse' });
     expect(w.prefs.agentBus.socket).toBe(w.socket);
     expect(w.launches()[0]).toContain(`addr=${w.socket}\n`);
   });
 
   test('Codex only on PATH: ab-codex with codex, named for Codex', async () => {
     const w = await world({ launchers: ['ab-codex'], runtimes: ['codex'] });
-    expect(await firstLaunch(w.opt())).toEqual({ outcome: 'wired', agent: '#codex/mdhouse@box' });
-    expect(w.launches()[0]).toContain('name=#codex/mdhouse@box\n');
+    expect(await firstLaunch(w.opt())).toEqual({ outcome: 'wired', agent: '#codex/mdhouse' });
+    expect(w.launches()[0]).toContain('name=#codex/mdhouse\n');
   });
 
   test('a launcher without its runtime is passed over; one that ends early falls back to the next pair', async () => {
     const w = await world({ launchers: ['ab-claude', 'ab-codex', 'ab-opencode'], runtimes: ['codex', 'opencode'] });
-    expect(await firstLaunch(w.opt({ env: { ...w.env, FL_EXIT: 'ab-codex' } }))).toEqual({ outcome: 'wired', agent: '#opencode/mdhouse@box' });
+    expect(await firstLaunch(w.opt({ env: { ...w.env, FL_EXIT: 'ab-codex' } }))).toEqual({ outcome: 'wired', agent: '#opencode/mdhouse' });
     const [codex, opencode, ...more] = w.launches();
     expect(more).toEqual([]);
-    expect(codex).toContain('name=#codex/mdhouse@box\n');
-    expect(opencode).toContain('name=#opencode/mdhouse@box\n');
+    expect(codex).toContain('name=#codex/mdhouse\n');
+    expect(opencode).toContain('name=#opencode/mdhouse\n');
     // each new agent gets the instruction; OpenCode as --prompt
     expect(codex).toContain('arg=Read and follow ');
     expect(opencode).toContain('arg=--prompt\narg=Read and follow ');
-    expect(w.lines).toContain('ab-codex ended before #codex/mdhouse@box registered');
+    expect(w.lines).toContain('ab-codex ended before #codex/mdhouse registered');
     const all = await world({ launchers: ['ab-claude'], runtimes: ['claude'] });
     expect(await firstLaunch(all.opt({ env: { ...all.env, FL_EXIT: 'ab-claude' } }))).toEqual({ outcome: 'gave-up', reason: 'no launcher started an agent' });
     expect(all.prefs.agentBus.default).toEqual([]);
@@ -408,12 +408,12 @@ describe('first launch — against a fake bus, a fake launcher and a private tmu
 
   test('a wired Codex agent is relaunched with Codex even though Claude comes first', async () => {
     const w = await world({ launchers: ['ab-claude', 'ab-codex'], runtimes: ['claude', 'codex'] });
-    expect(await firstLaunch(w.opt({ env: { ...w.env, FL_EXIT: 'ab-claude' } }))).toEqual({ outcome: 'wired', agent: '#codex/mdhouse@box' });
+    expect(await firstLaunch(w.opt({ env: { ...w.env, FL_EXIT: 'ab-claude' } }))).toEqual({ outcome: 'wired', agent: '#codex/mdhouse' });
     w.tmux('kill-server');
     writeFileSync(w.alive, '');
-    expect(await firstLaunch(w.opt())).toEqual({ outcome: 'ready', agent: '#codex/mdhouse@box' });
+    expect(await firstLaunch(w.opt())).toEqual({ outcome: 'ready', agent: '#codex/mdhouse' });
     const relaunch = w.launches()[2]!;
-    expect(relaunch).toContain('name=#codex/mdhouse@box\n');
+    expect(relaunch).toContain('name=#codex/mdhouse\n');
     expect(relaunch).not.toContain('arg=');
   });
 
@@ -423,9 +423,9 @@ describe('first launch — against a fake bus, a fake launcher and a private tmu
     w.tmux('kill-server');
     writeFileSync(w.alive, '');
     await rm(join(w.bin, 'claude'));
-    expect(await firstLaunch(w.opt())).toEqual({ outcome: 'wired', agent: '#codex/mdhouse@box' });
+    expect(await firstLaunch(w.opt())).toEqual({ outcome: 'wired', agent: '#codex/mdhouse' });
     expect(w.launches()[1]).toContain('arg=Read and follow ');
-    expect([w.prefs.agentBus.default, w.prefs.firstLaunch?.agent]).toEqual([['#codex/mdhouse@box'], '#codex/mdhouse@box']);
+    expect([w.prefs.agentBus.default, w.prefs.firstLaunch?.agent]).toEqual([['#codex/mdhouse'], '#codex/mdhouse']);
   });
 });
 
@@ -460,11 +460,11 @@ describe('first launch — the serving daemon', () => {
     const deadline = Date.now() + 20_000;
     while (!/first-launch: (wired|gave up|skipped)/.test(out) && Date.now() < deadline) await Bun.sleep(100);
     expect(out).toContain(`mdhouse  http://127.0.0.1:${port}`);
-    expect(out).toContain('mdhouse  first-launch: wired Ask AI to #claude/mdhouse@box');
+    expect(out).toContain('mdhouse  first-launch: wired Ask AI to #claude/mdhouse');
     expect(out.indexOf('first-launch:')).toBeGreaterThan(out.indexOf(`127.0.0.1:${port}`));
     expect((await fetch(`http://127.0.0.1:${port}/`)).ok).toBe(true);
     const saved = JSON.parse(readFileSync(join(cfg, 'mdhouse', 'prefs.json'), 'utf8')) as { agentBus: { socket: string; default: string[]; enabled: unknown }; abFirstLaunch: { agent: string } };
-    expect([saved.agentBus.socket, saved.agentBus.default, saved.agentBus.enabled, saved.abFirstLaunch.agent]).toEqual([w.socket, ['#claude/mdhouse@box'], 'auto', '#claude/mdhouse@box']);
+    expect([saved.agentBus.socket, saved.agentBus.default, saved.agentBus.enabled, saved.abFirstLaunch.agent]).toEqual([w.socket, ['#claude/mdhouse'], 'auto', '#claude/mdhouse']);
     expect(w.launches()).toHaveLength(1);
   }, 30_000);
 });

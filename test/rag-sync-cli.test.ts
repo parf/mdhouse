@@ -27,7 +27,7 @@ const io = () => {
   return { out, err, io: { out: (t: string) => void out.push(t), err: (t: string) => void err.push(t) } };
 };
 
-const TARGET = ['--filescan', '#filescan/notes@box', '--rag', '#rag/notes@box', '--namespace', 'notes', '--table', 'md'];
+const TARGET = ['--filescan', '#filescan/notes', '--rag', '#rag/notes', '--namespace', 'notes', '--table', 'md'];
 
 // Any network attempt fails the test that made it.
 const realFetch = globalThis.fetch;
@@ -190,9 +190,9 @@ test('planInput carries the agreed planner fields', async () => {
   const root = tree({ 'a.md': 'a' });
   const inv = await inventory(root);
   const args = parseArgs('plan', ['--root', root, ...TARGET]);
-  expect(planInput(args, inv, '#mdhouse@box')).toEqual({
-    caller: '#mdhouse@box',
-    target: { filescan: '#filescan/notes@box', rag: '#rag/notes@box', namespace: 'notes', table: 'md' },
+  expect(planInput(args, inv, '#mdhouse')).toEqual({
+    caller: '#mdhouse',
+    target: { filescan: '#filescan/notes', rag: '#rag/notes', namespace: 'notes', table: 'md' },
     root: inv.root,
     include: ['*.md'],
     exclude: ['**/.*', '**/node_modules/**', '**/bower_components/**', '**/jspm_packages/**'],
@@ -229,12 +229,12 @@ describe('main', () => {
     let got: BusOptions | null = null;
     const openBus = async (o: BusOptions): Promise<RagBus> => {
       got = o;
-      throw new RagBusError('agent', '#mdhouse@box is not a registered agent');
+      throw new RagBusError('agent', '#mdhouse is not a registered agent');
     };
     const extra = cmd === 'sync' ? ['--apply'] : ['--query', 'SECRET'];
     expect(await main([cmd, '--root', root, ...TARGET, ...extra], a.io, { openBus })).toBe(EXIT.runtime);
-    expect(a.err.join('')).toBe(`mdhouse-rag-sync: ${cmd} refused: agent: #mdhouse@box is not a registered agent; nothing was sent\n`);
-    expect(got!).toMatchObject({ replyMs: REPLY_MS[cmd as 'sync' | 'search'], root: (await inventory(root)).root, targets: ['#filescan/notes@box', '#rag/notes@box'] });
+    expect(a.err.join('')).toBe(`mdhouse-rag-sync: ${cmd} refused: agent: #mdhouse is not a registered agent; nothing was sent\n`);
+    expect(got!).toMatchObject({ replyMs: REPLY_MS[cmd as 'sync' | 'search'], root: (await inventory(root)).root, targets: ['#filescan/notes', '#rag/notes'] });
     expect(a.out.join('') + a.err.join('')).not.toContain('SECRET');
   });
 
@@ -312,7 +312,8 @@ describe('sync and search through the runtime, against a fake bus', () => {
   const fakeBus = (root: string, answer: (r: Req) => unknown, config: Record<string, unknown> = {}, mem = memStore()) => {
     const reqs: Req[] = [];
     const openBus = async (o: BusOptions): Promise<RagBus> => ({
-      me: '#mdhouse@box',
+      me: '#mdhouse',
+      canonicalName: async (name) => name,
       account: 'parf',
       store: mem.store,
       ownerConfig: async (filescan) => ({ filescan, root: o.root, config: { dir: root, include: ['*.md'], exclude: EXCL, namespace: 'notes', table: 'md', mode: 'demand', ...config } }),
@@ -348,7 +349,7 @@ describe('sync and search through the runtime, against a fake bus', () => {
     expect(JSON.parse(r.out)).toHaveProperty('effect');
     // one sync, after the preflight
     const syncs = bus.reqs.filter((q) => typeof q.body === 'string' && q.body.startsWith('sync '));
-    expect(syncs).toEqual([{ target: '#filescan/notes@box', body: 'sync #rag/notes@box as rag notes md resend:true' }]);
+    expect(syncs).toEqual([{ target: '#filescan/notes', body: 'sync #rag/notes as rag notes md resend:true' }]);
   });
 
   test('sync --until-done repeats with back-off until confirmed', async () => {
@@ -547,7 +548,7 @@ describe('sync and search through the runtime, against a fake bus', () => {
       const mem = memStore();
       const bus = fakeBus(root, preflightThen(confirmed1), {}, mem);
       expect((await sync(root, bus)).code).toBe(EXIT.ok);
-      expect(mem.kv.get('rag/source/notes/md')).toMatchObject({ v: 1, filescan: '#filescan/notes@box', rag: '#rag/notes@box', namespace: 'notes', table: 'md', by: '#mdhouse@box', root: { path: (await inventory(root)).root.path } });
+      expect(mem.kv.get('rag/source/notes/md')).toMatchObject({ v: 1, filescan: '#filescan/notes', rag: '#rag/notes', namespace: 'notes', table: 'md', by: '#mdhouse', root: { path: (await inventory(root)).root.path } });
       expect(mem.kv.get('rag/last/notes/md')).toMatchObject({ v: 1, rounds: 1, untilDone: false, result: 'confirmed', exit: 0, confirmed: 1, remaining: 0, sent: 1 });
       expect(hist(mem)).toHaveLength(1);
       expect(hist(mem)[0]![0]).toMatch(/^rag\/hist\/notes\/md\/\d{8}T\d{6}Z-[0-9a-f]{4}$/);
@@ -561,7 +562,7 @@ describe('sync and search through the runtime, against a fake bus', () => {
     test('a source the registry holds for another folder is refused before anything is sent', async () => {
       const root = tree({ 'a.md': 'a' });
       const mem = memStore();
-      mem.kv.set('rag/source/notes/md', { v: 1, root: { path: '/somewhere/else' }, filescan: '#filescan/notes@box', rag: '#rag/notes@box', namespace: 'notes', table: 'md' });
+      mem.kv.set('rag/source/notes/md', { v: 1, root: { path: '/somewhere/else' }, filescan: '#filescan/notes', rag: '#rag/notes', namespace: 'notes', table: 'md' });
       const bus = fakeBus(root, preflightThen(confirmed1), {}, mem);
       const r = await sync(root, bus);
       expect(r.code).toBe(EXIT.runtime);
@@ -651,7 +652,7 @@ describe('sync and search through the runtime, against a fake bus', () => {
     const root = tree({ 'a.md': 'a' });
     const bus = fakeBus(root, preflightThen(reply({ result: 'confirmed', confirmed: 1, remaining: 0, capped: false, sent: 1, files: [] })));
     expect((await run(['sync', '--root', root, ...TARGET, '--apply'], bus)).code).toBe(EXIT.ok);
-    expect(bus.reqs.at(-1)).toEqual({ target: '#filescan/notes@box', body: 'sync #rag/notes@box as rag notes md resend:true' });
+    expect(bus.reqs.at(-1)).toEqual({ target: '#filescan/notes', body: 'sync #rag/notes as rag notes md resend:true' });
   });
 
   test.each([
@@ -673,7 +674,7 @@ describe('sync and search through the runtime, against a fake bus', () => {
     const bus = fakeBus(root, () => reply({ mode: 'keyword', records: [rec] }));
     const r = await run(['search', '--root', root, ...TARGET, '--query', 'q'], bus);
     expect(r.code).toBe(EXIT.ok);
-    expect(bus.reqs).toEqual([{ target: '#rag/notes@box', body: { method: 'search', namespace: 'notes', tableName: 'md', query: 'q', mode: 'keyword', limit: 5 } }]);
+    expect(bus.reqs).toEqual([{ target: '#rag/notes', body: { method: 'search', namespace: 'notes', tableName: 'md', query: 'q', mode: 'keyword', limit: 5 } }]);
     const lost = fakeBus(root, () => ({ kind: 'uncertain', sent: true, reason: 'x' }));
     expect((await run(['search', '--root', root, ...TARGET, '--query', 'q'], lost)).code).toBe(EXIT.unknown);
   });

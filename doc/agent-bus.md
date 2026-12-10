@@ -59,7 +59,7 @@ goes stale when the cache is cleared — install with `npm i -g`.
 
 ## Open a page from an agent
 
-An agent sends `#mdhouse@<host>` a JSON request on topic `mdhouse.ctl`; `ask help` lists the ops.
+An agent sends `#mdhouse` a JSON request on topic `mdhouse.ctl`; `ask help` lists the ops.
 
 ```json
 {"v":1, "op":"inventory", "requestId":"i1"}
@@ -86,10 +86,10 @@ mdhouse --ab-control reset                  # every agent the daemon admits
 
 A project's `.mdhouse/automation/<id>.json` names an analysis flow and a timer. It fires on this machine only after its administrator approves the file:
 
-- Approve → a bus schedule on `#mdhouse@<host>` (topic `schedule`); the approval keeps the file's content hash
+- Approve → a bus schedule on `#mdhouse` (topic `schedule`); the approval keeps the file's content hash
 - A changed file (a pull, a commit) stops firing until approved again; revoke deletes the schedule
 - A firing writes a run document under `Plans/flows/runs/<flow>/`
-- Approvals and the run history live in the bus KV of `#mdhouse@<host>` — per host, not in the project
+- Approvals and the run history live in the bus KV of `#mdhouse` — per host, not in the project
 
 ## Remote Agent Bus
 

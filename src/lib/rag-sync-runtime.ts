@@ -147,7 +147,7 @@ function sourcePath(v: unknown, excludes: readonly string[] = []): string {
   return s;
 }
 function service(v: string, kind: 'rag' | 'filescan'): void {
-  if (!new RegExp(`^#${kind}/[a-z0-9][a-z0-9._-]*@[a-z0-9][a-z0-9._-]*$`).test(v)) invalid('dedicated service target required');
+  if (!new RegExp(`^#${kind}/[a-z0-9][a-z0-9._-]*(?:@[a-z0-9][a-z0-9._-]*)?$`).test(v)) invalid('dedicated service target required');
 }
 function plan(v: unknown): RagSyncPlan {
   const p = planRagSync(v); service(p.target.rag, 'rag'); service(p.target.filescan, 'filescan');

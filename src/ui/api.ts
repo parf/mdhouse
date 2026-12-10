@@ -130,6 +130,7 @@ export interface BusAgent {
   name: string;
   descr: string;
   alive: boolean;
+  aliases?: string[];
 }
 
 /** `GET /api/ab`: off, or on — connected or why not, the agents, the default ones. */
@@ -596,7 +597,7 @@ export const api = {
   /** A keyword search of the project's RAG — `/api/rag/search`; the server requires `x-mdhouse: 1`. */
   ragSearch: (root: string, q: string) => get<RagSearch>('/api/rag/search', { root, q }, { 'x-mdhouse': '1' }),
   /** The root's bus: connects to it — only on the reader's request. */
-  abRootInfo: (root: string) => get<AbRootInfo>('/api/ab', { root }),
+  abRootInfo: (root: string, targets?: string[]) => get<AbRootInfo>('/api/ab', { root, target: targets }),
   /** The stored Agent Bus settings: no bus is reached. */
   abConfig: () => get<AbConfig>('/api/ab/config'),
   /** A project's own endpoint and default agents; empty clears each; administrator only. */

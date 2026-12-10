@@ -1,6 +1,6 @@
 /**
  * State for scheduled runs (MW.11): this instance's approvals of registration files and its run index, kept where the
- * timer is — the Agent Bus key-value store of the instance's own `#mdhouse@<host>` record ([№DATA-W2](../../Plans/R3/workspaces/DECISIONS.md#DATA-W2)),
+ * timer is — the Agent Bus key-value store of the instance's own `#mdhouse` record ([№DATA-W2](../../Plans/R3/workspaces/DECISIONS.md#DATA-W2)),
  * one JSON value per key; per host by the record, never in the project or `prefs.json`. No bus: no firing either.
  */
 import { createHash } from 'node:crypto';

@@ -147,7 +147,7 @@
 - 📌 Q-R3-RAG1 No provider source registry / job API / history; the R3 source lifecycle is mdhouse's. <a id="Q-R3-RAG1"></a>
   New source: FileScan instance + runner roots (admin step) → `mdhouse-rag-sync` → RAG. Goal: index all docs. No answer within the timeout → repeat; no request-id dedup;
   failed/unknown files = fail queue, retried with back-off while the provider is down.
-  Source registry, sync history: KV on `#mdhouse@<host>` (`set --add`); events: `#mdhouse` agent log. Small-file citations: mdhouse computes heading/lines from the file
+  Source registry, sync history: KV on `#mdhouse` (`set --add`); events: `#mdhouse` agent log. Small-file citations: mdhouse computes heading/lines from the file
   at `content_hash`; mismatch → stale, no citation. [History](RESOLVED.md#Q-R3-RAG1).
 
 
@@ -228,7 +228,7 @@
 - 📌 DATA-W1 User data (`$HOME/.config/mdhouse`): each user's own — e.g. favorites, agent setup. Team data (`$PROJECT/.mdhouse/`, Git): common — e.g. automation. <a id="DATA-W1"></a>
   [Owner comment](QUESTIONS.md#Q-R3-DATA1).
 
-- 📌 DATA-W2 Automation is controlled by Agent Bus, so its state lives there: approvals, run index and schedule state in the KV of `#mdhouse@<host>`, with its locks and agent log. <a id="DATA-W2"></a>
+- 📌 DATA-W2 Automation is controlled by Agent Bus, so its state lives there: approvals, run index and schedule state in the KV of `#mdhouse`, with its locks and agent log. <a id="DATA-W2"></a>
   Migration order of [DATA.md](../DATA.md) agreed. [Owner comment](../DATA.md).
 
 ## Installed reference

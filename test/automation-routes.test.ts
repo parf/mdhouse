@@ -140,7 +140,7 @@ describe('/api/automation — this machine approves a registration file', () => 
     expect(await t.post('/api/automation/approve', { root: t.id, registration: 'review', hash: 'ab'.repeat(32) })).toEqual([409, { error: expect.stringContaining('changed'), reason: 'stale' }]);
     const [st, ok] = await t.post('/api/automation/approve', { root: t.id, registration: 'review', hash });
     expect([st, ok]).toEqual([200, { registration: 'review', approval: 'approved', hash, approved: { hash, scheduleId: 'sch-1' }, schedule: { id: 'sch-1', enabled: true, next: '2026-11-14T08:30:00Z' } }]);
-    expect(t.bus.added).toEqual([{ record: expect.stringMatching(/^#mdhouse@/), expr: '30 8 * * 1-5', body: JSON.stringify({ v: 1, op: 'run', project: t.key, registration: 'review' }), max_late: '1800s', target: expect.stringMatching(/^#mdhouse@/) }]);
+    expect(t.bus.added).toEqual([{ record: '#mdhouse', expr: '30 8 * * 1-5', body: JSON.stringify({ v: 1, op: 'run', project: t.key, registration: 'review' }), max_late: '1800s', target: '#mdhouse' }]);
     expect((await t.list()).registrations[0]).toMatchObject({ approval: 'approved', approvedHash: hash, approved: { scheduleId: 'sch-1' }, schedule: { id: 'sch-1', enabled: true } });
     // Kept in the record's key-value store, keyed by the folder, not the root id.
     expect([...t.bus.kv.keys()].filter((k) => k.startsWith('auto/approval/'))).toEqual([expect.stringMatching(/^auto\/approval\/[0-9a-f]{16}\/review$/)]);

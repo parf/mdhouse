@@ -60,7 +60,7 @@ export const shellWord = (s: string): string => (/^[A-Za-z0-9_./:@%+=,-]+$/.test
 
 /** The sync command for a project, its folder filled in and the names left as placeholders. */
 export const syncCommand = (path: string): string =>
-  `mdhouse-rag-sync sync --root ${shellWord(path)} --filescan '#filescan/<name>@<host>' --rag '#rag/<name>@<host>' --namespace <ns> --table <table> --apply --until-done`;
+  `mdhouse-rag-sync sync --root ${shellWord(path)} --filescan '#filescan/<name>' --rag '#rag/<name>' --namespace <ns> --table <table> --apply --until-done`;
 
 /** What the page shows, in order of precedence. */
 export type RagState = 'loading' | 'off' | 'error' | 'unindexed' | 'indexed';

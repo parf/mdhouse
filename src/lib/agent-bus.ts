@@ -3,12 +3,12 @@
  *
  * Talks to the `agent-busd` daemon through the `ai-agent-bus-sdk` client. The account socket
  * (`user-<login>.sock`) makes every call the login's own; mdhouse registers an agent of its own
- * (`#mdhouse@<host>`, owned by the login, `@owner` allowed) and talks as it, since a reply needs a
+ * (`#mdhouse`, owned by the login, `@owner` allowed) and talks as it, since a reply needs a
  * registered inbox. `AGENT_BUS_*` from the environment is never read: a mdhouse started from an AI
  * session's shell would act as that session — `connectBus` passes every client option explicitly.
  */
 import { existsSync } from 'node:fs';
-import { hostname, userInfo } from 'node:os';
+import { userInfo } from 'node:os';
 import { Bus, BusError as ClientError, BusTimeout, BusUnreachable, KVNotFound, type Schedule, type ScheduleSpec } from 'ai-agent-bus-sdk';
 
 /** One message as the daemon hands it out. A receipt (`ack` / `done`) is not an answer. */
@@ -36,6 +36,7 @@ export interface BusAgent {
   name: string;
   descr: string;
   alive: boolean;
+  aliases?: string[];
 }
 
 export type AbKind = 'sent' | 'ack' | 'answer' | 'done' | 'timeout' | 'error';
@@ -149,10 +150,9 @@ export function abLine(stored: boolean | 'auto', socket: string, env = process.e
   return account.found ? `off — found ${account.path}: mdhouse --agent-bus on` : 'off';
 }
 
-/** mdhouse's own agent name: `#mdhouse@<host>`, in the bus's name alphabet. */
-export function ownName(host = hostname()): string {
-  const realm = host.toLowerCase().replace(/[^a-z0-9._-]+/g, '-').replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, '') || 'localhost';
-  return `#mdhouse@${realm}`.slice(0, 64);
+/** mdhouse's own agent name: `#mdhouse`, in the bus's name alphabet. */
+export function ownName(): string {
+  return '#mdhouse';
 }
 
 /** A daemon over TCP — `http://host:6767`, `https://…` — rather than a unix socket. */
@@ -284,11 +284,17 @@ export class AgentBus {
       let minted: string;
       try {
         const rec = { name: this.me, kind: 'agent', descr: 'mdhouse — pages ask agents', tags: ['personal'], allow: ['@owner'] };
-        // create only: an existing record keeps what its owner set on it
-        await owner.register(rec, { createOnly: true }).catch((err: unknown) => {
-          if (!(err instanceof ClientError && err.status === 412)) throw err;
+        // Look up the alias first so an existing paired record keeps its identity and policy.
+        const existing = await owner.record(this.me).lookup().catch((err: unknown) => {
+          if (!(err instanceof ClientError && err.status === 404)) throw err;
+          return null;
         });
-        const got = (await owner.request('POST', '/token', { name: this.me })) as { token?: unknown } | null;
+        if (!existing) {
+          await owner.register(rec, { createOnly: true }).catch((err: unknown) => {
+            if (!(err instanceof ClientError && err.status === 412)) throw err;
+          });
+        }
+        const got = (await owner.request('POST', '/token', { name: existing?.name ?? this.me })) as { token?: unknown } | null;
         if (typeof got?.token !== 'string' || !got.token) throw new BusError(500, `agent bus gave no token for ${this.me}`);
         minted = got.token;
       } finally {
@@ -318,13 +324,22 @@ export class AgentBus {
   }
 
   /** Every agent this login may see at `ep`, mdhouse left out; the live ones first, A–Z. */
-  async agents(ep?: Endpoint): Promise<BusAgent[]> {
+  async agents(ep?: Endpoint, defaults: string[] = []): Promise<BusAgent[]> {
     const d = await this.connect(ep);
+    const { you } = await d.whoami();
     const now = Date.now();
-    return (((await d.records({ kind: 'agent' })) as Rec[] | null) ?? [])
-      .filter((r) => r.kind === 'agent' && r.name !== this.me)
+    const agents: BusAgent[] = (((await d.records({ kind: 'agent' })) as Rec[] | null) ?? [])
+      .filter((r) => r.kind === 'agent' && r.name !== you)
       .map((r) => ({ name: r.name, descr: r.descr ?? '', alive: isAlive(r, now) }))
       .sort((a, b) => Number(b.alive) - Number(a.alive) || a.name.localeCompare(b.name));
+    const listed = new Map(agents.map((agent) => [agent.name, agent]));
+    const aliases = [...new Set(defaults)].filter((name) => validTarget(name) && !listed.has(name));
+    const resolved = await Promise.all(aliases.map((name) => d.record(name).lookup().catch(() => null)));
+    for (const [index, name] of aliases.entries()) {
+      const target = listed.get(resolved[index]?.name);
+      if (target) (target.aliases ??= []).push(name);
+    }
+    return agents;
   }
 
   /** One JSON value of mdhouse's own key-value store at `ep` (default: the instance's); null when there is none. */

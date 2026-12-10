@@ -9,7 +9,7 @@ mdhouse-rag-sync sync   <target> --apply [--until-done]
 mdhouse-rag-sync search <target> --query <text> [--mode keyword|semantic|hybrid] [--paid] [--limit 1-16]
 mdhouse-rag-sync --help
 
-<target> = --root <dir> --filescan #filescan/<instance>@<realm> --rag #rag/<instance>@<realm>
+<target> = --root <dir> --filescan #filescan/<instance> --rag #rag/<instance>
            --namespace <ns> --table <name>
 ```
 
@@ -29,9 +29,9 @@ mdhouse-rag-sync --help
 ## sync and search
 
 - Only for a complete listing; otherwise nothing is sent.
-- Talk as `#mdhouse@<host>` through the local account socket, never TCP:
+- Talk as `#mdhouse` through the local account socket, never TCP:
   - the socket must be the login's own and closed to other users;
-  - `#mdhouse@<host>` must exist, be an active agent and be owned by the login — the bin never
+  - `#mdhouse` must exist, be an active agent and be owned by the login — the bin never
     registers it;
   - its token is kept in memory only.
 - `sync` needs `--apply`. It reads the FileScan's Configuration as the login, checks it against the
@@ -41,10 +41,10 @@ mdhouse-rag-sync --help
   else doubling to 15 min (provider down or throttled). Each round lists the root, plans and reads the owner
   configuration again; a refusal, an incomplete listing or another root stops it (exit 1). Three rounds in a
   row at the 15 min wait with nothing more confirmed stop it with the last result and its exit code.
-- `sync` keeps a registry and history in the JSON KV of `#mdhouse@<host>`, best effort:
+- `sync` keeps a registry and history in the JSON KV of `#mdhouse`, best effort:
   - `rag/source/<namespace>/<table>` — the source (folder path, FileScan, RAG), written on the first sync. A sync
     whose folder, FileScan or RAG differs from it exits 1 and sends nothing. To replace it:
-    `agent-bus kv delete --json '#mdhouse@<host>' rag/source/<namespace>/<table>`;
+    `agent-bus kv delete --json '#mdhouse' rag/source/<namespace>/<table>`;
   - `rag/last/<namespace>/<table>` — the latest run; `rag/hist/<namespace>/<table>/<time>-<hex>` — one entry per
     run (with up to 20 failed or unknown files), the newest 200 kept;
   - one line in the agent log: notice confirmed, warning not confirmed, alert gave up.

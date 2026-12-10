@@ -5,7 +5,7 @@ import type { RagSyncPlanInput } from '../src/lib/rag-sync-plan';
 
 function input(): RagSyncPlanInput {
   const root = { path: '/home/parf/src/mdhouse', dev: '2049', ino: '12345' };
-  return { caller: '#mdhouse@parf.us', target: { filescan: '#filescan/mdhouse@parf.us', rag: '#rag/mdhouse@parf.us', namespace: 'mdhouse', table: 'docs' },
+  return { caller: '#mdhouse', target: { filescan: '#filescan/mdhouse', rag: '#rag/mdhouse', namespace: 'mdhouse', table: 'docs' },
     root, include: ['*.md'], exclude: [...RAG_SYNC_REQUIRED_EXCLUDES],
     inventory: { root: { ...root }, complete: true, issues: [] }, oversizeLimit: 32768,
     sources: [{ path: 'README.md', size: 100, mtimeMs: 1700000000000.25 }, { path: 'doc/guide.md', size: 32768, mtimeMs: 1700000000001 }] };
@@ -45,8 +45,8 @@ test('canonical digest binds the full plan and is deterministic across object/li
   const changes: ((v: RagSyncPlanInput) => void)[] = [
     v => { v.root.path = '/another'; v.inventory.root.path = '/another'; },
     v => { v.root.dev = '0'; v.inventory.root.dev = '0'; }, v => { v.root.ino = '678'; v.inventory.root.ino = '678'; },
-    v => { v.caller = '#mdhouse@other.us'; }, v => { v.target.rag = '#rag/other@parf.us'; },
-    v => { v.target.filescan = '#filescan/other@parf.us'; }, v => { v.target.namespace = 'other'; },
+    v => { v.caller = '#mdhouse@other.us'; }, v => { v.target.rag = '#rag/other'; },
+    v => { v.target.filescan = '#filescan/other'; }, v => { v.target.namespace = 'other'; },
     v => { v.target.table = 'other'; }, v => { v.exclude.push('vendor/**'); }, v => { v.sources[0]!.size++; },
     v => { v.sources[0]!.mtimeMs++; }, v => { v.sources[0]!.path = 'other.md'; },
     v => { v.inventory.complete = false; },
@@ -106,7 +106,7 @@ test('strict schema rejects file contents, unsupported source types, missing fie
   const changes: ((v: any) => void)[] = [
     v => { v.version = 1; }, v => { v.secret = 'not accepted'; }, v => { v.sources[0].text = 'file body'; },
     v => { v.sources[0].content_hash = 'a'.repeat(64); }, v => { delete v.inventory; }, v => { v.root.extra = true; },
-    v => { v.target.token = 'secret'; }, v => { v.caller = '#mdhouse'; }, v => { v.target.filescan = '#filescan'; },
+    v => { v.target.token = 'secret'; }, v => { v.caller = 'mdhouse'; }, v => { v.target.filescan = '*'; },
     v => { v.target.rag = 'https://endpoint'; }, v => { v.target.rag = v.target.filescan; },
     v => { v.caller = v.target.rag; }, v => { v.target.namespace = '*'; }, v => { v.target.table = ''; },
     v => { v.target.namespace = 'e\u0301'; }, v => { v.include = ['*.mdx']; }, v => { v.include = ['*.md', '*.txt']; },

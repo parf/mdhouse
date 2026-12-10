@@ -13,7 +13,7 @@
  * - Panes are never driven: no send-keys, no kill, no takeover.
  */
 import { closeSync, openSync, readFileSync, unlinkSync, writeSync } from 'node:fs';
-import { homedir, hostname } from 'node:os';
+import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { BusError as ClientError, BusTimeout, BusUnreachable, type Bus } from 'ai-agent-bus-sdk';
 import { accountSockets, AgentBus, BusError, connectBus, ownName, passes, safeError, validTarget } from './agent-bus';
@@ -80,9 +80,9 @@ export function gate(ab: FirstLaunchView, prev: FirstLaunchRecord | null): { kin
   return { skip: ab.socket && ab.socket !== prev?.socket ? 'instance endpoint is set' : 'default agents are set' };
 }
 
-/** The name first launch gives an agent of `runtime`: `#<runtime>/mdhouse@<realm>`, the realm in the bus alphabet. */
-export function agentName(runtime: string, realm: string): string {
-  return `#${runtime}/mdhouse@${ownName(realm).slice('#mdhouse@'.length)}`;
+/** The name first launch gives an agent of `runtime`: `#<runtime>/mdhouse`. */
+export function agentName(runtime: string): string {
+  return `#${runtime}/mdhouse`;
 }
 
 /** The launcher argv; `instruction` is the runtime's initial prompt: positional for Claude and Codex, `--prompt` for OpenCode. */
@@ -205,13 +205,14 @@ export function boundName(shown: string, addr: string): string | null {
   return val('AGENT_BUS_ADDR') === addr && name && validTarget(name) ? name : null;
 }
 
-/** The first candidate socket whose daemon answers as the login, with its client and `/status`; else why none did. */
-async function verify(candidates: string[], ms: number): Promise<{ addr: string; owner: Bus; status: { realm?: unknown } } | { skip: string }> {
+/** The first candidate socket whose daemon answers as the login, with its client; else why none did. */
+async function verify(candidates: string[], ms: number): Promise<{ addr: string; owner: Bus } | { skip: string }> {
   let skip = 'no account socket';
   for (const addr of candidates) {
     const owner = connectBus(addr, '', '', ms);
     try {
-      return { addr, owner, status: (await bounded(owner.status(), ms, 'the agent bus')) as { realm?: unknown } };
+      await bounded(owner.status(), ms, 'the agent bus');
+      return { addr, owner };
     } catch (err) {
       skip = why(err);
       await owner.close().catch(() => {});
@@ -237,7 +238,6 @@ async function attempt(o: FirstLaunchOptions, say: (line: string) => void): Prom
   const { addr, owner } = bus;
   try {
     say(`bus ready at ${addr}`);
-    const realm = typeof bus.status.realm === 'string' && bus.status.realm ? bus.status.realm : hostname();
     const path = env.PATH ?? '';
     const tmux = Bun.which('tmux', { PATH: path });
     if (!tmux) return { outcome: 'skipped', reason: 'tmux is not on PATH' };
@@ -251,8 +251,21 @@ async function attempt(o: FirstLaunchOptions, say: (line: string) => void): Prom
       const shown = await tmuxRun('show-environment', '-t', `=${SESSION}`);
       return { name: shown.code === 0 ? boundName(shown.out, addr) : null };
     };
-    const alive = async (name: string) =>
-      (((await owner.records({ kind: 'agent' })) as Array<{ name: string; readers?: number }> | null) ?? []).some((r) => r.name === name && (r.readers ?? 0) > 0);
+    const canonical = async (name: string): Promise<string | null> => {
+      try {
+        return (await owner.record(name).lookup()).name;
+      } catch (err) {
+        if (err instanceof ClientError && err.status === 404) return null;
+        throw err;
+      }
+    };
+    const alive = async (name: string) => {
+      const records = ((await owner.records({ kind: 'agent' })) as Array<{ name: string; readers?: number }> | null) ?? [];
+      const active = records.filter((r) => (r.readers ?? 0) > 0);
+      if (active.some((r) => r.name === name)) return true;
+      const resolved = await canonical(name);
+      return resolved !== null && active.some((r) => r.name === resolved);
+    };
     const waitMs = o.waitMs ?? WAIT_MS;
     /** Waits for `name` to have a reader while the session lasts: `alive`, `gone` (the session ended first) or `timeout`. */
     const wait = async (name: string): Promise<'alive' | 'gone' | 'timeout'> => {
@@ -294,7 +307,7 @@ async function attempt(o: FirstLaunchOptions, say: (line: string) => void): Prom
         if (got === 'alive') name = found.name;
       }
       for (const l of name ? [] : pairs) {
-        const want = g.kind === 'ours' && prev!.agent.startsWith(`#${l.runtime}/`) ? prev!.agent : agentName(l.runtime, realm);
+        const want = g.kind === 'ours' && prev!.agent.startsWith(`#${l.runtime}/`) ? prev!.agent : agentName(l.runtime);
         // A reader under that name outside the session is someone else's: the launcher would be refused, and it is not ours.
         if (await alive(want)) {
           say(`${want} is live outside ${where} — not used`);
@@ -324,7 +337,7 @@ async function attempt(o: FirstLaunchOptions, say: (line: string) => void): Prom
       // mdhouse's own record must exist for the daemon to answer for it.
       const own = await new AgentBus(() => ({ addr, token: '' }), () => {}, { me }).status();
       if (!own.connected) return { outcome: 'gave-up', reason: own.error ?? 'the agent bus failed' };
-      if (!(await owner.maySend(me, name))) return { outcome: 'gave-up', reason: `${me} may not send to ${name}` };
+      if (!(await owner.maySend(await canonical(me) ?? me, await canonical(name) ?? name))) return { outcome: 'gave-up', reason: `${me} may not send to ${name}` };
 
       // 7 Wire, unless a settings edit came first.
       if (g.kind === 'ours' && name === prev!.agent) return { outcome: 'ready', agent: name };

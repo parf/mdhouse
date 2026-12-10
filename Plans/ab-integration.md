@@ -4,7 +4,7 @@
 
 From the page, tell an AI session "this doc changed — read it and reply", then see its answer, without
 switching to the terminal. Agent Bus (`~/src/ai-agent-bus`) already links the sessions on this machine
-(`#claude/<cwd>@parf.us`). TODO item: "Agent Bus integration — must be enabled in config".
+(`#claude/<cwd>`). TODO item: "Agent Bus integration — must be enabled in config".
 
 ## What the bus gives (researched)
 
@@ -83,7 +83,7 @@ switching to the terminal. Agent Bus (`~/src/ai-agent-bus`) already links the se
 - Routes on a 617xx port: off → 404, cross-origin → 403, bad body → 400, unknown doc → 404.
 - `bun test`, `npx tsc --noEmit -p .`.
 - Live end-to-end: scratch server :7793, temp config, `--agent-bus`, a doc with
-  `<!-- AB: #claude/home-parf-src-mdhouse@parf.us -->` → popup → Ctrl+Enter → this session gets it,
+  `<!-- AB: #claude/home-parf-src-mdhouse -->` → popup → Ctrl+Enter → this session gets it,
   acks and replies → the page shows ✓ ack, then the answer. Dead name → the notice. Headless Chrome
   light + dark + ≤720px.
 

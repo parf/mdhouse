@@ -116,7 +116,7 @@ function root(value: unknown): RagSyncRoot {
 }
 function name(value: unknown): string {
   const n = text(value);
-  if (n.length > 64 || !/^#[a-z0-9][a-z0-9._+/-]*@[a-z0-9][a-z0-9._-]*$/.test(n)) invalid('full agent name required');
+  if (n.length > 64 || !/^#[a-z0-9][a-z0-9._+/-]*(?:@[a-z0-9][a-z0-9._-]*)?$/.test(n)) invalid('agent name required');
   return n;
 }
 function destination(value: unknown): string {

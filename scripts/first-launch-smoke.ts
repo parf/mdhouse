@@ -317,9 +317,6 @@ async function staleSocket(sb: Sandbox, path: string): Promise<void> {
   if (!alive(holder.pid!)) groups.delete(holder.pid!);
 }
 
-async function realm(sb: Sandbox): Promise<string> {
-  return String((await busGet(sb, '/status')).realm);
-}
 
 async function waitAgent(sb: Sandbox, name: string, ms = 10_000): Promise<boolean> {
   const end = Date.now() + ms;
@@ -534,7 +531,7 @@ async function wiredChecks(c: string, md: Md, line: string | null): Promise<stri
   const sb = md.sb;
   if (!check(c, 'first launch wired Ask AI', !!line && line.startsWith('wired Ask AI to '), { line, lines: flLines(md) })) return null;
   const name = line!.slice('wired Ask AI to '.length).trim();
-  check(c, 'agent name is #<runtime>/mdhouse@<realm>', /^#(claude|codex|opencode)\/mdhouse@\S+$/.test(name), name);
+  check(c, 'agent name is #<runtime>/mdhouse', /^#(claude|codex|opencode)\/mdhouse$/.test(name), name);
   const p = prefs(sb);
   check(c, 'prefs agentBus.socket = sandbox socket', p.agentBus?.socket === sb.sock, p.agentBus);
   check(c, 'prefs agentBus.default = [agent]', JSON.stringify(p.agentBus?.default) === JSON.stringify([name]), p.agentBus?.default);
@@ -985,7 +982,7 @@ cases.session = async () => {
     const c = 'session/bound';
     const sb = sandbox('bound');
     await startBus(sb);
-    const name = `#codex/mdhouse@${await realm(sb)}`;
+    const name = `#codex/mdhouse`;
     run([TOOL.tmux, '-L', sb.tmuxName, 'new-session', '-d', '-s', 'mdhouse', '-e', `AGENT_BUS_ADDR=${sb.sock}`, '-e', `AGENT_BUS_NAME=${name}`, '--', TOOL.agentBus, `--addr=${sb.sock}`, 'run', '--allow=@owner', name, ANSWER], sb.env, 5);
     check(c, 'precondition: bound codex agent alive', await waitAgent(sb, name));
     const before = sessions(sb);
@@ -1027,7 +1024,7 @@ cases.session = async () => {
     const c = 'session/outside-live';
     const sb = sandbox('outside');
     await startBus(sb);
-    const claude = `#claude/mdhouse@${await realm(sb)}`;
+    const claude = `#claude/mdhouse`;
     outsideAgent(sb, claude);
     check(c, 'precondition: #claude/mdhouse alive outside tmux', await waitAgent(sb, claude));
     const md = await startMd(sb, { tag: 'outside' });

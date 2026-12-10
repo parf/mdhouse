@@ -26,6 +26,7 @@
 
 ### Fixed
 
+- Agent Bus uses the bare `#mdhouse` name. RAG sync accepts bare provider names and uses the daemon's canonical names to verify replies and existing source bindings.
 - The project chooser shows Add and Create only to instance administrators in Workspace mode.
 - File and Git changes refresh only the tabs showing the affected project.
 - Long document titles get the space they need. The project links move into a Project dropdown when the full row would wrap.

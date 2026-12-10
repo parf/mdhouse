@@ -1,6 +1,6 @@
 /**
  * What the `/rag` page reads: the project's registered RAG source and its latest sync (both written
- * by `mdhouse-rag-sync` into the KV of `#mdhouse@<host>`, see `rag-registry.ts`), and a keyword
+ * by `mdhouse-rag-sync` into the KV of `#mdhouse`, see `rag-registry.ts`), and a keyword
  * search of that source's RAG.
  */
 import { validTarget } from './agent-bus';

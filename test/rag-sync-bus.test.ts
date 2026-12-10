@@ -8,22 +8,23 @@ const base = mkdtempSync(join(tmpdir(), 'mdhouse-rag-bus-'));
 afterAll(() => rmSync(base, { recursive: true, force: true }));
 let n = 0;
 
-const ME = '#mdhouse@h';
-const FS = '#filescan/notes@h';
-const RAG = '#rag/notes@h';
+const ME = '#mdhouse';
+const FS = '#filescan/notes';
+const RAG = '#rag/notes';
 const TOKEN = 'SECRET-TOKEN-1234';
 
 type Msg = Record<string, unknown>;
 
 /**
  * A fake `agent-busd` on a temp unix socket (mode 600): the account is `parf`, `TOKEN` is
- * `#mdhouse@h`. `reply(msg)` gives the envelopes queued for a send; consume serves them by topic and
+ * `#mdhouse`. `reply(msg)` gives the envelopes queued for a send; consume serves them by topic and
  * tag only and advances the fake clock by its wait when nothing matches.
  */
 function fakeDaemon(o: {
   you?: string;
   me?: unknown;
   lookup?: number;
+  aliases?: Record<string, string>;
   token?: string;
   self?: string;
   config?: unknown;
@@ -53,7 +54,8 @@ function fakeDaemon(o: {
       if (route === 'GET /status') return Response.json({ you: tok === TOKEN ? (o.self ?? ME) : (o.you ?? 'parf'), up: true });
       if (route === 'GET /lookup') {
         if (o.lookup) return Response.json({ error: 'no such name', kind: 'not_found' }, { status: o.lookup });
-        return Response.json(o.me ?? { name: ME, kind: 'agent', owner: 'parf', status: 'active' });
+        const name = url.searchParams.get('name')!;
+        return Response.json((name === ME ? o.me : undefined) ?? { name: o.aliases?.[name] ?? name, kind: 'agent', owner: 'parf', status: 'active' });
       }
       if (route === 'POST /token') return Response.json({ token: o.token ?? TOKEN });
       if (route === 'GET /config') return Response.json(o.config === undefined ? null : o.config);
@@ -63,8 +65,10 @@ function fakeDaemon(o: {
         const r = o.send?.(msg);
         if (r) return r;
         const id = `m${sent.length}`;
-        for (const e of o.reply?.(msg, id) ?? []) queue.push({ topic: msg.topic, tag: msg.tag, to: ME, from: msg.to, ...e });
-        return Response.json({ message_id: id, from: ME, to: msg.to, topic: msg.topic, tag: msg.tag });
+        const target = o.aliases?.[String(msg.to)] ?? msg.to;
+        const caller = o.self ?? ME;
+        for (const e of o.reply?.(msg, id) ?? []) queue.push({ topic: msg.topic, tag: msg.tag, to: caller, from: target, ...e });
+        return Response.json({ message_id: id, from: caller, to: target, topic: msg.topic, tag: msg.tag });
       }
       if (route.includes(' /kv') && o.kvStatus) return Response.json({ error: 'refused', kind: 'acl' }, { status: o.kvStatus });
       if (route === 'GET /kv') {
@@ -128,6 +132,22 @@ const refused = async (p: Promise<unknown>, step: string) => {
 };
 
 describe('openBus — who it talks as', () => {
+  test('matches canonical reply identities through paired names and skips a different realm', async () => {
+    const qualifiedMe = `${ME}@home.test`;
+    const qualifiedRag = `${RAG}@home.test`;
+    const d = fakeDaemon({
+      aliases: { [ME]: qualifiedMe, [qualifiedRag]: RAG },
+      self: qualifiedMe,
+      reply: () => [{ from: `${RAG}@other.test`, body: 'wrong realm' }, { body: 'canonical reply' }],
+    });
+    try {
+      const bus = await d.open({ targets: [qualifiedRag] });
+      expect(bus.me).toBe(qualifiedMe);
+      expect(await bus.request({ target: qualifiedRag, ask: 'status' })).toEqual({ kind: 'reply', body: 'canonical reply' });
+    } finally {
+      d.stop();
+    }
+  });
   test('proves account, record, token and identity; never registers or reads unfiltered', async () => {
     const d = fakeDaemon();
     try {
@@ -288,10 +308,10 @@ describe('request — one exchange, own labels only', () => {
     });
     try {
       const bus = await d.open();
-      expect(await bus.request({ target: FS, body: 'sync #rag/notes@h as rag n t' })).toEqual({ kind: 'reply', body: raw });
+      expect(await bus.request({ target: FS, body: 'sync #rag/notes as rag n t' })).toEqual({ kind: 'reply', body: raw });
       expect(await bus.request({ target: RAG, ask: 'status' })).toEqual({ kind: 'reply', body: raw });
       const [a, b] = d.sent as [Msg, Msg];
-      expect(a).toMatchObject({ to: FS, body: 'sync #rag/notes@h as rag n t', wait: '120s' });
+      expect(a).toMatchObject({ to: FS, body: 'sync #rag/notes as rag n t', wait: '120s' });
       expect(b).toMatchObject({ to: RAG, ask: 'status', body: '' });
       expect(a.topic).toMatch(/^mdhouse-rag-[0-9a-f-]{36}$/);
       expect(a.tag).toMatch(/^[0-9a-f-]{36}$/);

@@ -39,7 +39,7 @@ Decided: [№DATA-W1](workspaces/DECISIONS.md#DATA-W1), [№DATA-W2](workspaces/
 - ✅ `localStorage mdhouse.*`: drafts `edit.<p>`, views, sidebar, history, filters, `ab.<p>` — drafts are content copies
 - ✅ `sessionStorage mdhouse.client` — tab id + resume proof (MW.7)
 
-## Bus — on `#mdhouse@<host>`
+## Bus — on `#mdhouse`
 
 - ✅ RAG registry `rag/source/<sid>`, `rag/last/<sid>`, `rag/hist/<sid>/…` (KV) — `mdhouse-rag-sync`
 - ✅ control lock `ctl` + `ctl.owner` nonce (KV) — MW.7
@@ -51,7 +51,7 @@ Decided: [№DATA-W1](workspaces/DECISIONS.md#DATA-W1), [№DATA-W2](workspaces/
 > 💬 Suggestion:
 >  IF Automation controlles by agent-bus - then use its KV storage / locks / LOGS !
 >
-> 💬👾 → [№DATA-W2](workspaces/DECISIONS.md#DATA-W2): automation approvals, run index and schedule state go to the KV of `#mdhouse@<host>` (per host, like the RAG registry), with its locks and agent log; nothing in `$XDG_STATE_HOME`. #md/w1 builds it in MW.11 slice 2.
+> 💬👾 → [№DATA-W2](workspaces/DECISIONS.md#DATA-W2): automation approvals, run index and schedule state go to the KV of `#mdhouse` (per host, like the RAG registry), with its locks and agent log; nothing in `$XDG_STATE_HOME`. #md/w1 builds it in MW.11 slice 2.
 
 ## Team — `$PROJECT`, Git
 

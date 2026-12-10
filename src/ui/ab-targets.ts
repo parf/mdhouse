@@ -40,9 +40,16 @@ export function resolveTargets({ picked, named, spaceDefault, instanceDefault, a
   // A choice is a choice even when empty: the reader unticked everyone.
   const hit = levels.find(([level, names]) => (level === 'picked' ? names !== null && names !== undefined : !!names?.length));
   if (!hit) return { level: 'none', targets: [], unavailable: [] };
-  const targets = [...new Set(hit[1]!)];
-  const alive = new Set(agents.filter((a) => a.alive).map((a) => a.name));
-  return { level: hit[0], targets, unavailable: targets.filter((n) => !alive.has(n)) };
+  const byName = new Map(agents.flatMap((agent) =>
+    [agent.name, ...(agent.aliases ?? [])].map((name) => [name, agent] as const)));
+  const seen = new Set<string>();
+  const targets = hit[1]!.filter((name) => {
+    const canonical = byName.get(name)?.name ?? name;
+    if (seen.has(canonical)) return false;
+    seen.add(canonical);
+    return true;
+  });
+  return { level: hit[0], targets, unavailable: targets.filter((name) => !byName.get(name)?.alive) };
 }
 
 /** Agent names as typed: split on spaces, commas and lines, each once, in order. */

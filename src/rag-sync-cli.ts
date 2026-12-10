@@ -15,7 +15,7 @@ import { Registry } from './lib/roots';
  * `plan` lists a root's Markdown files by metadata (path, size, mtime) and prints what a sync would
  * send where; it reads no file content, credential or network. `sync --apply` asks the owner-
  * provisioned FileScan for one finite sync; `search` asks the RAG once. Both go through the
- * account socket as `#mdhouse@<host>` and only for a complete listing. Importing this module does
+ * account socket as `#mdhouse` and only for a complete listing. Importing this module does
  * nothing; the bin calls `main`.
  */
 
@@ -48,7 +48,7 @@ Usage:
   mdhouse-rag-sync search <target> --query <text> [--mode keyword|semantic|hybrid] [--paid] [--limit 1-16]
   mdhouse-rag-sync --help
 
-  <target>  --root <dir> --filescan #filescan/<instance>@<realm> --rag #rag/<instance>@<realm>
+  <target>  --root <dir> --filescan #filescan/<instance> --rag #rag/<instance>
             --namespace <ns> --table <name>
 
 plan prints a JSON sync plan: the root's *.md files (path, size, mtime — never their content),
@@ -61,7 +61,7 @@ sync asks the FileScan for one finite sync and prints its answer. It sends only 
 a complete listing; a file sent before with no confirmation is sent again, and each send is paid.
 --until-done repeats the sync until every file is confirmed: 5 s after progress, doubling to
 15 min while nothing moves (provider down or throttled); it stops on a refusal. search asks the RAG once; keyword is free, semantic and hybrid need --paid.
-Both talk as #mdhouse@<host> through the local account socket.
+Both talk as #mdhouse through the local account socket.
 
 Exit: 0 ok · 1 error, refused or failed · 2 usage · 4 outcome unknown · 5 sync incomplete
 `;
@@ -78,8 +78,8 @@ const SPEC = {
 export type Command = keyof typeof SPEC;
 const NAME = /^[a-z0-9][a-z0-9_-]{0,63}$/;
 /** The exact provisioned instances: never a root `#rag`, `#ai` or another service. */
-const FILESCAN = /^#filescan\/[a-z0-9][a-z0-9._-]*@[a-z0-9][a-z0-9.-]*$/;
-const RAG = /^#rag\/[a-z0-9][a-z0-9._-]*@[a-z0-9][a-z0-9.-]*$/;
+const FILESCAN = /^#filescan\/[a-z0-9][a-z0-9._-]*(?:@[a-z0-9][a-z0-9.-]*)?$/;
+const RAG = /^#rag\/[a-z0-9][a-z0-9._-]*(?:@[a-z0-9][a-z0-9.-]*)?$/;
 export const MODES = ['keyword', 'semantic', 'hybrid'] as const;
 export type Mode = (typeof MODES)[number];
 
@@ -120,8 +120,8 @@ export function parseArgs(cmd: Command, args: readonly string[]): Args {
     vals[name] = value;
   }
   for (const f of TARGET) if (vals[f] === undefined) throw new UsageError(`--${f} is required`);
-  if (!validTarget(vals.filescan) || !FILESCAN.test(vals.filescan!)) throw new UsageError('--filescan must be a #filescan/<instance>@<realm> agent');
-  if (!validTarget(vals.rag) || !RAG.test(vals.rag!)) throw new UsageError('--rag must be a #rag/<instance>@<realm> agent');
+  if (!validTarget(vals.filescan) || !FILESCAN.test(vals.filescan!)) throw new UsageError('--filescan must be a #filescan/<instance> agent');
+  if (!validTarget(vals.rag) || !RAG.test(vals.rag!)) throw new UsageError('--rag must be a #rag/<instance> agent');
   if (!NAME.test(vals.namespace!)) throw new UsageError('--namespace must be 1–64 of a-z 0-9 _ -, starting with a letter or digit');
   if (!NAME.test(vals.table!)) throw new UsageError('--table must be 1–64 of a-z 0-9 _ -, starting with a letter or digit');
   const out: Args = {
@@ -360,7 +360,7 @@ async function syncCommand(args: Args, inv: Inventory, bus: RagBus, io: Io, deps
   };
   let registration: Registration | null = null;
   await kv(async () => {
-    registration = await registerSource(bus.store, { root: inv.root, filescan: args.filescan, rag: args.rag, namespace: args.namespace, table: args.table }, new Date(), bus.me);
+    registration = await registerSource(bus.store, { root: inv.root, filescan: args.filescan, rag: args.rag, namespace: args.namespace, table: args.table }, new Date(), bus.me, bus.canonicalName);
   });
   if (registration === 'other') {
     await kv(() => bus.store.log('alert', `rag-sync ${sid}: refused, the registry holds another folder, FileScan or RAG for it`));

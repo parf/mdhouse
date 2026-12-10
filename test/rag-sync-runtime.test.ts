@@ -4,9 +4,9 @@ import type { RuntimeRequest, RuntimeTransport, SyncInput, SyncReply } from '../
 import { RAG_SYNC_REQUIRED_EXCLUDES } from '../src/lib/rag-sync-plan';
 
 const root = { path: '/home/parf/src/mdhouse', dev: '1', ino: '2' };
-const target = { filescan: '#filescan/mdhouse@parf.us', rag: '#rag/mdhouse@parf.us', namespace: 'mdhouse', table: 'docs' };
+const target = { filescan: '#filescan/mdhouse', rag: '#rag/mdhouse', namespace: 'mdhouse', table: 'docs' };
 function input(): SyncInput {
-  return { plan: { caller: '#mdhouse@parf.us', root: { ...root }, target: { ...target }, include: ['*.md'], exclude: [...RAG_SYNC_REQUIRED_EXCLUDES],
+  return { plan: { caller: '#mdhouse', root: { ...root }, target: { ...target }, include: ['*.md'], exclude: [...RAG_SYNC_REQUIRED_EXCLUDES],
     inventory: { root: { ...root }, complete: true, issues: [] }, sources: [{ path: 'README.md', size: 100, mtimeMs: 0 }, { path: 'doc/large.md', size: 40000, mtimeMs: 1 }], oversizeLimit: 32768 },
     ownerConfig: { filescan: target.filescan, root: { ...root }, config: { dir: root.path, include: ['*.md'], exclude: ['node_modules/**','*/node_modules/**','.*','*/.*','bower_components/**','*/bower_components/**','jspm_packages/**','*/jspm_packages/**'], namespace: 'mdhouse', table: 'docs', mode: 'demand' } },
     intent: { apply: true } };
@@ -31,7 +31,7 @@ test('one finite sync follows free metadata preflights and the exact documented 
   const result = await runSync(v,t);
   expect(result).toEqual({ effect: 'reported', result: 'confirmed', report: confirmed(), reason: null });
   expect(t.calls).toEqual([{ target: target.filescan, body: 'status' }, { target: target.rag, body: { method: 'capabilities' } },
-    { target: target.rag, ask: 'status' }, { target: target.filescan, body: 'sync #rag/mdhouse@parf.us as rag mdhouse docs resend:true' }]);
+    { target: target.rag, ask: 'status' }, { target: target.filescan, body: 'sync #rag/mdhouse as rag mdhouse docs resend:true' }]);
   expect(v).toEqual(before);
 });
 
@@ -39,15 +39,15 @@ test('missing apply, invalid source scope, config mismatch and wrong-service nam
   const changes: ((v: any) => void)[] = [
     v => { v.intent.apply = false; }, v => { (v.intent as Record<string, unknown>).extra = true; },
     v => { v.ownerConfig.root.ino = '999'; }, v => { v.ownerConfig.root.path = '/other'; },
-    v => { v.ownerConfig.filescan = '#filescan/other@parf.us'; }, v => { v.ownerConfig.config.dir = '/other'; },
+    v => { v.ownerConfig.filescan = '#filescan/other'; }, v => { v.ownerConfig.config.dir = '/other'; },
     v => { v.ownerConfig.config.namespace = 'other'; }, v => { v.ownerConfig.config.table = 'other'; },
     v => { v.ownerConfig.config.mode = 'both'; }, v => { v.ownerConfig.config.include = ['*']; },
     v => { v.ownerConfig.config.exclude.pop(); }, v => { v.ownerConfig.config.exclude.push('extra/**'); },
     v => { v.ownerConfig.config.exclude = [...RAG_SYNC_REQUIRED_EXCLUDES]; },
     v => { v.plan.exclude.push('vendor/**'); }, v => { v.plan.inventory.complete = false; },
     v => { v.plan.sources = []; }, v => { v.plan.sources[0].path = 'folder.md/README.md'; },
-    v => { v.plan.sources[0].size = 1048577; }, v => { v.plan.target.rag = '#ai@parf.us'; },
-    v => { v.plan.target.rag = '#rag@parf.us'; }, v => { v.plan.target.filescan = '#user@parf.us'; },
+    v => { v.plan.sources[0].size = 1048577; }, v => { v.plan.target.rag = '#ai'; },
+    v => { v.plan.target.rag = '#rag'; }, v => { v.plan.target.filescan = '#user'; },
     v => { v.plan.target.namespace = 'mdhouse resend:true'; }, v => { v.plan.target.table = 'docs\nreset'; },
     v => { v.ownerConfig.config.secret = 'not a config field'; },
   ];
@@ -95,7 +95,7 @@ test('contradictory confirmations, invalid counts/scope/types and lost post-send
   ];
   for (const change of changes) { const r = confirmed(); change(r); const t = ready(reply(r)); const result = await runSync(input(),t); expect(result.effect).toBe('unknown'); expect(result.report).toBeNull(); expect(t.calls).toHaveLength(4); }
   for (const last of [new Error('lost'), {kind:'uncertain',sent:true,reason:'lost-reply'}, reply('{'), reply('unknown: pending'),
-    {kind:'reply',body:JSON.stringify(confirmed()),from:'#forged@parf.us'}, {kind:'uncertain',sent:'no',reason:'forged'}]) {
+    {kind:'reply',body:JSON.stringify(confirmed()),from:'#forged'}, {kind:'uncertain',sent:'no',reason:'forged'}]) {
     const t = ready(last); expect((await runSync(input(),t)).effect).toBe('unknown'); expect(t.calls).toHaveLength(4);
   }
   const t = ready({kind:'uncertain',sent:false,reason:'root-changed'}); expect((await runSync(input(),t)).effect).toBe('notsent');
@@ -128,8 +128,8 @@ test('keyword search is one explicit scoped RPC; semantic/hybrid require separat
 
 test('search refuses generic/wrong-service endpoints, invalid query and arbitrary extra paid options before transport', async () => {
   for (const change of [
-    (v:any)=>{v.plan.target.rag='#ai@parf.us';}, (v:any)=>{v.plan.target.rag='#rag@parf.us';},
-    (v:any)=>{v.plan.target.rag='person@parf.us';}, (v:any)=>{v.query='';}, (v:any)=>{v.query='a'.repeat(1025);},
+    (v:any)=>{v.plan.target.rag='#ai';}, (v:any)=>{v.plan.target.rag='#rag';},
+    (v:any)=>{v.plan.target.rag='person';}, (v:any)=>{v.query='';}, (v:any)=>{v.query='a'.repeat(1025);},
     (v:any)=>{v.mode='other';}, (v:any)=>{v.limit=17;}, (v:any)=>{v.limit=0;},
     (v:any)=>{v.rerank=true;}, (v:any)=>{v.intent.paid='yes';},
   ]) { const v=searchInput();change(v);const t=fake([]);expect((await runSearch(v,t)).effect).toBe('notsent');expect(t.calls).toHaveLength(0); }
@@ -180,7 +180,7 @@ test('caller mutation during awaits cannot change selected scope or intent', asy
   const v=input();const responses=[reply(status()),reply(caps()),reply(health),reply(confirmed())];const calls:RuntimeRequest[]=[];
   const t:RuntimeTransport={request:async r=>{calls.push(structuredClone(r));if(calls.length===1){v.plan.target.namespace='changed';(v.intent as Record<string, unknown>).apply=false;v.ownerConfig.config.dir='/changed';}return responses.shift();}};
   expect((await runSync(v,t)).result).toBe('confirmed');
-  expect(calls.at(-1)!.body).toBe('sync #rag/mdhouse@parf.us as rag mdhouse docs resend:true');
+  expect(calls.at(-1)!.body).toBe('sync #rag/mdhouse as rag mdhouse docs resend:true');
 });
 
 test('duplicate post-send wire keys and malformed Unicode cannot forge confirmation or citations', async () => {

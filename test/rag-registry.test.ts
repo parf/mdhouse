@@ -56,11 +56,21 @@ describe('sameSource', () => {
 
 describe('registerSource', () => {
   const at = new Date('2026-11-12T00:00:00Z');
+  test('recognizes paired provider names without changing the stored binding', async () => {
+    const { s, kv } = store();
+    await registerSource(s, DEF, at, '#mdhouse');
+    const before = structuredClone(kv);
+    const bare = { ...DEF, filescan: '#filescan/n', rag: '#rag/n' };
+    const pairs = new Map([[DEF.filescan, bare.filescan], [DEF.rag, bare.rag]]);
+    expect(await registerSource(s, bare, at, '#mdhouse', async (name) => pairs.get(name) ?? name)).toBe('same');
+    expect(await registerSource(s, bare, at, '#mdhouse', async () => { throw new Error('lookup unavailable'); })).toBe('other');
+    expect(kv).toEqual(before);
+  });
   test('registers a new source once, then finds it again', async () => {
     const { s, kv } = store();
-    expect(await registerSource(s, DEF, at, '#mdhouse@h')).toBe('new');
-    expect(kv.get('rag/source/notes/md')).toEqual({ v: 1, root: DEF.root, filescan: DEF.filescan, rag: DEF.rag, namespace: 'notes', table: 'md', createdAt: '2026-11-12T00:00:00.000Z', by: '#mdhouse@h' });
-    expect(await registerSource(s, DEF, at, '#mdhouse@h')).toBe('same');
+    expect(await registerSource(s, DEF, at, '#mdhouse')).toBe('new');
+    expect(kv.get('rag/source/notes/md')).toEqual({ v: 1, root: DEF.root, filescan: DEF.filescan, rag: DEF.rag, namespace: 'notes', table: 'md', createdAt: '2026-11-12T00:00:00.000Z', by: '#mdhouse' });
+    expect(await registerSource(s, DEF, at, '#mdhouse')).toBe('same');
     expect(kv.size).toBe(1);
   });
 

@@ -93,9 +93,8 @@ describe('agent bus — helpers', () => {
     expect(abTargets('~~~\n<!-- AB: #claude/x@h -->\n')).toEqual([]);
   });
 
-  test('own name: #mdhouse@<host>, in the bus alphabet', () => {
-    expect(ownName('Parf.US')).toBe('#mdhouse@parf.us');
-    expect(ownName('my box_1')).toBe('#mdhouse@my-box_1');
+  test('own name is bare', () => {
+    expect(ownName()).toBe('#mdhouse');
   });
 
   test('alive: a reader now, or the credential used within 90 s', () => {
@@ -121,7 +120,7 @@ describe('agent bus — helpers', () => {
   });
 
   test('a target is a bus name', () => {
-    for (const n of ['#claude/home-x@parf.us', 'parf', '@team']) expect(validTarget(n)).toBe(true);
+    for (const n of ['#claude/home-x', 'parf', '@team']) expect(validTarget(n)).toBe(true);
     for (const n of ['', '#Claude', 'a b', '../x', 'x'.repeat(65), 3]) expect(validTarget(n)).toBe(false);
   });
 });
@@ -199,7 +198,7 @@ describe('agent bus — the service, against a fake daemon', () => {
       ]);
       // an existing record (412) is kept as is; every later call carries the agent's token
       // and reads no inbox on connect
-      expect(d.calls).toEqual(['POST /register', 'POST /token', 'GET /ls +token']);
+      expect(d.calls).toEqual(['GET /lookup', 'POST /register', 'POST /token', 'GET /ls +token']);
     } finally {
       await d.stop();
     }
@@ -233,7 +232,7 @@ describe('agent bus — the service, against a fake daemon', () => {
     try {
       const bus = new AgentBus(() => ({ addr: `http://127.0.0.1:${testPort(61789)}/`, token: 'user-tok' }), () => {}, { me: '#mdhouse@h' });
       expect((await bus.agents()).map((a) => a.name)).toEqual(['#claude/a@h']);
-      expect(d.calls).toEqual(['POST /register +user-tok', 'POST /token +user-tok', 'GET /ls +token']);
+      expect(d.calls).toEqual(['GET /lookup +user-tok', 'POST /register +user-tok', 'POST /token +user-tok', 'GET /ls +token']);
     } finally {
       await d.stop();
     }

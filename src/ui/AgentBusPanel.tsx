@@ -86,7 +86,7 @@ const STATUS: Record<AbEvent['kind'], string> = {
 /** Where the listed targets come from, when no choice is made. */
 const FROM: Record<TargetLevel, string> = { picked: 'Your choice', named: 'Named on the page', space: "This project's default", instance: 'Default', none: '' };
 
-/** `#claude/home-parf-src-mdhouse@parf.us` → `home-parf-src-mdhouse` — the part a reader tells apart. */
+/** `#claude/home-parf-src-mdhouse` → `home-parf-src-mdhouse` — the part a reader tells apart. */
 const short = (name: string) => name.replace(/^#/, '').replace(/@.*$/, '').replace(/^[^/]*\//, '');
 
 const clock = (at: number) => new Date(at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -119,6 +119,7 @@ export function AgentBusPanel({ open, onClose, p, root, named, onState }: Props)
   const area = useRef<HTMLTextAreaElement>(null);
   const voice = useVoiceInput(note, setNote, area);
   const log = useRef<HTMLDivElement>(null);
+  const targetAliases = JSON.stringify([...new Set([...named, ...(chat.picked ?? [])])].slice(0, 20));
 
   useEffect(() => {
     chats.set(p, chat);
@@ -130,13 +131,15 @@ export function AgentBusPanel({ open, onClose, p, root, named, onState }: Props)
     if (!open) return;
     let live = true;
     api
-      .abRootInfo(root)
+      .abRootInfo(root, JSON.parse(targetAliases) as string[])
       .then((got) => live && setInfo(got))
       .catch((err: Error) => live && setInfoError(err.message));
-    area.current?.focus();
     return () => {
       live = false;
     };
+  }, [open, root, targetAliases]);
+  useEffect(() => {
+    if (open) area.current?.focus();
   }, [open]);
 
   // this document's jobs: their events as they come, and the ones sent before the page knew
@@ -187,8 +190,9 @@ export function AgentBusPanel({ open, onClose, p, root, named, onState }: Props)
   }, [chat]);
 
   const agents: BusAgent[] = info?.enabled ? info.agents : [];
-  const known = (name: string) => agents.some((a) => a.name === name);
-  const aliveOf = (name: string) => agents.find((a) => a.name === name)?.alive ?? false;
+  const agentFor = (name: string) => agents.find((a) => a.name === name || a.aliases?.includes(name));
+  const known = (name: string) => !!agentFor(name);
+  const aliveOf = (name: string) => agentFor(name)?.alive ?? false;
   // Whom the page asks: the reader's choice, the document's names, the project's defaults, the instance's —
   // the first that names anyone, whole. One not running stays and is shown so; nobody stands in for it.
   const levels = { named, spaceDefault: info?.enabled ? info.spaceDefault : undefined, instanceDefault: info?.enabled ? info.default : [], agents };
@@ -196,7 +200,7 @@ export function AgentBusPanel({ open, onClose, p, root, named, onState }: Props)
   const chosen = new Set(resolved.targets);
   // what the page would ask without a choice: listed first when picking
   const asked = resolveTargets({ ...levels, picked: null });
-  const others = agents.filter((a) => a.alive && !asked.targets.includes(a.name));
+  const others = agents.filter((a) => a.alive && !asked.targets.some((name) => agentFor(name) === a));
   const unavailable = info?.enabled ? resolved.unavailable : [];
 
   // per job and target, the last event

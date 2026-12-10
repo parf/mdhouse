@@ -1,5 +1,5 @@
 /**
- * What `mdhouse-rag-sync sync` keeps on `#mdhouse@<host>`: the source registry and the sync history,
+ * What `mdhouse-rag-sync sync` keeps on `#mdhouse`: the source registry and the sync history,
  * in the agent's own JSON key-value store, all under `rag/`. A source is the RAG target
  * `<namespace>/<table>`, which has one folder, one FileScan and one RAG.
  *
@@ -51,28 +51,41 @@ export const histKey = (sid: string, at: Date, rnd: string): string => `${histPr
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
 /** Whether `stored` is this source: same folder path, FileScan, RAG, namespace and table. */
-export function sameSource(stored: unknown, def: SourceDef): boolean {
+export function sameSource(stored: unknown, def: SourceDef, sameName = (left: unknown, right: string) => left === right): boolean {
   return (
     isObj(stored) &&
     isObj(stored.root) &&
     stored.root.path === def.root.path &&
-    stored.filescan === def.filescan &&
-    stored.rag === def.rag &&
+    sameName(stored.filescan, def.filescan) &&
+    sameName(stored.rag, def.rag) &&
     stored.namespace === def.namespace &&
     stored.table === def.table
   );
 }
 
 /** Looks the source up and registers it when it is not there; `other` means the registry holds a different one. */
-export async function registerSource(store: RagStore, def: SourceDef, now: Date, by: string): Promise<Registration> {
+export async function registerSource(store: RagStore, def: SourceDef, now: Date, by: string, canonicalName?: (name: string) => Promise<string>): Promise<Registration> {
+  const matches = async (stored: unknown) => {
+    if (sameSource(stored, def)) return true;
+    if (!canonicalName || !isObj(stored) || !sameSource(stored, def, (left) => typeof left === 'string')) return false;
+    const sameAgent = async (left: string, right: string) => {
+      if (left === right) return true;
+      try {
+        return await canonicalName(left) === await canonicalName(right);
+      } catch {
+        return false;
+      }
+    };
+    return await sameAgent(stored.filescan as string, def.filescan) && await sameAgent(stored.rag as string, def.rag);
+  };
   const key = sourceKey(sourceId(def));
   const held = await store.get(key);
-  if (held) return sameSource(held, def) ? 'same' : 'other';
+  if (held) return await matches(held) ? 'same' : 'other';
   const value = { v: 1, root: def.root, filescan: def.filescan, rag: def.rag, namespace: def.namespace, table: def.table, createdAt: now.toISOString(), by };
   if (await store.add(key, value)) return 'new';
   // another run registered it first
   const again = await store.get(key);
-  return again && !sameSource(again, def) ? 'other' : 'same';
+  return again && !await matches(again) ? 'other' : 'same';
 }
 
 /** Records one run as the latest and in the history, then drops the history beyond the cap. */

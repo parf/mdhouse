@@ -28,6 +28,10 @@ describe('resolveTargets: each priority on its own', () => {
 });
 
 describe('resolveTargets: unavailable stays, never replaced by a lower level', () => {
+  test('a daemon-confirmed alias of a listed agent is available', () => {
+    const agents = [{ ...agent('#a@home.test'), aliases: ['#a'] }];
+    expect(resolveTargets({ ...all, picked: ['#a', '#a@home.test'], agents })).toEqual({ level: 'picked', targets: ['#a'], unavailable: [] });
+  });
   test('a chosen agent not running', () => {
     expect(resolveTargets({ ...all, picked: ['#dead', '#a'] })).toEqual({ level: 'picked', targets: ['#dead', '#a'], unavailable: ['#dead'] });
   });

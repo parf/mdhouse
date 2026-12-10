@@ -1707,7 +1707,8 @@ export async function serve(opts: ServeOptions) {
       /** The Agent Bus integration: on or off, connected or why not, the agents and the default ones. */
       '/api/ab': read(async (req) => {
         const ab = prefs.agentBus;
-        const id = new URL(req.url).searchParams.get('root');
+        const params = new URL(req.url).searchParams;
+        const id = params.get('root');
         const root = id === null ? null : registry.get(id);
         if (id !== null && (!root || root.kind === 'reference')) return fail(404, 'unknown root');
         if (!ab.enabled) return json({ enabled: false });
@@ -1719,7 +1720,10 @@ export async function serve(opts: ServeOptions) {
         const st = await bus.status(where.ep);
         // the filter narrows the lists; a default agent stays, whatever its name
         const keep = (name: string) => passes(name, ab.filter) || ab.default.includes(name) || !!spaceDefault?.includes(name);
-        const agents = (st.connected ? await bus.agents(where.ep).catch(() => []) : []).filter((a) => keep(a.name));
+        const defaults = [...ab.default, ...(spaceDefault ?? [])];
+        const names = [...defaults, ...params.getAll('target').slice(0, 20)];
+        const agents = (st.connected ? await bus.agents(where.ep, names).catch(() => []) : [])
+          .filter((a) => keep(a.name) || a.aliases?.some((alias) => defaults.includes(alias)));
         return json({ ...head, ...st, endpoint: where.ep.addr, source: where.source, agents });
       }),
 
@@ -1801,7 +1805,7 @@ export async function serve(opts: ServeOptions) {
 
       /**
        * The `/rag` page's status: the project's registered RAG source and its latest sync, read from the
-       * KV of `#mdhouse@<host>` on the instance bus — where `mdhouse-rag-sync` writes them. Never connects
+       * KV of `#mdhouse` on the instance bus — where `mdhouse-rag-sync` writes them. Never connects
        * to the RAG, writes nothing; a bus that fails is an `error` in a 200, so the page can say so.
        */
       '/api/rag': read(async (req) => {

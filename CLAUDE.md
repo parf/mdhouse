@@ -85,7 +85,7 @@ For findings, reviews and task status — in docs, pages and replies; not decora
 - **Git write:** `gitWrite()`, then `queueWrite('git:' + repo)` — one at a time per repo.
 - Errors: `fail(status, msg)` → `{error}`: 400 · 401 login · 403 · 404 · 409 stale · 413 too long · 421 bad Host ·
   500 git / internal · 503 agent bus unreachable.
-- Agent Bus (`lib/agent-bus.ts`): never `AGENT_BUS_*` from the env — mdhouse talks as its own `#mdhouse@<host>`;
+- Agent Bus (`lib/agent-bus.ts`): never `AGENT_BUS_*` from the env — mdhouse talks as its own `#mdhouse`;
   every `/api/ab*` POST is 404 while off.
 - A request value becomes a path only through `registry.resolve`. git/rg run as argv arrays,
   `--` before paths; a `rev` must match `/^[0-9a-f]{4,40}$/`.

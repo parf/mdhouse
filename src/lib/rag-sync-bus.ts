@@ -3,7 +3,7 @@
  * only, one bounded exchange per request, answers taken only by the request's own random topic and tag.
  *
  * `openBus` proves who it talks as before any message: the socket is the login's own, the daemon
- * names that login, `#mdhouse@<host>` exists, is an active agent and is the login's, and its token
+ * names that login, `#mdhouse` exists, is an active agent and is the login's, and its token
  * (kept in memory only) authenticates as it. It never registers, configures, drains or reads an
  * inbox unfiltered, and never reads `AGENT_BUS_*`. Diagnostics name the step and the HTTP status,
  * never a token, a message body or a reply.
@@ -86,6 +86,7 @@ export interface RagBus {
   /** The account the socket authenticates as. */
   readonly account: string;
   readonly store: RagStore;
+  canonicalName(name: string): Promise<string>;
   ownerConfig(filescan: string): Promise<OwnerConfig>;
   request(req: TransportRequest): Promise<TransportReply>;
 }
@@ -126,7 +127,7 @@ const sameRoot = (a: RootId | null, b: RootId) => !!a && a.path === b.path && a.
 export async function openBus(opts: BusOptions): Promise<RagBus> {
   const connect = opts.connect ?? connectBus;
   const now = opts.now ?? Date.now;
-  const me = opts.me ?? ownName();
+  const requestedName = opts.me ?? ownName();
   const socket = opts.socket ?? defaultSocket();
   const uid = opts.uid ?? process.getuid?.() ?? -1;
 
@@ -150,8 +151,9 @@ export async function openBus(opts: BusOptions): Promise<RagBus> {
   const account = typeof who?.you === 'string' ? who.you : '';
   if (!account || account.startsWith('#')) throw new RagBusError('account', 'the socket does not authenticate as a user');
 
-  const rec: unknown = await step('agent', () => owner.record(me).lookup());
-  if (!isObj(rec) || rec.name !== me || rec.kind !== 'agent') throw new RagBusError('agent', `${me} is not a registered agent`);
+  const rec: unknown = await step('agent', () => owner.record(requestedName).lookup());
+  if (!isObj(rec) || !validTarget(rec.name) || !rec.name.startsWith('#') || rec.kind !== 'agent') throw new RagBusError('agent', `${requestedName} is not a registered agent`);
+  const me = rec.name;
   if (rec.owner !== account) throw new RagBusError('agent', `${me} is not owned by ${account}`);
   if ((rec.status ?? 'active') !== 'active' && rec.status !== '') throw new RagBusError('agent', `${me} is not active`);
 
@@ -161,6 +163,13 @@ export async function openBus(opts: BusOptions): Promise<RagBus> {
 
   const agent: Bus = connect(socket, token, me, BUS_LIMITS.callMs);
   await step('identity', () => agent.whoami());
+
+  const canonicalName = async (name: string): Promise<string> => {
+    if (!validTarget(name)) throw new RagBusError('target', 'invalid agent name');
+    const found: unknown = await step('target', () => owner.record(name).lookup());
+    if (!isObj(found) || !validTarget(found.name) || !found.name.startsWith('#')) throw new RagBusError('target', 'invalid canonical name');
+    return found.name;
+  };
 
   const ownerConfig = async (filescan: string): Promise<OwnerConfig> => {
     if (!validTarget(filescan)) throw new RagBusError('config', 'not an agent name');
@@ -186,6 +195,13 @@ export async function openBus(opts: BusOptions): Promise<RagBus> {
     const deadline = now() + opts.replyMs;
     const msg = { to: req.target, topic, tag, wait: `${Math.ceil(opts.replyMs / 1000)}s`, ...(body === undefined ? { ask: req.ask, body: '' } : { body }) };
     if (Buffer.byteLength(JSON.stringify(msg)) > BUS_LIMITS.bytes) return notSent('request too large');
+    let targetName: string;
+    try {
+      targetName = await canonicalName(req.target);
+    } catch {
+      return notSent('target: canonical name unavailable');
+    }
+    if (body !== undefined && !sameRoot(await rootId(opts.root.path), opts.root)) return notSent('root-changed');
 
     // The send is made by hand, not by `call`: a refusal before acceptance must stay apart from a lost answer.
     let env: unknown;
@@ -196,7 +212,7 @@ export async function openBus(opts: BusOptions): Promise<RagBus> {
       if (err instanceof BusUnreachable && !(err instanceof UncertainOutcome)) return notSent('send: daemon unreachable');
       return unknown(`send: ${why(err)}`);
     }
-    if (!isObj(env) || typeof env.message_id !== 'string' || !env.message_id || env.from !== me || env.to !== req.target)
+    if (!isObj(env) || typeof env.message_id !== 'string' || !env.message_id || env.from !== me || env.to !== targetName)
       return unknown('send: the accepted envelope does not match');
     const id = env.message_id;
 
@@ -211,7 +227,7 @@ export async function openBus(opts: BusOptions): Promise<RagBus> {
       }
       if (!m) continue;
       // a message on this exchange's labels from anyone else, or about another message, is not the answer
-      if (m.topic !== topic || m.tag !== tag || m.to !== me || m.from !== req.target) continue;
+      if (m.topic !== topic || m.tag !== tag || m.to !== me || m.from !== targetName) continue;
       if (m.re !== undefined && m.re !== '' && m.re !== id) continue;
       if (m.receipt === 'ack') continue;
       if (m.receipt === 'done') {
@@ -259,5 +275,5 @@ export async function openBus(opts: BusOptions): Promise<RagBus> {
     log: (level, text) => step('log', async () => void (await agent.send('#bus', `write ${me} ${level} ${text}`))),
   };
 
-  return { me, account, store, ownerConfig, request };
+  return { me, account, store, ownerConfig, request, canonicalName };
 }
