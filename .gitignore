@@ -148,3 +148,7 @@ vite.config.ts.timestamp-*
 
 # bun run dev: its own config, beside the live one
 .scratch/
+
+# callgraph (GeRiY/callgraph) output and its project cache — local only
+/callgraph/
+/.callgraph/
