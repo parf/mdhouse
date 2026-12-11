@@ -551,7 +551,7 @@ No package is done before shared runner/permission checks pass; tracker-free out
 ## Installed reference and external AI entry
 
 - [ ] MW.17 Review the installed reference content and define one external-AI start file <a id="MW.17"></a>
-  Review `http://md/_mdhouse/*`: determine what belongs in the installed reference, its organization and what should be removed or moved.
+  Review `http://md/agents/README.md`: determine what belongs in the installed reference, its organization and what should be removed or moved.
   Provide ONE start file for external AI; it MUST contain links to the relevant instructions and reference material.
   Define the content/navigation proposal before restructuring; preserve the immutable reference boundary.
   - [x] MW.17.1 Separate docs & exported skills "for-agents", flows, skills, ... — right now we have them combined in "doc" directory; this create a mess <a id="MW.17.1"></a>

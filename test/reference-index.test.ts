@@ -27,11 +27,11 @@ describe('agents/README.md is the one start file', () => {
   test('says where it lives and that nothing is written here', () => {
     expect(index).toContain('read-only reference');
     expect(index).toContain('Never write here');
-    expect(index).toContain('/api/raw?p=_mdhouse/<file>');
+    expect(index).toContain('/agents/README.md');
   });
   test('covers plans, glyphs and markup in a short guide', () => {
     expect(index.split('\n').length).toBeLessThanOrEqual(40);
-    for (const t of ['plans.md', 'skills/glyphs.md', 'agent-markup.md', 'https://github.com/parf/mdhouse/blob/main/doc/syntax.md']) expect(index).toContain(`](${t})`);
+    for (const t of ['plans.md', 'skills/glyphs.md', 'agent-markup.md', 'https://raw.githubusercontent.com/parf/mdhouse/main/doc/syntax.md']) expect(index).toContain(`](${t})`);
   });
   test('the project README and earlier entry points direct agents to the same guide', () => {
     const projectReadme = readFileSync(join(doc, '../README.md'), 'utf8');

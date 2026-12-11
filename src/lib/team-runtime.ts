@@ -36,6 +36,7 @@ export const TEAM_ROUTES: Record<string, TeamPolicy | { denied: string }> = {
   '* /': 'shell',
   '* /d': 'shell',
   '* /d/*': 'shell',
+  '* /agents/*': 'read',
   '* /settings': 'shell',
   '* /settings/users': 'shell',
   'GET /api/team': 'team-admin',

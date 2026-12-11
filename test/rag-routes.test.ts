@@ -103,7 +103,7 @@ async function start(port: number, o: { ab?: boolean } = {}) {
   const prefs = await Prefs.load(join(dir, 'prefs.json'));
   if (o.ab !== false) await prefs.setAgentBus({ enabled: true, socket: bus.socket });
   const registry = await Registry.create([root, other]);
-  await registry.addReference(ref, '_ref');
+  await registry.addReference(ref);
   const s = await serve({ registry, prefs, port, hostname: '127.0.0.1', noGit: true });
   cleanups.push(async () => {
     s.server.stop(true);
@@ -144,7 +144,7 @@ describe('GET /api/rag — the status', () => {
 
   test('no registered source: enabled, source null, with the root path and the guide link, nothing else', async () => {
     const t = await start(testPort(61853));
-    expect(await (await t.get(`/api/rag?root=${t.rid}`)).json()).toEqual({ enabled: true, path: t.root, guide: `/${t.refId}/rag-sync.md`, source: null, last: null });
+    expect(await (await t.get(`/api/rag?root=${t.rid}`)).json()).toEqual({ enabled: true, path: t.root, guide: '/agents/rag-sync.md', source: null, last: null });
   });
 
   test('a registered source and its latest run; the RAG and FileScan names stay on the server', async () => {
@@ -154,7 +154,7 @@ describe('GET /api/rag — the status', () => {
     expect(body).toEqual({
       enabled: true,
       path: t.root,
-      guide: `/${t.refId}/rag-sync.md`,
+      guide: '/agents/rag-sync.md',
       source: { sid: 'notes/md', namespace: 'notes', table: 'md' },
       last: { startedAt: t.last.startedAt, endedAt: t.last.endedAt, result: 'incomplete', confirmed: 12, remaining: 3, rounds: 2 },
     });

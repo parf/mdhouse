@@ -231,6 +231,10 @@ function App({ entry: first }: { entry: AdminEntry }) {
 
   /** Navigate without a page load. */
   const go = useCallback((url: string, line?: number) => {
+    if (url.startsWith('/agents/')) {
+      location.assign(url);
+      return;
+    }
     setJumpLine(line ?? null);
     if (url !== location.pathname + location.search + location.hash) history.pushState(null, '', url);
     setPath(location.pathname + location.search);

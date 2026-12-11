@@ -83,7 +83,7 @@ Every daemon start mounts installed `<pkg>/agents` as `_mdhouse` (`mdhouse refer
 roots. Naming that directory or its alias is refused; a saved copy is skipped without rewriting prefs.
 `/api/doc` reports `writable: Registry.writableAt(loc)` and `reference: true` for reference paths,
 including overlap addressing; UI hides write controls, external editing and Agent Bus dispatch there.
-The reference starts at `agents/README.md`. It links to the planning and markup rules, install runbook, `rag-sync.md`, shareable skills and flows. People docs live in `doc/` on GitHub and npm.
+`GET /agents/*` serves the installed reference as Markdown or JSON under the instance’s read policy. Start at `/agents/README.md`. It links to the planning and markup rules, install runbook, `rag-sync.md`, shareable skills and flows. People docs live in `doc/` on GitHub and npm.
 
 ### A Q&A change touches its item, or nothing
 
@@ -273,7 +273,7 @@ contents list, so a heading link and its contents entry cannot disagree.
 - Run Flow page (MW.13.2): `/<root>/?flow=<from>` (a flag on the project's address; `from` = a file, a folder ending `/`, `''` = the project) — `src/ui/FlowRun.tsx` `FlowPage`, targets `flowTargets` (`src/ui/flow-model.ts`); every `HeadTabs` ends with `Run Flow` (`flowPageUrl`); Viewer / read-only explained on the page. Create new Project: `/<root>/?new-project`, `src/ui/NewProjectPage.tsx` (TBD, creates nothing). The project chooser shows Add → `/settings#add-project` (focused) and Create → `?new-project` in Personal Workspace mode after `GET /api/admin` confirms the administrator
 - Search and phone navigation (Q-R3-UX1): `src/ui/search-scope.ts` (`Files | RAG Search`, remembered; an Index search is `/rag?q=…`), `src/ui/nav.ts` + `PhoneNav.tsx` (≤900px touch: Files · Changes `/<root>/?git=changes` · Search · Ask, badge from `changeSummary`; Doc ↔ App through the `mdhouse:ask-agent` / `mdhouse:ask-state` window events)
 - Automation (MW.11): `src/lib/automation.ts` — `parseRegistration` (strict `.mdhouse/automation/<id>.json`), `Automation.handle({from, schedule, body})` (the bus `schedule` stamp from `#bus` is the only provenance; body `{v:1, op:'run', project, registration}`; replay by `<scheduleId>:<slot>`; overlap skip, 5 min interval, 10/day, 3 failures stop; every firing asks `deps.approval`), `RunIndex` (`automation/<folderKey>/<id>/state|hist/…`, 200 kept); `src/lib/automation-registry.ts` — the jailed loader (`runnableFlow` packages only, 16 KiB, plain files in the project); `src/lib/automation-state.ts` — `busStore` (JSON values in the KV of the instance's `#mdhouse` record, [№DATA-W2](R3/workspaces/DECISIONS.md#DATA-W2)), `Approvals` (`auto/approval/<folderKey>/<id>` `{hash, scheduleId, at, by}`; `check` fail-closed), `folderKey` = sha256(root path)[0:16]. Wired in `serve()`: `bus.control({topic:'schedule', lock:'auto'})` (Viewer → `viewer`); a schedule body's `project` = `folderKey`, mapped by `AutoDeps.project` to the served root (none → `unregistered`); start = `startFlowRun` (trigger schedule), audit → journal + agent log, notify → `bus.tell`
-- `mdhouse docs [--path]` (`src/cli.ts`, pure parts in `src/lib/docs-cmd.ts`) prints a line for `AGENTS.md` or `CLAUDE.md` with the GitHub raw URL of `agents/README.md`, then the installed path and local `/api/raw?p=_mdhouse/README.md`. It runs before any daemon or prefs write.
+- `mdhouse docs [--path]` (`src/cli.ts`, pure parts in `src/lib/docs-cmd.ts`) prints a line for `AGENTS.md` or `CLAUDE.md` with the GitHub raw URL of `agents/README.md`, then the installed path and local `/agents/README.md`. It runs before any daemon or prefs write.
 - Serving: `AgentBus.control` — while on and `control` ≠ `off`, holds lock `ctl` on its own record (TTL 60 s, extended every 20 s) and writes a per-process nonce to KV `ctl.owner`; a foreign nonce or a failed extend stops serving (one agent name = one lock holder); while `ctl` is held under a foreign nonce no process takes it, even where the daemon would grant it again to the same name (agent-busd 1.0.15 does not). Shutdown releases it (≤ 1.5 s)
 - Tabs: `src/lib/ws-tabs.ts` — `/ws` hello carries `clientId` + `resume` (HMAC, per-process key); `/ws?client=<id>.<proof>` keeps the id unless a live socket holds it; client frames `ping`, `{t:'at', page, title, busy}`; server frame `{t:'open', url}` to one socket. Client: `src/ui/tab-presence.ts` (sessionStorage `mdhouse.client`; EditorPage unsaved → busy; `openTarget` same-origin path only)
 
@@ -557,7 +557,7 @@ registers or writes KV/log (the bin runs only on explicit demand).
   one input (Enter submits; the address is the query — pushState, Back works, seq-counter supersede, button off while searching);
   cards with the source link at the line, breadcrumb, `lines a–b`, `stale`, excerpt as text with query words in `<mark>` runs (never HTML);
   not enabled → step-by-step enabling for the case (Agent Bus off: `mdhouse --agent-bus`; no source: provision FileScan + RAG, the sync command with
-  this project's real path, check again; guide link `_mdhouse/rag-sync.md`); bus unreachable → safe error + Check again.
+  this project's real path, check again; guide link `/agents/rag-sync.md`); bus unreachable → safe error + Check again.
 
 ## Session-history snapshot foundations
 

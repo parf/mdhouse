@@ -12,7 +12,7 @@ request's full return route, including its topic and tag.
 - [Glyphs](skills/glyphs.md) and [Q&A states](skills/qa-states.md) — meanings and who acts
 - [Agent markup](agent-markup.md) — forms for questions, issues and decisions
 - [Suggested markup](skills/markup.md)
-- [Markdown syntax mdhouse reads](https://github.com/parf/mdhouse/blob/main/doc/syntax.md)
+- [Markdown syntax mdhouse reads](https://raw.githubusercontent.com/parf/mdhouse/main/doc/syntax.md)
 
 ## Skills
 
@@ -33,5 +33,4 @@ Claude Code: copy `skills/` to `.claude/skills/`. Any other AI: read a `SKILL.md
 
 This folder is the installed, read-only reference served as `_mdhouse`. Never write here.
 
-Open `/_mdhouse/<file>` for the page or `/api/raw?p=_mdhouse/<file>` for its text. From a raw URL,
-replace `README.md` with a linked path such as `plans.md` or `skills/glyphs.md`.
+Fetch `/agents/README.md` from your mdhouse host. Follow relative links under `/agents/`.

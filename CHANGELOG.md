@@ -26,6 +26,7 @@
 
 ### Fixed
 
+- Installed agent docs start at `/agents/README.md` and return Markdown with working relative links.
 - Agent Bus uses the bare `#mdhouse` name. RAG sync accepts bare provider names and uses the daemon's canonical names to verify replies and existing source bindings.
 - The project chooser shows Add and Create only to instance administrators in Workspace mode.
 - File and Git changes refresh only the tabs showing the affected project.
@@ -110,7 +111,7 @@
 
 - The reference also carries the plan convention (`plans.md`), an index (`README.md`) and the shareable Q&A skills and markup references (`skills/`)
 
-- `for-agents.md` in the reference: one page an AI reads first — how to write plans, which glyphs, which markup — at `/api/raw?p=_mdhouse/for-agents.md`
+- Agent reference guide for plans, glyphs and markup. Start at `/agents/README.md`.
 
 - `mdhouse docs` prints the one line to paste into a project's `AGENTS.md` (it points at `for-agents.md` on GitHub), then the installed reference path and the local raw URL for offline use (`--path`: the path alone)
 

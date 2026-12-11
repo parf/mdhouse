@@ -4,7 +4,7 @@
  */
 
 /** First path segments the server answers itself — a root id never takes one. */
-export const RESERVED = new Set(['api', 'ws', 'vendor', '__app', '_bun', 'settings', 'rag', 'd', 'favicon.ico']);
+export const RESERVED = new Set(['agents', 'api', 'ws', 'vendor', '__app', '_bun', 'settings', 'rag', 'd', 'favicon.ico']);
 
 const decode = (seg: string): string => {
   try {
@@ -16,7 +16,10 @@ const decode = (seg: string): string => {
 
 /** A file's page. */
 export const fileUrl = (rootId: string, rel: string): string =>
-  `/${[rootId, ...rel.split('/').filter(Boolean)].map(encodeURIComponent).join('/')}`;
+  `/${[rootId === '_mdhouse' ? 'agents' : rootId, ...rel.split('/').filter(Boolean)].map(encodeURIComponent).join('/')}`;
+
+/** A raw file from the installed agent reference. */
+export const agentReferenceUrl = (rel: string): string => fileUrl('agents', rel);
 
 /** A folder's page; `''` is the root's own. */
 export const dirUrl = (rootId: string, dir: string): string =>

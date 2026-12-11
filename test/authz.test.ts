@@ -108,6 +108,7 @@ const EXPECTED: [path: string, method: string, family: Family | null][] = [
   ['/', '*', null],
   ['/d', '*', null],
   ['/d/*', '*', null],
+  ['/agents/*', '*', null],
   ['/settings', '*', null],
   ['/settings/users', '*', null],
   ['/api/team', 'GET', null],

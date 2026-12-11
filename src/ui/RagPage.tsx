@@ -49,7 +49,7 @@ function CopyCode({ text }: { text: string }) {
 }
 
 /** How to turn RAG on, for the case at hand: Agent Bus off, or no source registered for this folder. */
-function Enable({ state, status, go, onCheck }: { state: 'off' | 'unindexed'; status: RagStatus; go: (url: string) => void; onCheck: () => void }) {
+function Enable({ state, status, onCheck }: { state: 'off' | 'unindexed'; status: RagStatus; onCheck: () => void }) {
   return (
     <section class="rag-enable">
       {state === 'off' ? (
@@ -77,11 +77,7 @@ function Enable({ state, status, go, onCheck }: { state: 'off' | 'unindexed'; st
             <li>
               The Agent Bus owner provisions two agents for this folder: a <b>FileScan</b> (lists its Markdown files) and a <b>RAG</b> (indexes
               them and answers searches).{' '}
-              {status.guide && (
-                <a href={status.guide} onClick={(e) => follow(e, () => go(status.guide!))}>
-                  Full guide
-                </a>
-              )}
+              {status.guide && <a href={status.guide}>Full guide</a>}
             </li>
             <li>
               Run the first sync — it sends this project's Markdown to the RAG (a paid call) and registers the project as the source. Replace the{' '}
@@ -229,7 +225,7 @@ export function RagPage({ search, rootId, roots, go, gear, onFiles }: Props) {
         </p>
       )}
 
-      {(state === 'off' || state === 'unindexed') && status && <Enable state={state} status={status} go={go} onCheck={() => setAgain((n) => n + 1)} />}
+      {(state === 'off' || state === 'unindexed') && status && <Enable state={state} status={status} onCheck={() => setAgain((n) => n + 1)} />}
 
       {state === 'indexed' && (
         <>

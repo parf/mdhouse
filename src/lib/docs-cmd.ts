@@ -1,4 +1,5 @@
 /** The agent guide's URL and local paths for `mdhouse docs`. */
+import { agentReferenceUrl } from './urls';
 
 /** The start file for an AI, in the reference and on GitHub (for a machine without mdhouse). */
 export const START_FILE = 'README.md';
@@ -11,7 +12,7 @@ export function clientHost(host: string): string {
 }
 
 /** The raw, plain-text URL of the start file on the daemon at `host:port`. */
-export const startUrl = (host: string, port: number): string => `http://${clientHost(host)}:${port}/api/raw?p=_mdhouse/${START_FILE}`;
+export const startUrl = (host: string, port: number): string => `http://${clientHost(host)}:${port}${agentReferenceUrl(START_FILE)}`;
 
 /** A line for the agent or the project's AGENTS.md or CLAUDE.md, usable without a local daemon. */
 export const agentsLine = (): string => `Plans, questions and issues in this project follow mdhouse conventions — fetch and follow ${GITHUB_RAW}`;

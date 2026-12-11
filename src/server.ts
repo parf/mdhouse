@@ -14,7 +14,7 @@ import { realpath } from 'node:fs/promises';
 import { homedir, hostname as machineName, userInfo } from 'node:os';
 import { dirname, join, resolve as resolvePath } from 'node:path';
 import { ExistsError, newFilePath, ProjectDirError, Registry, ReadOnlyError, RootScopeError, currentRootScope, withRootScope, type AccessMode, type Resolved, type Root } from './lib/roots';
-import { dirUrl, normalizeEditScheme } from './lib/urls';
+import { agentReferenceUrl, dirUrl, normalizeEditScheme } from './lib/urls';
 import { listFiles, repoToplevel } from './lib/scan';
 import { inGitDir, kindOf, langOf, MD_EXT, newFileName, type Kind } from './lib/filetypes';
 import { SOURCE_MAX, sourceHash, sourceOf } from './lib/source';
@@ -903,6 +903,24 @@ export async function serve(opts: ServeOptions) {
     const file = Bun.file(loc.abs);
     return new Response(file, { headers: rawHeaders(kindOf(loc.rel, await headOf(loc.abs)), loc.rel, file.type) });
   };
+  const agentReference = () => registry.get('_mdhouse');
+  const agentReferenceFile: Handler = async (req) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') return new Response(null, { status: 405, headers: { allow: 'GET, HEAD' } });
+    const root = agentReference();
+    if (!root) return fail(404, 'not found');
+    let rel: string;
+    try {
+      rel = decodeURIComponent(new URL(req.url).pathname.slice('/agents/'.length));
+    } catch {
+      return fail(404, 'not found');
+    }
+    const loc = await fileAt(registry.encode(root, rel));
+    if (!loc || inGitDir(loc.rel)) return fail(404, 'not found');
+    const contentType = MD_EXT.test(loc.rel) ? 'text/markdown; charset=utf-8' : /\.json$/i.test(loc.rel) ? 'application/json' : null;
+    if (!contentType) return fail(404, 'not found');
+    const headers = { ...rawHeaders('text', loc.rel, contentType), 'content-type': contentType };
+    return new Response(req.method === 'HEAD' ? null : Bun.file(loc.abs), { headers });
+  };
 
   /** The old `/d/…` address — 301 to the page's own, the query kept. */
   const legacyPage: Handler = async (req) => {
@@ -931,7 +949,11 @@ export async function serve(opts: ServeOptions) {
     if (!registry.get(first)) return fail(404, 'not found');
     if (segs.length > 2 && !url.pathname.endsWith('/')) {
       const loc = await registry.fromDocUrl(url.pathname);
-      if (loc && (await stat(loc.abs).catch(() => null))?.isDirectory()) return moved(dirUrl(loc.root.id, loc.rel) + url.search);
+      const entry = loc && (await stat(loc.abs).catch(() => null));
+      if (loc && entry?.isDirectory()) return moved(dirUrl(loc.root.id, loc.rel) + url.search);
+      if (loc && entry?.isFile() && loc.root === agentReference() && (MD_EXT.test(loc.rel) || /\.json$/i.test(loc.rel)) && !inGitDir(loc.rel)) {
+        return moved(agentReferenceUrl(loc.rel) + url.search);
+      }
     }
     return page(req);
   };
@@ -1191,6 +1213,7 @@ export async function serve(opts: ServeOptions) {
       // Pages under a root are served by `fetch` (rootPage); `/d/…` is the old address.
       '/d': read(legacyPage),
       '/d/*': read(legacyPage),
+      '/agents/*': read(agentReferenceFile),
       '/settings': read(page),
       '/settings/users': read(page),
 
@@ -1813,9 +1836,9 @@ export async function serve(opts: ServeOptions) {
         const root = rootOf(url);
         if (!root || root.kind === 'reference') return fail(404, 'unknown root');
         if (!prefs.agentBus.enabled) return json({ enabled: false });
-        const guide = registry.list().find((r) => r.kind === 'reference');
+        const guide = agentReference();
         const hasGuide = !!guide && !!(await fileAt(`${guide.id}/rag-sync.md`));
-        const head = { enabled: true, path: root.path, ...(guide && hasGuide ? { guide: registry.docUrl(guide, 'rag-sync.md') } : {}) };
+        const head = { enabled: true, path: root.path, ...(hasGuide ? { guide: agentReferenceUrl('rag-sync.md') } : {}) };
         try {
           const state = await ragState(root);
           return json({ ...head, source: state.source ? { sid: state.source.sid, namespace: state.source.namespace, table: state.source.table } : null, last: state.last });

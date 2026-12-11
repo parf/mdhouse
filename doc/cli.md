@@ -48,7 +48,7 @@ mdhouse docs [--path]
 
 Print a line for your agent or your project's `AGENTS.md` or `CLAUDE.md`. It links to the
 `agents/README.md` guide on GitHub. The next two lines give the installed reference path and its
-raw URL on the selected port. `--path` prints just the reference path for `$(mdhouse docs --path)`.
+Markdown URL (`/agents/README.md`) on the selected port. `--path` prints just the reference path for `$(mdhouse docs --path)`.
 No daemon is needed and nothing is written.
 
 ```text

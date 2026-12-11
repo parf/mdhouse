@@ -379,7 +379,7 @@ export class Registry {
   }
 
   /**
-   * Inverse of docUrl: a page path back to a location. Reads `/<rootId>/<rel>`, and the old
+   * Inverse of docUrl: a page path back to a location. Reads `/<rootId>/<rel>`, `/agents/<rel>`, and the old
    * `/d/<rootId>/<rel>` and single-root `/d/<rel>`: there a leading segment naming a root wins
    * only when it leads somewhere, else the path is under the first root.
    */
@@ -400,6 +400,7 @@ export class Registry {
       .join('/');
 
     const first = decoded.split('/')[0]!;
+    if (!legacy && first === 'agents') return this.resolve(`_mdhouse${decoded.slice(first.length)}`);
     if (this.get(first)) {
       const asRoot = await this.resolve(decoded);
       if (asRoot && (!legacy || (await stat(asRoot.abs).catch(() => null)))) return asRoot;

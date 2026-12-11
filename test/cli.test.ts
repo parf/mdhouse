@@ -250,8 +250,30 @@ describe('the reference root (MW.0f.2)', () => {
       expect(single).toBe(true);
       expect(roots.map((r) => [r.id, r.kind, r.writable])).toEqual([['a', 'project', true], ['_mdhouse', 'reference', false]]);
       expect(roots[1]!.path).toBe(REF);
-      const doc = (await (await at(testPort(61940), '/api/doc?p=_mdhouse/README.md')).json()) as { writable: boolean; reference?: boolean };
-      expect(doc).toMatchObject({ writable: false, reference: true });
+      const start = `http://127.0.0.1:${testPort(61940)}/agents/README.md`;
+      const response = await fetch(start);
+      expect(response.status).toBe(200);
+      expect(response.headers.get('content-type')).toBe('text/markdown; charset=utf-8');
+      const source = await response.text();
+      expect(source).toBe(readFileSync(join(REF, 'README.md'), 'utf8'));
+      const links = [...source.matchAll(/\]\(([^)\s]+)\)/g)].map((match) => new URL(match[1]!, start));
+      await Promise.all(links.filter((link) => link.origin === new URL(start).origin).map(async (link) => {
+        const linked = await fetch(link);
+        expect([link.pathname, linked.status, linked.headers.get('content-type')]).toEqual([
+          link.pathname, 200, link.pathname.endsWith('.json') ? 'application/json' : 'text/markdown; charset=utf-8',
+        ]);
+        expect(await linked.text()).toBe(readFileSync(join(REF, link.pathname.slice('/agents/'.length)), 'utf8'));
+      }));
+      const head = await fetch(start, { method: 'HEAD' });
+      expect(head.headers.get('content-type')).toBe('text/markdown; charset=utf-8');
+      expect(await head.text()).toBe('');
+      const old = await fetch(new URL('/_mdhouse/README.md', start), { redirect: 'manual' });
+      expect([old.status, old.headers.get('location')]).toEqual([301, '/agents/README.md']);
+      expect((await fetch(new URL('/agents/%2e%2e%2fREADME.md', start))).status).toBe(404);
+      expect((await fetch(new URL('/agents/missing.md', start))).status).toBe(404);
+      expect((await fetch(start, { method: 'POST' })).status).toBe(405);
+      const doc = await (await at(testPort(61940), '/api/doc?d=/agents/README.md')).json();
+      expect(doc).toMatchObject({ url: '/agents/README.md', writable: false, reference: true });
       expect((await at(testPort(61940), '/api/task', { p: '_mdhouse/README.md', line: 1, hash: '00000000' })).status).toBe(403);
       expect((await at(testPort(61940), '/api/roots/remove', { id: '_mdhouse' })).status).toBe(403); // local administrator; the reference root stays
       expect(s.run(['--rm', REF, '--port', String(testPort(61940))]).code).toBe(1);

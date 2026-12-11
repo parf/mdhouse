@@ -1,6 +1,6 @@
 # mdhouse docs
 
-For agents — install runbook, writing rules, skills, flows: [agents/](../agents/README.md), served by mdhouse as `_mdhouse`.
+For agents — install runbook, writing rules, skills, flows: [agents/](../agents/README.md), served as Markdown at `/agents/README.md`.
 
 ## Run
 
