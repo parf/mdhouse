@@ -1,4 +1,5 @@
 import { useEffect } from 'preact/hooks';
+import { AGENT_INSTRUCTIONS_PATH } from '../lib/docs-cmd';
 import { IconX } from './icons';
 import { version } from '../../package.json';
 
@@ -21,6 +22,7 @@ export function AboutModal({ open, onClose }: Props) {
   }, [open, onClose]);
 
   if (!open) return null;
+  const agentInstructions = new URL(AGENT_INSTRUCTIONS_PATH, location.origin).href;
 
   return (
     <div class="modal-backdrop" onClick={onClose} role="presentation">
@@ -56,6 +58,10 @@ export function AboutModal({ open, onClose }: Props) {
             <a href="https://parf.dev" target="_blank" rel="noopener noreferrer">
               https://parf.dev
             </a>
+          </div>
+          <div class="about-links">
+            {'Agents Instructions: '}
+            <a href={agentInstructions} target="_blank" rel="noopener noreferrer">{agentInstructions}</a>
           </div>
         </div>
 
