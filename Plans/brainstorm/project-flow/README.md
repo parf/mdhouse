@@ -12,6 +12,7 @@ the owner's "go".
 
 - 📌 Main idea: alive AI dialogs where the user works with our UX (clicks on selections,
   checkboxes, radio), accepts / rejects suggestions in a set of pages.
+- Diff from usual chat: an interactive document with lots of features instead of just one line.
 - UI: a button opens our flows; the user picks one — here **new feature** or a new plan.
 - We ask: name the feature.
 - On the button: we create a directory and a file in it.
@@ -109,7 +110,7 @@ the owner's "go".
 - should — "Plan a feature inside an existing plan".
 - nice — confidence mark on 💡 · "Challenge this answer" · grill personas (skeptic, customer,
   security) · save a brainstorm as a template · voice answers.
-- Template wording fixes: astra's list in the [reviews](reports/ux-reviews-20261218.md#mmx-astra--second-pass).
+- Template wording fixes: astra's list in the [reviews](reports/ux-reviews-20261218.md).
 
 ## Existing ground
 
