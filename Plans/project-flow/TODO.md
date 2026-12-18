@@ -70,6 +70,8 @@ Owner 📅2026-12-18: "берём все пункты UX proposal, go" — [brai
 ## Wave 3 — Run Flow page
 
 - [ ] PF.12 First screen: Plan something new · Review work · Write documentation · Build / deliver
+  - ⚠️ Paused by the owner: "i do not like existing design A LOT" — one-click actions; brainstorm first in
+    [flow-wishes](../brainstorm/flow-wishes/README.md) with Astra and Fable. WIP `9e45e20` on `pf-12`, not ready
   - Accept: in-place sections, **Change**, **Resume <name>**, **Find a flow**; target selector only
     in Review and Documentation
 
