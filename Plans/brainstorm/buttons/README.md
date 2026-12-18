@@ -10,10 +10,13 @@ Owner 📅2026-12-18:
 
 ## Steps
 
-- [ ] BT.1 Inventory: every button and interactive control now — where it shows, what it does, its label and
+- [x] BT.1 Inventory: every button and interactive control now — where it shows, what it does, its label and
   glyph, who sees it (Viewer, Editor, admin, touch) — `reports/inventory.md`, screenshots light / dark / 390
-- [ ] BT.2 Research and suggestions from Fable and Astra, each on its own: what buttons we should have, what
+- [x] BT.2 Research and suggestions from Fable and Astra, each on its own: what buttons we should have, what
   people should use, what they actually use; rename / remove / merge / add — `reports/`
-- [ ] BT.3 Proposal: one table — keep · rename · remove · merge · add, with the reason; ❓ for each choice the
+- [x] BT.3 Proposal: one table — keep · rename · remove · merge · add, with the reason; ❓ for each choice the
   owner makes
 - [ ] BT.4 Plan the changes once the owner answers
+
+Reports: [inventory](reports/inventory.md) · [Astra](reports/astra.md) · [Fable](reports/fable.md) ·
+[proposal with BTQ1–BTQ8](reports/proposal.md)
