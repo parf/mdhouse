@@ -1100,7 +1100,7 @@ main {
 
 /* Copy leaves out what mdhouse injects: heading # and ✎ ↓ ⇊, Q&A buttons, chips and "▾ show all", footnote
    back-links, removed-text overlays. Glyphs written in the Markdown are text nodes outside these. */
-.md :is(.header-anchor, .heading-actions, .tgt, .c-btn, .c-done, .s-act, .btn, summary > .more, .footnote-backref, .chg-del) {
+.md :is(.header-anchor, .heading-actions, .heading-accept-all, .tgt, .c-btn, .c-done, .s-act, .btn, summary > .more, .footnote-backref, .chg-del) {
   -webkit-user-select: none;
   user-select: none;
 }
@@ -1713,6 +1713,8 @@ kbd {
   outline: 2px solid var(--accent); outline-offset: 1px; transform: scale(1.12);
 }
 .md .heading-more { display: none; }
+.md .heading-accept-all { margin-left: 0.5em; padding: 1px 10px; font: inherit; font-size: 13px; font-weight: 500; vertical-align: middle; color: var(--accent); background: var(--bg); border: 1px solid var(--accent); border-radius: var(--radius); cursor: pointer; }
+.md .heading-accept-all:disabled { opacity: 0.5; cursor: default; }
 .md .heading-menu { display: contents; }
 .md .heading-act .tl, .md .heading-copy { display: none; }
 /* Touch: no hover to reveal controls — # ⋯ 🎯 💬 stay visible, with finger-sized targets; ✎ ↓ ⇊ and Copy link are the ⋯ menu. */
@@ -1720,6 +1722,7 @@ kbd {
   .md .header-anchor, .md .heading-actions { opacity: 1; }
   .md .heading-actions { white-space: normal; }
   .md .heading-actions { position: relative; display: inline-block; }
+  .md .heading-accept-all { min-height: 44px; }
   .md .heading-more { display: inline-block; min-width: 44px; min-height: 44px; margin: 2px 0 2px 0.3em; padding: 0; font: inherit; font-size: 18px; line-height: 40px; color: var(--accent); background: var(--bg); border: 1px solid var(--border-strong); border-radius: 5px; cursor: pointer; }
   .md .heading-actions.open .heading-more { background: color-mix(in srgb, var(--accent) 15%, var(--bg)); border-color: var(--accent); }
   .md .heading-menu { display: none; position: absolute; z-index: 20; top: 100%; right: 0; min-width: 200px; padding: 4px; background: var(--bg-raised); border: 1px solid var(--border-strong); border-radius: 8px; box-shadow: 0 6px 20px color-mix(in srgb, var(--fg) 25%, transparent); }

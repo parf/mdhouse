@@ -84,9 +84,11 @@ shipped template `_mdhouse/templates/plan/<id>.md`, `allowedRel`/explicit exclus
 409 `exists` `{p, url}`. Reserved folder names (`brainstorm`, `done`, `flows`, … — `RESERVED_FOLDERS`) are 400. Templates
 are read by the server from `Registry.ownReference()` (`_mdhouse`, whatever the request's Team scope), never by a request path.
 `GET /api/plan/templates` → `{templates: [{id, title}]}`, `new-feature` first. A page carrying
-`<!-- mdhouse: plan-dialog -->` outside code gets `doc.dialog` `{rounds, plan, ended}` (`dialogState`: `## Round N`
+`<!-- mdhouse: plan-dialog -->` outside code gets `doc.dialog` `{rounds, plan, ended, finished}` (`dialogState`: `## Round N`
 headings, a `Plan: [` line, `No more questions` in the last round; never reference material) and the dialog bar.
 **Hide N unanswered** folds open `G<N>.<k>` questions with no person's reply or pick; view only, `mdhouse.dialogHide.<p>`.
+The bar's AI steps are `barSteps`; `Finished — 📅YYYY-MM-DD` above the first `## ` ends them. **Accept all N** on a heading
+with two or more open 💡 (an option's excluded): `/api/qa` `verdict` yes per item, bottom-up, stopping at the first 409.
 
 Reference roots (`kind: 'reference'`, `Registry.addReference`, `_…` IDs) are never writable or removable
 and do not count as projects for `defaultRoot`/`single`. `Registry.writeFile()` also refuses their files
