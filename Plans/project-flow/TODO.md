@@ -148,7 +148,7 @@ Spec: [Run Flow — sections](README.md#run-flow-sections). Defaults: [PF-D14](D
   - Progress: Issues section — Detect, newest issues file with `N to resolve · M untriaged`, **Resolve N** off until
     `todo > 0` (server checks too); browser `runflow-check.ts` detect → triage → resolve (#md/w2, branch `pf-e1`)
   - ✅ PF.19 + PF.20 + PF.21: #md/w2 `a425094`, review PASS, merged `16b55a7`
-- [ ] PF.22 Work report: what the team did — per person and overall, where the project moved; a week or
+- [x] PF.22 Work report: what the team did — per person and overall, where the project moved; a week or
   since the last report (PFQ6, PFQ7)
   - Owner: "еще обязательный flow -> review (by person ToC + summary- check my /app/realty code-review) & review
     (what was added - feature delivery report) - with default write to some directory (~ similar idea to issue
@@ -159,13 +159,14 @@ Spec: [Run Flow — sections](README.md#run-flow-sections). Defaults: [PF-D14](D
     numbers, no file paths, Problems → issues files; step `report-week` beside `report`; button **This week**
     (#md/w2, branch `pf-e1-2`)
 - 🚫 PF.23 Shipped section — folded into №PF.22 (the work report covers what was added)
-- [ ] PF.24 Docs section: **Write documentation** · **Update documentation**; changes arrive as 💡
+- [x] PF.24 Docs section: **Write documentation** · **Update documentation**; changes arrive as 💡
   - Progress: `agents/flow-steps.md` "Docs" — new pages by ❓ PFQ12's 🌟, fixes as 💡 under the paragraph
     (#md/w2, branch `pf-e1-2`)
-- [ ] PF.28 **Plan the project**: a whole-project plan, usually run once (PFQ11)
+- [x] PF.28 **Plan the project**: a whole-project plan, usually run once (PFQ11)
   - Progress: `agents/templates/plan/project.md`; `agents/plan-dialog.md` "The project's plan" (an existing
     `Plans/README.md` changes only as 💡); Plans button creates or opens `Plans/project/BRAINSTORM.md`; Plan something
     new does not list it (`PROJECT_TEMPLATE`); browser `runflow-check.ts` (#md/w2, branch `pf-e1-2`)
+  - ✅ PF.22 + PF.24 + PF.28: #md/w2 `4a4dfc6`, review PASS, merged `df43fcc`
 
 ## Automations — later ([PF-D13](DECISIONS.md#run-flow))
 
