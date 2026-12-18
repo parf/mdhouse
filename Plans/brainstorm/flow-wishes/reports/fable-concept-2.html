@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flow concept 2 — The Loop</title>
+<style>
+:root{--bg:#eef1f0;--paper:#fff;--ink:#17201d;--mute:#62706b;--line:#d9e0dd;--acc:#0b7285;--acc-ink:#fff;--soft:#e3f4f7;--col:#f6f8f7;--run:#b35c00;--shadow:0 1px 2px rgba(0,0,0,.06),0 8px 24px rgba(0,0,0,.06)}
+@media (prefers-color-scheme:dark){:root{--bg:#111514;--paper:#1b201f;--ink:#e6ecea;--mute:#8d9a96;--line:#2f3836;--acc:#66d9e8;--acc-ink:#06262b;--soft:#16343a;--col:#161b1a;--run:#ffa94d;--shadow:0 1px 2px rgba(0,0,0,.5)}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding:28px}
+h1{font-size:26px;margin:0 0 4px}
+.lead{color:var(--mute);max-width:840px;margin:0 0 22px}
+.stage{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.cap{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:0 0 8px}
+.desk{flex:1 1 820px;min-width:700px}
+.frame{background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.phone{width:390px;flex:none}
+.phone .frame{border-radius:34px;border:8px solid #26302d}
+.bar{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mute)}
+.bar b{color:var(--ink)}.sp{flex:1}
+/* rail */
+.rail{display:flex;align-items:stretch;padding:14px 16px 0;gap:0}
+.st{flex:1;text-align:center;position:relative;padding:0 4px 12px;border-bottom:3px solid transparent}
+.st::before{content:"";position:absolute;top:17px;left:-50%;width:100%;height:2px;background:var(--line);z-index:0}
+.st:first-child::before{display:none}
+.dot{position:relative;z-index:1;display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--paper);border:2px solid var(--line);font-weight:700;font-size:14px}
+.st.has .dot{border-color:var(--acc);color:var(--acc)}
+.st.now .dot{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.st.now{border-bottom-color:var(--acc)}
+.st.busy .dot{border-color:var(--run);color:var(--run);border-style:dashed}
+.st b{display:block;font-size:13.5px;margin-top:5px}
+.st small{color:var(--mute);font-size:11.5px;display:block}
+.loopback{font-size:12px;color:var(--mute);text-align:center;padding:2px 0 8px;border-bottom:1px solid var(--line)}
+/* open station */
+.open{display:grid;grid-template-columns:1fr auto;gap:8px 20px;align-items:center;padding:16px 20px;background:var(--soft);border-bottom:1px solid var(--line)}
+.open h2{margin:0;font-size:18px}
+.open p{margin:0;color:var(--mute);font-size:13.5px;grid-column:1}
+.open .act{grid-row:1 / span 2;grid-column:2;display:flex;gap:8px;align-items:center}
+button{font:inherit;font-weight:650;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:9px 16px;border-radius:10px;cursor:pointer;white-space:nowrap}
+.primary{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.sm{padding:4px 10px;font-size:12.5px;border-radius:8px}
+code{font:12px ui-monospace,Menlo,monospace;color:var(--mute)}
+.clock{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--paper);color:var(--mute)}
+.clock.on{color:var(--acc);border-color:var(--acc)}
+/* board */
+.board{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;padding:14px 12px 18px;background:var(--col)}
+.colh{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);margin:0 2px 6px}
+.tk{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 10px;margin-bottom:8px;font-size:12.5px}
+.tk b{display:block;font-size:13px;margin-bottom:2px}
+.tk span{color:var(--mute);display:block;margin-bottom:7px}
+.tk button{width:100%}
+.tk.hot{border-color:var(--acc)}
+.tk.busy{border-style:dashed;border-color:var(--run)}
+.tk.ghost{border-style:dashed;background:transparent;color:var(--mute)}
+.who{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:7px}
+.av{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--soft);color:var(--acc);font-size:11px;font-weight:700;border:1px solid var(--line)}
+.foot{padding:10px 16px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mute)}
+/* thin rail on a doc */
+.mini{display:flex;align-items:center;gap:6px;padding:8px 16px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--mute)}
+.mini i{font-style:normal;padding:2px 9px;border-radius:999px;border:1px solid var(--line)}
+.mini i.now{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:650}
+.doc{padding:16px 22px;font-size:14px}
+.doc h4{margin:0 0 6px;font-size:16px}
+.doc li{margin:3px 0}
+/* phone */
+.vst{display:grid;grid-template-columns:40px 1fr auto;gap:2px 10px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+.vst .dot{grid-row:1 / span 2}
+.vst b{font-size:15px}.vst small{color:var(--mute);grid-column:2}
+.vst button{grid-row:1 / span 2;grid-column:3}
+.vst.now{background:var(--soft)}
+.notes{max-width:1240px;margin-top:26px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.note{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13.5px}
+.note b{display:block;margin-bottom:3px}
+</style>
+</head>
+<body>
+<h1>Concept 2 — “The Loop”</h1>
+<p class="lead">Flows are not a list — they are six stations of one circle the project goes round: <b>Plan → Detect → Resolve → Review → Report → Document</b>. The rail shows how much is standing at each station. Every piece of work is a ticket (a Markdown page) with exactly one button: <em>the move to the next station</em>.</p>
+
+<div class="stage">
+<div class="desk">
+<p class="cap">Desktop · the Loop (<code>?flow</code>)</p>
+<div class="frame">
+  <div class="bar"><b>mdhouse</b> · ~/src/mdhouse<span class="sp"></span>12 commits since last turn · Ask AI ● on</div>
+  <div class="rail">
+    <div class="st has"><span class="dot">2</span><b>Plan</b><small>2 brainstorms open</small></div>
+    <div class="st has"><span class="dot">12</span><b>Detect</b><small>commits unreviewed</small></div>
+    <div class="st now"><span class="dot">5</span><b>Resolve</b><small>answered, not fixed</small></div>
+    <div class="st busy"><span class="dot">4</span><b>Review</b><small>people · writing…</small></div>
+    <div class="st has"><span class="dot">31</span><b>Report</b><small>commits since v2.3.4</small></div>
+    <div class="st"><span class="dot">3</span><b>Document</b><small>docs behind code</small></div>
+  </div>
+  <div class="loopback">↺ Document feeds the next Plan · a number is work standing there · click a station = open it, click its button = run it</div>
+
+  <div class="open">
+    <h2>Resolve — 5 issues you answered ✓</h2>
+    <div class="act"><span class="clock">never on a clock — changes code</span><button class="primary">Resolve 5 issues</button></div>
+    <p>from <code>Plans/issues/2026-12/2026-12-17.md</code> · each premise re-checked by execution · outcome written back in place as ✅ + commit</p>
+  </div>
+
+  <div class="board">
+    <div><p class="colh">Plan</p>
+      <div class="tk"><b>flow-automations</b><span>5 of 12 answered</span><button class="sm">Generate plan</button></div>
+      <div class="tk"><b>touch-audit</b><span>plan + 3 Grill-Me ❓</span><button class="sm">Ask more questions</button></div>
+      <div class="tk ghost"><b>+ name a new one</b>→ Plans/&lt;name&gt;/</div>
+    </div>
+    <div><p class="colh">Detect</p>
+      <div class="tk hot"><b>b34933b..HEAD</b><span>12 commits · 5 subsystems</span><button class="sm primary">Detect issues</button></div>
+      <div class="tk ghost"><b>release · all · path…</b>other scope</div>
+    </div>
+    <div><p class="colh">Resolve</p>
+      <div class="tk hot"><b>Issues · Dec 17</b><span>5 ✓ · 2 ✗ · 2 ❓</span><button class="sm primary">Resolve 5</button></div>
+      <div class="tk"><b>Issues · Dec 16</b><span>9 found · 0 answered</span><button class="sm">Open to answer</button></div>
+    </div>
+    <div><p class="colh">Review</p>
+      <div class="tk busy"><b>By person · Dec 18</b><div class="who"><span class="av">SP</span><span class="av">AK</span><span class="av">MV</span><span class="av" style="opacity:.4">DL</span></div><span>3 of 4 written…</span><button class="sm">Open page</button></div>
+      <div class="tk"><b>Incoming · origin/main</b><span>4 commits not pulled</span><button class="sm">Review incoming</button></div>
+    </div>
+    <div><p class="colh">Report</p>
+      <div class="tk"><b>What was added</b><span>v2.3.4..HEAD · 31 commits</span><button class="sm">Write report</button></div>
+      <div class="tk"><b>Delivery · Dec 11</b><span>read · 1 ❓ open</span><button class="sm">Open</button></div>
+    </div>
+    <div><p class="colh">Document</p>
+      <div class="tk"><b>3 docs drifted</b><span>README · doc/qa · Plans/README</span><button class="sm">Refresh 3 docs</button></div>
+      <div class="tk ghost"><b>+ new document</b>overview · architecture…</div>
+    </div>
+  </div>
+  <div class="foot">⏱ Turning by itself: <span class="clock on">Detect · weekdays 08:00</span> <span class="clock on">Review by person · Fri 17:00</span> <span class="clock on">Report · on tag</span> <span class="clock">Document · off</span> — a clock only writes pages; Resolve and every ✓ stay yours.</div>
+</div>
+
+<p class="cap" style="margin-top:22px">Desktop · every result page carries the rail — you always know the next move</p>
+<div class="frame">
+  <div class="bar"><b>Plans/reviews/people/2026-12-18.md</b><span class="sp"></span></div>
+  <div class="mini">Loop: <i>Plan 2</i>→<i>Detect 12</i>→<i>Resolve 5</i>→<i class="now">Review · you are here</i>→<i>Report 31</i>→<i>Document 3</i><span class="sp"></span><button class="sm">Next: Write delivery report →</button></div>
+  <div class="doc">
+    <h4>Review by person — Dec 18 · b34933b..7bb6875</h4>
+    <ul>
+      <li><b><a href="#">SP</a></b> — 7 commits, +412/−180, 14 files · Flow page, PF.9, PF.10 · 🔴 1 🟠 2</li>
+      <li><b><a href="#">AK</a></b> — 3 commits, +96/−12 · agent-bus reconnect · ⚪ 1</li>
+      <li><b><a href="#">MV</a></b> — 2 commits, +51/−49 · docs</li>
+    </ul>
+    <button class="sm primary">Send 4 findings to Resolve</button> <button class="sm">Detect issues on SP's 7 commits</button>
+  </div>
+</div>
+</div>
+
+<div class="phone">
+<p class="cap">Phone · 390px — the rail stands up</p>
+<div class="frame">
+  <div class="bar"><b>Loop</b><span class="sp"></span>12 new commits</div>
+  <div class="vst"><span class="dot">2</span><b>Plan</b><button class="sm">+ New</button><small>flow-automations · 5 of 12</small></div>
+  <div class="vst"><span class="dot">12</span><b>Detect</b><button class="sm">Detect issues</button><small>since b34933b · ⏱ 08:00</small></div>
+  <div class="vst now"><span class="dot" style="background:var(--acc);color:var(--acc-ink);border-color:var(--acc)">5</span><b>Resolve</b><button class="sm primary">Resolve 5</button><small>Dec 17 · 5 ✓ · 2 ✗ · 2 ❓</small></div>
+  <div class="vst"><span class="dot" style="border-style:dashed">4</span><b>Review</b><button class="sm">Open page</button><small>by person · 3 of 4 written…</small></div>
+  <div class="vst"><span class="dot">31</span><b>Report</b><button class="sm">Write report</button><small>what was added since v2.3.4</small></div>
+  <div class="vst"><span class="dot">3</span><b>Document</b><button class="sm">Refresh 3</button><small>README · doc/qa · Plans/README</small></div>
+  <div class="foot">Tap a row to see its tickets. One thumb, one button per station.</div>
+</div>
+</div>
+</div>
+
+<div class="notes">
+  <div class="note"><b>Six verbs replace 40 names</b>The catalog families fold into stations; a specialist flow is a ticket variant inside its station, not a top-level choice.</div>
+  <div class="note"><b>The number is the call to action</b>12 unreviewed commits, 5 answered issues, 3 drifted docs — the rail tells where work is standing without opening anything.</div>
+  <div class="note"><b>One ticket, one button</b>The button is always the move to the next station: Detect → answer → Resolve → Report. No target picker, no range field, no confirm.</div>
+  <div class="note"><b>Detect and Resolve are neighbours</b>A day's issues file is one ticket that crosses from Detect to Resolve the moment the first ✓ lands on its page.</div>
+  <div class="note"><b>People live in Review</b>The per-person page is a ToC of names with a summary each; findings go on to Resolve with one button.</div>
+  <div class="note"><b>Clocks sit on stations</b>Automations are a clock under a station (Agent Bus cron). Resolve has no clock by design.</div>
+</div>
+</body>
+</html>

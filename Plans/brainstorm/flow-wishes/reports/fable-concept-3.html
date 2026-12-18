@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flow concept 3 — Daily Edition</title>
+<style>
+:root{--bg:#efece6;--paper:#fffdf8;--ink:#201d18;--mute:#746e62;--line:#e0d9ca;--acc:#9c36b5;--acc-ink:#fff;--soft:#f6eafa;--run:#b35c00;--shadow:0 1px 2px rgba(0,0,0,.06),0 8px 24px rgba(0,0,0,.07)}
+@media (prefers-color-scheme:dark){:root{--bg:#151412;--paper:#1f1d1a;--ink:#ece8df;--mute:#9b9486;--line:#36322b;--acc:#da77f2;--acc-ink:#2a0b33;--soft:#33203a;--run:#ffa94d;--shadow:0 1px 2px rgba(0,0,0,.5)}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:28px}
+h1{font-size:26px;margin:0 0 4px}
+.lead{color:var(--mute);max-width:860px;margin:0 0 22px}
+.stage{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.cap{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:0 0 8px}
+.desk{flex:1 1 820px;min-width:700px}
+.frame{background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.phone{width:390px;flex:none}
+.phone .frame{border-radius:34px;border:8px solid #2b2823}
+.sp{flex:1}
+.mast{padding:18px 24px 12px;border-bottom:3px double var(--line)}
+.mast .ttl{font:700 28px/1.1 Georgia,"Times New Roman",serif;display:flex;align-items:center;gap:12px;white-space:nowrap}.mast .ttl small{white-space:normal}.mast .ttl button{font:650 12.5px system-ui}
+.mast .ttl small{font:13px system-ui;color:var(--mute)}
+.days{display:flex;gap:6px;margin-top:10px;align-items:center;font-size:12px;color:var(--mute)}
+.day{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);display:grid;place-items:center;font-weight:600}
+.day.has{background:var(--soft);color:var(--acc);border-color:transparent}
+.day.now{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.grid{display:grid;grid-template-columns:200px 1fr}
+.toc{border-right:1px solid var(--line);padding:16px 14px;font-size:13.5px}
+.toc h5{margin:0 0 6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.toc a{display:flex;justify-content:space-between;color:var(--ink);text-decoration:none;padding:4px 8px;border-radius:7px}
+.toc a.on{background:var(--soft);font-weight:650}
+.toc a span{color:var(--mute);font-size:12px}
+.toc hr{border:0;border-top:1px solid var(--line);margin:10px 0}
+.main{padding:6px 24px 22px}
+section{padding:16px 0;border-bottom:1px solid var(--line)}
+section:last-child{border:0}
+.sh{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.sh h2{font:700 19px Georgia,serif;margin:0}
+.sh .meta{font-size:12px;color:var(--mute)}
+button{font:inherit;font-weight:650;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:8px 14px;border-radius:10px;cursor:pointer;white-space:nowrap}
+.primary{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.sm{padding:3px 10px;font-size:12.5px;border-radius:8px}
+.clock{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:2px 9px;color:var(--mute)}
+.clock.on{color:var(--acc);border-color:var(--acc)}
+code{font:12px ui-monospace,Menlo,monospace;color:var(--mute)}
+.it{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:7px 0;font-size:14px;border-top:1px dotted var(--line)}
+.it small{color:var(--mute);grid-column:1}
+.yn{display:flex;gap:5px;grid-row:1 / span 2;grid-column:2;align-items:center}
+.yn b{font-size:12.5px;font-weight:600;border:1px solid var(--line);border-radius:7px;padding:2px 9px}
+.yn b.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.armed{display:flex;align-items:center;gap:12px;margin-top:10px;padding:9px 12px;border-radius:10px;background:var(--soft)}
+.ppl{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.p{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px}
+.p h4{margin:0 0 2px;font-size:15px}
+.p .v{color:var(--mute);font-size:12px;margin-bottom:5px}
+.p ul{margin:0;padding-left:17px}
+.ship li{margin:3px 0}
+.empty{border:1px dashed var(--line);border-radius:10px;padding:12px 14px;display:flex;align-items:center;gap:12px;color:var(--mute);font-size:13.5px}
+.dots::after{content:"…";color:var(--run)}
+.pm{padding:14px}
+.pm section{padding:12px 0}
+.jump{display:flex;gap:6px;overflow:hidden;padding:8px 14px;border-bottom:1px solid var(--line);font-size:12.5px}
+.jump i{font-style:normal;border:1px solid var(--line);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.jump i.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.dock{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--acc);background:var(--soft);font-size:13px}
+.notes{max-width:1240px;margin-top:26px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.note{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13.5px}
+.note b{display:block;margin-bottom:3px}
+</style>
+</head>
+<body>
+<h1>Concept 3 — “Daily Edition”</h1>
+<p class="lead">Start from the result, not from the launcher. Flow is <b>one living page per day</b> — <code>Plans/flow/2026-12/2026-12-18.md</code> — and each flow is a <em>section</em> of it. A section that has run shows its findings with ✓ / ✗; a section that has not is a one-line stub with its own button. You never go to “run a flow” — you read the edition and press where it asks.</p>
+
+<div class="stage">
+<div class="desk">
+<p class="cap">Desktop · today's edition (<code>?flow</code> opens it)</p>
+<div class="frame">
+  <div class="mast">
+    <div class="ttl">mdhouse — Friday, Dec 18 <small>b34933b..7bb6875 · 12 commits · 4 people · written 08:00 by schedule</small><span class="sp"></span><button class="sm">↻ Bring up to date · 2 new commits</button></div>
+    <div class="days">Editions <span class="day has">12</span><span class="day">13</span><span class="day">14</span><span class="day has">15</span><span class="day has">16</span><span class="day has">17</span><span class="day now">18</span> <span class="sp"></span> one file a day in <code>Plans/flow/2026-12/</code> · the week folds into <code>week-2026-12-14.md</code></div>
+  </div>
+  <div class="grid">
+    <nav class="toc">
+      <h5>Sections</h5>
+      <a class="on" href="#">Issues <span>5 ✓ · 2 ❓</span></a>
+      <a href="#">People <span>4</span></a>
+      <a href="#">Shipped <span>6</span></a>
+      <a href="#">Docs <span>stub</span></a>
+      <a href="#">Plans <span>2</span></a>
+      <hr>
+      <h5>People</h5>
+      <a href="#">SP <span>7 · 🔴1 🟠2</span></a>
+      <a href="#">AK <span>3 · ⚪1</span></a>
+      <a href="#">MV <span>2</span></a>
+      <a href="#">DL <span>0</span></a>
+      <hr>
+      <h5>Subscriptions</h5>
+      <a href="#">Issues <span>⏱ 08:00</span></a>
+      <a href="#">People <span>⏱ 08:00</span></a>
+      <a href="#">Shipped <span>⏱ Fri</span></a>
+      <a href="#">Docs <span>by hand</span></a>
+    </nav>
+    <div class="main">
+      <section>
+        <div class="sh"><h2>Issues</h2><span class="meta">9 found · 5 subsystems</span><span class="sp"></span><span class="clock on">⏱ weekdays 08:00</span><button class="sm">↻ Detect again</button></div>
+        <div class="it"><span>🔴 D1 <code>src/lib/prefs.ts:212</code> unreadable prefs.json is overwritten on the next save</span><span class="yn"><b class="on">✓ fix</b><b>✗</b><b>more?</b></span><small>💡 Move the broken file aside and refuse the write. · by SP in 4f1c2aa</small></div>
+        <div class="it"><span>🟠 U3 <code>src/ui/FlowRun.tsx:88</code> duplicate-request guard missing on Preview</span><span class="yn"><b class="on">✓ fix</b><b>✗</b><b>more?</b></span><small>💡 Flag on entry, clear in finally.</small></div>
+        <div class="it"><span>⚪ T2 <code>test/ports.ts:14</code> comment names a port that no longer exists</span><span class="yn"><b>✓</b><b class="on">✗ decline</b><b>more?</b></span></div>
+        <div class="it"><span>🟠 A4 <code>lib/agent-bus.ts:140</code> reconnect drops the pending question</span><span class="yn"><b>✓ fix</b><b>✗</b><b>more?</b></span><small>💡 Two ways — pick one on the item.</small></div>
+        <div class="armed"><b>5 ✓ ready</b><span class="meta">answering arms the button — nothing is fixed until you press</span><span class="sp"></span><button class="sm">Accept all 💡 in Issues</button><button class="primary">Resolve 5 issues</button></div>
+      </section>
+
+      <section>
+        <div class="sh"><h2>People</h2><span class="meta">ToC + summary per person</span><span class="sp"></span><span class="clock on">⏱ weekdays 08:00</span><button class="sm">↻</button></div>
+        <div class="ppl">
+          <div class="p"><h4>SP</h4><div class="v">7 commits · +412/−180 · 14 files</div><ul><li>Flow page: Accept all on a section (PF.9)</li><li>Finish brainstorm (PF.10)</li><li>🔴 D1 · 🟠 U3 · 🟠 F2 ↑</li></ul></div>
+          <div class="p"><h4>AK</h4><div class="v">3 commits · +96/−12 · 4 files</div><ul><li>Agent Bus reconnect after daemon restart</li><li>⚪ A7 ↑</li></ul></div>
+          <div class="p"><h4>MV</h4><div class="v">2 commits · +51/−49 · 3 files</div><ul><li>Docs: qa.md wording, touch audit notes</li></ul></div>
+          <div class="p"><h4>DL</h4><div class="v">no commits in this window</div></div>
+        </div>
+      </section>
+
+      <section>
+        <div class="sh"><h2>Shipped — what was added</h2><span class="meta">feature delivery report · v2.3.4..HEAD</span><span class="sp"></span><span class="clock on">⏱ Fri 17:00</span><button class="sm">↻</button></div>
+        <ul class="ship">
+          <li>✅ <b>Accept all on a section</b> — one click takes every 💡 under a heading · PF.9</li>
+          <li>✅ <b>Finish brainstorm</b> — answers go into the plan, the thread is archived · PF.10</li>
+          <li>⚠️ <b>Run Flow page</b> — built, not merged (PF.12 paused)</li>
+        </ul>
+        <button class="sm">Copy as changelog entry</button> <button class="sm">Save as <code>Plans/reviews/delivery/2026-12-18.md</code></button>
+      </section>
+
+      <section>
+        <div class="sh"><h2>Docs</h2><span class="meta">not run today</span><span class="sp"></span><span class="clock">⏱ by hand</span></div>
+        <div class="empty">3 documents are older than the code they describe — README.md · doc/qa.md · Plans/README.md<span class="sp"></span><button class="primary sm">Refresh 3 docs</button></div>
+      </section>
+
+      <section>
+        <div class="sh"><h2>Plans</h2><span class="meta">2 brainstorms open</span></div>
+        <div class="it"><span><b>flow-automations</b> — 5 of 12 answered</span><span class="yn"><button class="sm">Generate plan</button></span></div>
+        <div class="it"><span><b>touch-audit</b> — AI is writing<span class="dots"></span></span><span class="yn"><button class="sm">Open</button></span></div>
+        <div class="empty" style="margin-top:8px"><input style="font:inherit;border:1px solid var(--line);border-radius:8px;padding:5px 9px;background:transparent;color:var(--mute);width:240px" value="name something new…" readonly><span class="sp"></span><button class="sm">Create brainstorm</button></div>
+      </section>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="phone">
+<p class="cap">Phone · 390px — read top to bottom, thumb on the dock</p>
+<div class="frame">
+  <div class="mast" style="padding:14px"><div class="ttl" style="font-size:22px">Fri, Dec 18</div><div class="days"><span class="day has">15</span><span class="day has">16</span><span class="day has">17</span><span class="day now">18</span><span class="sp"></span>12 commits · 4 people</div></div>
+  <div class="jump"><i class="on">Issues 9</i><i>People 4</i><i>Shipped 6</i><i>Docs</i><i>Plans 2</i></div>
+  <div class="pm">
+    <section>
+      <div class="sh"><h2>Issues</h2><span class="sp"></span><span class="clock on">⏱ 08:00</span></div>
+      <div class="it"><span>🔴 D1 unreadable prefs.json is overwritten</span><span class="yn"><b class="on">✓</b><b>✗</b></span><small>💡 Move it aside, refuse the write.</small></div>
+      <div class="it"><span>🟠 U3 duplicate-request guard missing</span><span class="yn"><b class="on">✓</b><b>✗</b></span></div>
+      <div class="it"><span>⚪ T2 stale comment in test/ports.ts</span><span class="yn"><b>✓</b><b class="on">✗</b></span></div>
+    </section>
+    <section>
+      <div class="sh"><h2>People</h2></div>
+      <div class="p" style="margin-bottom:8px"><h4>SP</h4><div class="v">7 commits · +412/−180</div>PF.9, PF.10 · 🔴1 🟠2</div>
+      <div class="p"><h4>AK</h4><div class="v">3 commits · +96/−12</div>Agent Bus reconnect · ⚪1</div>
+    </section>
+    <section><div class="sh"><h2>Docs</h2></div><div class="empty">3 docs behind code<span class="sp"></span><button class="sm primary">Refresh 3</button></div></section>
+  </div>
+  <div class="dock"><b>5 ✓ ready</b><span class="sp"></span><button class="primary">Resolve 5 issues</button></div>
+</div>
+</div>
+</div>
+
+<div class="notes">
+  <div class="note"><b>The page is the launcher</b>A flow that has not run is a stub section with one button. A flow that has run is its own result. There is no third screen.</div>
+  <div class="note"><b>One default directory, one file a day</b><code>Plans/flow/YYYY-MM/YYYY-MM-DD.md</code>, plain Q&amp;A markup — readable in git, answerable on the page, week archives like review-my-daily-work.</div>
+  <div class="note"><b>Detect → answer → Resolve in one section</b>✓ / ✗ on an item arms “Resolve N”. The button counts only what you approved.</div>
+  <div class="note"><b>People are a ToC</b>Left rail and a card per person: volume line, what they did, their issues linked up into the Issues section — the realty daily review, on a page instead of Slack threads.</div>
+  <div class="note"><b>Automations = subscriptions</b>Turning a section's clock on is the whole automation setup. The 08:00 run writes the edition; you open it to a filled page.</div>
+  <div class="note"><b>Calendar instead of history</b>The strip of days is the archive; a day with open ❓ stays tinted until answered.</div>
+</div>
+</body>
+</html>

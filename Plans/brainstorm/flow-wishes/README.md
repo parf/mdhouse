@@ -49,3 +49,9 @@ For Fable and Astra; their answers go to `reports/` beside this file.
 - Every flow one click where it can be: Plan something new, Review work, Detect → Resolve issues, review by
   person, feature delivery report, documentation — and later runs on a schedule.
 - Results land in a default directory and are read and answered on mdhouse pages.
+
+## Reports — 📅2026-12-18
+
+- #mmx/astra — [two concepts](reports/astra-flow.html): Daily edition · In the margin (interactive, 390px toggle)
+- Fable — [summary](reports/fable-20261218.md): [Next](reports/fable-concept-1.html) ·
+  [The Loop](reports/fable-concept-2.html) · [Daily Edition](reports/fable-concept-3.html)
