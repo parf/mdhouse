@@ -21,22 +21,22 @@ Owner 📅2026-12-18: "берём все пункты UX proposal, go" — [brai
 
 ## Wave 1 — create, answer, generate
 
-- [ ] PF.1 Templates New Feature and Business idea, shipped under `agents/templates/plan/`
+- [x] PF.1 Templates New Feature and Business idea, shipped under `agents/templates/plan/`
   - Progress: implemented; tests `test/plan-dialog.test.ts`, `test/reference-index.test.ts`
   - Accept: astra's wording; three opening prompts first; served at `/agents`; in `npm pack`
-- [ ] PF.2 `POST /api/plan/new` creates `Plans/<Name>/BRAINSTORM.md` from a template
+- [x] PF.2 `POST /api/plan/new` creates `Plans/<Name>/BRAINSTORM.md` from a template
   - Accept: document write order; name only through `registry.resolve`; exclusive — 409 `exists`;
     folder created through `Registry`, never `mkdir` in the route; fail-first test
   - Gate: independent review
-  - Progress: implemented with `Registry.makeDir` and `createFile(…, data)`; fail-first route tests; review pending
-- [ ] PF.3 Plan something new entry on the Run Flow page: kind → template → name → path → Create
+  - Progress: implemented with `Registry.makeDir` and `createFile(…, data)`; fail-first route tests; ✅ review: #md/review PASS at `cb170da`
+- [x] PF.3 Plan something new entry on the Run Flow page: kind → template → name → path → Create
   - Accept: Create opens the new file; existing name → **Open existing**
   - Progress: implemented; scratch browser check — create, open existing, 1280 light, 390 dark
-- [ ] PF.4 Dialog dispatch: action `dialog` + `agents/plan-dialog.md`
+- [x] PF.4 Dialog dispatch: action `dialog` + `agents/plan-dialog.md`
   - Accept: a button only (PF-D6), opted-in brainstorm documents; one turn in flight; `external-send` rules
   - Gate: independent review
-  - Progress: implemented; route test in `test/agent-bus.test.ts`; review pending
-- [ ] PF.5 Dialog bar: "N of M answered", **Send to AI**, **Generate plan**, AI state "…"
+  - Progress: implemented; route test in `test/agent-bus.test.ts`; ✅ review: #md/review PASS at `cb170da`
+- [x] PF.5 Dialog bar: "N of M answered", **Send to AI**, **Generate plan**, AI state "…"
   - Accept: buttons wait while the AI works; refresh keeps scroll
   - Progress: implemented; `scripts/dialog-check.ts` with `scripts/fake-bus.ts` in `safe-smoke --agent-bus`: no default
     agent → Settings link; an answer → "1 of 13"; Send → "AI is writing" → Round 1 lands, buttons back; sticky at 390 dark;
