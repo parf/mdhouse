@@ -5,13 +5,19 @@ Owner 📅2026-12-18: "берём все пункты UX proposal, go" — [brai
 
 ## Questions
 
-- ❓ PFQ1 Build the dialog as its own mechanism beside the flow runner?
+- ✅ PFQ1 Build the dialog as its own mechanism beside the flow runner?
   [📌 FLOW-W1](../R3/workspaces/DECISIONS.md#flows) says "one runner"; the runner needs a preview and
   explicit approval per edit and runs no agent. The dialog sends each click to the agent, which edits
   `BRAINSTORM.md` and the plan files directly.
   - ( ) own mechanism; Run Flow links to it; FLOW-W1 gets an exception for dialogs 🌟
   - ( ) inside the runner: a new package kind with agent steps
-- ❓ PFQ2 Wave 1 = create → answer → AI turn with live indicator → generated plan — confirm?
+  > 💬 for now - use default agent; if needed as can start more (but there we'll need to sync them and will slow them down)
+  >
+  > 💬👾 → [PF-D8](DECISIONS.md#dialog): own mechanism with the default Ask AI agent; more agents later
+- ✅ PFQ2 Wave 1 = create → answer → AI turn with live indicator → generated plan — confirm?
+  > 💬 grill me session can be repeated; new questions can come until user or we decide to end it
+  >
+  > 💬👾 → wave 1 as planned · [PF-D9](DECISIONS.md#dialog), №PF.7
 
 ## Wave 1 — create, answer, generate
 
@@ -34,10 +40,12 @@ Owner 📅2026-12-18: "берём все пункты UX proposal, go" — [brai
 ## Wave 2 — rounds and plan updates
 
 - [ ] PF.7 Grill-Me rounds: `## Round N`, ≤3 questions, `G<N>.<k>`, **Ask more questions**
+  - Accept: rounds repeat until the user or the AI ends the session
 - [ ] PF.8 **Hide N unanswered**: folds Grill-Me questions, never template ones or "don't know"
 - [ ] PF.9 Plan changes as 💡 on the plan page; **Accept all in this section**
 - [ ] PF.10 **Finish brainstorm**: answers into the plan, thread archived
-- [ ] PF.11 Ask AI off: the bar explains; files work by hand
+- [ ] PF.11 Ask AI off or no default agent: the bar explains; files work by hand
+  - Accept: no default agent → the bar asks the user to set one up, with a link to Settings
 
 ## Wave 3 — Run Flow page
 

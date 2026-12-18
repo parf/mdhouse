@@ -14,3 +14,7 @@ History: [brainstorm](../brainstorm/project-flow/README.md#questions).
 - 📌 PF-D5 One flow for a new feature and a new plan; our Ask AI agent composes the plan.
 - 📌 PF-D6 Live page: each user action goes to the AI at once; "…" on the item until it is ready.
 - 📌 PF-D7 All UX proposal points accepted (👤parf 📅2026-12-18).
+- 📌 PF-D8 The dialog is its own mechanism beside the flow runner (FLOW-W1): the default Ask AI
+  agent, no per-edit preview. More agents later need syncing and slow the dialog.
+- 📌 PF-D9 Grill-Me rounds repeat until the user or the AI ends the session.
+- 📌 PF-D10 No default agent → ask the user to set one up.
