@@ -1,4 +1,4 @@
-// The Run Flow sections check (PF.19–PF.21), run inside safe-smoke with a fake bus:
+// The Run Flow sections check (PF.19–PF.22, PF.24, PF.28), run inside safe-smoke with a fake bus:
 //   B=$(mktemp -d /tmp/mdhfb-XXXX); bun Plans/project-flow/scripts/fake-bus.ts $B/bus.sock $B/log &
 //   bun scripts/safe-smoke.ts --fixtures <dir> --rw --cdp --agent-bus $B/bus.sock --timeout 150 -- \
 //     bun Plans/project-flow/scripts/runflow-check.ts <out-prefix>
@@ -66,6 +66,23 @@ await page('report', flow, '1280,900', 'light',
   until(`${step('report')} && !${step('report')}.disabled`),
   `${step('report')}.click(), true`,
   until(`${text('Work report')}.includes('Latest report') && !${text('Work report')}.includes('AI is writing')`));
+
+// This week: a second report into the same day file
+await page('week', flow, '1280,900', 'light',
+  until(`${step('report-week')} && !${step('report-week')}.disabled`),
+  `${step('report-week')}.click(), true`,
+  until(`${text('Work report')}.includes('AI is writing')`),
+  until(`!${text('Work report')}.includes('AI is writing')`));
+
+// Plan the project: the Project brainstorm opens with its bar; Plan something new does not offer the Project template
+await page('project', flow, '1280,900', 'light',
+  until(`document.querySelector('.plan-kinds') && ![...document.querySelectorAll('.plan-kind')].some((k) => k.textContent.includes('Project'))`),
+  `[...document.querySelectorAll('.flow-plan-project button')][0].click(), true`,
+  until(`location.pathname.endsWith('/Plans/project/BRAINSTORM.md') && (document.querySelector('.dialog-bar')?.textContent ?? '').includes('0 of 11 answered')`),
+  'history.back(), true',
+  until(`document.querySelector('.flow-plan-project button')`),
+  `document.querySelector('.flow-plan-project button').click(), true`,
+  until(`location.pathname.endsWith('/Plans/project/BRAINSTORM.md')`));
 
 // Dark, narrow, phone
 await page('dark', flow, '1280,900', 'dark', until(`${text('Issues')}.includes('Latest issues')`));

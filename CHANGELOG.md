@@ -10,6 +10,7 @@
 - Brainstorm bar: **Finish brainstorm** once a plan exists — the AI carries the answers into the plan, keeps the brainstorm as the archive and marks it Finished; the bar then shows it finished and offers no more AI steps. **Generate plan** goes once a plan exists; **Send to AI** then proposes plan changes as 💡.
 - **✓ Accept all N** on a section heading with two or more open 💡 agrees to each of them. If the file changed meanwhile it stops, says how many were accepted and reloads the page.
 - **Run Flow** is one screen of buttons in sections — Plans · Issues · Docs · Work report. **Detect issues** has the AI review the commits since the last review into today's issues file; once you ✓ / ✗ them, **Resolve N issues** has it act on your decisions. **Write documentation**, **Update documentation** and **Work report** start in one click. A button that cannot run says why. The catalog's runner stays behind **All flows**.
+- Run Flow: **Plan the project** starts (or opens) a brainstorm for the whole project's plan, `Plans/README.md` and `Plans/TODO.md`, from a new Project template. **Work report** covers what the team did since the last report, per person and overall; **This week** covers the last 7 days.
 - Agent docs: `agents/flow-steps.md` tells the agent what each Run Flow step does and where it writes.
 - Agent docs: `agents/plan-dialog.md` tells the agent what each brainstorm step does; plan templates ship in `agents/templates/plan/`.
 - Help shows the local URL for agent instructions.

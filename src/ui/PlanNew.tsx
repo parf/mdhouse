@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
-import { BRAINSTORM_FILE, PLANS_DIR, planFolder, planTitle } from '../lib/plan-dialog';
+import { BRAINSTORM_FILE, PLANS_DIR, planFolder, planTitle, PROJECT_TEMPLATE } from '../lib/plan-dialog';
 import { fileUrl } from '../lib/urls';
 import { api, ApiError } from './api';
 import { follow } from './PageHead';
@@ -21,8 +21,9 @@ export function PlanNew({ rootId, go }: { rootId: string; go: (url: string) => v
     api.planTemplates().then(
       (got) => {
         if (!live) return;
-        setTemplates(got.templates);
-        setPick((cur) => cur || got.templates[0]?.id || '');
+        const kinds = got.templates.filter((t) => t.id !== PROJECT_TEMPLATE);
+        setTemplates(kinds);
+        setPick((cur) => cur || kinds[0]?.id || '');
       },
       (err: Error) => live && setError(err.message),
     );

@@ -9,6 +9,10 @@ The request names the brainstorm file and the step. Markup: [agent-markup.md](ag
 - `Plans/<name>/BRAINSTORM.md` — the dialog: template questions `Q1…`, then `## Round N` sections.
 - `Plans/<name>/README.md` — the plan; `TODO.md` beside it when the plan is medium or large.
 - Write only inside `Plans/<name>/`.
+- **The project's plan** — `Plans/project/BRAINSTORM.md`, from the Project template: the plan is `Plans/README.md`
+  (+ `Plans/TODO.md`), and `DECISIONS.md` / `QUESTIONS.md` beside them; write there and inside `Plans/project/`.
+  `Plan: [README.md](../README.md)`. A `Plans/README.md` that already exists is changed only as
+  [suggestions](#plan-changes-after-the-first-plan).
 
 ## Always
 

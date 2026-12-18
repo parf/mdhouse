@@ -29,7 +29,7 @@ Claude Code: copy `skills/` to `.claude/skills/`. Any other AI: read a `SKILL.md
 - [Install — runbook for an AI](install.md)
 - [mdhouse-rag-sync](rag-sync.md)
 - [Flow authoring packages](flows/README.md) · [catalog.json](flows/catalog.json)
-- [Plan dialog](plan-dialog.md) — what to do on a brainstorm page's button · templates: [New feature](templates/plan/new-feature.md), [Business idea](templates/plan/business-idea.md)
+- [Plan dialog](plan-dialog.md) — what to do on a brainstorm page's button · templates: [New feature](templates/plan/new-feature.md), [Business idea](templates/plan/business-idea.md), [Project](templates/plan/project.md)
 - [Run Flow steps](flow-steps.md) — what to do on a Run Flow button: detect · resolve · docs-new · docs-update · report
 - [Docs for people](https://github.com/parf/mdhouse/tree/main/doc)
 

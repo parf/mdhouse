@@ -66,12 +66,12 @@ Owner: "Я нажимаю на кнопку Flows, Run Flows. У меня поя
 | Section | Button | Sends to the agent |
 | --- | --- | --- |
 | Plans | **Plan a new feature** | nothing — `PlanNew`, then the dialog (`dialog`) |
-| Plans | **Plan the project** (usually once) | nothing — `PlanNew` with the Project template ([PF-D14](DECISIONS.md#run-flow)) |
+| Plans | **Plan the project** (usually once) | nothing — creates or opens `Plans/project/BRAINSTORM.md` from the Project template; the plan is `Plans/README.md` + `TODO.md` ([PF-D14](DECISIONS.md#run-flow)) |
 | Plans | **Resume <name>** | nothing — opens an unfinished brainstorm |
 | Issues | **Detect issues** | `flow` · `detect` — skill `find-issues` |
 | Issues | **Resolve N issues** | `flow` · `resolve` — skill `fix-issues`, once the issues file has triage |
-| Docs | **Write documentation** / **Update documentation** | `flow` · `docs-new` / `docs-update` |
-| Work report | **Work report** — this week · since the last run | `flow` · `report` |
+| Docs | **Write documentation** / **Update documentation** | `flow` · `docs-new` / `docs-update` — new pages and fixes as 💡 ([PFQ12](TODO.md#PFQ12)) |
+| Work report | **Work report** (since the last report) · **This week** | `flow` · `report` / `report-week` |
 | any | ✓ / ✗ / answer on a result | nothing — saved to the file only |
 
 - Work report: what the team did — per person and overall, where the project moved — over a week or since

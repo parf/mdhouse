@@ -994,7 +994,7 @@ describe('Team: plan dialogs', () => {
       expect((await w.ownerPost('/api/team/activation', { revision: await w.revision(), active: true, confirm: 'activate team' })).status).toBe(200);
       const bob = await w.login('bob');
       const list = (await (await w.api(bob, '/api/plan/templates')).json()) as { templates: { id: string }[] };
-      expect(list.templates.map((t) => t.id)).toEqual(['new-feature', 'business-idea']);
+      expect(list.templates.map((t) => t.id)).toEqual(['new-feature', 'business-idea', 'project']);
       expect((await w.api(null, '/api/plan/templates')).status).not.toBe(200);
       expect((await plan(bob, w.a.id, 'Search')).status).toBe(201);
       expect(existsSync(join(w.a.path, 'Plans', 'search', 'BRAINSTORM.md'))).toBe(true);

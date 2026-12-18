@@ -2488,6 +2488,7 @@ h1:hover .view-add, .crumbs:hover .view-add, .view-add:focus-within { opacity: 1
 .flow-issues-state { margin: 8px 0 0; }
 .flow-resume { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; padding: 0; }
 .flow-resume .flow-go { display: inline-block; text-decoration: none; }
+.flow-plan-project { margin: 0 0 14px; }
 .flow-ai-note { margin: 0; padding: 8px 12px; border-radius: var(--radius); background: var(--bg-panel); font-size: 13px; color: var(--fg-muted); }
 .flow-all { margin: 0 0 12px; }
 .flow-all-toggle { font: inherit; font-size: 14px; padding: 0; border: 0; background: none; color: var(--accent); cursor: pointer; text-decoration: underline; }

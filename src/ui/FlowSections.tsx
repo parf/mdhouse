@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { latestIssues, REPORTS_DIR, type FlowStep, type IssuesState } from '../lib/flow-steps';
-import { brainstormFiles } from '../lib/plan-dialog';
+import { BRAINSTORM_FILE, brainstormFiles, PLANS_DIR, PROJECT_TEMPLATE } from '../lib/plan-dialog';
 import { fileUrl } from '../lib/urls';
 import { useAiTurn } from './ai-turn';
-import { api, type AbRootInfo } from './api';
+import { api, ApiError, type AbRootInfo } from './api';
 import { resolveTargets } from './ab-targets';
 import { follow } from './PageHead';
 import { PlanNew } from './PlanNew';
@@ -18,6 +18,7 @@ const STEP: Record<FlowStep, [label: string, tip: string]> = {
   'docs-new': ['Write documentation', 'The AI writes the documentation the project lacks'],
   'docs-update': ['Update documentation', 'The AI finds docs the code no longer matches and proposes each fix as 💡'],
   report: ['Work report', 'The AI writes what the team did — by person and overall — since the last report'],
+  'report-week': ['This week', 'The AI writes what the team did — by person and overall — in the last 7 days'],
 };
 
 /** What may stop every AI button: the reader, the project, the bus, the agent. `none` = no default agent. */
@@ -81,7 +82,14 @@ export function FlowSections({ rootId, files, blocked, aiOff, go }: {
       <section class="flow-section" aria-labelledby="flow-s-plans">
         <h2 id="flow-s-plans">Plans</h2>
         <Resume rootId={rootId} files={files} go={go} />
-        {blocked ? <p class="settings-hint">{blocked}</p> : <PlanNew rootId={rootId} go={go} />}
+        {blocked ? (
+          <p class="settings-hint">{blocked}</p>
+        ) : (
+          <>
+            <PlanProject rootId={rootId} go={go} />
+            <PlanNew rootId={rootId} go={go} />
+          </>
+        )}
       </section>
 
       <section class="flow-section" aria-labelledby="flow-s-issues">
@@ -101,9 +109,37 @@ export function FlowSections({ rootId, files, blocked, aiOff, go }: {
         <h2 id="flow-s-report">Work report</h2>
         <div class="flow-buttons">
           <StepButton rootId={rootId} step="report" p={`${rootId}/`} ai={ai} targets={send} />
+          <StepButton rootId={rootId} step="report-week" p={`${rootId}/`} ai={ai} targets={send} />
           {report && <FileLink rootId={rootId} rel={report} label="Latest report" go={go} />}
         </div>
       </section>
+    </div>
+  );
+}
+
+/** Plan the project: the Project template's brainstorm, `Plans/project/BRAINSTORM.md` — made once, then opened. */
+function PlanProject({ rootId, go }: { rootId: string; go: Go }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const open = async () => {
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      go((await api.planNew(rootId, PROJECT_TEMPLATE, 'Project')).url);
+    } catch (err) {
+      if (err instanceof ApiError && err.reason === 'exists') go(fileUrl(rootId, `${PLANS_DIR}/project/${BRAINSTORM_FILE}`));
+      else setError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div class="flow-buttons flow-plan-project">
+      <button type="button" class="flow-go" title="A brainstorm for the whole project's plan — Plans/README.md and Plans/TODO.md" disabled={busy} onClick={() => void open()}>
+        Plan the project
+      </button>
+      {error && <span class="flow-error">{error}</span>}
     </div>
   );
 }
