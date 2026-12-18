@@ -152,3 +152,6 @@ vite.config.ts.timestamp-*
 # callgraph (GeRiY/callgraph) output and its project cache — local only
 /callgraph/
 /.callgraph/
+
+# Agent role handoffs — local per session
+.ai-team/*/HANDOFF.md
