@@ -52,8 +52,9 @@ Owner 📅2026-12-18: "берём все пункты UX proposal, go" — [brai
 - [ ] PF.8 **Hide N unanswered**: folds Grill-Me questions, never template ones or "don't know"
 - [ ] PF.9 Plan changes as 💡 on the plan page; **Accept all in this section**
 - [ ] PF.10 **Finish brainstorm**: answers into the plan, thread archived
-- [ ] PF.11 Ask AI off or no default agent: the bar explains; files work by hand
+- [x] PF.11 Ask AI off or no default agent: the bar explains; files work by hand
   - Accept: no default agent → the bar asks the user to set one up, with a link to Settings
+  - Progress: shipped with PF.5 (`cb170da`, review PASS); `scripts/dialog-check.ts` covers the no-default case
 
 ## Wave 3 — Run Flow page
 
