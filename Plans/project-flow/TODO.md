@@ -73,6 +73,13 @@ Owner 📅2026-12-18: "берём все пункты UX proposal, go" — [brai
   - Accept: in-place sections, **Change**, **Resume <name>**, **Find a flow**; target selector only
     in Review and Documentation
 
+- [ ] PF.19 Required flow: **Detect issues**; answers → **Resolve issues**
+  - Owner: "еще во Flow - обязательный flow - detect issues; answer => resolve issues"
+  - Detect: skill `find-issues` → `Plans/issues/YYYY-MM/YYYY-MM-DD.md`; the person triages on the page;
+    Resolve (skill `fix-issues`) once the latest issues file has triage
+  - Accept: always on the Run Flow page (Review work); AI only on a button (PF-D6)
+  - Gate: independent review (Agent Bus action)
+
 ## Wave 4 — good to have
 
 - [ ] PF.13 "Waiting for me" across pages: every open ❓ and 💡
