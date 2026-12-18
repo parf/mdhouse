@@ -19,39 +19,44 @@ Owner 📅2026-12-18: "берём все пункты UX proposal, go" — [brai
   >
   > 💬👾 → wave 1 as planned · [PF-D9](DECISIONS.md#dialog), №PF.7
 
-Run Flow — [PF-D12](DECISIONS.md#run-flow), [spec](README.md#run-flow-sections):
+Automations — later: Daily & Weekly edition ([PF-D11](DECISIONS.md#run-flow), [PF-D13](DECISIONS.md#run-flow)):
 
-Daily & Weekly edition — later, after the sections screen ([PF-D11](DECISIONS.md#run-flow)):
-
-- ❓ PFQ3 What does the daily edition hold? — later
-  - ( ) Issues · People · Shipped · Docs · Plans — a section that has nothing today is a one-line stub 🌟
+- ✅ PFQ3 What does the daily edition hold? — later
+  - (x) Issues · People · Shipped · Docs · Plans — a section that has nothing today is a one-line stub 🌟
   - ( ) Issues and Plans; People and Shipped only in the weekly
-- ❓ PFQ4 What does the weekly edition hold? — later
-  - ( ) People and Shipped for the week, open issues carried over, links to the week's dailies 🌟
+  > 💬👾 → [PF-D14](DECISIONS.md#run-flow): daily = Issues · People · Shipped · Docs · Plans
+- ✅ PFQ4 What does the weekly edition hold? — later
+  - (x) People and Shipped for the week, open issues carried over, links to the week's dailies 🌟
   - ( ) the dailies of the week, folded, nothing new
   - ( ) every section run again over 7 days
+  > 💬👾 → [PF-D14](DECISIONS.md#run-flow): weekly = People and Shipped for the week, open issues carried over
 
-Run Flow sections — now:
+Run Flow sections — now ([PF-D12](DECISIONS.md#run-flow), [spec](README.md#run-flow-sections)):
 
-- ❓ PFQ5 Where do results go by default?
-  - ( ) one file per run, one writer each: `Plans/issues/YYYY-MM/YYYY-MM-DD.md` (as today),
+- ✅ PFQ5 Where do results go by default?
+  - (x) one file per run, one writer each: `Plans/issues/YYYY-MM/YYYY-MM-DD.md` (as today),
     `Plans/reports/work/YYYY-MM/YYYY-MM-DD.md` (work report), docs in place as 💡 🌟
   - ( ) one file a day for every flow, `Plans/flow/YYYY-MM/YYYY-MM-DD.md`, each flow writes its own section
+  > 💬👾 → [PF-D14](DECISIONS.md#run-flow): one file per run, one writer each
 - ✅ PFQ6 Work report covers whom? — 👤parf: "как конкретными людьми, так и вообще in general" → per person and overall
 - ✅ PFQ7 Work report — over which range? — 👤parf: "Обычно это недели, либо с прошлого рана" → a week, or since the last report
-- ❓ PFQ8 Default schedules once automations land?
-  - ( ) all off; each button has a clock the owner turns on — suggested: Detect weekdays 08:00, work report Friday 17:00 🌟
+- ✅ PFQ8 Default schedules once automations land?
+  - (x) all off; each button has a clock the owner turns on — suggested: Detect weekdays 08:00, work report Friday 17:00 🌟
   - ( ) those suggested schedules on from the start
-- ❓ PFQ9 Which agent runs the flow steps?
-  - ( ) the default Ask AI agent, as the dialog ([PF-D8](DECISIONS.md#dialog)) 🌟
+  > 💬👾 → [PF-D14](DECISIONS.md#run-flow): all off; turned on in Automations ([PF-D13](DECISIONS.md#run-flow))
+- ✅ PFQ9 Which agent runs the flow steps?
+  - (x) the default Ask AI agent, as the dialog ([PF-D8](DECISIONS.md#dialog)) 🌟
   - ( ) a dedicated agent per section
-- ❓ PFQ10 Today's Run Flow form — 40 flows, target, range, preview?
-  - ( ) stays behind **All flows** as it is 🌟
+  > 💬👾 → [PF-D14](DECISIONS.md#run-flow): the default Ask AI agent
+- ✅ PFQ10 Today's Run Flow form — 40 flows, target, range, preview?
+  - (x) stays behind **All flows** as it is 🌟
   - ( ) goes; every flow becomes a button in a section
-- ❓ PFQ11 **Plan the project** — what does it make?
-  - ( ) a brainstorm from a Project template (`agents/templates/plan/project.md`) → `Plans/README.md` + `TODO.md`
+  > 💬👾 → [PF-D14](DECISIONS.md#run-flow): the form stays behind **All flows**
+- ✅ PFQ11 **Plan the project** — what does it make?
+  - (x) a brainstorm from a Project template (`agents/templates/plan/project.md`) → `Plans/README.md` + `TODO.md`
     through the same dialog 🌟
   - ( ) the agent reads the repo and drafts `Plans/README.md` directly, then the Grill-Me rounds
+  > 💬👾 → [PF-D14](DECISIONS.md#run-flow): Project template → brainstorm → `Plans/README.md` + `TODO.md`
 
 ## Wave 1 — create, answer, generate
 
@@ -112,7 +117,7 @@ Run Flow sections — now:
 
 ## Wave E1 — Run Flow sections, one click, no schedule
 
-Spec: [Run Flow — sections](README.md#run-flow-sections). Answers first: PFQ5, PFQ9, PFQ10, PFQ11.
+Spec: [Run Flow — sections](README.md#run-flow-sections). Defaults: [PF-D14](DECISIONS.md#run-flow).
 
 - [ ] PF.20 Run Flow screen at `?flow=`: sections Plans · Issues · Docs · Work report, one-click buttons;
   **All flows** → today's runner form (PFQ10)
@@ -141,22 +146,19 @@ Spec: [Run Flow — sections](README.md#run-flow-sections). Answers first: PFQ5,
 - [ ] PF.24 Docs section: **Write documentation** · **Update documentation**; changes arrive as 💡
 - [ ] PF.28 **Plan the project**: a whole-project plan, usually run once (PFQ11)
 
-## Wave E2 — Daily & Weekly edition (later, [PF-D11](DECISIONS.md#run-flow))
+## Automations — later ([PF-D13](DECISIONS.md#run-flow))
 
-Spec: [edition](README.md#daily-weekly-edition-later). After wave E1; PFQ3, PFQ4 first.
-
-- [ ] PF.25 Daily and weekly edition pages: the day's and the week's results composed from the files the
-  section buttons write; day and week switchers; open issues carried over with links
-
-## Wave E3 — automations: flow steps on Agent Bus cron
-
-Owner: "next big work - automations - run flows on AB cron". Builds on MW.11 (`lib/automation.ts`).
+Owner: "next big work - automations - run flows on AB cron". Spec: [Automations](README.md#automations-later).
+Builds on MW.11 (`lib/automation.ts`, the Automation page). After wave E1.
 
 - [ ] PF.26 Scheduled flow step: a registration names a step (`detect`, `report`, `docs-update`), never
   `resolve`; approval, caps and the `schedule` stamp as MW.11 (PFQ8)
   - Gate: independent review (cron target, approval)
-- [ ] PF.27 A button's clock on the Run Flow screen: on / off → registration + approval (admin only)
+- [ ] PF.27 Set up a scheduled flow on the Automation page: pick a step, a clock → registration + approval
+  (admin only)
   - Gate: independent review (write route)
+- [ ] PF.25 Daily and weekly edition: where automation results are read — the day's and the week's results
+  composed from the files the steps write; day and week switchers; open issues carried over (PFQ3, PFQ4)
 
 ## Wave 4 — good to have
 
