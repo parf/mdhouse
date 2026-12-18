@@ -31,6 +31,9 @@ History: [brainstorm](../brainstorm/project-flow/README.md#questions).
     это может быть наши динамические страницы, которых, в принципе, вообще весь смысл нашего МД-хауза, что он умеет
     превращать страницы в живые страницы, с которыми люди могут общаться. И они могут формироваться либо в результате
     flows, либо в результате автоматических каких-то наших процедур"
+- 📌 PF-D15 **Write documentation** puts new pages in the docs folder — the first of `doc/`, `docs/`; neither →
+  `docs/`; each link arrives as a 💡 in the docs index; ✗ removes the page — 👤parf 📅2026-12-18 picked the 🌟 in
+  [PFQ12](TODO.md#questions)
 - 📌 PF-D14 Defaults — 👤parf 📅2026-12-18 picked every 🌟 in [PFQ3–PFQ11](TODO.md#questions):
   - results: one file per run, one writer each — `Plans/issues/YYYY-MM/YYYY-MM-DD.md`,
     `Plans/reports/work/YYYY-MM/YYYY-MM-DD.md`; docs in place as 💡

@@ -1,0 +1,42 @@
+# TODO — Buttons
+
+Proposal: [reports/proposal.md](reports/proposal.md) · rules: [DECISIONS.md](DECISIONS.md) ([BT-D1](DECISIONS.md#answers)).
+Each step: labels in the code, the docs that name them (`doc/`, `agents/`, README), the browser checks that find them
+by label (`scripts/`, `Plans/*/scripts/`) — in one commit. Alt+1…9 keep their actions.
+
+## Wave B1 — Q&A items and the form
+
+- [ ] BT.5 Verdict words: ✓ Accept · ✗ Dismiss (tooltip: closes the item) · ✅ Done · 💬 Reply; the file keeps today's
+  words (BTQ1, BTQ2)
+  - also: ✓ Confirm picks · ⚠️ Partial · 🔍 Explain · ⏳ To agent · Cancel (Esc a key hint; a non-empty draft asks)
+    · Save comment and select (a plain comment never changes the pick)
+- [ ] BT.6 Form layout on desktop as on touch: Reply · Done · Dismiss · ⋯ More; 🎫 ⏸️ behind More; form 🎯 goes (BTQ8)
+  - Gate: touch 44px targets inside ⋯; keyboard reaches every action
+- [ ] BT.7 Item rows: visible 💬 Reply at the row end of every open item · ✎ Edit reply · green `?` status only +
+  Change answer (BTQ4) · double-click 🎯 goes (BTQ3) · row 🎯 tooltip "Select for the next run", 0.4 on pointer ·
+  "waiting on agent" / "ticket pending" plain tags · ☐ Sign as 👤name · ❓ n waiting on you, first strip filter
+- [ ] BT.8 Next ❓ (n) in the strip and after each save
+
+## Wave B2 — document page, top bar, sidebar
+
+- [ ] BT.9 Head tabs: Changes n · Flows · ⋯; tab Run Flow → Flows (BTQ6) · GIT + Recent → Recent · Files → Tracked
+- [ ] BT.10 Tree rows: ⋯ File actions on every row (★, Mute), touch and keyboard (BTQ7)
+- [ ] BT.11 Document toolbar: one ★ on the title · one ★ ▾ Views menu · one About logo · ✎ Edit with the word, first ·
+  ↗ Open in editor · Ask AI with the word · one Changes toggle (patch | marked) · Width, Mute behind ⋯ · ＋ Add ▾
+  (after heading · at end) · Add kinds ¶ ❓ 💡 ❝, ⁉️ 💬 behind ⋯, 🔴🟠⚪ issue · `#` copies everywhere, says
+  "Copied" · Unfavorite
+- [ ] BT.12 Sidebar and search: Mine · Favorites · compact Search opens the sidebar and focuses the field · .md | All
+  switch · Files | Index · "Create new Project…" goes · Add project… · Sign out · navigating buttons → `<a href>` ·
+  gear Close returns to the previous page
+
+## Wave B3 — Agent Bus, dialog, Run Flow, Git, Settings
+
+- [ ] BT.13 Agent Bus panel: Send page · Send note only · Do selected (n), off at 0 · Resolve questions (n) ·
+  Review page · the chips open the picker · `a` toggles · phone nav Ask AI
+- [ ] BT.14 Dialog and Run Flow: the next step is the one filled button · Send answers · Write work report (BTQ5) ·
+  All flows → Custom run → Preview → Run · target Folder · FlowBar ✅ Done
+- [ ] BT.15 Git: Commit n files… → the Changes tab · Push n, off with "Nothing to push" · no remote → off with the
+  reason · ↻ Check origin · Discard changes to <file> · `DocCommit` and phone "Git view" go
+  - Gate: independent review (commit and push paths)
+- [ ] BT.16 Settings: Allow editing switch · Save project · Approve this version · Revoke approval · About shortcut
+  table (Alt+1…9, Ctrl+S, Ctrl+Shift+Space)

@@ -70,7 +70,7 @@ Owner: "Я нажимаю на кнопку Flows, Run Flows. У меня поя
 | Plans | **Resume <name>** | nothing — opens an unfinished brainstorm |
 | Issues | **Detect issues** | `flow` · `detect` — skill `find-issues` |
 | Issues | **Resolve N issues** | `flow` · `resolve` — skill `fix-issues`, once the issues file has triage |
-| Docs | **Write documentation** / **Update documentation** | `flow` · `docs-new` / `docs-update` — new pages and fixes as 💡 ([PFQ12](TODO.md#PFQ12)) |
+| Docs | **Write documentation** / **Update documentation** | `flow` · `docs-new` / `docs-update` — new pages and fixes as 💡 ([PF-D15](DECISIONS.md#run-flow)) |
 | Work report | **Work report** (since the last report) · **This week** | `flow` · `report` / `report-week` |
 | any | ✓ / ✗ / answer on a result | nothing — saved to the file only |
 

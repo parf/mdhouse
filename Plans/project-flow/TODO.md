@@ -57,11 +57,12 @@ Run Flow sections — now ([PF-D12](DECISIONS.md#run-flow), [spec](README.md#run
     through the same dialog 🌟
   - ( ) the agent reads the repo and drafts `Plans/README.md` directly, then the Grill-Me rounds
   > 💬👾 → [PF-D14](DECISIONS.md#run-flow): Project template → brainstorm → `Plans/README.md` + `TODO.md`
-- ❓ PFQ12 **Write documentation** — where do new pages go?
-  - ( ) the docs folder — the first of `doc/`, `docs/`; neither → `docs/`; each new page's link arrives as a 💡 in the
+- ✅ PFQ12 **Write documentation** — where do new pages go?
+  - (x) the docs folder — the first of `doc/`, `docs/`; neither → `docs/`; each new page's link arrives as a 💡 in the
     docs index (the folder's `README.md`, else the project `README.md`) — ✗ removes the page 🌟
   - ( ) a proposal first: `Plans/docs/YYYY-MM-DD.md` with one 💡 per page and its outline; the next run writes the ✓ ones
   - ( ) beside the code each page describes
+  > 💬👾 → [PF-D15](DECISIONS.md#run-flow): the docs folder, a 💡 link in the docs index
 
 ## Wave 1 — create, answer, generate
 
@@ -160,7 +161,7 @@ Spec: [Run Flow — sections](README.md#run-flow-sections). Defaults: [PF-D14](D
     (#md/w2, branch `pf-e1-2`)
 - 🚫 PF.23 Shipped section — folded into №PF.22 (the work report covers what was added)
 - [x] PF.24 Docs section: **Write documentation** · **Update documentation**; changes arrive as 💡
-  - Progress: `agents/flow-steps.md` "Docs" — new pages by ❓ PFQ12's 🌟, fixes as 💡 under the paragraph
+  - Progress: `agents/flow-steps.md` "Docs" — new pages by PFQ12 ([PF-D15](DECISIONS.md#run-flow)), fixes as 💡 under the paragraph
     (#md/w2, branch `pf-e1-2`)
 - [x] PF.28 **Plan the project**: a whole-project plan, usually run once (PFQ11)
   - Progress: `agents/templates/plan/project.md`; `agents/plan-dialog.md` "The project's plan" (an existing

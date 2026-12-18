@@ -8,59 +8,61 @@ F = Fable, A = Astra, F+A = both. No usage data exists; "used" claims in both re
 
 ## Questions
 
-- ❓ BTQ1 One word per verdict, or a word per kind of item?
-  - ( ) one word everywhere: **Accept** (✓ on 💡) · **Dismiss** (🚫 / ✗) · **Done** (✅) · **Reply** (💬) — F 🌟
+Owner 📅2026-12-18: "берём все 🌟 в BTQ1–BTQ8" → [BT-D1](../DECISIONS.md#answers).
+
+- ✅ BTQ1 One word per verdict, or a word per kind of item?
+  - (x) one word everywhere: **Accept** (✓ on 💡) · **Dismiss** (🚫 / ✗) · **Done** (✅) · **Reply** (💬) — F 🌟
   - ( ) per kind: **Accept answer** / **Accept fix** · **Close without answer** / **Close without fix** · **Mark answered** / **Mark fixed** — A
-- ❓ BTQ2 The words written into the file (`💬 👤name agree | cancel | accept | ignore | done`, `src/lib/qa.ts:603`), which
+- ✅ BTQ2 The words written into the file (`💬 👤name agree | cancel | accept | ignore | done`, `src/lib/qa.ts:603`), which
   agents read (`agents/agent-markup.md:229-267`)?
-  - ( ) rename the buttons only; the file keeps today's words 🌟
+  - (x) rename the buttons only; the file keeps today's words 🌟
   - ( ) change the written words too; keep reading the old ones
-- ❓ BTQ3 Double-click = 🎯?
-  - ( ) remove; the row 🎯 stays, Alt+9 stays — F, A ("after checking existing use") 🌟
+- ✅ BTQ3 Double-click = 🎯?
+  - (x) remove; the row 🎯 stays, Alt+9 stays — F, A ("after checking existing use") 🌟
   - ( ) keep
-- ❓ BTQ4 Green `?` on an answered item — a click on a single-choice question clears the pick (`src/ui/qa-page.ts:137`)?
-  - ( ) no click: status only; **Change answer** opens the form with the pick kept — A 🌟
+- ✅ BTQ4 Green `?` on an answered item — a click on a single-choice question clears the pick (`src/ui/qa-page.ts:137`)?
+  - (x) no click: status only; **Change answer** opens the form with the pick kept — A 🌟
   - ( ) keep the click; tooltip says what it does ("undo the pick" / "edit the answer") — F
-- ❓ BTQ5 Run Flow button names?
-  - ( ) keep **Detect issues** · **Resolve n issues** · **Write / Update documentation**; **Work report** → **Write work report** — A 🌟
+- ✅ BTQ5 Run Flow button names?
+  - (x) keep **Detect issues** · **Resolve n issues** · **Write / Update documentation**; **Work report** → **Write work report** — A 🌟
   - ( ) **Find issues** · **Fix n issues** (the skill names; "Resolve" stays for questions) · one docs button that says
     Write or Update by state — F
-- ❓ BTQ6 Head tabs on a document page (today folded into **Project ▾**, which names neither Git nor Run Flow)?
-  - ( ) show **Changes n** and **Flows** as links, the rest behind **⋯**; tab **Run Flow** → **Flows** — F 🌟
+- ✅ BTQ6 Head tabs on a document page (today folded into **Project ▾**, which names neither Git nor Run Flow)?
+  - (x) show **Changes n** and **Flows** as links, the rest behind **⋯**; tab **Run Flow** → **Flows** — F 🌟
   - ( ) keep **Project ▾**, rename only
-- ❓ BTQ7 Tree ★ and Mute show only on hover — unreachable on touch (`src/styles/app.css:497`)?
-  - ( ) a **⋯ File actions** menu on every row, touch and keyboard — A 🌟
+- ✅ BTQ7 Tree ★ and Mute show only on hover — unreachable on touch (`src/styles/app.css:497`)?
+  - (x) a **⋯ File actions** menu on every row, touch and keyboard — A 🌟
   - ( ) keep pointer-only; the document's phone sheet has both — F
-- ❓ BTQ8 The Q&A form on desktop — 9 flat buttons today; touch already shows Reply · ✅ · 🚫 · More ▾ (`src/ui/QaEditor.tsx:49`)?
-  - ( ) the touch layout on desktop too: **Reply · Done · Dismiss · ⋯ More**, Alt+1…9 unchanged — F+A 🌟
+- ✅ BTQ8 The Q&A form on desktop — 9 flat buttons today; touch already shows Reply · ✅ · 🚫 · More ▾ (`src/ui/QaEditor.tsx:49`)?
+  - (x) the touch layout on desktop too: **Reply · Done · Dismiss · ⋯ More**, Alt+1…9 unchanged — F+A 🌟
   - ( ) keep 9 flat on desktop
 
 ## Proposal
 
-Rows marked ❓ follow the question's 🌟 until the owner answers.
+Rows marked BTQn follow that question's 🌟 ([BT-D1](../DECISIONS.md#answers)).
 
 ### Q&A items and the form
 
 | Control | Verdict | New label / where | Why | From |
 |---|---|---|---|---|
-| 💡 "✓ agree" / "✓ accept" | rename | ✓ Accept (❓ BTQ1) | one verb for one verdict | F+A |
-| 💡 "✗ cancel" / "✗ ignore", form "🚫 drop" / "🚫 reject" | merge | ✗ Dismiss (❓ BTQ1); tooltip: closes the item | "cancel" also leaves the form | F+A |
-| "✅ settled" / "✅ done" | rename | ✅ Done (❓ BTQ1) | three labels to close one item | F+A |
+| 💡 "✓ agree" / "✓ accept" | rename | ✓ Accept (BTQ1) | one verb for one verdict | F+A |
+| 💡 "✗ cancel" / "✗ ignore", form "🚫 drop" / "🚫 reject" | merge | ✗ Dismiss (BTQ1); tooltip: closes the item | "cancel" also leaves the form | F+A |
+| "✅ settled" / "✅ done" | rename | ✅ Done (BTQ1) | three labels to close one item | F+A |
 | any-of "✓ done" | rename | ✓ Confirm picks · A: Finish choosing | "done" then means one thing | F+A |
 | "⚠️ need more" / "⚠️ partial" | rename | ⚠️ Partial in both | "more" is used four ways in one form | F |
 | "🔍 more" | rename | 🔍 Explain · A: Ask for details | it writes `elaborate`; not the More menu | F+A |
 | "⏳ agent" | rename | ⏳ To agent · A: Mark for agent | a noun is not an action | F+A |
 | "🎫 ticket", "⏸️ defer" | keep | behind ⋯ More | rare | F+A |
 | "🎯 target" in the form | remove | the row 🎯 and Alt+9 stay | duplicate | F |
-| form layout, 9 buttons | merge | Reply · Done · Dismiss · ⋯ More (❓ BTQ8) | touch already ranks them so | F+A |
+| form layout, 9 buttons | merge | Reply · Done · Dismiss · ⋯ More (BTQ8) | touch already ranks them so | F+A |
 | form save "💬" | rename | 💬 Reply · A: Save reply / Save changes when editing | glyph-only primary | F+A |
 | form "ESC" / "Cancel" | rename | Cancel, Esc as a key hint; a non-empty draft asks first | a key name is not a label | F+A |
 | option form "pick it" | rename | Save comment and select; a plain comment never changes the pick | a comment on B must leave A picked | A |
 | item glyph / body click | add | a visible 💬 Reply at the row end of every open item | the product's main action has no visible button | F+A |
 | reply text click | add | ✎ Edit reply, records read-only | a hidden edit | A |
-| green `?` | ❓ BTQ4 | status only + Change answer | label ≠ action | F+A |
+| green `?` | rename (BTQ4) | status only + Change answer | label ≠ action | F+A |
 | row 🎯 | rename | tooltip "Select for the next run"; visible at 0.4 on pointer | opacity 0 hides it | F+A |
-| double-click = 🎯 | remove (❓ BTQ3) | — | collides with word selection | F+A |
+| double-click = 🎯 | remove (BTQ3) | — | collides with word selection | F+A |
 | "waiting on agent", "ticket pending" | rename | plain tag, not button style | look like buttons, do nothing | F+A |
 | strip filters | keep + add | ❓ n waiting on you as the first filter | "what waits for me" is the job | F+A |
 | Sign ☐ 👤 | rename | ☐ Sign as 👤parf | glyph-only, whose name is unclear | F+A |
@@ -89,14 +91,14 @@ Rows marked ❓ follow the question's 🌟 until the owner answers.
 | Control | Verdict | New label / where | Why | From |
 |---|---|---|---|---|
 | GIT tab + Recent tab | merge | Recent; "GIT" a group mark | both open `?git` | F+A |
-| Project ▾ | ❓ BTQ6 | Changes n · Flows · ⋯ | hides Git and the AI hub | F |
+| Project ▾ | rename (BTQ6) | Changes n · Flows · ⋯ | hides Git and the AI hub | F |
 | head tab "Files" | rename | Tracked | fourth "Files" in the app | F |
 | "My" / "Favs" | rename | Mine · Favorites | three spellings | F+A |
 | compact Search | merge | opens the sidebar and focuses the field | label ≠ action | F+A |
 | Favorites folder row | keep | opens the folder page | label ≠ action | F+A |
 | MD / ALL | rename | .md \| All switch · A: Markdown only · All files | a toggle hides whether it is state or target | F+A |
 | "Files \| RAG Search" | rename | Files \| Index · A: Search index | RAG is jargon | F+A |
-| tree ★ / Mute on hover | ❓ BTQ7 | ⋯ File actions | unreachable on touch | A |
+| tree ★ / Mute on hover | add (BTQ7) | ⋯ File actions | unreachable on touch | A |
 | "✦ Create new Project…" | remove | — until the page exists | leads to "Not available yet" | F+A |
 | "＋ Add new Project…" | rename | Add project… · A: Add existing folder | Settings says Add project | F+A |
 | "Log out" / "Sign out" | rename | Sign out in both | pairs with Sign in | F |
@@ -117,7 +119,7 @@ Rows marked ❓ follow the question's 🌟 until the owner answers.
 | dialog bar steps | keep | the next step is the one filled button | four equal buttons | F+A |
 | "Send to AI" | rename | Send answers | says what is sent | F+A |
 | "Create brainstorm" | keep · F: rename | A: keep · F: Start brainstorm | — | F/A |
-| Run Flow buttons | ❓ BTQ5 | — | — | F/A |
+| Run Flow buttons | keep (BTQ5) | Detect issues · Resolve n issues · Write / Update documentation | already verbs | A |
 | "Work report" | rename | Write work report · A: Generate work report | every other step is a verb | F+A |
 | All flows → Preview → Confirm run | rename | Custom run → Preview → Run | the preview is the confirmation | F+A |
 | target radio "Directory" | rename | Folder | its own hint says folder | F |
@@ -147,7 +149,7 @@ Rows marked ❓ follow the question's 🌟 until the owner answers.
 
 ## Risks
 
-- 🟠 Renamed verdicts reach agents and docs: `doc/qa.md`, `agents/agent-markup.md`, `agents/skills/glyphs.md`, README in one commit (❓ BTQ2).
+- 🟠 Renamed buttons reach docs: `doc/qa.md`, `agents/agent-markup.md`, `agents/skills/glyphs.md`, README in one commit; the file keeps today's words (BTQ2).
 - 🟠 Alt+1…9 stay bound even for actions folded behind ⋯ or removed from view.
 - 🟠 Touch: anything behind ⋯ needs 44px targets and no tooltip dependence.
 - ⚪ Removing `Commit (n)` takes a one-click `commit -a` from anyone who relies on it.

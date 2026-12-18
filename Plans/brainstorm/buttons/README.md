@@ -16,7 +16,8 @@ Owner 📅2026-12-18:
   people should use, what they actually use; rename / remove / merge / add — `reports/`
 - [x] BT.3 Proposal: one table — keep · rename · remove · merge · add, with the reason; ❓ for each choice the
   owner makes
-- [ ] BT.4 Plan the changes once the owner answers
+- [x] BT.4 Plan the changes once the owner answers — [TODO.md](TODO.md), owner picked every 🌟
+  ([BT-D1](DECISIONS.md#answers))
 
 Reports: [inventory](reports/inventory.md) · [Astra](reports/astra.md) · [Fable](reports/fable.md) ·
 [proposal with BTQ1–BTQ8](reports/proposal.md)
