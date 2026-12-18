@@ -13,12 +13,16 @@ the owner's "go".
 - UI: a button opens our flows; the user picks one — here **new feature** or a new plan.
 - We ask: name the feature.
 - On the button: we create a directory and a file in it.
-- The file is not one of the current plan files (not `README.md`) — a meta file, working name
-  "source".
+- The file is not one of the current plan files (not `README.md`) — a meta file, `BRAINSTORM.md`
+  (№Q1).
 - The file already holds the questions we need to compose the plan later.
 - The user writes the answers in our Markdown.
 - What the user does in this flow is a brainstorm — the same as this document.
-- Base question set: [new-feature.md](new-feature.md) — universal version.
+- Question sets are templates: several, ours is the default.
+- First templates: [New Feature](new-feature.md) · [New Business Idea Plan](business-idea.md).
+- One flow for a new feature and a new plan (№Q3); the directory is `Plans/<feature>/` from the
+  start (№Q2).
+- Our Ask AI agent composes the plan from the answered file (№Q4).
 
 ## Existing ground
 
@@ -31,25 +35,35 @@ the owner's "go".
 
 ## Questions
 
-- ❓ Q1 What is the meta file called?
+- ✅ Q1 What is the meta file called?
   `sources/` in the [planning guide](../../../agents/plans.md#files) already means primary sources.
   - ( ) `SOURCE.md`
-  - ( ) `BRAINSTORM.md`
+  - (x) `BRAINSTORM.md`
   - ( ) `BRIEF.md`
-- ❓ Q2 Where is the feature directory created?
+  > 💬👾 → Vision: `BRAINSTORM.md`
+- ✅ Q2 Where is the feature directory created?
   - ( ) `Plans/brainstorm/<feature>/` — moves to `Plans/<feature>/` when the plan is made
-  - ( ) `Plans/<feature>/` from the start
+  - (x) `Plans/<feature>/` from the start
   - ( ) inside the chosen plan: `Plans/<plan>/brainstorm/<feature>/`
-- ❓ Q3 New feature and new plan — one flow or two?
-- ❓ Q4 Who composes the plan from the answers, and on what?
+  > 💬👾 → Vision: `Plans/<feature>/`
+- ✅ Q3 New feature and new plan — one flow or two?
+  > 💬 one
+  >
+  > 💬👾 → Vision: one flow
+- ✅ Q4 Who composes the plan from the answers, and on what?
   For example an agent through Ask AI on a button, or the user's own agent session.
+  > 💬 our Ask Ai Agent
+  >
+  > 💬👾 → Vision: Ask AI agent
 
 ## Steps — draft, not started
 
-- [ ] PF.1 Universal question set for a new feature
+- [x] PF.1 Universal question set for a new feature
   - Draft: [new-feature.md](new-feature.md)
-- [ ] PF.2 Flows button in the UI: pick a flow, name the feature
-- [ ] PF.3 Create the directory and the meta file from the question set
+  - Templates: several, ours default; first [New Feature](new-feature.md) and
+    [New Business Idea Plan](business-idea.md)
+- [x] PF.2 Flows button in the UI: pick a flow, name the feature
+- [x] PF.3 Create the directory and the meta file from the question set
   - Depends: №Q1, №Q2
-- [ ] PF.4 Compose the plan from the answered file
+- [x] PF.4 Compose the plan from the answered file
   - Depends: №Q4
