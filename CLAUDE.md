@@ -169,15 +169,17 @@ journalctl --user -u mdhouse.service -n 50   # log
 
 ```sh
 bash -c '
-set -e
-R=$(curl -fsS localhost:7777/api/roots | jq -r ".roots[] | select(.saved|not) | select(.kind != \"reference\") | [(if .writable then \"--rw\" else empty end), .path] | @sh")
+set -eo pipefail
+roots() { curl -fsS --max-time 2 -H "Host: md" http://127.0.0.1:7777/api/roots; }
+R=$(roots | jq -r ".roots[] | select(.saved|not) | select(.kind != \"reference\") | [(if .writable then \"--rw\" else empty end), .path] | @sh")
 systemctl --user restart mdhouse.service
-for i in $(seq 50); do curl -so /dev/null localhost:7777/ && break; sleep 0.1; done
-curl -so /dev/null localhost:7777/ || { journalctl --user -u mdhouse.service -n 30; exit 1; }
-while read -r a; do [ -n "$a" ] && eval ./bin/mdhouse $a; done <<< "$R"
+for i in $(seq 50); do roots >/dev/null 2>&1 && break; sleep 0.1; done
+roots >/dev/null || { journalctl --user -u mdhouse.service -n 30; exit 1; }
+while read -r a; do if [ -n "$a" ]; then eval "./bin/mdhouse $a"; fi; done <<< "$R"
 pgrep -af "^/usr/bin/bun .*bin/mdhouse"'
 ```
 
+- connects directly to `:7777` with its configured `Host: md`; a failed roots snapshot aborts before restart
 - waits for HTTP, not the socket file: a SIGKILLed copy leaves a stale socket; if the new code
   fails at start it stops with the journal instead of starting a detached copy
 
