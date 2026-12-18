@@ -30,10 +30,10 @@ Owner 📅2026-12-18: "берём все пункты UX proposal, go" — [brai
 - [ ] PF.3 Plan something new entry on the Run Flow page: kind → template → name → path → Create
   - Accept: Create opens the new file; existing name → **Open existing**
 - [ ] PF.4 Dialog dispatch: action `dialog` + `agents/plan-dialog.md`
-  - Accept: only opted-in brainstorm documents; coalesced; one turn in flight; `external-send` rules
+  - Accept: a button only (PF-D6), opted-in brainstorm documents; one turn in flight; `external-send` rules
   - Gate: independent review
-- [ ] PF.5 Dialog bar and per-item "…" indicator
-  - Accept: keyed by item ID; "N of M answered", **Generate plan**, AI state; refresh keeps scroll
+- [ ] PF.5 Dialog bar: "N of M answered", **Send to AI**, **Generate plan**, AI state "…"
+  - Accept: buttons wait while the AI works; refresh keeps scroll
 - [ ] PF.6 Generated plan: `README.md` (+ `TODO.md`) beside `BRAINSTORM.md`, decisions link back
   - Accept: fake agent end to end in `safe-smoke`
 

@@ -12,15 +12,16 @@ Good work with plans: creating plans and features within plans, extending the pl
 ## Main idea
 
 - A live AI dialog in a set of pages, not a chat line: the AI writes questions, options and 💡; the
-  user clicks — pick, tick, ✓ agree / ✗ cancel, answer; the page updates itself when the AI is ready,
-  with a live "…" thinking indicator on the item.
+  user clicks — pick, tick, ✓ agree / ✗ cancel, answer; the AI acts only on a button; the page
+  updates itself when the AI is ready, with a live "…" indicator meanwhile.
 
 ## User path
 
 1. **Run Flow** → "What do you want to do?" → **Plan something new** → Feature or Business idea →
    template (ours default) → name → path preview → **Create brainstorm** (or **Open existing**).
 2. `Plans/<Name>/BRAINSTORM.md` opens: three opening prompts, the rest pre-filled by the AI as 💡.
-3. Each answer goes to the Ask AI agent at once; the item shows "…"; the page refreshes.
+3. The user answers; **Send to AI** (or **Generate plan**) starts an AI turn; "…" shows; the page
+   refreshes. Not always needed — the user may fill the file and hand over a link.
 4. **Generate plan** → `README.md` (+ `TODO.md` when larger) beside `BRAINSTORM.md`; each plan
    decision links to its source answer.
 5. Grill-Me rounds appended to `BRAINSTORM.md` as `## Round N`, up to 3 questions, IDs `G<N>.<k>`;
@@ -31,22 +32,23 @@ Good work with plans: creating plans and features within plans, extending the pl
 
 - Templates — shipped `agents/templates/plan/*.md` (in the npm package); project templates later.
 - Create route — `POST /api/plan/new`: one exclusive file in a new folder, document write order.
-- Dialog dispatch — client, opted-in brainstorm documents only; new Agent Bus action `dialog`.
+- Dialog dispatch — a button on opted-in brainstorm documents; new Agent Bus action `dialog`.
 - Agent protocol — shipped `agents/plan-dialog.md`: the only guard on what the agent writes.
-- Dialog bar and item indicator — progress, AI state, actions; keyed by item ID.
+- Dialog bar — progress, AI state "…", actions.
 - Run Flow page — grouped first screen, in-place sections.
 
 ## Triggers
 
 | User action | Sends to the agent |
 | --- | --- |
-| pick, tick, ✓ / ✗, answer saved on an opted-in page | `dialog` with the changed item IDs, coalesced |
+| pick, tick, ✓ / ✗, answer | nothing — saved to the file only |
+| **Send to AI** | `dialog` · react to the answers since the last turn |
 | **Generate plan** | `dialog` · generate the plan |
 | **Ask more questions** | `dialog` · next Grill-Me round |
 | **Hide N unanswered** | nothing — the page folds them locally, then saves |
 | **Finish brainstorm** | `dialog` · carry answers into the plan, archive the thread |
 
-- One turn in flight per document; actions made meanwhile go in the next turn.
+- One turn in flight per document; the buttons wait while the AI works.
 - Bus off, Viewer, read-only, guest: no sends; the files work by hand; the bar says why.
 
 ## Verification
