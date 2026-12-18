@@ -23,6 +23,9 @@ the owner's "go".
 - One flow for a new feature and a new plan (№Q3); the directory is `Plans/<feature>/` from the
   start (№Q2).
 - Our Ask AI agent composes the plan from the answered file (№Q4).
+- Below the question set: a **Continue** button.
+- On click: generate a plan + add Grill-Me questions at the bottom.
+- Then the user answers some, and asks to grill more or to clean up unanswered questions.
 
 ## Existing ground
 
@@ -55,6 +58,12 @@ the owner's "go".
   > 💬 our Ask Ai Agent
   >
   > 💬👾 → Vision: Ask AI agent
+- ❓ Q5 Where does the generated plan go?
+  - ( ) `README.md` + `TODO.md` beside `BRAINSTORM.md`, size from the answers
+  - ( ) into `BRAINSTORM.md` itself, above the questions
+- ❓ Q6 Grill-Me questions at the bottom of which file?
+  - ( ) `BRAINSTORM.md`
+  - ( ) the generated plan
 
 ## Steps — draft, not started
 
@@ -67,3 +76,6 @@ the owner's "go".
   - Depends: №Q1, №Q2
 - [x] PF.4 Compose the plan from the answered file
   - Depends: №Q4
+- [ ] PF.5 Continue button under the question set: generate the plan, add Grill-Me questions
+  - Depends: №Q5, №Q6
+- [ ] PF.6 Grill more · clean up unanswered questions
