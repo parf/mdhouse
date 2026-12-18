@@ -57,6 +57,11 @@ Run Flow sections — now ([PF-D12](DECISIONS.md#run-flow), [spec](README.md#run
     through the same dialog 🌟
   - ( ) the agent reads the repo and drafts `Plans/README.md` directly, then the Grill-Me rounds
   > 💬👾 → [PF-D14](DECISIONS.md#run-flow): Project template → brainstorm → `Plans/README.md` + `TODO.md`
+- ❓ PFQ12 **Write documentation** — where do new pages go?
+  - ( ) the docs folder — the first of `doc/`, `docs/`; neither → `docs/`; each new page's link arrives as a 💡 in the
+    docs index (the folder's `README.md`, else the project `README.md`) — ✗ removes the page 🌟
+  - ( ) a proposal first: `Plans/docs/YYYY-MM-DD.md` with one 💡 per page and its outline; the next run writes the ✓ ones
+  - ( ) beside the code each page describes
 
 ## Wave 1 — create, answer, generate
 
@@ -150,9 +155,17 @@ Spec: [Run Flow — sections](README.md#run-flow-sections). Defaults: [PF-D14](D
     detection)"
   - Accept: ToC, then a summary per person (the realty code-review shape, as Markdown), then the overall
     direction and what was added by feature; links into Issues
+  - Progress: `agents/flow-steps.md` "Work report" — heading `<from>..<sha>`, all branches, people by volume, exact
+    numbers, no file paths, Problems → issues files; step `report-week` beside `report`; button **This week**
+    (#md/w2, branch `pf-e1-2`)
 - 🚫 PF.23 Shipped section — folded into №PF.22 (the work report covers what was added)
 - [ ] PF.24 Docs section: **Write documentation** · **Update documentation**; changes arrive as 💡
+  - Progress: `agents/flow-steps.md` "Docs" — new pages by ❓ PFQ12's 🌟, fixes as 💡 under the paragraph
+    (#md/w2, branch `pf-e1-2`)
 - [ ] PF.28 **Plan the project**: a whole-project plan, usually run once (PFQ11)
+  - Progress: `agents/templates/plan/project.md`; `agents/plan-dialog.md` "The project's plan" (an existing
+    `Plans/README.md` changes only as 💡); Plans button creates or opens `Plans/project/BRAINSTORM.md`; Plan something
+    new does not list it (`PROJECT_TEMPLATE`); browser `runflow-check.ts` (#md/w2, branch `pf-e1-2`)
 
 ## Automations — later ([PF-D13](DECISIONS.md#run-flow))
 

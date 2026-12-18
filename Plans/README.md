@@ -88,7 +88,8 @@ are read by the server from `Registry.ownReference()` (`_mdhouse`, whatever the 
 headings, a `Plan: [` line, `No more questions` in the last round; never reference material) and the dialog bar.
 A day's issues file, `Plans/issues/YYYY-MM/YYYY-MM-DD.md`, gets `doc.issues` `{todo, open, waitMe}` (`issuesState`: triaged / answered / 🎯
 issues · untriaged · unanswered issue questions; never reference material). Run Flow (`?flow=`) is `FlowSections`: Plans
-(Resume, `PlanNew`) · Issues (Detect, newest issues file, **Resolve N**) · Docs · Work report, each a `flow` step, one turn per
+(Resume, **Plan the project** — template `project` (`PROJECT_TEMPLATE`, not listed in `PlanNew`) → `Plans/project/BRAINSTORM.md`,
+`PlanNew`) · Issues (Detect, newest issues file, **Resolve N**) · Docs · Work report, each a `flow` step, one turn per
 project and step (`useAiTurn`, `mdhouse.flowTurn.<root>.<step>`); **All flows** opens the catalog runner in place.
 **Hide N unanswered** folds open `G<N>.<k>` questions with no person's reply or pick; view only, `mdhouse.dialogHide.<p>`.
 The bar's AI steps are `barSteps`; `Finished — 📅YYYY-MM-DD` above the first `## ` ends them. **Accept all N** on a heading
@@ -265,7 +266,7 @@ contents list, so a heading link and its contents entry cannot disagree.
 - Alive: `readers > 0`, or `last_used` < 90 s
 - `/api/ab/send` `{p, targets, action, note}` → `{job}`; `action: 'dialog'` needs a plan dialog page and `note` ∈
   `send` · `generate` · `more` · `finish` (400 otherwise); its request names the step and the installed `agents/plan-dialog.md`;
-  `action: 'flow'` (Run Flow, `lib/flow-steps.ts`): `note` ∈ `detect` · `resolve` · `docs-new` · `docs-update` · `report` (400);
+  `action: 'flow'` (Run Flow, `lib/flow-steps.ts`): `note` ∈ `detect` · `resolve` · `docs-new` · `docs-update` · `report` · `report-week` (400);
   `p` = `<root>/` (404 not a project), for `resolve` the project's newest `Plans/issues/YYYY-MM/YYYY-MM-DD.md` with something
   triaged (`issuesState().todo`; 400 otherwise); reference → 403, read-only → 403; the request (`flowText`) names the
   project or file, the step's output (`flowOutput`: today's issues file / `Plans/reports/work/…`) and the installed `agents/flow-steps.md`; per target `sent`, then the client's `call` (topic `mdhouse`) → ack, answer / `done` / timeout at 10 min; events → WS topic `ab` and kept per job (last 50) for `/api/ab/job`

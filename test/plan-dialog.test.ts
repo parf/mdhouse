@@ -43,7 +43,7 @@ describe('plan dialog helpers', () => {
 
   test('every shipped template is a plan dialog with three opening prompts', async () => {
     const files = (await readdir(SHIPPED)).filter((f) => f.endsWith('.md'));
-    expect(files.sort()).toEqual(['business-idea.md', 'new-feature.md']);
+    expect(files.sort()).toEqual(['business-idea.md', 'new-feature.md', 'project.md']);
     for (const f of files) {
       const src = readFileSync(join(SHIPPED, f), 'utf8');
       expect([f, isPlanDialog(src)]).toEqual([f, true]);

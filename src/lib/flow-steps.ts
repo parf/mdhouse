@@ -4,7 +4,7 @@
  */
 import { CLOSED, parseQa, SEVERITY, stateOf } from './qa';
 
-export const FLOW_STEPS = ['detect', 'resolve', 'docs-new', 'docs-update', 'report'] as const;
+export const FLOW_STEPS = ['detect', 'resolve', 'docs-new', 'docs-update', 'report', 'report-week'] as const;
 export type FlowStep = (typeof FLOW_STEPS)[number];
 export const isFlowStep = (s: unknown): s is FlowStep => FLOW_STEPS.includes(s as FlowStep);
 
@@ -24,7 +24,7 @@ export function dayFile(dir: string, date: Date): string {
 /** The file a step writes, relative to the project; null when it edits docs in place or acts on a file it is given. */
 export function flowOutput(step: FlowStep, date: Date): string | null {
   if (step === 'detect') return dayFile(ISSUES_DIR, date);
-  if (step === 'report') return dayFile(REPORTS_DIR, date);
+  if (step === 'report' || step === 'report-week') return dayFile(REPORTS_DIR, date);
   return null;
 }
 

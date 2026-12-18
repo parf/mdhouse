@@ -9,6 +9,8 @@ export const PLAN_TEMPLATE_DIR = 'templates/plan';
 export const BRAINSTORM_FILE = 'BRAINSTORM.md';
 /** The folder new plans go in, under a project root. */
 export const PLANS_DIR = 'Plans';
+/** The template of the whole project's plan: Run Flow's **Plan the project**, not a choice in Plan something new. */
+export const PROJECT_TEMPLATE = 'project';
 /** The steps a page may ask the agent for; the protocol (`agents/plan-dialog.md`) names each. */
 export const DIALOG_STEPS = ['send', 'generate', 'more', 'finish'] as const;
 export type DialogStep = (typeof DIALOG_STEPS)[number];
