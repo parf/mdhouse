@@ -262,3 +262,5 @@ exit, live updates, the page over an ssh tunnel; the whole suite.
 ## R3
 
 [`done/R3.md`](done/R3.md) — completed R3 Workspace items.
+
+- [ARL.1](done/AgentReadableLinks.md) — project document links serve Markdown to agents.

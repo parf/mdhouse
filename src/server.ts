@@ -233,6 +233,27 @@ function rawHeaders(kind: Kind, rel: string, type: string): Record<string, strin
   return { ...sandbox, 'content-type': 'text/plain; charset=utf-8' };
 }
 
+const MARKDOWN_TYPE = 'text/markdown; charset=utf-8';
+const DOCUMENT_VARY = 'Accept, Sec-Fetch-Mode, User-Agent';
+
+/** Explicit Accept wins. A navigation (or an HTML request) stays in the app. */
+function wantsMarkdown(req: Request): boolean {
+  const accept = req.headers.get('accept');
+  const weights = new Map<string, number>();
+  for (const range of (accept ?? '').toLowerCase().split(',')) {
+    const [type, ...params] = range.split(';').map((part) => part.trim());
+    if (!type) continue;
+    const q = Number(params.find((part) => part.startsWith('q='))?.slice(2) ?? 1);
+    if (q >= 0 && q <= 1) weights.set(type, Math.max(weights.get(type) ?? 0, q));
+  }
+  const markdown = weights.get('text/markdown');
+  const html = weights.get('text/html') ?? 0;
+  if (markdown !== undefined) return markdown > 0 && markdown >= html;
+  if (html > 0 || req.headers.get('sec-fetch-mode') === 'navigate') return false;
+  const acceptsText = !accept || (weights.get('text/*') ?? weights.get('*/*') ?? 0) > 0;
+  return acceptsText && /^(?:curl|wget|python-requests|python-urllib|httpie|go-http-client)\/|\b(?:bot|crawler|spider)\b|bot\//i.test(req.headers.get('user-agent') ?? '');
+}
+
 /** A file's first 8 kB — enough to tell text from binary. */
 const headOf = async (abs: string): Promise<Uint8Array> => new Uint8Array(await Bun.file(abs).slice(0, 8192).arrayBuffer());
 
@@ -916,7 +937,7 @@ export async function serve(opts: ServeOptions) {
     }
     const loc = await fileAt(registry.encode(root, rel));
     if (!loc || inGitDir(loc.rel)) return fail(404, 'not found');
-    const contentType = MD_EXT.test(loc.rel) ? 'text/markdown; charset=utf-8' : /\.json$/i.test(loc.rel) ? 'application/json' : null;
+    const contentType = MD_EXT.test(loc.rel) ? MARKDOWN_TYPE : /\.json$/i.test(loc.rel) ? 'application/json' : null;
     if (!contentType) return fail(404, 'not found');
     const headers = { ...rawHeaders('text', loc.rel, contentType), 'content-type': contentType };
     return new Response(req.method === 'HEAD' ? null : Bun.file(loc.abs), { headers });
@@ -953,6 +974,27 @@ export async function serve(opts: ServeOptions) {
       if (loc && entry?.isDirectory()) return moved(dirUrl(loc.root.id, loc.rel) + url.search);
       if (loc && entry?.isFile() && loc.root === agentReference() && (MD_EXT.test(loc.rel) || /\.json$/i.test(loc.rel)) && !inGitDir(loc.rel)) {
         return moved(agentReferenceUrl(loc.rel) + url.search);
+      }
+      if ((req.method === 'GET' || req.method === 'HEAD') && MD_EXT.test(loc?.rel ?? url.pathname)) {
+        const document = loc && entry?.isFile() && !inGitDir(loc.rel) ? loc : null;
+        if (wantsMarkdown(req)) {
+          if (!document) {
+            const response = fail(404, 'not found');
+            response.headers.append('vary', DOCUMENT_VARY);
+            return response;
+          }
+          const headers = rawHeaders('text', document.rel, MARKDOWN_TYPE);
+          return new Response(req.method === 'HEAD' ? null : Bun.file(document.abs), {
+            headers: { ...headers, 'content-type': MARKDOWN_TYPE, vary: DOCUMENT_VARY },
+          });
+        }
+        const response = await page(req);
+        response.headers.append('vary', DOCUMENT_VARY);
+        if (document && response.headers.get('content-type')?.startsWith('text/html')) {
+          const rawPath = encodeURIComponent(registry.encode(document.root, document.rel));
+          response.headers.set('link', `</api/raw?p=${rawPath}>; rel="alternate"; type="text/plain"`);
+        }
+        return response;
       }
     }
     return page(req);

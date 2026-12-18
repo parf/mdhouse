@@ -133,6 +133,7 @@ watcher events and the flow `dirty` list drop their paths.
 ### URL shape
 
 - `/<rootId>/<rel>` — a file's page; the root id always leads, also with one root.
+  Markdown GET/HEAD returns source for `Accept: text/markdown` or recognized CLI clients and crawlers accepting generic text. Browser navigation opens the app. HTML advertises `/api/raw` in `Link`; both representations share the same access checks.
 - `/<rootId>/<dir>/` — a folder's page (trailing slash); `/<rootId>/`, `/<rootId>` — the root's.
   A folder without its slash → 301 to its page.
 - Built and parsed by `src/lib/urls.ts` (`fileUrl`, `dirUrl`, `routeOf`, `isPageHref`) — server

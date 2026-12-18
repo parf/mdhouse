@@ -34,3 +34,4 @@ Claude Code: copy `skills/` to `.claude/skills/`. Any other AI: read a `SKILL.md
 This folder is the installed, read-only reference served as `_mdhouse`. Never write here.
 
 Fetch `/agents/README.md` from your mdhouse host. Follow relative links under `/agents/`.
+For a project document URL, use `curl -fLsS -H 'Accept: text/markdown' "$URL"` to read its source.

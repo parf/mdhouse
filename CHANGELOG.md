@@ -27,6 +27,7 @@
 
 ### Fixed
 
+- Agents can read project Markdown at the same document URLs that open the app in a browser.
 - Installed agent docs start at `/agents/README.md` and return Markdown with working relative links.
 - Agent Bus uses the bare `#mdhouse` name. RAG sync accepts bare provider names and uses the daemon's canonical names to verify replies and existing source bindings.
 - The project chooser shows Add and Create only to instance administrators in Workspace mode.

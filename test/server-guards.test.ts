@@ -125,6 +125,12 @@ describe('access — allow list and users', () => {
       const cli = await Prefs.load(join(dir, 'prefs.json'));
       await Bun.sleep(5); // a different mtime
       await cli.setUser('ann', await hashPassword('s3cret'));
+      const markdown = { accept: 'text/markdown', 'user-agent': 'curl/8.0' };
+      expect((await fetch(`http://127.0.0.1:${port}/${id}/a.md`, { headers: markdown })).status).toBe(401);
+      const source = await fetch(`http://127.0.0.1:${port}/${id}/a.md`, {
+        headers: { ...markdown, authorization: `Basic ${btoa('ann:s3cret')}` },
+      });
+      expect([source.status, await source.text()]).toEqual([200, '# a\n']);
       for (const path of ['/api/roots', '/', '/d/a.md', `/${id}/a.md`, '/settings', '/ws', '/nope']) {
         const r = await get(path);
         expect(r.status).toBe(401);
@@ -195,6 +201,69 @@ describe('page addresses — /<rootId>/<rel>', () => {
       await rm(base, { recursive: true, force: true });
     }
   });
+});
+
+test('the document URL negotiates HTML and byte-exact Markdown under the path jail', async () => {
+  const { mkdir, mkdtemp, rm, symlink, writeFile } = await import('node:fs/promises');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const { Registry } = await import('../src/lib/roots');
+  const { Prefs } = await import('../src/lib/prefs');
+  const { serve } = await import('../src/server');
+
+  const base = await mkdtemp(join(tmpdir(), 'mdhouse-document-negotiation-'));
+  const dir = join(base, 'notes');
+  const content = '\ufeff# Notes\r\n\r\n[Next](next.md)\r\n';
+  await mkdir(dir);
+  await mkdir(join(dir, '.git'));
+  await writeFile(join(dir, 'a b.MDX'), content);
+  await writeFile(join(dir, 'next.md'), '# Next\n');
+  await writeFile(join(dir, '.git', 'secret.md'), '# Internal\n');
+  await writeFile(join(base, 'outside.md'), '# Outside\n');
+  await symlink(join(base, 'outside.md'), join(dir, 'escape.md'));
+  await symlink(join(dir, '.git', 'secret.md'), join(dir, 'internal.md'));
+  const registry = await Registry.create([dir]);
+  const root = registry.list()[0]!;
+  const instance = await serve({ registry, prefs: await Prefs.load(join(base, 'prefs.json')), port: 0, hostname: '127.0.0.1', noGit: true });
+  const get = (path: string, headers: HeadersInit, method = 'GET') => fetch(new URL(path, instance.server.url), { headers, method });
+  const url = registry.docUrl(root, 'a b.MDX');
+  const cli = { 'user-agent': 'curl/8.0', accept: '*/*' };
+  const markdown = { accept: 'text/markdown' };
+
+  try {
+    const source = await get(url, cli);
+    expect(source.status).toBe(200);
+    expect(source.headers.get('content-type')).toBe('text/markdown; charset=utf-8');
+    expect(source.headers.get('x-content-type-options')).toBe('nosniff');
+    expect(source.headers.get('content-security-policy')).toBe('sandbox');
+    expect(new Uint8Array(await source.arrayBuffer())).toEqual(new TextEncoder().encode(content));
+    expect(await (await get(new URL('next.md', new URL(url, instance.server.url)).pathname, markdown)).text()).toBe('# Next\n');
+    const head = await get(url, markdown, 'HEAD');
+    expect([head.status, head.headers.get('content-type'), await head.text()]).toEqual([200, source.headers.get('content-type'), '']);
+    for (const headers of [
+      { ...cli, accept: 'text/html, */*;q=0.8' },
+      { ...cli, accept: 'text/html, text/markdown;q=0.2' },
+      { ...cli, accept: 'text/markdown;q=0, */*' },
+      { ...cli, 'sec-fetch-mode': 'navigate' },
+    ]) {
+      const html = await get(`${url}?edit`, headers);
+      expect(html.headers.get('vary')).toBe(source.headers.get('vary'));
+      expect(html.headers.get('vary')).toBe('Accept, Sec-Fetch-Mode, User-Agent');
+      expect(html.headers.get('link')).toBe('</api/raw?p=notes%2Fa%20b.MDX>; rel="alternate"; type="text/plain"');
+      expect(await html.text()).toContain('<!doctype html>');
+    }
+    expect((await get(url, { accept: 'text/html;q=0.2, text/markdown' })).headers.get('content-type')).toBe('text/markdown; charset=utf-8');
+    for (const file of ['absent.md', 'escape.md', 'internal.md', '.git/secret.md']) {
+      expect((await get(`/${root.id}/${file}`, markdown)).status).toBe(404);
+    }
+    expect((await get(url, { ...markdown, host: 'evil.example' })).status).toBe(421);
+    expect((await get(`/${root.id}/`, cli)).headers.get('content-type')).toContain('text/html');
+  } finally {
+    instance.server.stop(true);
+    instance.watcher.close();
+    instance.control?.stop();
+    await rm(base, { recursive: true, force: true });
+  }
 });
 
 describe('the git view — /api/git', () => {

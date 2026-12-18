@@ -1144,8 +1144,13 @@ describe('Team: Public projects for visitors without a Team session', () => {
       const pages = await answers([`/${b}/note.md`, `/nosuch/note.md`, `/${b}/missing.md`], html);
       for (const answer of pages) expect(answer).toEqual(pages[0]!);
       expect(pages[0]).toEqual(api[0]);
-      // HTML for the public doc is the app shell
+      // Both representations obey the same Public grant.
       expect((await guest(w, `/${a}/note.md`, { headers: html })).status).toBe(200);
+      const markdown = { accept: 'text/markdown' };
+      const source = await guest(w, `/${a}/note.md`, { headers: markdown });
+      expect([source.status, source.headers.get('content-type'), source.headers.get('cache-control')]).toEqual([200, 'text/markdown; charset=utf-8', 'no-store']);
+      expect(await source.text()).toContain('- [ ] task a');
+      for (const answer of await answers([`/${b}/note.md`, `/nosuch/note.md`, `/${a}/missing.md`], markdown)) expect(answer).toEqual(api[0]!);
     } finally {
       await w.stop();
     }
@@ -1220,6 +1225,9 @@ describe('Team: Public projects for visitors without a Team session', () => {
       for (const path of [`/api/doc?p=${a}/drafts/plan.md`, `/api/doc?p=${a}/alias.md`, `/api/raw?p=${a}/alias.md`, `/api/asset?p=${a}/drafts/plan.md`, `/api/qa?p=${a}/alias.md`, `/api/files?p=${a}/drafts`]) {
         expect([path, (await guest(w, path)).status]).toEqual([path, 404]);
       }
+      for (const path of [`/${a}/drafts/plan.md`, `/${a}/alias.md`]) {
+        expect([path, (await guest(w, path, { headers: { accept: 'text/markdown' } })).status]).toEqual([path, 404]);
+      }
       for (const path of [`/api/tree?root=${a}`, `/api/files?p=${a}`, `/api/search?root=${a}&q=secret`, `/api/recents?root=${a}`, `/api/choose?root=${a}&target=plan`]) {
         const text = await (await guest(w, path)).text();
         expect([path, text.includes('plan.md')]).toEqual([path, false]);
@@ -1265,7 +1273,7 @@ describe('Team: Public projects for visitors without a Team session', () => {
     try {
       await teamOn(w);
       expect((await setPublic(w, w.a, 'ro')).status).toBe(200);
-      for (const [path, headers] of [[`/api/doc?p=${w.a.id}/note.md`, {}], [`/api/raw?p=${w.a.id}/note.md`, {}], [`/${w.a.id}/note.md`, html]] as const) {
+      for (const [path, headers] of [[`/api/doc?p=${w.a.id}/note.md`, {}], [`/api/raw?p=${w.a.id}/note.md`, {}], [`/${w.a.id}/note.md`, html], [`/${w.a.id}/note.md`, { accept: 'text/markdown' }]] as const) {
         const reached = new Promise<void>((resolve) => (entered = resolve));
         holding = true;
         const pending = guest(w, path, { headers });
@@ -1289,6 +1297,7 @@ describe('Team: Public projects for visitors without a Team session', () => {
       const alice = await w.login('alice');
       expect((await grant(w, w.a, 'user', '12', null)).status).toBe(200);
       expect((await w.api(alice, `/api/doc?p=${w.a.id}/note.md`)).status).toBe(403); // the member's refusal, as before
+      expect((await w.api(alice, `/${w.a.id}/note.md`, { headers: { accept: 'text/markdown' } })).status).toBe(404);
       expect((await guest(w, `/api/doc?p=${w.a.id}/note.md`)).status).toBe(200);
     } finally {
       await w.stop();
