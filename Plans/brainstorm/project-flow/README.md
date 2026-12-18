@@ -27,6 +27,41 @@ the owner's "go".
 - On click: generate a plan + add Grill-Me questions at the bottom.
 - Then the user answers some, and asks to grill more or to clean up unanswered questions.
 
+### Run Flow page — 👤parf 📅2026-12-18
+
+- "Run Flow" shows a new page with sets of buttons.
+- Main ones:
+  - **Plan new …** — feature, business, …
+  - **Work Review** — most of our existing flows move here
+  - **Documentation** — create / update
+  - …
+- Each button opens additional sections; content that is not useful stays hidden.
+- UX advice: ask astra.
+
+### UX advice — #mmx/astra 📅2026-12-18
+
+- Open **Run Flow** with "What do you want to do?" and three buttons — **Plan something new**,
+  **Review work**, **Write documentation**. Add **Resume brainstorm** only when there's a draft.
+- Expand the selected section in place. Collapse the others, keep the chosen path visible, and let
+  **Change** reopen an earlier choice without losing typed answers.
+- Under **Review work**, offer **Review commits** and **Review incoming changes** first. Group
+  specialist reviews by Engineering, Business, Ideas, Finance and Legal. Show range, preview and
+  confirmation only where they apply.
+- Under **Write documentation**, offer **Create** and **Update**. Ask for a destination when creating
+  and an existing document when updating.
+- Under **Plan something new**, let **Feature** or **Business idea** select the default question set.
+  Show one name field, **Change template** and a preview of `Plans/<name>/BRAINSTORM.md`. Use
+  **Create brainstorm**. If it exists, offer **Open existing brainstorm**.
+- Keep the template headings. Show progress such as "5 of 12 answered" and explain that "don't know"
+  keeps a question open. Let people continue with gaps.
+- Below the last question, use **Generate plan**. Add "Ask AI will draft a plan from your answers and
+  add follow-up questions." While it runs, show **Generating plan…** and prevent duplicate clicks.
+- After generation, show **View plan** and **Jump to questions** so people can find both wherever
+  №Q5 and №Q6 land. Label the next round **Ask more questions** and keep earlier answers visible.
+- Replace **Clean up** with **Remove 3 unanswered follow-ups**. Preview the affected questions and
+  offer **Undo**. Protect the original template questions, written answers and explicit "don't know"
+  entries.
+
 ## Existing ground
 
 - Run Flow page and authoring packages in [`agents/flows/`](../../../agents/flows/README.md) —
@@ -64,6 +99,9 @@ the owner's "go".
 - ❓ Q6 Grill-Me questions at the bottom of which file?
   - ( ) `BRAINSTORM.md`
   - ( ) the generated plan
+- ❓ Q7 Where does a small plan go?
+  [New Feature №Q6](new-feature.md#Q6) offers one file `Plans/FeatureName.md`; №Q2 creates
+  `Plans/<feature>/` from the start (astra).
 
 ## Steps — draft, not started
 
@@ -79,3 +117,4 @@ the owner's "go".
 - [ ] PF.5 Continue button under the question set: generate the plan, add Grill-Me questions
   - Depends: №Q5, №Q6
 - [ ] PF.6 Grill more · clean up unanswered questions
+- [ ] PF.7 Run Flow page: button sets — Plan new …, Work Review, Documentation, …
