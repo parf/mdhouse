@@ -10,6 +10,8 @@ the owner's "go".
 
 ## Vision — 👤parf 📅2026-12-18
 
+- 📌 Main idea: alive AI dialogs where the user works with our UX (clicks on selections,
+  checkboxes, radio), accepts / rejects suggestions in a set of pages.
 - UI: a button opens our flows; the user picks one — here **new feature** or a new plan.
 - We ask: name the feature.
 - On the button: we create a directory and a file in it.
@@ -61,6 +63,53 @@ the owner's "go".
 - Replace **Clean up** with **Remove 3 unanswered follow-ups**. Preview the affected questions and
   offer **Undo**. Protect the original template questions, written answers and explicit "don't know"
   entries.
+
+## UX proposal
+
+👾 Synthesis of astra and Fable — [reviews](reports/ux-reviews-20261218.md). Not decided.
+
+### Dialog model
+
+- Pages are the dialog: the AI writes questions, options and 💡; the user clicks pick, tick,
+  ✓ agree / ✗ cancel; the AI answers by updating the pages. File Q&A is the only question surface.
+- Turns: the AI acts only on an explicit button; a "whose move" mark — **AI is writing…** /
+  **Waiting for you**. No AI write under the user's cursor.
+- The AI never rewrites the user's answers: Grill-Me rounds are appended; plan changes arrive as 💡
+  on the plan page, accepted per item.
+- Round-scoped IDs: template `Q1…`, Grill-Me `G1.1`, `G2.3`.
+
+### Run Flow page
+
+- "What do you want to do?": **Plan something new** · **Review work** · **Write documentation** ·
+  **Build / deliver**. **Resume <name>** on top when a brainstorm is open. **Find a flow**.
+- A choice expands in place, the rest collapse; **Change** goes back without losing input.
+- Review work: commits and incoming changes first, then Engineering, Business, Ideas, Finance,
+  Legal. The target selector only inside Review and Documentation.
+
+### Plan something new
+
+- Kind (Feature · Business idea) → template (ours default) → name → path preview → **Create
+  brainstorm**; **Open existing** when the folder exists.
+- First three prompts: problem, who, outcome. Then **Generate plan** at once — or the AI pre-fills
+  the rest of the questions as 💡 for ✓ / ✗ / pick.
+- Sticky bar on the brainstorm page: "5 of 12 answered", **Generate plan**, AI state.
+- Plan: `README.md` (+ `TODO.md` when larger) beside `BRAINSTORM.md`, always a folder; each plan
+  decision links to its source answer.
+- Grill-Me: up to 3 questions a round, each answerable in one click; **Ask more questions** adds a
+  round; **Hide N unanswered** folds skipped Grill-Me questions, never template questions or
+  "don't know".
+- **Finish brainstorm**: answers go into the plan, the thread is archived per the planning guide.
+- Ask AI off: the files still work by hand; the button says why it is disabled.
+
+### Good to have
+
+- should — "Waiting for me" across pages: every open ❓ and 💡.
+- should — "Changed since your last visit" after an AI turn.
+- should — "Accept all in this section"; undo of the last AI turn.
+- should — "Plan a feature inside an existing plan".
+- nice — confidence mark on 💡 · "Challenge this answer" · grill personas (skeptic, customer,
+  security) · save a brainstorm as a template · voice answers.
+- Template wording fixes: astra's list in the [reviews](reports/ux-reviews-20261218.md#mmx-astra--second-pass).
 
 ## Existing ground
 
