@@ -35,7 +35,7 @@ Good work with plans: creating plans and features within plans, extending the pl
 - Dialog dispatch — a button on opted-in brainstorm documents; new Agent Bus action `dialog`.
 - Agent protocol — shipped `agents/plan-dialog.md`: the only guard on what the agent writes.
 - Dialog bar — progress, AI state "…", actions.
-- Run Flow page — the Daily & Weekly edition ([PF-D11](DECISIONS.md#flow-edition)); [below](#flow-edition-daily-weekly).
+- Run Flow page — sections of one-click buttons ([PF-D12](DECISIONS.md#run-flow)); [below](#run-flow-sections).
 
 ## Triggers
 
@@ -51,36 +51,37 @@ Good work with plans: creating plans and features within plans, extending the pl
 - One turn in flight per document; the buttons wait while the AI works.
 - Bus off, Viewer, read-only, guest: no sends; the files work by hand; the bar says why.
 
-## Flow edition — Daily & Weekly
+## Run Flow — sections
 
-Owner: "Daily & Weekly" — [PF-D11](DECISIONS.md#flow-edition). Wishes and concepts:
+Owner: "Я нажимаю на кнопку Flows, Run Flows. У меня появляется экран. На экране у меня множество кнопочек различных, которые сгруппированы в секции" — [PF-D12](DECISIONS.md#run-flow). Wishes and concepts:
 [flow-wishes](../brainstorm/flow-wishes/README.md).
 
-- **Run Flow** opens today's edition: one page per day, one per week. Each flow is a section — its
-  result with ✓ / ✗ when it ran, a one-line stub with one button when it did not.
-- Sections: **Issues** (Detect → triage on the page → Resolve) · **People** (ToC + summary per person) ·
-  **Shipped** (feature delivery report — what was added) · **Docs** · **Plans** (Resume, Plan something new).
-- One click: no target picker, range or preview in the edition — defaults come from the repo and the last
-  edition. The flow catalog and its runner stay behind **All flows**.
+- **Run Flow** opens one screen; buttons grouped in sections, in this order. One click: no target picker,
+  range or preview — defaults come from the repo and the last run. The flow catalog and its runner stay
+  behind **All flows** (❓ [PFQ10](TODO.md#PFQ10)).
 - The AI acts only on a button (PF-D6). A scheduled run only writes pages; code and docs change only on a
   button — Resolve is never scheduled.
 - Results are Markdown files read and answered on mdhouse pages; default places: ❓ [PFQ5](TODO.md#PFQ5).
 
-| Section button | Sends to the agent |
-| --- | --- |
-| **Detect issues** | `edition` · `detect` — skill `find-issues` |
-| **Resolve N issues** | `edition` · `resolve` — skill `fix-issues`, once the issues file has triage |
-| **Review by person** | `edition` · `people` |
-| **Write delivery report** | `edition` · `shipped` |
-| ✓ / ✗ / answer on a result | nothing — saved to the file only |
+| Section | Button | Sends to the agent |
+| --- | --- | --- |
+| Plans | **Plan a new feature** | nothing — `PlanNew`, then the dialog (`dialog`) |
+| Plans | **Plan the project** (usually once) | nothing — `PlanNew` with a project template (❓ [PFQ11](TODO.md#PFQ11)) |
+| Plans | **Resume <name>** | nothing — opens an unfinished brainstorm |
+| Issues | **Detect issues** | `flow` · `detect` — skill `find-issues` |
+| Issues | **Resolve N issues** | `flow` · `resolve` — skill `fix-issues`, once the issues file has triage |
+| Docs | **Write documentation** / **Update documentation** | `flow` · `docs-new` / `docs-update` |
+| Work report | **Work report** — this week · since the last run | `flow` · `report` |
+| any | ✓ / ✗ / answer on a result | nothing — saved to the file only |
 
-- `edition` is one Agent Bus action with a step allowlist, like `dialog`; its protocol is a shipped
-  `agents/flow-edition.md` naming each step's skill and output file. It replaces the `issues` action
-  sketched for №PF.19.
+- Work report: what the team did — per person and overall, where the project moved — over a week or since
+  the last report ([PF-D11](DECISIONS.md#run-flow)).
+- `flow` is one Agent Bus action with a step allowlist, like `dialog`; its protocol is a shipped
+  `agents/flow-steps.md` naming each step's skill and output file.
 - Schedules reuse MW.11 automation (`lib/automation.ts`: bus `schedule` stamp, approval, caps); a
-  registration names an edition step beside today's `runnableFlow` packages.
-- Gated review (independent `#md/review`): the `edition` action, any new read or write route, and the
-  scheduled edition step with its approval.
+  registration names a `flow` step beside today's `runnableFlow` packages.
+- Gated review (independent `#md/review`): the `flow` action, any new read or write route, and the
+  scheduled step with its approval.
 
 ## Verification
 

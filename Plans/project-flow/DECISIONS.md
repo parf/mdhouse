@@ -21,9 +21,16 @@ History: [brainstorm](../brainstorm/project-flow/README.md#questions).
 - 📌 PF-D9 Grill-Me rounds repeat until the user or the AI ends the session.
 - 📌 PF-D10 No default agent → ask the user to set one up.
 
-## Flow edition
+## Run Flow
 
-- 📌 PF-D11 Run Flow is a Daily & Weekly edition — 👤parf 📅2026-12-18: "Daily & Weekly".
-  Chosen from the [flow-wishes concepts](../brainstorm/flow-wishes/README.md#reports-2026-12-18) (Daily
-  Edition); replaces the grouped first screen of №PF.12.
-  - 🚫 grouped first screen: groups → form, target picker, preview — 👤parf "i do not like existing design A LOT"
+- 📌 PF-D12 Run Flow is one screen of one-click buttons grouped in sections — 👤parf 📅2026-12-18:
+  "Я нажимаю на кнопку Flows, Run Flows. У меня появляется экран. На экране у меня множество кнопочек различных, которые сгруппированы в секции".
+  - Plans — "создание планов для новых фич, создание плана для всего проекта in general"
+  - Issues — "посмотреть и проанализировать изменения, issue finding … найти проблемы, перейти к flow решения этих проблем"
+  - Docs — "создание документации, обновление документации"
+  - Work report — "что было сделано командой, как конкретными людьми, так и вообще in general … за какой-то
+    период. Обычно это недели, либо с прошлого рана"
+  - 🚫 the runner form as the first screen: target picker, range, preview — 👤parf "i do not like existing design A LOT"
+- 📌 PF-D11 "Daily & Weekly" (👤parf 📅2026-12-18) is the work report's period: a week, or since the last run.
+  - 🚫 Run Flow as a daily / weekly edition page ([flow-wishes](../brainstorm/flow-wishes/README.md#reports-2026-12-18))
+    — replaced by PF-D12
