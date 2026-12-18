@@ -14,7 +14,7 @@ Role instructions: [CEO](ceo.md), [CTO](cto.md), [W1](w1.md), [W2](w2.md), [W3](
 | `#md/ceo` | `ab-codex` | Owner contact, product goals, priorities, decisions and progress reporting. Handles simple tasks directly; delegates larger technical work to CTO. |
 | `#md/cto` | `ab-claude -3` | Technical direction, work split, worker assignments, acceptance and review coordination. Keeps project plans synchronized with actual work. |
 | `#md/w1` | `ab-claude` | Implementation worker, initially aligned with server, access and security work. |
-| `#md/w2` | `ab-claude -2` | Implementation worker on Claude account 2, initially aligned with UI, editing and mobile work. |
+| `#md/w2` | `ab-claude -5` | Implementation worker on Claude account 5, initially aligned with UI, editing and mobile work. |
 | `#md/w3` | `ab-claude -3` | Implementation worker on Claude account 3. |
 | `#md/review` | `ab-opencode` | Independent read-only review of a specified revision against requirements, behavior and verification evidence. |
 
@@ -90,8 +90,8 @@ Without `--run` or `--stop`, the script is status-only. It never invokes raw `co
 session identity, resume and Agent Bus integration always go through the corresponding `ab-*`
 launcher.
 
-Claude accounts 2 and 3 are on hold. The team launcher skips `#md/w2`, `#md/cto` and `#md/w3` until
-Parf resumes them. Route work to eligible accounts during the hold.
+Claude account 3 is on hold. The team launcher skips `#md/cto` and `#md/w3` until
+Parf resumes it. Route work to eligible accounts during the hold.
 
 ## Notes
 
