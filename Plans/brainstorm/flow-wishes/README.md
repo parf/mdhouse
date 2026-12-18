@@ -55,3 +55,8 @@ For Fable and Astra; their answers go to `reports/` beside this file.
 - #mmx/astra — [two concepts](reports/astra-flow.html): Daily edition · In the margin (interactive, 390px toggle)
 - Fable — [summary](reports/fable-20261218.md): [Next](reports/fable-concept-1.html) ·
   [The Loop](reports/fable-concept-2.html) · [Daily Edition](reports/fable-concept-3.html)
+
+## Direction picked — 📅2026-12-18
+
+- 👤parf: "Daily & Weekly"
+  - 👾 read as: the Daily Edition concept, with a daily and a weekly edition
