@@ -20,3 +20,10 @@ History: [brainstorm](../brainstorm/project-flow/README.md#questions).
   agent, no per-edit preview. More agents later need syncing and slow the dialog.
 - 📌 PF-D9 Grill-Me rounds repeat until the user or the AI ends the session.
 - 📌 PF-D10 No default agent → ask the user to set one up.
+
+## Flow edition
+
+- 📌 PF-D11 Run Flow is a Daily & Weekly edition — 👤parf 📅2026-12-18: "Daily & Weekly".
+  Chosen from the [flow-wishes concepts](../brainstorm/flow-wishes/README.md#reports-2026-12-18) (Daily
+  Edition); replaces the grouped first screen of №PF.12.
+  - 🚫 grouped first screen: groups → form, target picker, preview — 👤parf "i do not like existing design A LOT"

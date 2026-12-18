@@ -19,6 +19,38 @@ Owner 📅2026-12-18: "берём все пункты UX proposal, go" — [brai
   >
   > 💬👾 → wave 1 as planned · [PF-D9](DECISIONS.md#dialog), №PF.7
 
+Flow edition — [PF-D11](DECISIONS.md#flow-edition), [spec](README.md#flow-edition-daily-weekly):
+
+- ❓ PFQ3 What does the daily edition hold?
+  - ( ) Issues · People · Shipped · Docs · Plans — a section that has nothing today is a one-line stub 🌟
+  - ( ) Issues and Plans; People and Shipped only in the weekly
+- ❓ PFQ4 What does the weekly edition hold?
+  - ( ) People and Shipped for the week, open issues carried over, links to the week's dailies 🌟
+  - ( ) the dailies of the week, folded, nothing new
+  - ( ) every section run again over 7 days
+- ❓ PFQ5 Where do results go by default?
+  - ( ) one file per section and day, one writer each: `Plans/issues/YYYY-MM/YYYY-MM-DD.md` (as today),
+    `Plans/reports/people/YYYY-MM/YYYY-MM-DD.md`, `Plans/reports/shipped/YYYY-MM/YYYY-MM-DD.md`, weekly
+    `…/week-YYYY-MM-DD.md` (Monday); the edition page is composed from them and writes nothing 🌟
+  - ( ) one edition file a day, `Plans/flow/YYYY-MM/YYYY-MM-DD.md`, each flow writes its own section
+- ❓ PFQ6 Review by person covers whom and what?
+  - ( ) every author, all branches, since the last edition — like `/app/realty/service/code-review` 🌟
+  - ( ) every author, `main` only
+  - ( ) only my commits
+- ❓ PFQ7 "What was added" — over which range?
+  - ( ) merged to `main` since the last delivery report (the first: since the last release tag) 🌟
+  - ( ) the last 7 days
+- ❓ PFQ8 Default schedules once automations land?
+  - ( ) all off; each section has a clock the owner turns on — suggested: Detect and People weekdays 08:00,
+    weekly Friday 17:00 🌟
+  - ( ) those suggested schedules on from the start
+- ❓ PFQ9 Which agent runs the edition steps?
+  - ( ) the default Ask AI agent, as the dialog ([PF-D8](DECISIONS.md#dialog)) 🌟
+  - ( ) a dedicated agent per section
+- ❓ PFQ10 Today's Run Flow form — 40 flows, target, range, preview?
+  - ( ) stays behind **All flows** as it is 🌟
+  - ( ) goes; every flow becomes an edition section
+
 ## Wave 1 — create, answer, generate
 
 - [x] PF.1 Templates New Feature and Business idea, shipped under `agents/templates/plan/`
@@ -69,18 +101,58 @@ Owner 📅2026-12-18: "берём все пункты UX proposal, go" — [brai
 
 ## Wave 3 — Run Flow page
 
-- [ ] PF.12 First screen: Plan something new · Review work · Write documentation · Build / deliver
+- 🚫 PF.12 First screen: Plan something new · Review work · Write documentation · Build / deliver
+  - Superseded by the Daily & Weekly edition — [PF-D11](DECISIONS.md#flow-edition), №PF.20–№PF.27 below
   - ⚠️ Paused by the owner: "i do not like existing design A LOT" — one-click actions; brainstorm first in
     [flow-wishes](../brainstorm/flow-wishes/README.md) with Astra and Fable. WIP `9e45e20` on `pf-12`, not ready
   - Accept: in-place sections, **Change**, **Resume <name>**, **Find a flow**; target selector only
     in Review and Documentation
 
+## Wave E1 — the edition, one click, no schedule
+
+Spec: [Flow edition](README.md#flow-edition-daily-weekly). Answers first: PFQ3, PFQ5, PFQ9, PFQ10.
+
+- [ ] PF.20 Edition page at `?flow=`: today's daily edition, sections with result or a one-button stub,
+  a day switcher, **All flows** → today's runner form
+  - Accept: composed from the day's files (PFQ5); Plans section = Resume + Plan something new (`PlanNew`);
+    Viewer, read-only, bus off — the section says why; light, dark, ≤720, 390, keyboard
+  - Gate: independent review if it needs a new read route (jailed through `registry`, Team-classified,
+    in the authz inventory)
+- [ ] PF.21 Agent Bus action `edition` with a step allowlist + shipped `agents/flow-edition.md`
+  - Accept: steps `detect` · `resolve` · `people` · `shipped`; a step's output only in its default place;
+    one turn in flight per section; `external-send` rules as `dialog`
+  - Gate: independent review (new Agent Bus action)
 - [ ] PF.19 Required flow: **Detect issues**; answers → **Resolve issues**
   - Owner: "еще во Flow - обязательный flow - detect issues; answer => resolve issues"
   - Detect: skill `find-issues` → `Plans/issues/YYYY-MM/YYYY-MM-DD.md`; the person triages on the page;
     Resolve (skill `fix-issues`) once the latest issues file has triage
-  - Accept: always on the Run Flow page (Review work); AI only on a button (PF-D6)
-  - Gate: independent review (Agent Bus action)
+  - Accept: the Issues section of the edition; **Resolve N** armed once the file has triage; AI only on a
+    button (PF-D6)
+  - Builds on №PF.21 (its `detect` / `resolve` steps)
+- [ ] PF.22 People section: review by person — ToC, then a summary and findings per person (PFQ6)
+  - Owner: "еще обязательный flow -> review (by person ToC + summary- check my /app/realty code-review) & review
+    (what was added - feature delivery report) - with default write to some directory (~ similar idea to issue
+    detection)"
+  - Accept: the realty code-review shape (per-person blocks, errors apart) as Markdown; links into Issues
+- [ ] PF.23 Shipped section: feature delivery report — what was added (PFQ7)
+  - Owner: as №PF.22
+  - Accept: grouped by feature, each with its commits and plan task; ✓ / ✗ on what to tell users
+- [ ] PF.24 Docs section: docs behind the code; one button runs today's docs flow, changes arrive as 💡
+
+## Wave E2 — the weekly edition
+
+- [ ] PF.25 Weekly edition: the week's page beside the dailies (PFQ4)
+  - Accept: week switcher; weekly People and Shipped; open issues carried over with links
+
+## Wave E3 — automations: edition steps on Agent Bus cron
+
+Owner: "next big work - automations - run flows on AB cron". Builds on MW.11 (`lib/automation.ts`).
+
+- [ ] PF.26 Scheduled edition step: a registration names an edition step (`detect`, `people`, `shipped`,
+  weekly), never `resolve`; approval, caps and the `schedule` stamp as MW.11 (PFQ8)
+  - Gate: independent review (cron target, approval)
+- [ ] PF.27 A section's clock on the edition page: on / off → registration + approval (admin only)
+  - Gate: independent review (write route)
 
 ## Wave 4 — good to have
 
