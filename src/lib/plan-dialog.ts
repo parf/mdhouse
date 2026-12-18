@@ -37,7 +37,10 @@ export function planTitle(name: unknown): string | null {
   return t;
 }
 
-/** The plan folder for a title: lowercase, hyphenated, letters and digits of any script; null when nothing is left. */
+/** Folder names the planning guide gives a meaning under `Plans/` (`agents/plans.md`): never a plan's folder. */
+export const RESERVED_FOLDERS = new Set(['brainstorm', 'done', 'flows', 'issues', 'reports', 'research', 'resolved', 'scripts', 'sources', 'sprint', 'templates', 'tmp']);
+
+/** The plan folder for a title: lowercase, hyphenated, letters and digits of any script; null when nothing is left or the name is reserved. */
 export function planFolder(title: string): string | null {
   const slug = title
     .normalize('NFC')
@@ -46,7 +49,7 @@ export function planFolder(title: string): string | null {
     .replace(/^-+|-+$/g, '')
     .slice(0, 64)
     .replace(/-+$/, '');
-  return slug || null;
+  return slug && !RESERVED_FOLDERS.has(slug) ? slug : null;
 }
 
 /** The template with its first `# ` heading replaced by the title — the heading is added when there is none. */

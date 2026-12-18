@@ -28,6 +28,7 @@ describe('plan dialog helpers', () => {
     expect(planFolder('Поиск: фильтры')).toBe('поиск-фильтры');
     expect(planFolder('../../etc')).toBe('etc');
     expect(planFolder('...')).toBeNull();
+    for (const r of ['Done', 'brainstorm', 'Flows', 'templates']) expect(planFolder(r)).toBeNull();
     expect(planFolder('a'.repeat(70))!.length).toBe(64);
   });
 

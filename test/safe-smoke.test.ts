@@ -127,6 +127,8 @@ describe('refuses before starting anything', () => {
     ['a test timeout over an hour', ['ROOT', '--port', String(P[0]), '--timeout', '3601', '--', 'true']],
     ['no command', ['ROOT', '--port', String(P[0])]],
     ['a missing root', ['/nonexistent-safe-smoke', '--port', String(P[0]), '--', 'true']],
+    ['an agent bus socket outside the temp dir', ['ROOT', '--port', String(P[0]), '--agent-bus', '/run/user/1/agent-bus.sock', '--', 'true']],
+    ['an agent bus endpoint that is not a .sock', ['ROOT', '--port', String(P[0]), '--agent-bus', 'on', '--', 'true']],
   ] as const) {
     test(why, async () => {
       const r = await run(args.map((a) => (a === 'ROOT' ? root : a)), {});

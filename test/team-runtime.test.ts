@@ -350,7 +350,7 @@ interface World {
 const ENV = ['MDHOUSE_GITHUB_CLIENT_ID', 'MDHOUSE_GITHUB_CLIENT_SECRET', 'MDHOUSE_GITHUB_CALLBACK_URL', 'MDHOUSE_TEAM'] as const;
 
 let nextPort = 61910;
-async function world(opts: { oauth?: boolean; roots?: (base: string) => string[]; env?: Record<string, string>; base?: string; git?: boolean; hold?: (req: Request) => Promise<void> } = {}): Promise<World> {
+async function world(opts: { oauth?: boolean; roots?: (base: string) => string[]; env?: Record<string, string>; base?: string; git?: boolean; hold?: (req: Request) => Promise<void>; reference?: string } = {}): Promise<World> {
   const saved = Object.fromEntries(ENV.map((k) => [k, process.env[k]]));
   for (const k of ENV) delete process.env[k];
   if (opts.oauth !== false) {
@@ -368,6 +368,7 @@ async function world(opts: { oauth?: boolean; roots?: (base: string) => string[]
   }
   const prefs = await Prefs.load(join(base, 'config', 'prefs.json'));
   const registry = await Registry.create(opts.roots ? opts.roots(base) : [join(base, 'a'), join(base, 'b')], 'rw');
+  if (opts.reference) await registry.addReference(opts.reference, '_mdhouse');
   const gh = fakeGitHub();
   const s = await serve({ registry, prefs, port: testPort(nextPort++), hostname: '127.0.0.1', localAdmin: true, noGit: !opts.git, teamFetch: gh.request, teamAfterHandler: opts.hold });
   for (const k of ENV) {
@@ -975,6 +976,34 @@ describe('Team boundaries: a project inside a larger repository, links out of it
       } finally {
         await restarted.stop();
       }
+    } finally {
+      await w.stop();
+    }
+  });
+});
+
+describe('Team: plan dialogs', () => {
+  test('templates for a member; a plan needs an RW grant: RO 403, none 404; guests get neither', async () => {
+    const w = await world({ reference: join(import.meta.dir, '..', 'agents') });
+    const plan = (cookie: string | null, root: string, name: string) =>
+      w.api(cookie, '/api/plan/new', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ root, template: 'new-feature', name }) });
+    try {
+      for (const who of ['gh-admin', 'bob']) expect((await add(w, who)).status).toBe(200);
+      expect((await grant(w, w.a, 'user', '13', 'rw')).status).toBe(200);
+      expect((await grant(w, w.b, 'user', '13', 'ro')).status).toBe(200);
+      expect((await w.ownerPost('/api/team/activation', { revision: await w.revision(), active: true, confirm: 'activate team' })).status).toBe(200);
+      const bob = await w.login('bob');
+      const list = (await (await w.api(bob, '/api/plan/templates')).json()) as { templates: { id: string }[] };
+      expect(list.templates.map((t) => t.id)).toEqual(['new-feature', 'business-idea']);
+      expect((await w.api(null, '/api/plan/templates')).status).not.toBe(200);
+      expect((await plan(bob, w.a.id, 'Search')).status).toBe(201);
+      expect(existsSync(join(w.a.path, 'Plans', 'search', 'BRAINSTORM.md'))).toBe(true);
+      expect((await plan(bob, w.b.id, 'Search')).status).toBe(403);
+      expect((await grant(w, w.b, 'user', '13', 'none')).status).toBe(200);
+      expect((await plan(bob, w.b.id, 'Search')).status).toBe(404);
+      expect((await plan(null, w.a.id, 'Other')).status).not.toBe(201);
+      expect(existsSync(join(w.b.path, 'Plans'))).toBe(false);
+      expect(existsSync(join(w.a.path, 'Plans', 'other'))).toBe(false);
     } finally {
       await w.stop();
     }

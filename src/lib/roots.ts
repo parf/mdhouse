@@ -320,6 +320,15 @@ export class Registry {
     return root;
   }
 
+  /**
+   * The reference root `id`, whatever the request's project scope: mdhouse's own shipped files (plan templates),
+   * read by the server itself and never through a request path. Undefined when there is no such reference root.
+   */
+  ownReference(id = '_mdhouse'): Root | undefined {
+    const root = this.byId.get(id);
+    return root?.kind === 'reference' ? root : undefined;
+  }
+
   /** Is `abs` (symlink-resolved) a reference root or inside one? */
   inReference(abs: string): boolean {
     return this.all().some((r) => r.kind === 'reference' && isUnder(r.path, abs));
@@ -509,9 +518,14 @@ export class Registry {
         console.error(`mdhouse  a new file landed outside its checked folder ${loc.abs} and was left there: ${at ?? abs}`);
         return null;
       }
-      if (data) await fh.writeFile(data);
+      // the file is this call's own (O_EXCL, bound above): a write cut short removes it rather than leave it empty
+      if (data) await fh.writeFile(data).catch(async (err: unknown) => {
+        await fh.close();
+        await unlink(abs).catch(() => {});
+        throw err;
+      });
     } finally {
-      await fh.close();
+      await fh.close().catch(() => {});
     }
     return { root: loc.root, rel: loc.rel ? `${loc.rel}/${name}` : name, abs };
   }

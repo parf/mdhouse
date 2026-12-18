@@ -38,8 +38,9 @@ Owner 📅2026-12-18: "берём все пункты UX proposal, go" — [brai
   - Progress: implemented; route test in `test/agent-bus.test.ts`; review pending
 - [ ] PF.5 Dialog bar: "N of M answered", **Send to AI**, **Generate plan**, AI state "…"
   - Accept: buttons wait while the AI works; refresh keeps scroll
-  - Progress: implemented; fake sandbox bus via `safe-smoke --agent-bus`: Send → "AI is writing" → Round 1 appears,
-    buttons back; no default agent and not running states shown
+  - Progress: implemented; `scripts/dialog-check.ts` with `scripts/fake-bus.ts` in `safe-smoke --agent-bus`: no default
+    agent → Settings link; an answer → "1 of 13"; Send → "AI is writing" → Round 1 lands, buttons back; sticky at 390 dark;
+    720 light
 - [ ] PF.6 Generated plan: `README.md` (+ `TODO.md`) beside `BRAINSTORM.md`, decisions link back
   - Accept: fake agent end to end in `safe-smoke`
   - Progress: the pipeline is proven with a fake agent; plan quality needs a real agent run

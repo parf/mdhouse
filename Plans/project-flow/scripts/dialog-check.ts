@@ -1,0 +1,56 @@
+// The plan dialog acceptance check (PF.3–PF.5), run inside safe-smoke with a fake bus:
+//   B=$(mktemp -d /tmp/mdhfb-XXXX); bun Plans/project-flow/scripts/fake-bus.ts $B/bus.sock $B/log &
+//   bun scripts/safe-smoke.ts --fixtures <dir> --rw --cdp --agent-bus $B/bus.sock --timeout 150 -- \
+//     bun Plans/project-flow/scripts/dialog-check.ts <out-prefix>
+// Every step waits on a page condition, never a fixed time; any failed condition fails the check.
+import { join } from 'node:path';
+
+const out = process.argv[2]!;
+const url = process.env.MDH_URL!;
+const root = process.env.MDH_ROOT!;
+const doc = `${url}/repo/Plans/search-filters/BRAINSTORM.md`;
+const file = join(root, 'Plans', 'search-filters', 'BRAINSTORM.md');
+
+/** A page step that resolves once `cond` holds and throws after 15 s. */
+const until = (cond: string) =>
+  `(async () => { for (let i = 0; i < 150; i++) { if (${cond}) return 'ok'; await new Promise((r) => setTimeout(r, 100)); } throw new Error('timeout: ' + ${JSON.stringify(cond)}); })()`;
+const bar = `(document.querySelector('.dialog-bar')?.textContent ?? '')`;
+const button = (label: string) => `[...document.querySelectorAll('.dialog-bar button')].find((b) => b.textContent.includes(${JSON.stringify(label)}))`;
+
+async function page(name: string, target: string, size: string, scheme: string, ...steps: string[]) {
+  const p = Bun.spawn(['bun', 'scripts/cdp.ts', target, `${out}-${name}`, size, scheme, ...steps], { stdout: 'pipe', stderr: 'inherit' });
+  const text = await new Response(p.stdout).text();
+  process.stdout.write(text.replace(/^/gm, `${name} `));
+  if ((await p.exited) !== 0 || /\bERR\b/.test(text)) throw new Error(`${name} failed`);
+}
+
+const setName = `(() => { const i = document.querySelector('.plan-name input'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, 'Search filters'); i.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`;
+
+// No default agent: create a brainstorm, the bar sends the user to Settings
+await page('create', `${url}/repo/?flow=`, '1280,900', 'light',
+  until(`document.querySelector('.plan-name input')`), setName,
+  `document.querySelector('.plan-new button[type=submit]').click(), true`,
+  until(`location.pathname.endsWith('/BRAINSTORM.md') && ${bar}.includes('0 of 13 answered')`),
+  until(`${bar}.includes('No default agent') && document.querySelector('.dialog-bar a[href*="settings"]')`));
+
+// An answer written to the file moves the count
+const text = await Bun.file(file).text();
+await Bun.write(file, text.replace(/(- ❓ Q1 [^\n]*\n)/, '$1  > 💬 👤tester People filter by date.\n'));
+await page('answer', doc, '1280,900', 'light', until(`${bar}.includes('1 of 13 answered')`));
+
+// A default agent: Send to AI → "AI is writing" → the agent's round lands → idle again
+await page('send', doc, '1280,900', 'light',
+  `fetch('/api/ab/default', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ names: ['#claude/fake@h'] }) }).then((r) => r.ok)`,
+  'location.reload(), true',
+  until(`${button('Send to AI')} && !${button('Send to AI')}.disabled`),
+  `${button('Send to AI')}.click(), true`,
+  until(`${bar}.includes('AI is writing') && ${button('Generate plan')}.disabled`),
+  until(`${bar}.includes('1 of 14 answered') && !${bar}.includes('AI is writing') && !${button('Send to AI')}.disabled`));
+
+// Narrow and dark: the bar stays on screen while the page scrolls
+await page('narrow', doc, '390,844', 'dark',
+  until(`${button('Generate plan')}`),
+  `[...document.querySelectorAll('[data-k]')].pop().scrollIntoView(), true`,
+  until(`(() => { const r = document.querySelector('.dialog-bar').getBoundingClientRect(); return r.top >= 0 && r.bottom < 200; })()`));
+await page('narrow-light', doc, '720,900', 'light', until(`${button('Generate plan')}`));
+console.log('dialog check: ok');

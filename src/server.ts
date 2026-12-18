@@ -926,15 +926,18 @@ export async function serve(opts: ServeOptions) {
     return new Response(file, { headers: rawHeaders(kindOf(loc.rel, await headOf(loc.abs)), loc.rel, file.type) });
   };
   const agentReference = () => registry.get('_mdhouse');
-  /** A shipped plan template's text, or null when there is none of that id. */
+  /**
+   * A shipped plan template's text, or null when there is none of that id. Read from the reference folder itself —
+   * mdhouse's own files, outside any reader's project scope; `id` is a `templateId` slug, never a path.
+   */
   const planTemplate = async (id: string): Promise<string | null> => {
-    const root = agentReference();
-    const loc = root && (await registry.resolve(registry.encode(root, `${PLAN_TEMPLATE_DIR}/${id}.md`)));
-    return loc ? Bun.file(loc.abs).text().catch(() => null) : null;
+    const root = registry.ownReference();
+    if (!root || templateId(`${id}.md`) !== id) return null;
+    return Bun.file(join(root.path, PLAN_TEMPLATE_DIR, `${id}.md`)).text().catch(() => null);
   };
   /** The shipped plan templates, by id: `new-feature` first — ours, the default. */
   const planTemplates = async (): Promise<{ id: string; title: string }[]> => {
-    const root = agentReference();
+    const root = registry.ownReference();
     if (!root) return [];
     const names = await readdir(join(root.path, PLAN_TEMPLATE_DIR)).catch(() => [] as string[]);
     const ids = names.map(templateId).filter((x): x is string => !!x).sort((a, b) => (a === 'new-feature' ? -1 : b === 'new-feature' ? 1 : a.localeCompare(b)));
@@ -1702,7 +1705,7 @@ export async function serve(opts: ServeOptions) {
           if (!registry.writableAt(top)) return readOnly(top, 'create plans');
           const existing = { p: registry.encode(root, rel), url: registry.docUrl(root, rel) };
           try {
-            const made = await queueWrite(join(top.abs, PLANS_DIR, folder, BRAINSTORM_FILE), async () => {
+            const made = await queueWrite(newFilePath(newFilePath(newFilePath(top.abs, PLANS_DIR), folder), BRAINSTORM_FILE), async () => {
               const plans = await registry.makeDir(root.id, PLANS_DIR);
               const dir = plans && (await registry.makeDir(registry.encode(plans.root, plans.rel), folder));
               return dir && registry.createFile(registry.encode(dir.root, dir.rel), BRAINSTORM_FILE, fillTemplate(tpl, title));
@@ -1922,7 +1925,8 @@ export async function serve(opts: ServeOptions) {
           const where = busOf(loc.root);
           if ('error' in where) return fail(503, where.error);
           try {
-            const protocol = agentReference() ? join(agentReference()!.path, 'plan-dialog.md') : undefined;
+            const own = registry.ownReference();
+            const protocol = own ? join(own.path, 'plan-dialog.md') : undefined;
             const job = await bus.ask([...new Set(targets as string[])], requestText(body.action as AbAction, loc.abs, url, note, protocol), where.ep);
             return json({ job });
           } catch (err) {

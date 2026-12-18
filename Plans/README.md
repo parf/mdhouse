@@ -80,7 +80,9 @@ exclusions (folder and new file) 404 · `writableAt` 403 · `queueWrite(<target 
 sameOrigin 403 · exact shape, `planTitle` / `planFolder` (`lib/plan-dialog.ts`), `templateId` 400 · project root,
 shipped template `_mdhouse/templates/plan/<id>.md`, `allowedRel`/explicit exclusions 404 · `writableAt` 403 ·
 `queueWrite` · `Registry.makeDir` (`Plans`, then the folder; one segment, a real folder found as is, a file or link
-`ExistsError`) · `createFile(dir, 'BRAINSTORM.md', text)` exclusive → 201 `{p, url}` · 409 `exists` `{p, url}`.
+`ExistsError`) · `createFile(dir, 'BRAINSTORM.md', text)` exclusive (a failed write removes its own file) → 201 `{p, url}` ·
+409 `exists` `{p, url}`. Reserved folder names (`brainstorm`, `done`, `flows`, … — `RESERVED_FOLDERS`) are 400. Templates
+are read by the server from `Registry.ownReference()` (`_mdhouse`, whatever the request's Team scope), never by a request path.
 `GET /api/plan/templates` → `{templates: [{id, title}]}`, `new-feature` first. A page carrying
 `<!-- mdhouse: plan-dialog -->` outside code gets `doc.dialog` (never reference material) and the dialog bar.
 

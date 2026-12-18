@@ -89,7 +89,7 @@ export function DialogBar({ p, root, named, body, html, canSend, onNavigate }: {
     let live = true;
     const catchUp = () =>
       void api.abJob(job).then(
-        (got) => live && setEvents(got.events),
+        (got) => live && setEvents((ev) => [...ev, ...got.events.filter((g) => !ev.some((e) => e.to === g.to && e.kind === g.kind && e.at === g.at))]),
         (err: { status?: number }) => live && err.status === 404 && setEvents((ev) => [...ev, { job, to: '', kind: 'lost', at: Date.now() } as AbEvent]),
       );
     const on = (msg: LiveMessage) => {
@@ -151,7 +151,7 @@ export function DialogBar({ p, root, named, body, html, canSend, onNavigate }: {
         </span>
       ) : (
         <span class="dialog-state" aria-live="polite">
-          {failed ? 'The AI did not finish — try again' : 'Waiting for you'}
+          {failed ? 'No answer from the AI — it may still be writing; the page updates when it does' : 'Waiting for you'}
         </span>
       )}
       {blocked === 'none' ? (
