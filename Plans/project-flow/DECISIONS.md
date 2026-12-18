@@ -31,6 +31,6 @@ History: [brainstorm](../brainstorm/project-flow/README.md#questions).
   - Work report — "что было сделано командой, как конкретными людьми, так и вообще in general … за какой-то
     период. Обычно это недели, либо с прошлого рана"
   - 🚫 the runner form as the first screen: target picker, range, preview — 👤parf "i do not like existing design A LOT"
-- 📌 PF-D11 "Daily & Weekly" (👤parf 📅2026-12-18) is the work report's period: a week, or since the last run.
-  - 🚫 Run Flow as a daily / weekly edition page ([flow-wishes](../brainstorm/flow-wishes/README.md#reports-2026-12-18))
-    — replaced by PF-D12
+- 📌 PF-D11 Daily & Weekly edition — 👤parf 📅2026-12-18: "Daily & Weekly"; kept, set aside until the sections
+  screen (PF-D12) lands — 👤parf: "Daily Edition … и Weekly Edition, мне понравилось. Это хорошие вещи, просто их надо как бы немножко эссайт. Я вначале хотел увидеть тот флоу, который я хочу для Project Flow".
+  Chosen from the [flow-wishes concepts](../brainstorm/flow-wishes/README.md#reports-2026-12-18).

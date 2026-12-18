@@ -75,13 +75,26 @@ Owner: "Я нажимаю на кнопку Flows, Run Flows. У меня поя
 | any | ✓ / ✗ / answer on a result | nothing — saved to the file only |
 
 - Work report: what the team did — per person and overall, where the project moved — over a week or since
-  the last report ([PF-D11](DECISIONS.md#run-flow)).
+  the last report.
 - `flow` is one Agent Bus action with a step allowlist, like `dialog`; its protocol is a shipped
   `agents/flow-steps.md` naming each step's skill and output file.
 - Schedules reuse MW.11 automation (`lib/automation.ts`: bus `schedule` stamp, approval, caps); a
   registration names a `flow` step beside today's `runnableFlow` packages.
 - Gated review (independent `#md/review`): the `flow` action, any new read or write route, and the
   scheduled step with its approval.
+
+## Daily & Weekly edition — later
+
+Owner: "Daily & Weekly" — [PF-D11](DECISIONS.md#run-flow), after the sections screen. Wishes and concepts:
+[flow-wishes](../brainstorm/flow-wishes/README.md).
+
+- An edition page beside the sections screen: one page per day, one per week. Each section button's result
+  appears there with ✓ / ✗ when it ran, a one-line stub with its button when it did not.
+- Sections: **Issues** (Detect → triage → Resolve) · **People** (ToC + summary per person) · **Shipped**
+  (what was added) · **Docs** · **Plans** (Resume, Plan something new) — ❓ [PFQ3](TODO.md#PFQ3), [PFQ4](TODO.md#PFQ4).
+- Composed from the files the section buttons write (PFQ5); the edition page itself writes nothing and
+  sends only the same `flow` steps.
+- Scheduled runs (wave E3) fill the edition; Resolve is never scheduled.
 
 ## Verification
 

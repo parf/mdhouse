@@ -21,8 +21,18 @@ Owner 📅2026-12-18: "берём все пункты UX proposal, go" — [brai
 
 Run Flow — [PF-D12](DECISIONS.md#run-flow), [spec](README.md#run-flow-sections):
 
-- 🚫 PFQ3 What does the daily edition hold? — no edition: 👤parf 📅2026-12-18 described sections of buttons, [PF-D12](DECISIONS.md#run-flow)
-- 🚫 PFQ4 What does the weekly edition hold? — as PFQ3; "Daily & Weekly" is the report period, [PF-D11](DECISIONS.md#run-flow)
+Daily & Weekly edition — later, after the sections screen ([PF-D11](DECISIONS.md#run-flow)):
+
+- ❓ PFQ3 What does the daily edition hold? — later
+  - ( ) Issues · People · Shipped · Docs · Plans — a section that has nothing today is a one-line stub 🌟
+  - ( ) Issues and Plans; People and Shipped only in the weekly
+- ❓ PFQ4 What does the weekly edition hold? — later
+  - ( ) People and Shipped for the week, open issues carried over, links to the week's dailies 🌟
+  - ( ) the dailies of the week, folded, nothing new
+  - ( ) every section run again over 7 days
+
+Run Flow sections — now:
+
 - ❓ PFQ5 Where do results go by default?
   - ( ) one file per run, one writer each: `Plans/issues/YYYY-MM/YYYY-MM-DD.md` (as today),
     `Plans/reports/work/YYYY-MM/YYYY-MM-DD.md` (work report), docs in place as 💡 🌟
@@ -131,11 +141,17 @@ Spec: [Run Flow — sections](README.md#run-flow-sections). Answers first: PFQ5,
 - [ ] PF.24 Docs section: **Write documentation** · **Update documentation**; changes arrive as 💡
 - [ ] PF.28 **Plan the project**: a whole-project plan, usually run once (PFQ11)
 
+## Wave E2 — Daily & Weekly edition (later, [PF-D11](DECISIONS.md#run-flow))
+
+Spec: [edition](README.md#daily-weekly-edition-later). After wave E1; PFQ3, PFQ4 first.
+
+- [ ] PF.25 Daily and weekly edition pages: the day's and the week's results composed from the files the
+  section buttons write; day and week switchers; open issues carried over with links
+
 ## Wave E3 — automations: flow steps on Agent Bus cron
 
 Owner: "next big work - automations - run flows on AB cron". Builds on MW.11 (`lib/automation.ts`).
 
-- 🚫 PF.25 Weekly edition — no edition ([PF-D12](DECISIONS.md#run-flow)); the week is the work report's range
 - [ ] PF.26 Scheduled flow step: a registration names a step (`detect`, `report`, `docs-update`), never
   `resolve`; approval, caps and the `schedule` stamp as MW.11 (PFQ8)
   - Gate: independent review (cron target, approval)
