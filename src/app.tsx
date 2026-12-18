@@ -923,6 +923,7 @@ function App({ entry: first }: { entry: AdminEntry }) {
             rootName={nameOf(dirTarget.rootId, tree?.root.name ?? '')}
             from={flowAt}
             writable={roots.find((r) => r.id === dirTarget.rootId)?.writable ?? false}
+            files={tree?.root.id === dirTarget.rootId ? tree.files : null}
             go={go}
             backUrl={!flowAt ? dirUrl(dirTarget.rootId, '') : flowAt.endsWith('/') ? dirUrl(dirTarget.rootId, flowAt) : pageUrl(dirTarget.rootId, flowAt)}
             gear={pageGear}

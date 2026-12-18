@@ -86,6 +86,10 @@ are read by the server from `Registry.ownReference()` (`_mdhouse`, whatever the 
 `GET /api/plan/templates` → `{templates: [{id, title}]}`, `new-feature` first. A page carrying
 `<!-- mdhouse: plan-dialog -->` outside code gets `doc.dialog` `{rounds, plan, ended, finished}` (`dialogState`: `## Round N`
 headings, a `Plan: [` line, `No more questions` in the last round; never reference material) and the dialog bar.
+A day's issues file, `Plans/issues/YYYY-MM/YYYY-MM-DD.md`, gets `doc.issues` `{todo, open, waitMe}` (`issuesState`: triaged / answered / 🎯
+issues · untriaged · unanswered issue questions; never reference material). Run Flow (`?flow=`) is `FlowSections`: Plans
+(Resume, `PlanNew`) · Issues (Detect, newest issues file, **Resolve N**) · Docs · Work report, each a `flow` step, one turn per
+project and step (`useAiTurn`, `mdhouse.flowTurn.<root>.<step>`); **All flows** opens the catalog runner in place.
 **Hide N unanswered** folds open `G<N>.<k>` questions with no person's reply or pick; view only, `mdhouse.dialogHide.<p>`.
 The bar's AI steps are `barSteps`; `Finished — 📅YYYY-MM-DD` above the first `## ` ends them. **Accept all N** on a heading
 with two or more open 💡 (an option's excluded): `/api/qa` `verdict` yes per item, bottom-up, stopping at the first 409.
@@ -260,7 +264,11 @@ contents list, so a heading link and its contents entry cannot disagree.
 - **Never `AGENT_BUS_*` from the environment** — a mdhouse started from an AI session's shell would act as that session
 - Alive: `readers > 0`, or `last_used` < 90 s
 - `/api/ab/send` `{p, targets, action, note}` → `{job}`; `action: 'dialog'` needs a plan dialog page and `note` ∈
-  `send` · `generate` · `more` · `finish` (400 otherwise); its request names the step and the installed `agents/plan-dialog.md`; per target `sent`, then the client's `call` (topic `mdhouse`) → ack, answer / `done` / timeout at 10 min; events → WS topic `ab` and kept per job (last 50) for `/api/ab/job`
+  `send` · `generate` · `more` · `finish` (400 otherwise); its request names the step and the installed `agents/plan-dialog.md`;
+  `action: 'flow'` (Run Flow, `lib/flow-steps.ts`): `note` ∈ `detect` · `resolve` · `docs-new` · `docs-update` · `report` (400);
+  `p` = `<root>/` (404 not a project), for `resolve` the project's newest `Plans/issues/YYYY-MM/YYYY-MM-DD.md` with something
+  triaged (`issuesState().todo`; 400 otherwise); reference → 403, read-only → 403; the request (`flowText`) names the
+  project or file, the step's output (`flowOutput`: today's issues file / `Plans/reports/work/…`) and the installed `agents/flow-steps.md`; per target `sent`, then the client's `call` (topic `mdhouse`) → ack, answer / `done` / timeout at 10 min; events → WS topic `ab` and kept per job (last 50) for `/api/ab/job`
 - The request text names the file by its absolute path and the page by its URL (`requestText`)
 - `/api/doc` → `ab: [names]` from `<!-- AB: … -->` — only while on
 - Page: `AgentBusPanel` — a chat panel on the right, `position: fixed`; `main` and the top strip get `margin-right` via `.app:has(.ab-panel)`; full width ≤720px. `a` / the button opens it and turns the left sidebar off (`onAgentPanel`). Closed, it stays mounted (returns null) so its jobs keep listening and the button shows waiting / answered

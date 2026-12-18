@@ -47,8 +47,9 @@ import type { Schedule } from 'ai-agent-bus-sdk';
 import { advanceDestination, readFlowRunDocument, readFlowRunMeta } from './lib/flow-run-markdown';
 import { loadFlowCatalog, type LoadedFlowPackage } from './lib/flow-package';
 import { attachCommand } from './lib/first-launch';
+import { FLOW_STEPS, flowOutput, isFlowStep, ISSUES_DIR, ISSUES_FILE, issuesState, latestIssues } from './lib/flow-steps';
 import { BRAINSTORM_FILE, DIALOG_STEPS, dialogState, fillTemplate, isPlanDialog, PLAN_TEMPLATE_DIR, PLANS_DIR, planFolder, planTitle, templateId, templateTitle, type DialogStep } from './lib/plan-dialog';
-import { AB_ACTIONS, abTargets, AgentBus, badPatterns, defaultSocket, passes, requestText, safeError, validEndpoint, validTarget, type AbAction, type Endpoint } from './lib/agent-bus';
+import { AB_ACTIONS, abTargets, AgentBus, badPatterns, defaultSocket, flowText, passes, requestText, safeError, validEndpoint, validTarget, type AbAction, type Endpoint } from './lib/agent-bus';
 import { readdir, stat } from 'node:fs/promises';
 import { createHash, randomBytes } from 'node:crypto';
 import { citeRecords } from './lib/rag-cite';
@@ -335,6 +336,52 @@ export async function serve(opts: ServeOptions) {
     const loc = await registry.resolve(p);
     if (!loc || !MD_EXT.test(loc.rel)) return null;
     return (await stat(loc.abs).catch(() => null))?.isFile() ? loc : null;
+  };
+  /**
+   * A Run Flow step (`flow`): `p` is the project, `<root>/`, or for `resolve` the project's newest issues file, which
+   * must hold something triaged. The agent writes into the project, so a read-only or reference project is refused.
+   */
+  const flowSend = async (req: Request, p: string, targets: string[], step: string): Promise<Response> => {
+    if (!isFlowStep(step)) return fail(400, `a flow step is one of ${FLOW_STEPS.join(', ')}`);
+    let root: Root | null;
+    let abs: string;
+    let url: string;
+    if (step === 'resolve') {
+      const loc = await docAt(p);
+      if (!loc) return fail(404, 'not a document');
+      if (!ISSUES_FILE.test(loc.rel)) return fail(400, `${loc.rel} is not a day's issues file`);
+      const newest = latestIssues(await issueFiles(loc.root));
+      if (newest !== loc.rel) return fail(400, `${loc.rel} is not the newest issues file${newest ? ` — ${newest} is` : ''}`);
+      if (!issuesState(await readDoc(loc.abs)).todo) return fail(400, `nothing in ${loc.rel} is triaged yet`);
+      root = loc.root;
+      abs = loc.abs;
+      url = registry.docUrl(loc.root, loc.rel);
+    } else {
+      root = p.endsWith('/') && !p.slice(0, -1).includes('/') ? (registry.get(p.slice(0, -1)) ?? null) : null;
+      if (!root) return fail(404, 'not a project');
+      abs = root.path;
+      url = `${registry.docUrl(root, '')}?flow=`;
+    }
+    if (root.kind === 'reference') return fail(403, 'mdhouse reference material — not sent to agents');
+    if (!root.writable) return fail(403, 'the project is read-only');
+    const where = busOf(root);
+    if ('error' in where) return fail(503, where.error);
+    const output = flowOutput(step, new Date());
+    try {
+      const own = registry.ownReference();
+      const protocol = own ? join(own.path, 'flow-steps.md') : undefined;
+      const text = flowText(step, abs, new URL(url, req.url).href, output && join(root.path, output), protocol);
+      return json({ job: await bus.ask([...new Set(targets)], text, where.ep) });
+    } catch (err) {
+      return fail(503, safeError(err));
+    }
+  };
+  /** A project's day issues files, `Plans/issues/YYYY-MM/YYYY-MM-DD.md`, by name only. */
+  const issueFiles = async (root: Root): Promise<string[]> => {
+    const dir = join(root.path, ISSUES_DIR);
+    const months = (await readdir(dir).catch(() => [] as string[])).filter((m) => /^\d{4}-\d{2}$/.test(m));
+    const days = await Promise.all(months.map(async (m) => (await readdir(join(dir, m)).catch(() => [] as string[])).map((d) => `${ISSUES_DIR}/${m}/${d}`)));
+    return days.flat().filter((rel) => ISSUES_FILE.test(rel));
   };
   /** A Markdown document whose source may be read here (`/api/source`, `/api/preview`): never one under `.git`. */
   const sourceAt = async (p: string) => {
@@ -1915,6 +1962,7 @@ export async function serve(opts: ServeOptions) {
           if (note.length > 20_000) return fail(413, 'note too long');
           if (body.action === 'note' && !note.trim()) return fail(400, 'a note is empty');
           if (body.action === 'dialog' && !DIALOG_STEPS.includes(note as DialogStep)) return fail(400, `a dialog step is one of ${DIALOG_STEPS.join(', ')}`);
+          if (body.action === 'flow') return flowSend(req, body.p, targets as string[], note);
           const loc = await docAt(body.p);
           if (!loc) return fail(404, 'not a document');
           if (body.action === 'dialog' && !isPlanDialog(await readDoc(loc.abs))) return fail(400, `${loc.rel} is not a plan dialog`);
@@ -2565,11 +2613,13 @@ export async function serve(opts: ServeOptions) {
         const ab = prefs.agentBus.enabled && !currentRootScope() ? { ab: abTargets(src) } : {};
         // a plan dialog page: its bar and buttons — never on reference material
         const dialog = loc.root.kind !== 'reference' && isPlanDialog(src) ? { dialog: dialogState(src) } : {};
+        // a day's issues file: how far it is triaged — Run Flow's Resolve reads it
+        const issues = loc.root.kind !== 'reference' && ISSUES_FILE.test(loc.rel) ? { issues: issuesState(src) } : {};
         // a run document: its validated state, as the run page acts on it — never for a guest
         const run = !currentRootScope()?.guest && loc.root.kind !== 'reference' && loc.rel.startsWith('Plans/flows/runs/') ? readFlowRunDocument(src) : null;
         const refused = !run ? null : opts.noGit ? { error: 'git is off' } : await verifyRun(flowDeps, loc.root, loc.rel, run.state, readFlowRunMeta(src));
         const flow = run ? { flow: docFlow(run.state, registry.writableAt(loc), refused?.error) } : {};
-        return json({ ...common, frontmatter, lineOffset: offset, ...rendered, ...ab, ...dialog, ...flow, contentHash });
+        return json({ ...common, frontmatter, lineOffset: offset, ...rendered, ...ab, ...dialog, ...issues, ...flow, contentHash });
       }),
 
       /** A file's bytes, with its type — `rawHeaders`. `/api/asset` is the old name. */

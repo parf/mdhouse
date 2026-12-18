@@ -55,7 +55,7 @@ export function PlanNew({ rootId, go }: { rootId: string; go: (url: string) => v
   if (templates && !templates.length) return null;
   return (
     <form class="plan-new" onSubmit={(e) => void create(e)} aria-label="Plan something new">
-      <h2>Plan something new</h2>
+      <h3>Plan something new</h3>
       <div class="plan-kinds" role="radiogroup" aria-label="Template">
         {(templates ?? []).map((t) => (
           <label key={t.id} class={`plan-kind${pick === t.id ? ' on' : ''}`}>

@@ -1,6 +1,7 @@
 import type { RefObject } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import { api, liveListeners, type AbEvent, type AbRootInfo, type LiveMessage } from './api';
+import { api, type AbRootInfo } from './api';
+import { useAiTurn } from './ai-turn';
 import { resolveTargets } from './ab-targets';
 import { follow } from './PageHead';
 import { settingsUrl } from './SettingsNav';
@@ -15,7 +16,6 @@ const LABELS: Record<DialogStep, [label: string, tip: string]> = {
 };
 /** Send to AI once a plan exists: the AI does not rewrite it. */
 const SEND_PLANNED = 'The AI reads your new answers and proposes plan changes as 💡 on the plan page';
-const FINAL = new Set(['answer', 'done', 'timeout', 'error', 'lost']);
 const storeKey = (p: string) => `mdhouse.dialog.${p}`;
 const hideKey = (p: string) => `mdhouse.dialogHide.${p}`;
 
@@ -43,30 +43,6 @@ function rowOf(r: HTMLElement): DialogRow {
   return { id: r.id || null, key: (r.dataset.k ?? '').split(' '), touched: person || !!r.querySelector(':scope > .opts .opt.picked') };
 }
 
-/** The AI turn in flight for this page, kept across reloads; null when none. */
-interface Turn {
-  job: string;
-  targets: string[];
-}
-
-function loadTurn(p: string): Turn | null {
-  try {
-    const got = JSON.parse(localStorage.getItem(storeKey(p)) ?? 'null') as Turn | null;
-    return got && typeof got.job === 'string' && Array.isArray(got.targets) ? got : null;
-  } catch {
-    return null;
-  }
-}
-
-function saveTurn(p: string, turn: Turn | null): void {
-  try {
-    if (turn) localStorage.setItem(storeKey(p), JSON.stringify(turn));
-    else localStorage.removeItem(storeKey(p));
-  } catch {
-    /* unavailable */
-  }
-}
-
 /** Questions on the page and how many are answered: every ❓ / ⁉️ item, answered when it is no longer open. */
 export function progressOf(keys: string[][]): { answered: number; total: number } {
   const asks = keys.filter((k) => k.includes('❓') || k.includes('⁉️'));
@@ -90,8 +66,7 @@ export function DialogBar({ p, root, named, body, html, state, canSend, onNaviga
   onNavigate: (url: string) => void;
 }) {
   const [info, setInfo] = useState<AbRootInfo | null>(null);
-  const [turn, setTurn] = useState<Turn | null>(() => loadTurn(p));
-  const [events, setEvents] = useState<AbEvent[]>([]);
+  const { working, failed, start } = useAiTurn(storeKey(p));
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [progress, setProgress] = useState({ answered: 0, total: 0 });
@@ -124,35 +99,6 @@ export function DialogBar({ p, root, named, body, html, state, canSend, onNaviga
     };
   }, [canSend, root, namedKey]);
 
-  // the turn's events as they come; the server's record after a reconnect
-  const job = turn?.job ?? '';
-  useEffect(() => {
-    if (!job) return;
-    let live = true;
-    const catchUp = () =>
-      void api.abJob(job).then(
-        (got) => live && setEvents((ev) => [...ev, ...got.events.filter((g) => !ev.some((e) => e.to === g.to && e.kind === g.kind && e.at === g.at))]),
-        (err: { status?: number }) => live && err.status === 404 && setEvents((ev) => [...ev, { job, to: '', kind: 'lost', at: Date.now() } as AbEvent]),
-      );
-    const on = (msg: LiveMessage) => {
-      if (msg.t === 'ab' && msg.job === job) setEvents((ev) => [...ev, msg]);
-      else if (msg.t === 'hello') catchUp();
-    };
-    liveListeners.add(on);
-    catchUp();
-    return () => {
-      live = false;
-      liveListeners.delete(on);
-    };
-  }, [job]);
-
-  const lastOf = (to: string) => events.filter((e) => e.job === job && (e.to === to || e.kind === 'lost')).at(-1);
-  const working = !!turn && turn.targets.some((to) => !FINAL.has(lastOf(to)?.kind ?? ''));
-  const failed = !!turn && !working && turn.targets.some((to) => ['timeout', 'error', 'lost'].includes(lastOf(to)?.kind ?? ''));
-  useEffect(() => {
-    if (turn && !working) saveTurn(p, null);
-  }, [turn, working]);
-
   const targets = info?.enabled ? resolveTargets({ picked: null, named, spaceDefault: info.spaceDefault, instanceDefault: info.default, agents: info.agents }) : null;
   const instance = settingsUrl('instance');
   const blocked = !canSend
@@ -173,10 +119,7 @@ export function DialogBar({ p, root, named, body, html, state, canSend, onNaviga
     setError(null);
     try {
       const got = await api.abSend({ p, targets: targets.targets, action: 'dialog', note: step });
-      const next = { job: got.job, targets: targets.targets };
-      setEvents([]);
-      setTurn(next);
-      saveTurn(p, next);
+      start({ job: got.job, targets: targets.targets });
     } catch (err) {
       setError((err as Error).message);
     } finally {
