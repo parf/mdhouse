@@ -1,0 +1,19 @@
+# Buttons — review every interactive button
+
+Owner 📅2026-12-18:
+
+- "I would like to review all buttons that we show like in comments and everything, interactive buttons, and we
+  should like make sure that all buttons make sense, and I think that some of them should be renamed or removed."
+- "So it's first of all it's research and brainstorm and suggestion from both Fable and Astra. What buttons do we
+  have right now, and what buttons should we have, and what buttons usually people should use, and what they
+  usually use."
+
+## Steps
+
+- [ ] BT.1 Inventory: every button and interactive control now — where it shows, what it does, its label and
+  glyph, who sees it (Viewer, Editor, admin, touch) — `reports/inventory.md`, screenshots light / dark / 390
+- [ ] BT.2 Research and suggestions from Fable and Astra, each on its own: what buttons we should have, what
+  people should use, what they actually use; rename / remove / merge / add — `reports/`
+- [ ] BT.3 Proposal: one table — keep · rename · remove · merge · add, with the reason; ❓ for each choice the
+  owner makes
+- [ ] BT.4 Plan the changes once the owner answers
