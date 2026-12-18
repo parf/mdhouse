@@ -59,5 +59,7 @@ For Fable and Astra; their answers go to `reports/` beside this file.
 ## Direction picked — 📅2026-12-18
 
 - 👤parf: "Daily & Weekly"
-  - 💬👾 → [PF-D12](../../project-flow/DECISIONS.md#run-flow): the work report's period — a week or since the last
-    run; Run Flow is one screen of one-click buttons in sections, not an edition page
+  - 💬👾 → [PF-D12](../../project-flow/DECISIONS.md#run-flow): first the Run Flow sections screen; the work report
+    covers a week or since the last run
+  - 💬👾 → [PF-D11](../../project-flow/DECISIONS.md#flow-edition): the Daily & Weekly Edition concepts are accepted
+    for later, not replaced — after the sections screen (wave E2, №PF.25)
