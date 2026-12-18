@@ -1432,7 +1432,7 @@ export function Doc({
       {taskNote && <p class="task-note">{taskNote}</p>}
       {view === 'doc' && md && <QaStrip body={body} html={doc.html} url={doc.url} />}
       {view === 'doc' && md && doc.dialog && writable && !viewer && (
-        <DialogBar key={doc.url} p={`${doc.root}/${doc.rel}`} root={doc.root} named={doc.ab ?? []} body={body} html={doc.html} canSend={abOn} onNavigate={onNavigate} />
+        <DialogBar key={doc.url} p={`${doc.root}/${doc.rel}`} root={doc.root} named={doc.ab ?? []} body={body} html={doc.html} state={doc.dialog} canSend={abOn} onNavigate={onNavigate} />
       )}
       {view === 'doc' && !md && !byLines && <FileView doc={doc} />}
       {view === 'doc' && doc.tooBig && byLines && <FileView doc={doc} />}

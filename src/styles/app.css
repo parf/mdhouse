@@ -2465,6 +2465,10 @@ h1:hover .view-add, .crumbs:hover .view-add, .view-add:focus-within { opacity: 1
 .dialog-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
 .dialog-note { margin-left: auto; color: var(--fg-muted); }
 .dialog-error { flex-basis: 100%; color: var(--danger); }
+.md li.item.dialog-hidden { display: none; }
+.dialog-fold { font: inherit; font-size: 12px; padding: 2px 8px; border: 1px solid var(--border); border-radius: var(--radius); background: none; color: var(--fg-muted); cursor: pointer; }
+.dialog-fold[aria-pressed="true"] { color: var(--fg); border-color: var(--border-strong); }
+.dialog-ended { color: var(--fg-muted); align-self: center; }
 .plan-new { display: grid; gap: 10px; margin: 0 0 20px; padding: 12px 14px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--bg-panel); justify-items: start; }
 .plan-new h2 { margin: 0; font-size: 16px; }
 .plan-kinds { display: flex; flex-wrap: wrap; gap: 8px; }

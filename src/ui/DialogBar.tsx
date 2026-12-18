@@ -4,14 +4,42 @@ import { api, liveListeners, type AbEvent, type AbRootInfo, type LiveMessage } f
 import { resolveTargets } from './ab-targets';
 import { follow } from './PageHead';
 import { settingsUrl } from './SettingsNav';
+import { hideable, NO_MORE, type DialogRow, type DialogState } from '../lib/plan-dialog';
 
+type Step = 'send' | 'generate' | 'more';
 /** The steps the bar asks the agent for — `DIALOG_STEPS` in `lib/plan-dialog.ts`, button by button. */
-const STEPS: Array<[step: 'send' | 'generate', label: string, tip: string]> = [
+const STEPS: Array<[step: Step, label: string, tip: string]> = [
   ['send', 'Send to AI', 'The AI reads your answers and adds suggestions and follow-ups'],
   ['generate', 'Generate plan', 'Ask AI drafts a plan from your answers and adds follow-up questions'],
+  ['more', 'Ask more questions', 'The AI adds the next Grill-Me round: up to 3 questions'],
 ];
 const FINAL = new Set(['answer', 'done', 'timeout', 'error', 'lost']);
 const storeKey = (p: string) => `mdhouse.dialog.${p}`;
+const hideKey = (p: string) => `mdhouse.dialogHide.${p}`;
+
+function loadHide(p: string): boolean {
+  try {
+    return localStorage.getItem(hideKey(p)) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function saveHide(p: string, on: boolean): void {
+  try {
+    if (on) localStorage.setItem(hideKey(p), '1');
+    else localStorage.removeItem(hideKey(p));
+  } catch {
+    /* unavailable */
+  }
+}
+
+/** A question row as `hideable` reads it: a person's reply or a picked option under the row itself, not a nested item. */
+function rowOf(r: HTMLElement): DialogRow {
+  const replies = [...r.querySelectorAll<HTMLElement>(':scope > .q-thread > .reply:not(.proposal):not(.record), :scope > details > .thread > .reply:not(.proposal):not(.record)')];
+  const person = replies.some((x) => !['agent', 'source'].includes(x.querySelector<HTMLElement>('.who')?.dataset.kind ?? ''));
+  return { id: r.id || null, key: (r.dataset.k ?? '').split(' '), touched: person || !!r.querySelector(':scope > .opts .opt.picked') };
+}
 
 /** The AI turn in flight for this page, kept across reloads; null when none. */
 interface Turn {
@@ -47,12 +75,14 @@ export function progressOf(keys: string[][]): { answered: number; total: number 
  * The bar over a plan dialog page: progress, the AI's state, and the buttons that start an AI turn. The AI acts
  * only on a button; while it works the buttons wait and "…" shows; its edits reach the page by the file watcher.
  */
-export function DialogBar({ p, root, named, body, html, canSend, onNavigate }: {
+export function DialogBar({ p, root, named, body, html, state, canSend, onNavigate }: {
   p: string;
   root: string;
   named: string[];
   body: RefObject<HTMLDivElement>;
   html: string;
+  /** Rounds, plan, ended — from the server's read of the file. */
+  state: DialogState;
   /** The page may ask agents: the bus integration is on and this reader may send. */
   canSend: boolean;
   onNavigate: (url: string) => void;
@@ -63,11 +93,21 @@ export function DialogBar({ p, root, named, body, html, canSend, onNavigate }: {
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [progress, setProgress] = useState({ answered: 0, total: 0 });
+  const [hide, setHide] = useState(() => loadHide(p));
+  const [unanswered, setUnanswered] = useState(0);
 
+  // the count, and the fold: open Grill-Me questions nobody touched, view only
   useEffect(() => {
     const rows = [...(body.current?.querySelectorAll<HTMLElement>('[data-k]') ?? [])];
     setProgress(progressOf(rows.map((r) => (r.dataset.k ?? '').split(' '))));
-  }, [html]);
+    const fold = rows.filter((r) => hideable(rowOf(r)));
+    setUnanswered(fold.length);
+    for (const r of rows) r.classList.toggle('dialog-hidden', hide && fold.includes(r));
+  }, [html, hide]);
+  const toggleHide = () => {
+    setHide(!hide);
+    saveHide(p, !hide);
+  };
 
   const namedKey = named.join(' ');
   useEffect(() => {
@@ -123,7 +163,10 @@ export function DialogBar({ p, root, named, body, html, canSend, onNavigate }: {
           ? `Not running: ${targets.unavailable.join(', ')}`
           : null;
 
-  const ask = async (step: 'send' | 'generate') => {
+  // Grill-Me rounds start with the plan; the AI ends them with `No more questions`
+  const rounds = state.rounds > 0 || state.plan;
+
+  const ask = async (step: Step) => {
     if (sending || working || !targets?.targets.length || targets.unavailable.length) return;
     setSending(true);
     setError(null);
@@ -154,6 +197,11 @@ export function DialogBar({ p, root, named, body, html, canSend, onNavigate }: {
           {failed ? 'No answer from the AI — it may still be writing; the page updates when it does' : 'Waiting for you'}
         </span>
       )}
+      {unanswered > 0 && (
+        <button type="button" class="dialog-fold" aria-pressed={hide} onClick={toggleHide} title={hide ? 'Show the Grill-Me questions you skipped' : 'Fold the Grill-Me questions you skipped — on this page only, the file stays as it is'}>
+          {hide ? `Show ${unanswered} hidden` : `Hide ${unanswered} unanswered`}
+        </button>
+      )}
       {blocked === 'none' ? (
         <span class="dialog-note">
           No default agent —{' '}
@@ -165,11 +213,12 @@ export function DialogBar({ p, root, named, body, html, canSend, onNavigate }: {
         <span class="dialog-note">{blocked}</span>
       ) : (
         <span class="dialog-actions">
-          {STEPS.map(([step, label, tip]) => (
+          {STEPS.filter(([step]) => step !== 'more' || (rounds && !state.ended)).map(([step, label, tip]) => (
             <button type="button" class="flow-go" title={tip} disabled={!info || sending || working} onClick={() => void ask(step)}>
               {label}
             </button>
           ))}
+          {rounds && state.ended && <span class="dialog-ended">{NO_MORE}</span>}
         </span>
       )}
       {error && <span class="dialog-error">{error}</span>}
