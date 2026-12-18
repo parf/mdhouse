@@ -15,9 +15,9 @@ Answer each question under it. Write "don't know" where you don't — it stays o
 - ❓ Q4 What must the first version include?
 - ❓ Q5 What is out of scope?
 - ❓ Q6 How big is the plan?
-  - ( ) Small — one file, `Plans/FeatureName.md`
-  - ( ) Medium — a folder with `README.md`, `TODO.md`, `DONE.md`
-  - ( ) Large — a folder plus a spec per part
+  - ( ) Small — `README.md` with the tasks inline
+  - ( ) Medium — `README.md`, `TODO.md`, `DONE.md`
+  - ( ) Large — the same plus a spec per part
 
 ## Constraints
 

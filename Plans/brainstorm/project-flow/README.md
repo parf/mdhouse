@@ -13,6 +13,9 @@ the owner's "go".
 - 📌 Main idea: alive AI dialogs where the user works with our UX (clicks on selections,
   checkboxes, radio), accepts / rejects suggestions in a set of pages.
 - Diff from usual chat: an interactive document with lots of features instead of just one line.
+- Idea maximum: a live page, auto-updated right after my actions — or when the AI is ready, with
+  "…" and a live indicator that we are thinking about it.
+- Q5–Q7: accept all expert proposals.
 - UI: a button opens our flows; the user picks one — here **new feature** or a new plan.
 - We ask: name the feature.
 - On the button: we create a directory and a file in it.
@@ -73,8 +76,9 @@ the owner's "go".
 
 - Pages are the dialog: the AI writes questions, options and 💡; the user clicks pick, tick,
   ✓ agree / ✗ cancel; the AI answers by updating the pages. File Q&A is the only question surface.
-- Turns: the AI acts only on an explicit button; a "whose move" mark — **AI is writing…** /
-  **Waiting for you**. No AI write under the user's cursor.
+- Turns: each user action (pick, tick, ✓ / ✗, answer) goes to the AI at once; the page shows a
+  live "…" thinking indicator on the affected item and updates itself when the AI is ready
+  (👤parf — replaces "only on an explicit button"). No AI write under the user's cursor.
 - The AI never rewrites the user's answers: Grill-Me rounds are appended; plan changes arrive as 💡
   on the plan page, accepted per item.
 - Round-scoped IDs: template `Q1…`, Grill-Me `G1.1`, `G2.3`.
@@ -143,15 +147,21 @@ the owner's "go".
   > 💬 our Ask Ai Agent
   >
   > 💬👾 → Vision: Ask AI agent
-- ❓ Q5 Where does the generated plan go?
+- ✅ Q5 Where does the generated plan go?
   - ( ) `README.md` + `TODO.md` beside `BRAINSTORM.md`, size from the answers
   - ( ) into `BRAINSTORM.md` itself, above the questions
-- ❓ Q6 Grill-Me questions at the bottom of which file?
+  > 💬👾 → per 👤parf "accept all expert proposals": `README.md` + `TODO.md` when larger, beside
+  > `BRAINSTORM.md`
+- ✅ Q6 Grill-Me questions at the bottom of which file?
   - ( ) `BRAINSTORM.md`
   - ( ) the generated plan
-- ❓ Q7 Where does a small plan go?
+  > 💬👾 → per 👤parf "accept all expert proposals": appended to `BRAINSTORM.md` as `## Round N`,
+  > linked both ways with the plan
+- ✅ Q7 Where does a small plan go?
   [New Feature №Q6](new-feature.md#Q6) offers one file `Plans/FeatureName.md`; №Q2 creates
   `Plans/<feature>/` from the start (astra).
+  > 💬👾 → per 👤parf "accept all expert proposals": always a folder; small = `README.md` with
+  > tasks inline · [New Feature №Q6](new-feature.md#Q6) updated
 
 ## Steps — draft, not started
 
