@@ -4,15 +4,17 @@ import { api, liveListeners, type AbEvent, type AbRootInfo, type LiveMessage } f
 import { resolveTargets } from './ab-targets';
 import { follow } from './PageHead';
 import { settingsUrl } from './SettingsNav';
-import { hideable, NO_MORE, type DialogRow, type DialogState } from '../lib/plan-dialog';
+import { barSteps, hideable, NO_MORE, type DialogRow, type DialogState, type DialogStep } from '../lib/plan-dialog';
 
-type Step = 'send' | 'generate' | 'more';
-/** The steps the bar asks the agent for — `DIALOG_STEPS` in `lib/plan-dialog.ts`, button by button. */
-const STEPS: Array<[step: Step, label: string, tip: string]> = [
-  ['send', 'Send to AI', 'The AI reads your answers and adds suggestions and follow-ups'],
-  ['generate', 'Generate plan', 'Ask AI drafts a plan from your answers and adds follow-up questions'],
-  ['more', 'Ask more questions', 'The AI adds the next Grill-Me round: up to 3 questions'],
-];
+/** Each step's button — which ones show is `barSteps`. */
+const LABELS: Record<DialogStep, [label: string, tip: string]> = {
+  send: ['Send to AI', 'The AI reads your answers and adds suggestions and follow-ups'],
+  generate: ['Generate plan', 'Ask AI drafts a plan from your answers and adds follow-up questions'],
+  more: ['Ask more questions', 'The AI adds the next Grill-Me round: up to 3 questions'],
+  finish: ['Finish brainstorm', 'The AI carries your answers into the plan and closes this brainstorm'],
+};
+/** Send to AI once a plan exists: the AI does not rewrite it. */
+const SEND_PLANNED = 'The AI reads your new answers and proposes plan changes as 💡 on the plan page';
 const FINAL = new Set(['answer', 'done', 'timeout', 'error', 'lost']);
 const storeKey = (p: string) => `mdhouse.dialog.${p}`;
 const hideKey = (p: string) => `mdhouse.dialogHide.${p}`;
@@ -163,10 +165,9 @@ export function DialogBar({ p, root, named, body, html, state, canSend, onNaviga
           ? `Not running: ${targets.unavailable.join(', ')}`
           : null;
 
-  // Grill-Me rounds start with the plan; the AI ends them with `No more questions`
-  const rounds = state.rounds > 0 || state.plan;
+  const steps = barSteps(state);
 
-  const ask = async (step: Step) => {
+  const ask = async (step: DialogStep) => {
     if (sending || working || !targets?.targets.length || targets.unavailable.length) return;
     setSending(true);
     setError(null);
@@ -194,7 +195,11 @@ export function DialogBar({ p, root, named, body, html, state, canSend, onNaviga
         </span>
       ) : (
         <span class="dialog-state" aria-live="polite">
-          {failed ? 'No answer from the AI — it may still be writing; the page updates when it does' : 'Waiting for you'}
+          {failed
+            ? 'No answer from the AI — it may still be writing; the page updates when it does'
+            : state.finished
+              ? 'Finished — the answers are in the plan'
+              : 'Waiting for you'}
         </span>
       )}
       {unanswered > 0 && (
@@ -202,7 +207,7 @@ export function DialogBar({ p, root, named, body, html, state, canSend, onNaviga
           {hide ? `Show ${unanswered} hidden` : `Hide ${unanswered} unanswered`}
         </button>
       )}
-      {blocked === 'none' ? (
+      {state.finished && !working ? null : blocked === 'none' ? (
         <span class="dialog-note">
           No default agent —{' '}
           <a href={instance} onClick={(e) => follow(e, () => onNavigate(instance))}>
@@ -213,12 +218,18 @@ export function DialogBar({ p, root, named, body, html, state, canSend, onNaviga
         <span class="dialog-note">{blocked}</span>
       ) : (
         <span class="dialog-actions">
-          {STEPS.filter(([step]) => step !== 'more' || (rounds && !state.ended)).map(([step, label, tip]) => (
-            <button type="button" class="flow-go" title={tip} disabled={!info || sending || working} onClick={() => void ask(step)}>
-              {label}
+          {state.ended && <span class="dialog-ended">{NO_MORE}</span>}
+          {steps.map((step) => (
+            <button
+              type="button"
+              class="flow-go"
+              title={step === 'send' && state.plan ? SEND_PLANNED : LABELS[step][1]}
+              disabled={!info || sending || working}
+              onClick={() => void ask(step)}
+            >
+              {LABELS[step][0]}
             </button>
           ))}
-          {rounds && state.ended && <span class="dialog-ended">{NO_MORE}</span>}
         </span>
       )}
       {error && <span class="dialog-error">{error}</span>}

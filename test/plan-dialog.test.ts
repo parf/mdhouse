@@ -4,7 +4,7 @@ import { mkdir, mkdtemp, readdir, realpath, rm, symlink, writeFile } from 'node:
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { requestText } from '../src/lib/agent-bus';
-import { dialogState, fillTemplate, hideable, isPlanDialog, planFolder, planTitle, templateId, templateTitle } from '../src/lib/plan-dialog';
+import { barSteps, dialogState, fillTemplate, hideable, isPlanDialog, planFolder, planTitle, templateId, templateTitle } from '../src/lib/plan-dialog';
 import { Prefs } from '../src/lib/prefs';
 import { ExistsError, ReadOnlyError, Registry } from '../src/lib/roots';
 import { serve } from '../src/server';
@@ -54,19 +54,37 @@ describe('plan dialog helpers', () => {
 
   test('dialog state: rounds, the plan line, the AI ending the session in its last round', () => {
     const head = '# X\n<!-- mdhouse: plan-dialog -->\n\n- ❓ Q1 Who?\n';
-    expect(dialogState(head)).toEqual({ rounds: 0, plan: false, ended: false });
+    expect(dialogState(head)).toEqual({ rounds: 0, plan: false, ended: false, finished: false });
     const planned = '# X\nPlan: [README.md](README.md)\n';
-    expect(dialogState(planned)).toEqual({ rounds: 0, plan: true, ended: false });
+    expect(dialogState(planned)).toEqual({ rounds: 0, plan: true, ended: false, finished: false });
     const two = `${head}\n## Round 1\n\n- ❓ G1.1 A?\n\n## Round 2\n\n- ❓ G2.1 B?\n`;
-    expect(dialogState(two)).toEqual({ rounds: 2, plan: false, ended: false });
-    expect(dialogState(`${two}\n## Round 3\n\nNo more questions — the plan covers it.\n`)).toEqual({ rounds: 3, plan: false, ended: true });
+    expect(dialogState(two)).toEqual({ rounds: 2, plan: false, ended: false, finished: false });
+    expect(dialogState(`${two}\n## Round 3\n\nNo more questions — the plan covers it.\n`)).toEqual({ rounds: 3, plan: false, ended: true, finished: false });
     // only the last round ends it; a later section after it does not hide the marker
     expect(dialogState(`${head}\n## Round 1\n\nNo more questions.\n\n## Round 2\n\n- ❓ G2.1 B?\n`).ended).toBe(false);
     expect(dialogState(`${head}\n## Round 1\n\nNo more questions.\n\n## Notes\n\nx\n`).ended).toBe(true);
     // code shows examples, never a round or the marker
-    expect(dialogState(`${head}\n\`\`\`\n## Round 1\nNo more questions\n\`\`\`\n`)).toEqual({ rounds: 0, plan: false, ended: false });
+    expect(dialogState(`${head}\n\`\`\`\n## Round 1\nNo more questions\n\`\`\`\n`)).toEqual({ rounds: 0, plan: false, ended: false, finished: false });
     // the phrase inside a question is not the marker
     expect(dialogState(`${head}\n## Round 1\n\n- ❓ G1.1 No more questions after this one?\n`).ended).toBe(false);
+  });
+
+  test('finished: the line above the first section, never one inside a section or in code', () => {
+    const head = '# X\nPlan: [README.md](README.md)\nFinished — 📅2026-12-18\n\n## Start here\n';
+    expect(dialogState(head).finished).toBe(true);
+    expect(dialogState('# X\nFinished - 📅2026-12-18\n').finished).toBe(true);
+    expect(dialogState('# X\n\n## Round 1\n\nFinished — 📅2026-12-18\n').finished).toBe(false);
+    expect(dialogState('# X\n```\nFinished — 📅2026-12-18\n```\n').finished).toBe(false);
+    expect(dialogState('# X\nFinished soon\n').finished).toBe(false);
+  });
+
+  test('bar steps: generate until a plan, more until the AI ends the rounds, finish once planned, nothing once finished', () => {
+    const s = (rounds: number, plan: boolean, ended = false, finished = false) => barSteps({ rounds, plan, ended, finished });
+    expect(s(0, false)).toEqual(['send', 'generate']);
+    expect(s(1, false)).toEqual(['send', 'generate', 'more']);
+    expect(s(1, true)).toEqual(['send', 'more', 'finish']);
+    expect(s(3, true, true)).toEqual(['send', 'finish']);
+    expect(s(3, true, true, true)).toEqual([]);
   });
 
   test('hide: open Grill-Me questions nobody touched — never template ones, answered or "don\'t know"', () => {
@@ -174,7 +192,7 @@ describe('POST /api/plan/new', () => {
       expect(made.split('\n')[0]).toBe('# Search filters');
       expect(isPlanDialog(made)).toBe(true);
       const doc = (await (await fetch(`${t.origin}/api/doc?p=${encodeURIComponent(`${t.rwId}/Plans/search-filters/BRAINSTORM.md`)}`)).json()) as { dialog?: unknown };
-      expect(doc.dialog).toEqual({ rounds: 0, plan: false, ended: false });
+      expect(doc.dialog).toEqual({ rounds: 0, plan: false, ended: false, finished: false });
 
       await writeFile(join(t.rw, 'Plans', 'search-filters', 'BRAINSTORM.md'), 'edited by hand\n');
       const again = await t.post({ root: t.rwId, template: 'business-idea', name: 'search FILTERS' });

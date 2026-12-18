@@ -56,7 +56,12 @@ Owner 📅2026-12-18: "берём все пункты UX proposal, go" — [brai
     tests `test/plan-dialog.test.ts`; browser `dialog-check.ts`
   - ✅ PF.7 + PF.8: #md/w2 `295bec4`, review PASS, merged `4383f08`
 - [ ] PF.9 Plan changes as 💡 on the plan page; **Accept all in this section**
+  - Progress: **✓ Accept all N** on a heading with ≥2 open 💡 — `/api/qa` verdicts bottom-up, no new route; a 409
+    stops with "Accepted k of N"; test `test/qa.test.ts`; browser `dialog-check.ts` (stale and full run)
 - [ ] PF.10 **Finish brainstorm**: answers into the plan, thread archived
+  - Progress: bar step `finish` once a plan exists; `agents/plan-dialog.md` finish steps (BRAINSTORM.md is the
+    archive, open questions → `QUESTIONS.md`); `dialogState.finished`, `barSteps`; tests `test/plan-dialog.test.ts`;
+    browser `dialog-check.ts`
 - [x] PF.11 Ask AI off or no default agent: the bar explains; files work by hand
   - Accept: no default agent → the bar asks the user to set one up, with a link to Settings
   - Progress: shipped with PF.5 (`cb170da`, review PASS); `scripts/dialog-check.ts` covers the no-default case

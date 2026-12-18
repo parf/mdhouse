@@ -16,7 +16,7 @@ import { Ago } from './Ago';
 import { Diff, DiffHead } from './Diff';
 import { markChanges } from './mark-changes';
 import { QaEditor } from './QaEditor';
-import { actOf, formFor, itemsOf, markFolded, openTarget, wireQa, type QaTarget } from './qa-page';
+import { actOf, formFor, itemsOf, markFolded, openTarget, wireQa, type Act, type QaTarget } from './qa-page';
 import type { QaAction, QaChange } from '../lib/qa';
 import { AddEditor } from './AddEditor';
 import type { FileDiff } from '../lib/git';
@@ -429,6 +429,35 @@ export function Doc({
     }
   };
 
+  /**
+   * ✓ agree on every open 💡 of a section, one verdict at a time from the bottom up: a verdict adds lines inside its
+   * own item only, so each item above keeps the line and fingerprint the page rendered. A stale item stops the run.
+   */
+  const acceptAll = async (items: Act[]) => {
+    const d = docNow.current;
+    if (!d || acting.current) return;
+    acting.current = true;
+    const order = [...items].sort((a, b) => b.line - a.line);
+    let done = 0;
+    try {
+      for (const a of order) {
+        await api.qa({ p: `${d.root}/${d.rel}`, line: a.line, hash: a.hash, op: 'verdict', sug: a.reply ?? 0, yes: true });
+        done++;
+      }
+      setTaskNote(null);
+    } catch (err) {
+      const left = `Accepted ${done} of ${order.length}`;
+      setTaskNote(
+        (err as { status?: number }).status === 409
+          ? `${left} — the file changed since this page was loaded; it has been reloaded, try again.`
+          : `${left}: ${(err as Error).message}`,
+      );
+    } finally {
+      acting.current = false;
+      onReload?.();
+    }
+  };
+
   useEffect(() => {
     const el = body.current;
     if (!el || !doc) return;
@@ -735,11 +764,23 @@ export function Doc({
   useEffect(() => {
     const el = body.current;
     if (!el) return;
-    for (const old of el.querySelectorAll('.heading-actions')) old.remove();
+    for (const old of el.querySelectorAll('.heading-actions, .heading-accept-all')) old.remove();
     if (!answerable || !doc) return;
     // The add buttons this page made, each with the heading it was made for: a click acts on what is
     // recorded here, never on what the clicked node or its neighbours say.
     const made = new WeakMap<HTMLElement, { line: number; hash: string }>();
+    // Every open 💡's ✓ under each heading, up to the next heading of any level — read from the 💡's own marked button.
+    const accepts = new Map<HTMLElement, Act[]>();
+    let under: HTMLElement | null = null;
+    for (const n of el.querySelectorAll<HTMLElement>(':is(h1, h2, h3, h4, h5, h6)[data-act], button.accept[data-act]')) {
+      const a = actOf(n, actToken);
+      if (!a) continue;
+      if (n.matches('button')) {
+        // a 💡 on an option is not the item's own: its ✓ stays one at a time
+        if (under && a.reply !== undefined && !n.closest('.opts')) accepts.set(under, [...(accepts.get(under) ?? []), a]);
+      } else under = n;
+    }
+    const acceptsOf = new WeakMap<HTMLElement, Act[]>();
     for (const h of el.querySelectorAll<HTMLElement>(':is(h1, h2, h3, h4, h5, h6)[data-act]')) {
       const own = actOf(h, actToken);
       if (!own) continue;
@@ -798,6 +839,16 @@ export function Doc({
       }
       actions.append(more, menu);
       (h.querySelector('.header-anchor') ?? h.lastChild)?.after(actions);
+      const open = accepts.get(h) ?? [];
+      if (open.length > 1) {
+        const all = document.createElement('button');
+        all.type = 'button';
+        all.className = 'heading-accept-all';
+        all.textContent = `✓ Accept all ${open.length}`;
+        all.title = `Agree to every open 💡 in this section (${open.length})`;
+        acceptsOf.set(all, open);
+        actions.after(all);
+      }
     }
     const closeMenus = (except?: Element | null) => {
       for (const m of el.querySelectorAll('.heading-actions.open')) {
@@ -823,6 +874,14 @@ export function Doc({
         return;
       }
       closeMenus();
+      const every = target.closest<HTMLElement>('.heading-accept-all');
+      const list = every && acceptsOf.get(every);
+      if (list) {
+        e.preventDefault();
+        every.setAttribute('disabled', '');
+        void acceptAll(list);
+        return;
+      }
       const b = target.closest<HTMLElement>('.heading-add');
       const own = b && made.get(b);
       if (!b || !own) return;

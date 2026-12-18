@@ -22,26 +22,46 @@ const withoutCode = (src: string): string =>
 /** True when the document carries `<!-- mdhouse: plan-dialog -->` outside code. */
 export const isPlanDialog = (src: string): boolean => /<!--\s*mdhouse:\s*plan-dialog\s*-->/.test(withoutCode(src));
 
-/** Where a dialog stands: its Grill-Me rounds, whether a plan was written, whether the AI's last round ended the session. */
+/** Where a dialog stands: its Grill-Me rounds, whether a plan was written, whether the AI's last round ended the rounds, whether the brainstorm is finished. */
 export interface DialogState {
   rounds: number;
   plan: boolean;
   ended: boolean;
+  finished: boolean;
 }
 
 /** A line starting with this in the AI's last round ends the session (`agents/plan-dialog.md`, step more). */
 export const NO_MORE = 'No more questions';
 
-/** A dialog's state from its source: `## Round N` headings, `Plan: [` under the title, `No more questions` in the last round; code never counts. */
+/**
+ * A dialog's state from its source: `## Round N` headings, `Plan: [` anywhere, `No more questions` in the last round,
+ * `Finished — 📅YYYY-MM-DD` above the first `## ` section; code never counts.
+ */
 export function dialogState(src: string): DialogState {
   const text = withoutCode(src);
   const parts = text.split(/^## +Round +\d+[^\n]*$/m);
   const last = parts.length > 1 ? parts.at(-1)!.split(/^#{1,2} /m)[0]! : '';
+  const head = text.split(/^## /m)[0]!;
   return {
     rounds: parts.length - 1,
     plan: /^Plan: \[/m.test(text),
     ended: new RegExp(`^${NO_MORE}\\b`, 'm').test(last.trim()),
+    finished: /^Finished [—-] 📅\d{4}-\d{2}-\d{2}\b/m.test(head),
   };
+}
+
+/**
+ * The AI steps the bar offers: none once finished; **Send to AI** until then; **Generate plan** until a plan exists —
+ * later plan changes come as 💡; **Ask more questions** once a plan or round exists, until the AI ends the rounds;
+ * **Finish brainstorm** once there is a plan to carry the answers into.
+ */
+export function barSteps(s: DialogState): DialogStep[] {
+  if (s.finished) return [];
+  const steps: DialogStep[] = ['send'];
+  if (!s.plan) steps.push('generate');
+  if ((s.rounds > 0 || s.plan) && !s.ended) steps.push('more');
+  if (s.plan) steps.push('finish');
+  return steps;
 }
 
 /** A Grill-Me question's id: `G<round>.<k>`. */

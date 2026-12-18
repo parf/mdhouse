@@ -122,6 +122,21 @@ describe('items: writing', () => {
     expect(act(src, 1, { op: 'verdict', sug: 2, yes: false })).toBe('- 🚫 q\n  > 🚫 💡👾 do it\n  >\n  > 💬 👤parf cancel\n');
   });
 
+  test('Accept all in a section: verdicts sent bottom-up all apply with the lines and fingerprints the page rendered', () => {
+    const src = '## Suggestions\n\n- ❓ S1 a\n  > 💡👾 one\n- ❓ S2 b\n  > 💡👾 two\n- ❓ S3 c\n  > 💡👾 three\n';
+    const rendered = [3, 5, 7].map((line) => ({ line, hash: itemAt(src, line).hash }));
+    let cur = src;
+    for (const { line, hash } of [...rendered].reverse()) {
+      const r = applyQa(cur, 0, { line, hash, op: 'verdict', sug: line + 1, yes: true }, 'parf');
+      expect('src' in r).toBe(true);
+      cur = (r as { src: string }).src;
+    }
+    expect(cur.match(/✅ 💡👾/g)?.length).toBe(3);
+    // top-down, the second item has moved: refused as stale, never written to the wrong line
+    const first = applyQa(src, 0, { ...rendered[0]!, op: 'verdict', sug: 4, yes: true }, 'parf') as { src: string };
+    expect(applyQa(first.src, 0, { ...rendered[1]!, op: 'verdict', sug: 6, yes: true }, 'parf')).toEqual({ error: 'not-an-item' });
+  });
+
   test('an issue\'s 💡: accept — the agent does it; ignore — the issue closes 🚫', () => {
     const src = '- 🟠 A1 x\n  > 💡👾 do it\n';
     expect(act(src, 1, { op: 'verdict', sug: 2, yes: true })).toBe('- 🟠 A1 x\n  > ✅ 💡👾 do it\n  >\n  > 💬 👤parf accept\n');

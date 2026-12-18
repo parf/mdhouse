@@ -1,6 +1,7 @@
 // A fake Agent Bus daemon for the plan dialog check: one live agent #claude/fake@h. A send is acked at once;
 // after DELAY_MS the agent appends the next round to the brainstorm file named in the request, then answers:
-// one question for send / generate, two for more, and "No more questions" from round 3 on.
+// one question for send, two for more, and "No more questions" from round 3 on; generate writes the plan line and a
+// README.md with three open 💡 suggestions; finish writes the Finished line.
 // bun fake-bus.ts <socket> <log>
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 const socket = process.argv[2]!;
@@ -30,8 +31,20 @@ Bun.serve({
       queued.set(m.tag, [{ ...base, message_id: `${id}-a`, body: '', receipt: 'ack', re: id }]);
       setTimeout(() => {
         const file = /in (\/\S+?\.md)\./.exec(m.body)?.[1];
+        const step = /step "(\w+)"/.exec(m.body)?.[1];
+        const under = (line: string) => file && writeFileSync(file, readFileSync(file, 'utf8').replace(/^(# [^\n]*\n)/, `$1\n${line}\n`));
+        if (file && step === 'generate') {
+          under('Plan: [README.md](README.md)');
+          const s = (n: number, t: string) => `- ❓ S${n} ${t}\n  > 💡👾 ${t} in v1\n`;
+          writeFileSync(file.replace(/BRAINSTORM\.md$/, 'README.md'), `# Search filters\n\n## Suggestions\n\n${s(1, 'Date range')}${s(2, 'Saved filters')}${s(3, 'Share by link')}`);
+        }
+        if (file && step === 'finish') under('Finished — 📅2026-12-18');
+        if (step === 'generate' || step === 'finish') {
+          queued.get(m.tag)!.push({ ...base, message_id: `${id}-b`, body: `${step} done` });
+          return;
+        }
         const r = file ? (readFileSync(file, 'utf8').match(/^## Round \d+/gm)?.length ?? 0) + 1 : 0;
-        const more = /step "more"/.test(m.body);
+        const more = step === 'more';
         const round = !more ? `- ❓ G${r}.1 Fake follow-up from the agent?\n` : r >= 3 ? 'No more questions — fake agent.\n' : `- ❓ G${r}.1 Fake grill one?\n- ❓ G${r}.2 Fake grill two?\n`;
         if (file) appendFileSync(file, `\n## Round ${r}\n\n${round}`);
         queued.get(m.tag)!.push({ ...base, message_id: `${id}-b`, body: `Round ${r} added` });

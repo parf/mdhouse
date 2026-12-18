@@ -1,4 +1,4 @@
-// The plan dialog acceptance check (PF.3–PF.5, PF.7, PF.8), run inside safe-smoke with a fake bus:
+// The plan dialog acceptance check (PF.3–PF.5, PF.7–PF.10), run inside safe-smoke with a fake bus:
 //   B=$(mktemp -d /tmp/mdhfb-XXXX); bun Plans/project-flow/scripts/fake-bus.ts $B/bus.sock $B/log &
 //   bun scripts/safe-smoke.ts --fixtures <dir> --rw --cdp --agent-bus $B/bus.sock --timeout 150 -- \
 //     bun Plans/project-flow/scripts/dialog-check.ts <out-prefix>
@@ -75,10 +75,42 @@ await page('end', doc, '1280,900', 'light',
   `${button('Show 2 hidden')}.click(), true`,
   until(`${bar}.includes('Hide 2 unanswered') && ${shown('G2.2')}`));
 
+// Generate plan: the plan line lands; Generate goes, Finish comes, Send to AI now proposes plan changes
+await page('generate', doc, '1280,900', 'light',
+  until(`${button('Generate plan')} && !${button('Generate plan')}.disabled`),
+  `${button('Generate plan')}.click(), true`,
+  until(`!${button('Generate plan')} && ${button('Finish brainstorm')} && !${button('Finish brainstorm')}.disabled && ${bar}.includes('No more questions')`),
+  until(`${button('Send to AI')}.title.includes('plan changes')`));
+
+// PF.9: Accept all on the plan's Suggestions — a stale answer stops the run and says how far it got
+const plan = `${url}/repo/Plans/search-filters/README.md`;
+const planFile = join(root, 'Plans', 'search-filters', 'README.md');
+const all = `document.querySelector('.heading-accept-all')`;
+const stale409 = `(() => { const f = window.fetch; let n = 0; window.fetch = (u, o) => String(u).includes('/api/qa') && o?.method === 'POST' && ++n === 2 ? Promise.resolve(new Response(JSON.stringify({ error: 'the file changed since this page was loaded', reason: 'stale' }), { status: 409, headers: { 'content-type': 'application/json' } })) : f(u, o); return true; })()`;
+await page('plan-stale', plan, '1280,900', 'light',
+  until(`${all}?.textContent.includes('Accept all 3')`),
+  stale409,
+  `${all}.click(), true`,
+  until(`document.querySelector('.task-note')?.textContent.includes('Accepted 1 of 3') && ${all}?.textContent.includes('Accept all 2') && !${all}.disabled`));
+if ((await Bun.file(planFile).text()).match(/✅ 💡👾/g)?.length !== 1) throw new Error('stale run: expected exactly one accepted 💡');
+await page('plan-dark', plan, '390,844', 'dark', until(`${all}?.textContent.includes('Accept all 2')`), `${all}.scrollIntoView(), true`);
+await page('plan-accept', plan, '1280,900', 'light',
+  until(`${all}?.textContent.includes('Accept all 2')`),
+  `${all}.click(), true`,
+  until(`!${all} && !document.querySelector('.md button.accept') && !document.querySelector('.task-note')`));
+if ((await Bun.file(planFile).text()).match(/✅ 💡👾/g)?.length !== 3) throw new Error('accept all: expected three accepted 💡');
+
+// PF.10: Finish brainstorm → the bar shows the brainstorm finished and offers no AI step
+await page('finish', doc, '1280,900', 'light',
+  until(`${button('Finish brainstorm')} && !${button('Finish brainstorm')}.disabled`),
+  `${button('Finish brainstorm')}.click(), true`,
+  until(`${bar}.includes('AI is writing') && ${button('Finish brainstorm')}.disabled`),
+  until(`${bar}.includes('Finished — the answers are in the plan') && !document.querySelector('.dialog-bar .flow-go') && !${bar}.includes('AI is writing')`));
+
 // Narrow and dark: the bar stays on screen while the page scrolls
 await page('narrow', doc, '390,844', 'dark',
-  until(`${button('Generate plan')}`),
+  until(`${bar}.includes('Finished')`),
   `[...document.querySelectorAll('[data-k]')].pop().scrollIntoView(), true`,
   until(`(() => { const r = document.querySelector('.dialog-bar').getBoundingClientRect(); return r.top >= 0 && r.bottom < 200; })()`));
-await page('narrow-light', doc, '720,900', 'light', until(`${button('Generate plan')}`));
+await page('narrow-light', doc, '720,900', 'light', until(`${bar}.includes('Finished')`));
 console.log('dialog check: ok');
