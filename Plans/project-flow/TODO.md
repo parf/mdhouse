@@ -1,0 +1,55 @@
+# TODO — Project Flow
+
+Spec: [README.md](README.md) · rules: [DECISIONS.md](DECISIONS.md).
+Owner 📅2026-12-18: "берём все пункты UX proposal, go" — [brainstorm](../brainstorm/project-flow/README.md#ux-proposal).
+
+## Questions
+
+- ❓ PFQ1 Build the dialog as its own mechanism beside the flow runner?
+  [📌 FLOW-W1](../R3/workspaces/DECISIONS.md#flows) says "one runner"; the runner needs a preview and
+  explicit approval per edit and runs no agent. The dialog sends each click to the agent, which edits
+  `BRAINSTORM.md` and the plan files directly.
+  - ( ) own mechanism; Run Flow links to it; FLOW-W1 gets an exception for dialogs 🌟
+  - ( ) inside the runner: a new package kind with agent steps
+- ❓ PFQ2 Wave 1 = create → answer → AI turn with live indicator → generated plan — confirm?
+
+## Wave 1 — create, answer, generate
+
+- [ ] PF.1 Templates New Feature and Business idea, shipped under `agents/templates/plan/`
+  - Accept: astra's wording; three opening prompts first; served at `/agents`; in `npm pack`
+- [ ] PF.2 `POST /api/plan/new` creates `Plans/<Name>/BRAINSTORM.md` from a template
+  - Accept: document write order; name only through `registry.resolve`; exclusive — 409 `exists`;
+    folder created through `Registry`, never `mkdir` in the route; fail-first test
+  - Gate: independent review
+- [ ] PF.3 Plan something new entry on the Run Flow page: kind → template → name → path → Create
+  - Accept: Create opens the new file; existing name → **Open existing**
+- [ ] PF.4 Dialog dispatch: action `dialog` + `agents/plan-dialog.md`
+  - Accept: only opted-in brainstorm documents; coalesced; one turn in flight; `external-send` rules
+  - Gate: independent review
+- [ ] PF.5 Dialog bar and per-item "…" indicator
+  - Accept: keyed by item ID; "N of M answered", **Generate plan**, AI state; refresh keeps scroll
+- [ ] PF.6 Generated plan: `README.md` (+ `TODO.md`) beside `BRAINSTORM.md`, decisions link back
+  - Accept: fake agent end to end in `safe-smoke`
+
+## Wave 2 — rounds and plan updates
+
+- [ ] PF.7 Grill-Me rounds: `## Round N`, ≤3 questions, `G<N>.<k>`, **Ask more questions**
+- [ ] PF.8 **Hide N unanswered**: folds Grill-Me questions, never template ones or "don't know"
+- [ ] PF.9 Plan changes as 💡 on the plan page; **Accept all in this section**
+- [ ] PF.10 **Finish brainstorm**: answers into the plan, thread archived
+- [ ] PF.11 Ask AI off: the bar explains; files work by hand
+
+## Wave 3 — Run Flow page
+
+- [ ] PF.12 First screen: Plan something new · Review work · Write documentation · Build / deliver
+  - Accept: in-place sections, **Change**, **Resume <name>**, **Find a flow**; target selector only
+    in Review and Documentation
+
+## Wave 4 — good to have
+
+- [ ] PF.13 "Waiting for me" across pages: every open ❓ and 💡
+- [ ] PF.14 "Changed since your last visit" after an AI turn
+- [ ] PF.15 Undo of the last AI turn
+- [ ] PF.16 Plan a feature inside an existing plan
+- [ ] PF.17 Confidence mark on 💡 · "Challenge this answer" · grill personas
+- [ ] PF.18 Save a brainstorm as a template · project templates in `.mdhouse/templates/plan/`

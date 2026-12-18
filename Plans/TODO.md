@@ -14,3 +14,5 @@ Kitty launcher and plan-accountability rules used to deliver work across release
   into a project, collaboration and agent-workflow environment
   - [Workspaces](R3/workspaces/README.md) — personal/team access, directories, installation,
     project flows, full Markdown editing and Agent Bus control
+- [Project Flow](project-flow/README.md) ([TODO](project-flow/TODO.md)) — plan new work as a live AI
+  dialog: templates, `BRAINSTORM.md`, generated plan, Grill-Me rounds, grouped Run Flow page

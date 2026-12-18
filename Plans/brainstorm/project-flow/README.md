@@ -70,7 +70,7 @@ the owner's "go".
 
 ## UX proposal
 
-👾 Synthesis of astra and Fable — [reviews](reports/ux-reviews-20261218.md). Not decided.
+👾 Synthesis of astra and Fable — [reviews](reports/ux-reviews-20261218.md). Accepted — 👤parf 📅2026-12-18 "берём все пункты UX proposal, go" → [plan](../../project-flow/README.md).
 
 ### Dialog model
 
