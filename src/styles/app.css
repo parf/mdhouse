@@ -2473,7 +2473,24 @@ h1:hover .view-add, .crumbs:hover .view-add, .view-add:focus-within { opacity: 1
 .dialog-fold[aria-pressed="true"] { color: var(--fg); border-color: var(--border-strong); }
 .dialog-ended { color: var(--fg-muted); align-self: center; }
 .plan-new { display: grid; gap: 10px; margin: 0 0 20px; padding: 12px 14px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--bg-panel); justify-items: start; }
-.plan-new h2 { margin: 0; font-size: 16px; }
+.plan-new h3 { margin: 0; font-size: 15px; }
+/* Run Flow sections: Plans · Issues · Docs · Work report */
+.flow-sections { display: grid; gap: 14px; margin: 0 0 16px; }
+.settings .flow-section { margin: 0; }
+.flow-section { padding: 12px 14px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--bg-panel); }
+.flow-section h2 { margin: 0 0 10px; font-size: 16px; }
+.flow-section .plan-new { margin: 0; padding: 0; border: 0; background: none; }
+.flow-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.flow-buttons + .flow-buttons, .flow-issues-state + .flow-buttons { margin-top: 8px; }
+.flow-step { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.flow-step-state { font-size: 13px; color: var(--fg-muted); }
+.flow-file { font-size: 13px; }
+.flow-issues-state { margin: 8px 0 0; }
+.flow-resume { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; padding: 0; }
+.flow-resume .flow-go { display: inline-block; text-decoration: none; }
+.flow-ai-note { margin: 0; padding: 8px 12px; border-radius: var(--radius); background: var(--bg-panel); font-size: 13px; color: var(--fg-muted); }
+.flow-all { margin: 0 0 12px; }
+.flow-all-toggle { font: inherit; font-size: 14px; padding: 0; border: 0; background: none; color: var(--accent); cursor: pointer; text-decoration: underline; }
 .plan-kinds { display: flex; flex-wrap: wrap; gap: 8px; }
 .plan-kind { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border: 1px solid var(--border-strong); border-radius: var(--radius); cursor: pointer; }
 .plan-kind.on { border-color: var(--accent); }

@@ -125,7 +125,12 @@ Spec: [Run Flow — sections](README.md#run-flow-sections). Defaults: [PF-D14](D
     cannot run says why (Viewer, read-only, bus off, no default agent); light, dark, ≤720, 390, keyboard
   - Gate: independent review if it needs a new read route (jailed through `registry`, Team-classified,
     in the authz inventory)
+  - Progress: `ui/FlowSections.tsx` + `ui/ai-turn.ts` (`useAiTurn`, shared with the dialog bar); no new route —
+    files from the tree, `doc.issues`, `/api/ab`; **Plan the project** waits for №PF.28; browser
+    `Plans/project-flow/scripts/runflow-check.ts` (light, dark, 720, 390) (#md/w2, branch `pf-e1`)
 - [ ] PF.21 Agent Bus action `flow` with a step allowlist + shipped `agents/flow-steps.md`
+  - Progress: `lib/flow-steps.ts` (`FLOW_STEPS`, `flowOutput`, `latestIssues`, `issuesState`), `flowText`, `/api/ab/send`
+    `flow` branch, `doc.issues`; tests `test/flow-steps.test.ts`, `test/agent-bus.test.ts` (#md/w2, branch `pf-e1`)
   - Accept: steps `detect` · `resolve` · `docs-new` · `docs-update` · `report`; a step's output only in its
     default place (PFQ5); one turn in flight per button; `external-send` rules as `dialog`
   - Gate: independent review (new Agent Bus action)
@@ -135,6 +140,8 @@ Spec: [Run Flow — sections](README.md#run-flow-sections). Defaults: [PF-D14](D
     Resolve (skill `fix-issues`) once the latest issues file has triage
   - Accept: the Issues section; **Resolve N** armed once the file has triage; AI only on a button (PF-D6)
   - Builds on №PF.21 (its `detect` / `resolve` steps)
+  - Progress: Issues section — Detect, newest issues file with `N to resolve · M untriaged`, **Resolve N** off until
+    `todo > 0` (server checks too); browser `runflow-check.ts` detect → triage → resolve (#md/w2, branch `pf-e1`)
 - [ ] PF.22 Work report: what the team did — per person and overall, where the project moved; a week or
   since the last report (PFQ6, PFQ7)
   - Owner: "еще обязательный flow -> review (by person ToC + summary- check my /app/realty code-review) & review

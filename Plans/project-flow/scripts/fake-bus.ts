@@ -2,8 +2,11 @@
 // after DELAY_MS the agent appends the next round to the brainstorm file named in the request, then answers:
 // one question for send, two for more, and "No more questions" from round 3 on; generate writes the plan line and a
 // README.md with three open 💡 suggestions; finish writes the Finished line.
+// Run Flow (`flow`): detect writes the named issues file with two untriaged issues; resolve marks each accepted one ✅;
+// report writes the named report; the docs steps only answer.
 // bun fake-bus.ts <socket> <log>
-import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
 const socket = process.argv[2]!;
 const log = process.argv[3]!;
 const DELAY_MS = 2500;
@@ -29,6 +32,22 @@ Bun.serve({
       const id = `m${++n}`;
       const base = { from: m.to, to: me, topic: m.topic, tag: m.tag };
       queued.set(m.tag, [{ ...base, message_id: `${id}-a`, body: '', receipt: 'ack', re: id }]);
+      const flow = /Run Flow — step "([\w-]+)"/.exec(m.body)?.[1];
+      if (flow) {
+        setTimeout(() => {
+          const out = / Write (\/\S+?\.md)\./.exec(m.body)?.[1];
+          const on = / on (\/\S+?\.md)\./.exec(m.body)?.[1];
+          const write = (f: string, text: string) => {
+            mkdirSync(dirname(f), { recursive: true });
+            writeFileSync(f, text);
+          };
+          if (flow === 'detect' && out) write(out, '# Issues — fake\n\n- 🟠 A1 `a.ts:1` fake one\n  > 💡👾 Fix one.\n- ⚪ A2 `b.ts:2` fake two\n  > 💡👾 Fix two.\n');
+          if (flow === 'report' && out) write(out, '# Work report — fake\n\n- SP — fake summary\n');
+          if (flow === 'resolve' && on) writeFileSync(on, readFileSync(on, 'utf8').replace(/^- ((?:🔴|🟠|⚪) [^\n]*\n  > ✅ 💡)/gmu, '- ✅ $1'));
+          queued.get(m.tag)!.push({ ...base, message_id: `${id}-b`, body: `${flow} done` });
+        }, DELAY_MS);
+        return Response.json({ message_id: id, from: me, ...m });
+      }
       setTimeout(() => {
         const file = /in (\/\S+?\.md)\./.exec(m.body)?.[1];
         const step = /step "(\w+)"/.exec(m.body)?.[1];

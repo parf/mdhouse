@@ -21,6 +21,7 @@ import type { FileDiff, FileHistory, FileStatus } from '../lib/git';
 import type { QaChange } from '../lib/qa';
 import type { Kind } from '../lib/filetypes';
 import type { DialogState } from '../lib/plan-dialog';
+import type { IssuesState } from '../lib/flow-steps';
 import type { GitState } from './git-state';
 import { routeOf } from '../lib/urls';
 import { atFrame, keepClient, savedClient, watchPresence } from './tab-presence';
@@ -121,6 +122,8 @@ export interface DocPayload {
   flow?: import('./flow-model').DocFlow;
   /** A plan dialog page (`<!-- mdhouse: plan-dialog -->`): the dialog bar shows over it, with where the dialog stands. */
   dialog?: DialogState;
+  /** A day's issues file (`Plans/issues/YYYY-MM/YYYY-MM-DD.md`): how far it is triaged. */
+  issues?: IssuesState;
 }
 
 /** Metadata replies carry no rendered body or renderer control token. */
@@ -182,7 +185,7 @@ export interface AbEvent {
   body?: string;
   at: number;
 }
-export type AbAction = 'updated' | 'target' | 'resolve' | 'review' | 'note' | 'dialog';
+export type AbAction = 'updated' | 'target' | 'resolve' | 'review' | 'note' | 'dialog' | 'flow';
 
 /** A refused request: the server's message, its status and, when it gives one, its reason. */
 export class ApiError extends Error {

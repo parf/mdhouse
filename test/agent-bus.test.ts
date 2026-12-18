@@ -16,6 +16,7 @@ async function fakeDaemon(opts: { exists?: boolean; agents?: object[]; tcp?: num
   const socket = join(dir, 'user-test.sock');
   const calls: string[] = [];
   const registrations: Record<string, unknown>[] = [];
+  const bodies: string[] = [];
   const queued = new Map<string, Partial<Envelope>[]>();
   let sent = 0;
   let agent = '#mdhouse@h';
@@ -39,7 +40,8 @@ async function fakeDaemon(opts: { exists?: boolean; agents?: object[]; tcp?: num
       }
       if (url.pathname === '/ls') return Response.json(opts.agents ?? []);
       if (url.pathname === '/send') {
-        const m = (await req.json()) as { to: string; tag: string; topic: string };
+        const m = (await req.json()) as { to: string; tag: string; topic: string; body?: string };
+        bodies.push(m.body ?? '');
         if (m.to === '#nobody@x') return Response.json({ error: 'no such receiver: #nobody@x (no such name)' }, { status: 404 });
         const id = `m${++sent}`;
         queued.set(m.tag, (opts.reply?.(m.to) ?? []).map((r, i) => ({ message_id: `${id}-r${i}`, from: m.to, to: '#mdhouse@h', body: '', topic: m.topic, tag: m.tag, ...(r.receipt ? { re: id } : {}), ...r })));
@@ -59,6 +61,7 @@ async function fakeDaemon(opts: { exists?: boolean; agents?: object[]; tcp?: num
     socket,
     calls,
     registrations,
+    bodies,
     stop: async () => {
       server.stop(true);
       tcp?.stop(true);
@@ -329,6 +332,79 @@ describe('agent bus — plan dialog sends', () => {
       const ok = await post(send);
       expect(ok.status).toBe(200);
       expect(typeof ((await ok.json()) as { job: string }).job).toBe('string');
+    } finally {
+      server.stop(true);
+      watcher.close();
+      control?.stop();
+      await d.stop();
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('agent bus — Run Flow steps (PF.21)', () => {
+  test('`flow` sends a known step on a writable project; `resolve` only on the newest issues file with triage', async () => {
+    const { Registry } = await import('../src/lib/roots');
+    const { Prefs } = await import('../src/lib/prefs');
+    const { serve } = await import('../src/server');
+    const { mkdir } = await import('node:fs/promises');
+    const { dayFile, ISSUES_DIR, REPORTS_DIR } = await import('../src/lib/flow-steps');
+    const d = await fakeDaemon();
+    const dir = await mkdtemp(join(tmpdir(), 'mdhouse-ab-flow-'));
+    const rw = join(dir, 'rw');
+    const ro = join(dir, 'ro');
+    await mkdir(join(rw, 'Plans/issues/2026-11'), { recursive: true });
+    await mkdir(join(rw, 'Plans/issues/2026-12'), { recursive: true });
+    await mkdir(ro);
+    await writeFile(join(ro, 'a.md'), '# a\n');
+    const untriaged = '# Issues\n\n- 🟠 A1 `x.ts:1` a claim\n  > 💡👾 Fix it.\n';
+    await writeFile(join(rw, 'Plans/issues/2026-11/2026-11-30.md'), untriaged.replace('💡👾', '✅ 💡👾'));
+    await writeFile(join(rw, 'Plans/issues/2026-12/2026-12-01.md'), untriaged);
+    const prefs = await Prefs.load(join(dir, 'prefs.json'));
+    const registry = await Registry.create([{ path: rw, writable: true }, { path: ro, writable: false }]);
+    const [a, b] = registry.list();
+    const port = testPort(61966);
+    const { server, watcher, control } = await serve({ registry, prefs, port, hostname: '127.0.0.1', noGit: true });
+    const at = (path: string) => `http://127.0.0.1:${port}${path}`;
+    const post = (body: unknown) => fetch(at('/api/ab/send'), { method: 'POST', headers: { 'content-type': 'application/json', origin: at('') }, body: JSON.stringify(body) });
+    const flow = (p: string, note: string) => post({ p, targets: ['#claude/a@h'], action: 'flow', note });
+    const newest = `${a!.id}/Plans/issues/2026-12/2026-12-01.md`;
+    /** The body of the next message the daemon gets: a send is queued after the job id is returned. */
+    const next = async () => {
+      const n = d.bodies.length;
+      for (const until = Date.now() + 3000; d.bodies.length === n && Date.now() < until; ) await Bun.sleep(5);
+      return d.bodies.at(-1) ?? '';
+    };
+    try {
+      await prefs.setAgentBus({ enabled: true, socket: d.socket });
+      const doc = async (p: string) => (await (await fetch(at(`/api/doc?p=${p}`))).json()) as { issues?: unknown };
+      expect((await doc(newest)).issues).toEqual({ todo: 0, open: 1, waitMe: 0 });
+      expect((await doc(`${b!.id}/a.md`)).issues).toBeUndefined();
+
+      expect((await flow(`${a!.id}/`, 'rm')).status).toBe(400);
+      expect((await flow(`${a!.id}/x/`, 'detect')).status).toBe(404);
+      expect((await flow('nope/', 'detect')).status).toBe(404);
+      expect((await flow(`${b!.id}/`, 'detect')).status).toBe(403);
+      const ok = flow(`${a!.id}/`, 'detect');
+      const sent = next();
+      expect((await ok).status).toBe(200);
+      expect(await sent).toContain(`step "detect" in the project ${rw}. Write ${join(rw, dayFile(ISSUES_DIR, new Date()))}.`);
+      let sent2 = next();
+      expect((await flow(`${a!.id}/`, 'report')).status).toBe(200);
+      expect(await sent2).toContain(join(rw, dayFile(REPORTS_DIR, new Date())));
+      sent2 = next();
+      expect((await flow(`${a!.id}/`, 'docs-update')).status).toBe(200);
+      expect(await sent2).not.toContain(' Write ');
+
+      // resolve: a project is not a file; nothing triaged → 400; an older file → 400
+      expect((await flow(`${a!.id}/`, 'resolve')).status).toBe(404);
+      expect((await flow(newest, 'resolve')).status).toBe(400);
+      await writeFile(join(rw, 'Plans/issues/2026-12/2026-12-01.md'), untriaged.replace('💡👾', '✅ 💡👾'));
+      expect((await doc(newest)).issues).toEqual({ todo: 1, open: 0, waitMe: 0 });
+      expect((await flow(`${a!.id}/Plans/issues/2026-11/2026-11-30.md`, 'resolve')).status).toBe(400);
+      sent2 = next();
+      expect((await flow(newest, 'resolve')).status).toBe(200);
+      expect(await sent2).toContain(`step "resolve" on ${join(rw, 'Plans/issues/2026-12/2026-12-01.md')}.`);
     } finally {
       server.stop(true);
       watcher.close();

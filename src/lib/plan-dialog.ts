@@ -64,6 +64,16 @@ export function barSteps(s: DialogState): DialogStep[] {
   return steps;
 }
 
+/** The project's brainstorms, `Plans/<name>/BRAINSTORM.md`, newest first, at most `max`. */
+export function brainstormFiles(files: Array<{ rel: string; mtime: number }>, max = 5): string[] {
+  const re = new RegExp(`^${PLANS_DIR}/[^/]+/${BRAINSTORM_FILE.replace('.', '\\.')}$`);
+  return files
+    .filter((f) => re.test(f.rel))
+    .sort((a, b) => b.mtime - a.mtime)
+    .slice(0, max)
+    .map((f) => f.rel);
+}
+
 /** A Grill-Me question's id: `G<round>.<k>`. */
 export const isGrillId = (id: string | null | undefined): boolean => !!id && /^G\d+\.\d+$/.test(id);
 

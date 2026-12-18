@@ -562,12 +562,13 @@ export class AgentBus {
   }
 }
 
-/** What a page can ask; the note is added to any of them, and is the whole request for `note`; for `dialog` it is the step. */
-export const AB_ACTIONS = ['updated', 'target', 'resolve', 'review', 'note', 'dialog'] as const;
+/** What a page can ask; the note is added to any of them, and is the whole request for `note`; for `dialog` and `flow` it is the step. */
+export const AB_ACTIONS = ['updated', 'target', 'resolve', 'review', 'note', 'dialog', 'flow'] as const;
 export type AbAction = (typeof AB_ACTIONS)[number];
 
 const MARKUP = 'https://github.com/parf/mdhouse/blob/main/agents/agent-markup.md';
 const PLAN_PROTOCOL = 'https://github.com/parf/mdhouse/blob/main/agents/plan-dialog.md';
+const FLOW_PROTOCOL = 'https://github.com/parf/mdhouse/blob/main/agents/flow-steps.md';
 
 /**
  * The message a page's request sends: the file by its absolute path, the page by its URL. A `dialog`
@@ -581,8 +582,18 @@ export function requestText(action: AbAction, abs: string, url: string, note = '
     resolve: `The questions in ${abs} are answered — carry the answers over, then reply.`,
     review: `Review ${abs} — write the findings into it in the markup of ${MARKUP}, then reply.`,
     note: `About ${abs}:`,
-  }[action as Exclude<AbAction, 'dialog'>];
+  }[action as Exclude<AbAction, 'dialog' | 'flow'>];
   return `mdhouse: ${ask}\nPage: ${url}${note.trim() ? `\n\n${note.trim()}` : ''}`;
+}
+
+/**
+ * The message a Run Flow step sends: the project (or, for `resolve`, the issues file) by its absolute path, the
+ * file the step writes when it has one, and the flow steps protocol — `protocol`, the installed copy when known.
+ */
+export function flowText(step: string, abs: string, url: string, output: string | null, protocol = FLOW_PROTOCOL): string {
+  const on = step === 'resolve' ? `on ${abs}` : `in the project ${abs}`;
+  const out = output ? ` Write ${output}.` : '';
+  return `mdhouse: Run Flow — step "${step}" ${on}.${out} Follow ${protocol}, then reply.\nPage: ${url}`;
 }
 
 /** A bus name as a page may send it: an agent, a user or a group, at most 64 characters. */

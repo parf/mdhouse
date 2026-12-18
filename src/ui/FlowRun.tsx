@@ -5,13 +5,15 @@ import {
   TARGET_LABEL, type FlowCatalogEntry, type FlowPreview, type FlowRangeKind, type FlowTargetKind,
 } from './flow-model';
 import { follow } from './PageHead';
-import { PlanNew } from './PlanNew';
+import { FlowSections } from './FlowSections';
 import { safeHtml } from './safe-html';
+import { useTeam } from './team';
 import { useViewer } from './viewer';
 import { VIEWER_MESSAGE } from './viewer-text';
 
 const api = flowApi();
 const KINDS: FlowTargetKind[] = ['page', 'directory', 'project'];
+const TEAM_AI_OFF = 'Team access: Ask AI is off for now';
 
 interface Props {
   rootId: string;
@@ -20,6 +22,8 @@ interface Props {
   from: string;
   /** The project can be written: a run is a document in it. */
   writable: boolean;
+  /** The project's files when its tree is loaded: brainstorms to resume, the newest issues file and report. */
+  files: Array<{ rel: string; mtime: number }> | null;
   go: (url: string) => void;
   /** The page it was opened from, for the way back. */
   backUrl: string;
@@ -27,21 +31,24 @@ interface Props {
 }
 
 /**
- * The Run Flow page (`/<root>/?flow=<from>`): what the run is on — Page, Directory or Project, from where it was
- * opened — then a package that runs on that, a range, the preview and Confirm. The target is the run's input.
- * A Viewer, a read-only project and a target nothing runs on are explained here; nothing is hidden.
+ * The Run Flow page (`/<root>/?flow=<from>`): one screen of one-click buttons in sections (`FlowSections`), and
+ * **All flows** — the catalog's runner, opened in place: what the run is on, a package, a range, the preview and
+ * Confirm. A Viewer, a read-only project and a target nothing runs on are explained; nothing is hidden.
  */
 export function FlowPage(props: Props) {
   const viewer = useViewer();
-  const targets = useMemo(() => flowTargets(props.from), [props.from]);
-  const [kind, setKind] = useState<FlowTargetKind>(() => defaultTarget(targets));
-  useEffect(() => setKind(defaultTarget(targets)), [targets]);
-
+  const team = useTeam();
   const blocked = viewer ? VIEWER_MESSAGE : !props.writable ? flowReasonText('read-only', '') : null;
-  const where = (k: FlowTargetKind) => (k === 'project' ? props.rootName : targets[k]);
-  const origin = !props.from ? 'the project' : props.from.endsWith('/') ? 'a folder' : 'a page';
-  const why = (k: FlowTargetKind) =>
-    k === 'page' ? `opened from ${origin}, not a page` : origin === 'a page' ? 'a file at the top of the project has no folder of its own' : `opened from ${origin}, not a folder`;
+  const [all, setAll] = useState(false);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    setAll(false);
+    setSeen(false);
+  }, [props.rootId]);
+  const toggle = () => {
+    setAll(!all);
+    setSeen(true);
+  };
 
   return (
     <div class="settings flow-page">
@@ -55,8 +62,35 @@ export function FlowPage(props: Props) {
         </a>
       </p>
 
-      {!blocked && <PlanNew rootId={props.rootId} go={props.go} />}
+      <FlowSections rootId={props.rootId} files={props.files} blocked={blocked} aiOff={team ? TEAM_AI_OFF : null} go={props.go} />
 
+      <p class="flow-all">
+        <button type="button" class="flow-all-toggle" aria-expanded={all} aria-controls="flow-all" onClick={toggle}>
+          {all ? 'Hide all flows' : 'All flows'}
+        </button>
+      </p>
+      {seen && (
+        <div id="flow-all" hidden={!all}>
+          <AllFlows {...props} blocked={blocked} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Every flow of the catalog: what the run is on — Page, Directory or Project, from where the page was opened — then the form. */
+function AllFlows(props: Props & { blocked: string | null }) {
+  const targets = useMemo(() => flowTargets(props.from), [props.from]);
+  const [kind, setKind] = useState<FlowTargetKind>(() => defaultTarget(targets));
+  useEffect(() => setKind(defaultTarget(targets)), [targets]);
+
+  const where = (k: FlowTargetKind) => (k === 'project' ? props.rootName : targets[k]);
+  const origin = !props.from ? 'the project' : props.from.endsWith('/') ? 'a folder' : 'a page';
+  const why = (k: FlowTargetKind) =>
+    k === 'page' ? `opened from ${origin}, not a page` : origin === 'a page' ? 'a file at the top of the project has no folder of its own' : `opened from ${origin}, not a folder`;
+
+  return (
+    <>
       <fieldset class="flow-on" aria-label="Run flow on">
         <legend>Run flow on</legend>
         {KINDS.map((k) => {
@@ -71,14 +105,14 @@ export function FlowPage(props: Props) {
         })}
       </fieldset>
 
-      {blocked ? (
+      {props.blocked ? (
         <p class="flow-error" role="status">
-          {blocked}
+          {props.blocked}
         </p>
       ) : (
         <FlowForm key={`${props.rootId}|${kind}|${props.from}`} rootId={props.rootId} kind={kind} targets={targets} go={props.go} />
       )}
-    </div>
+    </>
   );
 }
 
