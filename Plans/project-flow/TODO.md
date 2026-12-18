@@ -49,7 +49,11 @@ Owner 📅2026-12-18: "берём все пункты UX proposal, go" — [brai
 
 - [ ] PF.7 Grill-Me rounds: `## Round N`, ≤3 questions, `G<N>.<k>`, **Ask more questions**
   - Accept: rounds repeat until the user or the AI ends the session
+  - Progress: bar button on step `more` once a plan or round exists; `No more questions — <why>` in the last round
+    ends it (`agents/plan-dialog.md`, `dialogState`); tests `test/plan-dialog.test.ts`; browser `dialog-check.ts`
 - [ ] PF.8 **Hide N unanswered**: folds Grill-Me questions, never template ones or "don't know"
+  - Progress: `hideable` — open `G<N>.<k>` with no person's reply or pick; view only, `mdhouse.dialogHide.<p>`;
+    tests `test/plan-dialog.test.ts`; browser `dialog-check.ts`
 - [ ] PF.9 Plan changes as 💡 on the plan page; **Accept all in this section**
 - [ ] PF.10 **Finish brainstorm**: answers into the plan, thread archived
 - [x] PF.11 Ask AI off or no default agent: the bar explains; files work by hand

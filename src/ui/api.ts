@@ -20,6 +20,7 @@ import type { Mark } from '../lib/prefs';
 import type { FileDiff, FileHistory, FileStatus } from '../lib/git';
 import type { QaChange } from '../lib/qa';
 import type { Kind } from '../lib/filetypes';
+import type { DialogState } from '../lib/plan-dialog';
 import type { GitState } from './git-state';
 import { routeOf } from '../lib/urls';
 import { atFrame, keepClient, savedClient, watchPresence } from './tab-presence';
@@ -118,8 +119,8 @@ export interface DocPayload {
   ab?: string[];
   /** On a flow run document: the server's reading of the run's own state; the page never parses the document for it. */
   flow?: import('./flow-model').DocFlow;
-  /** A plan dialog page (`<!-- mdhouse: plan-dialog -->`): the dialog bar shows over it. */
-  dialog?: boolean;
+  /** A plan dialog page (`<!-- mdhouse: plan-dialog -->`): the dialog bar shows over it, with where the dialog stands. */
+  dialog?: DialogState;
 }
 
 /** Metadata replies carry no rendered body or renderer control token. */

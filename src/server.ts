@@ -47,7 +47,7 @@ import type { Schedule } from 'ai-agent-bus-sdk';
 import { advanceDestination, readFlowRunDocument, readFlowRunMeta } from './lib/flow-run-markdown';
 import { loadFlowCatalog, type LoadedFlowPackage } from './lib/flow-package';
 import { attachCommand } from './lib/first-launch';
-import { BRAINSTORM_FILE, DIALOG_STEPS, fillTemplate, isPlanDialog, PLAN_TEMPLATE_DIR, PLANS_DIR, planFolder, planTitle, templateId, templateTitle, type DialogStep } from './lib/plan-dialog';
+import { BRAINSTORM_FILE, DIALOG_STEPS, dialogState, fillTemplate, isPlanDialog, PLAN_TEMPLATE_DIR, PLANS_DIR, planFolder, planTitle, templateId, templateTitle, type DialogStep } from './lib/plan-dialog';
 import { AB_ACTIONS, abTargets, AgentBus, badPatterns, defaultSocket, passes, requestText, safeError, validEndpoint, validTarget, type AbAction, type Endpoint } from './lib/agent-bus';
 import { readdir, stat } from 'node:fs/promises';
 import { createHash, randomBytes } from 'node:crypto';
@@ -2564,7 +2564,7 @@ export async function serve(opts: ServeOptions) {
         // the agents the document asks — sent only while the integration is on
         const ab = prefs.agentBus.enabled && !currentRootScope() ? { ab: abTargets(src) } : {};
         // a plan dialog page: its bar and buttons — never on reference material
-        const dialog = loc.root.kind !== 'reference' && isPlanDialog(src) ? { dialog: true } : {};
+        const dialog = loc.root.kind !== 'reference' && isPlanDialog(src) ? { dialog: dialogState(src) } : {};
         // a run document: its validated state, as the run page acts on it — never for a guest
         const run = !currentRootScope()?.guest && loc.root.kind !== 'reference' && loc.rel.startsWith('Plans/flows/runs/') ? readFlowRunDocument(src) : null;
         const refused = !run ? null : opts.noGit ? { error: 'git is off' } : await verifyRun(flowDeps, loc.root, loc.rel, run.state, readFlowRunMeta(src));

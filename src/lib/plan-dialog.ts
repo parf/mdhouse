@@ -22,6 +22,45 @@ const withoutCode = (src: string): string =>
 /** True when the document carries `<!-- mdhouse: plan-dialog -->` outside code. */
 export const isPlanDialog = (src: string): boolean => /<!--\s*mdhouse:\s*plan-dialog\s*-->/.test(withoutCode(src));
 
+/** Where a dialog stands: its Grill-Me rounds, whether a plan was written, whether the AI's last round ended the session. */
+export interface DialogState {
+  rounds: number;
+  plan: boolean;
+  ended: boolean;
+}
+
+/** A line starting with this in the AI's last round ends the session (`agents/plan-dialog.md`, step more). */
+export const NO_MORE = 'No more questions';
+
+/** A dialog's state from its source: `## Round N` headings, `Plan: [` under the title, `No more questions` in the last round; code never counts. */
+export function dialogState(src: string): DialogState {
+  const text = withoutCode(src);
+  const parts = text.split(/^## +Round +\d+[^\n]*$/m);
+  const last = parts.length > 1 ? parts.at(-1)!.split(/^#{1,2} /m)[0]! : '';
+  return {
+    rounds: parts.length - 1,
+    plan: /^Plan: \[/m.test(text),
+    ended: new RegExp(`^${NO_MORE}\\b`, 'm').test(last.trim()),
+  };
+}
+
+/** A Grill-Me question's id: `G<round>.<k>`. */
+export const isGrillId = (id: string | null | undefined): boolean => !!id && /^G\d+\.\d+$/.test(id);
+
+/** One question on the page, as the bar reads it: its id, its `data-k`, and whether a person replied under it or picked an option. */
+export interface DialogRow {
+  id: string | null;
+  key: string[];
+  touched: boolean;
+}
+
+/**
+ * Hideable: an open Grill-Me ❓ / ⁉️ a person has not touched. Never a template `Q…` item, never one with a reply or a
+ * pick — a "don't know" reply keeps the question open and on the page.
+ */
+export const hideable = (r: DialogRow): boolean =>
+  isGrillId(r.id) && r.key.includes('open') && (r.key.includes('❓') || r.key.includes('⁉️')) && !r.touched;
+
 /** A template file name: `new-feature.md` → its id `new-feature`; anything else → null. */
 export function templateId(file: string): string | null {
   const m = /^([a-z][a-z0-9-]{0,63})\.md$/.exec(file);

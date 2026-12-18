@@ -27,7 +27,8 @@ The request names the brainstorm file and the step. Markup: [agent-markup.md](ag
   Put `Plan: [README.md](README.md)` under the brainstorm's title. Then start `## Round 1`.
 - **more** — append the next `## Round N`: up to 3 questions, most consequential first, IDs `G<N>.1`,
   `G<N>.2`, `G<N>.3`; each with options or a `💡👾` so one click answers it. Rounds repeat until the
-  person ends the session or nothing material is left — then say so in the round instead of asking.
+  person ends the session or nothing material is left — then the round holds one line instead of
+  questions: `No more questions — <why>`. The page then stops offering **Ask more questions**.
 - **finish** — carry every answer into the plan, set `✅` on carried items with a `💬👾 →` record, and
   write `Finished — 📅YYYY-MM-DD` under the brainstorm's title.
 

@@ -321,7 +321,7 @@ describe('agent bus — plan dialog sends', () => {
     const send = { p: `${id}/b.md`, targets: ['#claude/a@h'], action: 'dialog', note: 'generate' };
     try {
       await prefs.setAgentBus({ enabled: true, socket: d.socket });
-      expect((await (await fetch(at(`/api/doc?p=${id}/b.md`))).json()).dialog).toBe(true);
+      expect((await (await fetch(at(`/api/doc?p=${id}/b.md`))).json()).dialog).toMatchObject({ rounds: 0 });
       expect((await (await fetch(at(`/api/doc?p=${id}/plain.md`))).json()).dialog).toBeUndefined();
       expect((await post({ ...send, note: 'rm' })).status).toBe(400);
       expect((await post({ ...send, note: undefined })).status).toBe(400);

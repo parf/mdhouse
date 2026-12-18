@@ -1,4 +1,4 @@
-// The plan dialog acceptance check (PF.3–PF.5), run inside safe-smoke with a fake bus:
+// The plan dialog acceptance check (PF.3–PF.5, PF.7, PF.8), run inside safe-smoke with a fake bus:
 //   B=$(mktemp -d /tmp/mdhfb-XXXX); bun Plans/project-flow/scripts/fake-bus.ts $B/bus.sock $B/log &
 //   bun scripts/safe-smoke.ts --fixtures <dir> --rw --cdp --agent-bus $B/bus.sock --timeout 150 -- \
 //     bun Plans/project-flow/scripts/dialog-check.ts <out-prefix>
@@ -46,6 +46,34 @@ await page('send', doc, '1280,900', 'light',
   `${button('Send to AI')}.click(), true`,
   until(`${bar}.includes('AI is writing') && ${button('Generate plan')}.disabled`),
   until(`${bar}.includes('1 of 14 answered') && !${bar}.includes('AI is writing') && !${button('Send to AI')}.disabled`));
+
+// PF.7: Ask more questions → a second round; the button waits while the AI writes
+const shown = (id: string) => `(document.getElementById(${JSON.stringify(id)})?.offsetParent != null)`;
+await page('more', doc, '1280,900', 'light',
+  until(`${button('Ask more questions')} && !${button('Ask more questions')}.disabled`),
+  `${button('Ask more questions')}.click(), true`,
+  until(`${bar}.includes('AI is writing') && ${button('Ask more questions')}.disabled && ${button('Send to AI')}.disabled`),
+  until(`${bar}.includes('1 of 16 answered') && !${bar}.includes('AI is writing') && ${shown('G2.2')} && !${button('Ask more questions')}.disabled`));
+
+// PF.8: a "don't know" stays open and on the page; Hide folds only the untouched Grill-Me questions, and keeps it after a reload
+const answered = (await Bun.file(file).text()).replace(/(- ❓ G2\.1 [^\n]*\n)/, "$1  > 💬 ⚠️ 👤tester don't know\n");
+await Bun.write(file, answered);
+await page('hide', doc, '1280,900', 'light',
+  until(`${bar}.includes('Hide 2 unanswered')`),
+  `${button('Hide 2 unanswered')}.click(), true`,
+  until(`${bar}.includes('Show 2 hidden') && !${shown('G1.1')} && !${shown('G2.2')} && ${shown('G2.1')} && ${shown('Q1')} && ${shown('Q2')}`),
+  'location.reload(), true',
+  until(`${bar}.includes('Show 2 hidden') && !${shown('G2.2')} && ${shown('G2.1')}`));
+if ((await Bun.file(file).text()) !== answered) throw new Error('hide changed the file');
+await page('hide-dark', doc, '390,844', 'dark', until(`${bar}.includes('Show 2 hidden') && ${button('Ask more questions')}`));
+
+// PF.7: the AI ends the session — the bar says so and stops offering more rounds
+await page('end', doc, '1280,900', 'light',
+  until(`${button('Ask more questions')} && !${button('Ask more questions')}.disabled`),
+  `${button('Ask more questions')}.click(), true`,
+  until(`${bar}.includes('No more questions') && !${button('Ask more questions')} && !${bar}.includes('AI is writing')`),
+  `${button('Show 2 hidden')}.click(), true`,
+  until(`${bar}.includes('Hide 2 unanswered') && ${shown('G2.2')}`));
 
 // Narrow and dark: the bar stays on screen while the page scrolls
 await page('narrow', doc, '390,844', 'dark',

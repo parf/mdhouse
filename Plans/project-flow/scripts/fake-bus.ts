@@ -1,7 +1,8 @@
 // A fake Agent Bus daemon for the plan dialog check: one live agent #claude/fake@h. A send is acked at once;
-// after DELAY_MS the agent appends a round to the brainstorm file named in the request, then answers.
+// after DELAY_MS the agent appends the next round to the brainstorm file named in the request, then answers:
+// one question for send / generate, two for more, and "No more questions" from round 3 on.
 // bun fake-bus.ts <socket> <log>
-import { appendFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 const socket = process.argv[2]!;
 const log = process.argv[3]!;
 const DELAY_MS = 2500;
@@ -29,8 +30,11 @@ Bun.serve({
       queued.set(m.tag, [{ ...base, message_id: `${id}-a`, body: '', receipt: 'ack', re: id }]);
       setTimeout(() => {
         const file = /in (\/\S+?\.md)\./.exec(m.body)?.[1];
-        if (file) appendFileSync(file, '\n## Round 1\n\n- ❓ G1.1 Fake follow-up from the agent?\n');
-        queued.get(m.tag)!.push({ ...base, message_id: `${id}-b`, body: 'Round 1 added' });
+        const r = file ? (readFileSync(file, 'utf8').match(/^## Round \d+/gm)?.length ?? 0) + 1 : 0;
+        const more = /step "more"/.test(m.body);
+        const round = !more ? `- ❓ G${r}.1 Fake follow-up from the agent?\n` : r >= 3 ? 'No more questions — fake agent.\n' : `- ❓ G${r}.1 Fake grill one?\n- ❓ G${r}.2 Fake grill two?\n`;
+        if (file) appendFileSync(file, `\n## Round ${r}\n\n${round}`);
+        queued.get(m.tag)!.push({ ...base, message_id: `${id}-b`, body: `Round ${r} added` });
       }, DELAY_MS);
       return Response.json({ message_id: id, from: me, ...m });
     }
