@@ -59,6 +59,8 @@ export const TEAM_ROUTES: Record<string, TeamPolicy | { denied: string }> = {
   'GET /api/source': 'read',
   'POST /api/source': 'write',
   'POST /api/new-file': 'write',
+  '* /api/plan/templates': 'read',
+  'POST /api/plan/new': 'write',
   '* /api/preview': 'read',
   'GET /api/qa': 'read',
   'POST /api/qa': 'write',

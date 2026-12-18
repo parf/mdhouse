@@ -562,21 +562,26 @@ export class AgentBus {
   }
 }
 
-/** What a page can ask; the note is added to any of them, and is the whole request for `note`. */
-export const AB_ACTIONS = ['updated', 'target', 'resolve', 'review', 'note'] as const;
+/** What a page can ask; the note is added to any of them, and is the whole request for `note`; for `dialog` it is the step. */
+export const AB_ACTIONS = ['updated', 'target', 'resolve', 'review', 'note', 'dialog'] as const;
 export type AbAction = (typeof AB_ACTIONS)[number];
 
 const MARKUP = 'https://github.com/parf/mdhouse/blob/main/agents/agent-markup.md';
+const PLAN_PROTOCOL = 'https://github.com/parf/mdhouse/blob/main/agents/plan-dialog.md';
 
-/** The message a page's request sends: the file by its absolute path, the page by its URL. */
-export function requestText(action: AbAction, abs: string, url: string, note = ''): string {
+/**
+ * The message a page's request sends: the file by its absolute path, the page by its URL. A `dialog`
+ * request names its step (the note) and the plan dialog protocol — `protocol`, the installed copy when known.
+ */
+export function requestText(action: AbAction, abs: string, url: string, note = '', protocol = PLAN_PROTOCOL): string {
+  if (action === 'dialog') return `mdhouse: Plan dialog — step "${note.trim()}" in ${abs}. Follow ${protocol}, then reply.\nPage: ${url}`;
   const ask = {
     updated: `${abs} was updated — read it and reply.`,
     target: `Do the 🎯 items in ${abs}, then reply.`,
     resolve: `The questions in ${abs} are answered — carry the answers over, then reply.`,
     review: `Review ${abs} — write the findings into it in the markup of ${MARKUP}, then reply.`,
     note: `About ${abs}:`,
-  }[action];
+  }[action as Exclude<AbAction, 'dialog'>];
   return `mdhouse: ${ask}\nPage: ${url}${note.trim() ? `\n\n${note.trim()}` : ''}`;
 }
 

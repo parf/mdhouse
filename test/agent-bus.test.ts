@@ -302,6 +302,43 @@ describe('agent bus — routes', () => {
   });
 });
 
+describe('agent bus — plan dialog sends', () => {
+  test('`dialog` needs a plan dialog page and a known step', async () => {
+    const { Registry } = await import('../src/lib/roots');
+    const { Prefs } = await import('../src/lib/prefs');
+    const { serve } = await import('../src/server');
+    const d = await fakeDaemon();
+    const dir = await mkdtemp(join(tmpdir(), 'mdhouse-ab-dialog-'));
+    await writeFile(join(dir, 'b.md'), '# b\n<!-- mdhouse: plan-dialog -->\n');
+    await writeFile(join(dir, 'plain.md'), '# plain\n');
+    const prefs = await Prefs.load(join(dir, 'prefs.json'));
+    const registry = await Registry.create([dir]);
+    const id = registry.list()[0]!.id;
+    const port = testPort(61965);
+    const { server, watcher, control } = await serve({ registry, prefs, port, hostname: '127.0.0.1', noGit: true });
+    const at = (path: string) => `http://127.0.0.1:${port}${path}`;
+    const post = (body: unknown) => fetch(at('/api/ab/send'), { method: 'POST', headers: { 'content-type': 'application/json', origin: at('') }, body: JSON.stringify(body) });
+    const send = { p: `${id}/b.md`, targets: ['#claude/a@h'], action: 'dialog', note: 'generate' };
+    try {
+      await prefs.setAgentBus({ enabled: true, socket: d.socket });
+      expect((await (await fetch(at(`/api/doc?p=${id}/b.md`))).json()).dialog).toBe(true);
+      expect((await (await fetch(at(`/api/doc?p=${id}/plain.md`))).json()).dialog).toBeUndefined();
+      expect((await post({ ...send, note: 'rm' })).status).toBe(400);
+      expect((await post({ ...send, note: undefined })).status).toBe(400);
+      expect((await post({ ...send, p: `${id}/plain.md` })).status).toBe(400);
+      const ok = await post(send);
+      expect(ok.status).toBe(200);
+      expect(typeof ((await ok.json()) as { job: string }).job).toBe('string');
+    } finally {
+      server.stop(true);
+      watcher.close();
+      control?.stop();
+      await d.stop();
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+});
+
 describe('agent bus — reference material (MW.0f.1)', () => {
   test('a document inside a reference root is never sent to an agent — by its own id or through an overlapping project', async () => {
     const { Registry } = await import('../src/lib/roots');

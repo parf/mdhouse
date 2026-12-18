@@ -4,6 +4,9 @@
 
 ### Added
 
+- **Plan something new** on the Run Flow page: pick New feature or Business idea, name it, and **Create brainstorm** makes `Plans/<name>/BRAINSTORM.md` from the template and opens it. A name already taken offers **Open existing brainstorm**.
+- A brainstorm page shows a bar with "N of M answered", **Send to AI** and **Generate plan**. The AI acts only on a button; while it works the bar shows "AI is writing…", and the page refreshes with its changes. Without Agent Bus, a default agent or a running agent, the bar says so — with a link to set up a default agent.
+- Agent docs: `agents/plan-dialog.md` tells the agent what each brainstorm step does; plan templates ship in `agents/templates/plan/`.
 - Help shows the local URL for agent instructions.
 - **Ask AI sets itself up on first launch**: with Agent Bus on and no default endpoint or agent, mdhouse starts an assistant (the first Agent Bus launcher whose runtime is installed: Claude, Codex or OpenCode) in `~/mdhouse`, in the tmux session `mdhouse` on its own server (`tmux -L mdhouse attach -t mdhouse`), and makes it Ask AI's default once it is reachable on the bus. Explicit settings are kept; without the bus, a launcher or tmux nothing changes.
 - **Settings → Instance → Agent Bus** shows the command that attaches to the local assistant's tmux session (`tmux -L mdhouse attach -t mdhouse`). Before first launch has set the session up, it says so.

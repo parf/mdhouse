@@ -47,8 +47,9 @@ import type { Schedule } from 'ai-agent-bus-sdk';
 import { advanceDestination, readFlowRunDocument, readFlowRunMeta } from './lib/flow-run-markdown';
 import { loadFlowCatalog, type LoadedFlowPackage } from './lib/flow-package';
 import { attachCommand } from './lib/first-launch';
+import { BRAINSTORM_FILE, DIALOG_STEPS, fillTemplate, isPlanDialog, PLAN_TEMPLATE_DIR, PLANS_DIR, planFolder, planTitle, templateId, templateTitle, type DialogStep } from './lib/plan-dialog';
 import { AB_ACTIONS, abTargets, AgentBus, badPatterns, defaultSocket, passes, requestText, safeError, validEndpoint, validTarget, type AbAction, type Endpoint } from './lib/agent-bus';
-import { stat } from 'node:fs/promises';
+import { readdir, stat } from 'node:fs/promises';
 import { createHash, randomBytes } from 'node:crypto';
 import { citeRecords } from './lib/rag-cite';
 import { decodeSearchReply } from './lib/rag-sync-runtime';
@@ -925,6 +926,20 @@ export async function serve(opts: ServeOptions) {
     return new Response(file, { headers: rawHeaders(kindOf(loc.rel, await headOf(loc.abs)), loc.rel, file.type) });
   };
   const agentReference = () => registry.get('_mdhouse');
+  /** A shipped plan template's text, or null when there is none of that id. */
+  const planTemplate = async (id: string): Promise<string | null> => {
+    const root = agentReference();
+    const loc = root && (await registry.resolve(registry.encode(root, `${PLAN_TEMPLATE_DIR}/${id}.md`)));
+    return loc ? Bun.file(loc.abs).text().catch(() => null) : null;
+  };
+  /** The shipped plan templates, by id: `new-feature` first — ours, the default. */
+  const planTemplates = async (): Promise<{ id: string; title: string }[]> => {
+    const root = agentReference();
+    if (!root) return [];
+    const names = await readdir(join(root.path, PLAN_TEMPLATE_DIR)).catch(() => [] as string[]);
+    const ids = names.map(templateId).filter((x): x is string => !!x).sort((a, b) => (a === 'new-feature' ? -1 : b === 'new-feature' ? 1 : a.localeCompare(b)));
+    return Promise.all(ids.map(async (id) => ({ id, title: templateTitle((await planTemplate(id)) ?? '', id) })));
+  };
   const agentReferenceFile: Handler = async (req) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') return new Response(null, { status: 405, headers: { allow: 'GET, HEAD' } });
     const root = agentReference();
@@ -1652,6 +1667,57 @@ export async function serve(opts: ServeOptions) {
         }),
       },
 
+      /** The shipped plan templates: `{templates: [{id, title}]}`, by id. Empty when the reference material is missing. */
+      '/api/plan/templates': read(async () => json({ templates: await planTemplates() })),
+
+      /**
+       * A new plan dialog: POST exactly `{root, template, name}` creates `Plans/<folder>/BRAINSTORM.md` in the project
+       * `root` from the shipped template, its title `name`; `<folder>` comes from the name (`planFolder`). Missing
+       * folders are made (`Registry.makeDir`); the file is created exclusively (`Registry.createFile`). 201 `{p, url}` ·
+       * 400 `name` / `template` · 404 no such project, an excluded path, no such template · 403 not writable ·
+       * 409 `exists` `{p, url}` — the brainstorm already there, left byte for byte.
+       */
+      '/api/plan/new': {
+        POST: mutation('doc-write', async (req) => {
+          if (!sameOrigin(req)) return fail(403, 'cross-origin request refused');
+          const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
+          const keys = body && typeof body === 'object' && !Array.isArray(body) ? Object.keys(body).sort() : [];
+          if (keys.join() !== 'name,root,template' || typeof body!.root !== 'string' || typeof body!.template !== 'string') {
+            return json({ error: 'expected exactly {root, template, name}', reason: 'name' }, 400);
+          }
+          const title = planTitle(body!.name);
+          const folder = title && planFolder(title);
+          if (!title || !folder) return json({ error: 'a plan needs a name of up to 120 characters with a letter or a digit', reason: 'name' }, 400);
+          const id = templateId(`${body!.template}.md`);
+          if (!id) return json({ error: 'no such template', reason: 'template' }, 400);
+          const root = registry.get(body!.root as string);
+          if (!root || root.kind === 'reference') return fail(404, 'no such project');
+          const top = await registry.resolve(root.id);
+          if (!top) return fail(404, 'no such project');
+          const tpl = await planTemplate(id);
+          if (tpl === null) return fail(404, 'no such template');
+          const rel = `${PLANS_DIR}/${folder}/${BRAINSTORM_FILE}`;
+          const rules = await store.rules(root);
+          if (!(await store.allowedRel(root, `${PLANS_DIR}/${folder}`)) || isExplicitlyDenied(rules, rel)) return fail(404, 'no such folder');
+          if (!registry.writableAt(top)) return readOnly(top, 'create plans');
+          const existing = { p: registry.encode(root, rel), url: registry.docUrl(root, rel) };
+          try {
+            const made = await queueWrite(join(top.abs, PLANS_DIR, folder, BRAINSTORM_FILE), async () => {
+              const plans = await registry.makeDir(root.id, PLANS_DIR);
+              const dir = plans && (await registry.makeDir(registry.encode(plans.root, plans.rel), folder));
+              return dir && registry.createFile(registry.encode(dir.root, dir.rel), BRAINSTORM_FILE, fillTemplate(tpl, title));
+            });
+            if (!made) return fail(404, 'no such folder');
+            return json({ p: registry.encode(made.root, made.rel), url: registry.docUrl(made.root, made.rel) }, 201);
+          } catch (err) {
+            if (err instanceof ExistsError) return json({ error: `${PLANS_DIR}/${folder} already has a brainstorm`, reason: 'exists', ...existing }, 409);
+            if (err instanceof ReadOnlyError) return readOnly(top, 'create plans');
+            console.error(err);
+            return fail(500, 'the plan could not be created');
+          }
+        }),
+      },
+
       /**
        * The editor's Preview: POST `{p, text}` renders `text` as the document `p` would render (`{html, hasMermaid}`) — its links,
        * files and wikilinks from its own folder and project — with no controls (no `actToken`, no
@@ -1845,8 +1911,10 @@ export async function serve(opts: ServeOptions) {
           const note = (body.note as string | undefined) ?? '';
           if (note.length > 20_000) return fail(413, 'note too long');
           if (body.action === 'note' && !note.trim()) return fail(400, 'a note is empty');
+          if (body.action === 'dialog' && !DIALOG_STEPS.includes(note as DialogStep)) return fail(400, `a dialog step is one of ${DIALOG_STEPS.join(', ')}`);
           const loc = await docAt(body.p);
           if (!loc) return fail(404, 'not a document');
+          if (body.action === 'dialog' && !isPlanDialog(await readDoc(loc.abs))) return fail(400, `${loc.rel} is not a plan dialog`);
           // An agent acts on the file itself, past every write check here.
           if (registry.inReference(loc.abs)) return fail(403, `${loc.rel} is mdhouse reference material — not sent to agents`);
           const url = new URL(registry.docUrl(loc.root, loc.rel), req.url).href;
@@ -1854,7 +1922,8 @@ export async function serve(opts: ServeOptions) {
           const where = busOf(loc.root);
           if ('error' in where) return fail(503, where.error);
           try {
-            const job = await bus.ask([...new Set(targets as string[])], requestText(body.action as AbAction, loc.abs, url, note), where.ep);
+            const protocol = agentReference() ? join(agentReference()!.path, 'plan-dialog.md') : undefined;
+            const job = await bus.ask([...new Set(targets as string[])], requestText(body.action as AbAction, loc.abs, url, note, protocol), where.ep);
             return json({ job });
           } catch (err) {
             return fail(503, safeError(err));
@@ -2490,11 +2559,13 @@ export async function serve(opts: ServeOptions) {
 
         // the agents the document asks — sent only while the integration is on
         const ab = prefs.agentBus.enabled && !currentRootScope() ? { ab: abTargets(src) } : {};
+        // a plan dialog page: its bar and buttons — never on reference material
+        const dialog = loc.root.kind !== 'reference' && isPlanDialog(src) ? { dialog: true } : {};
         // a run document: its validated state, as the run page acts on it — never for a guest
         const run = !currentRootScope()?.guest && loc.root.kind !== 'reference' && loc.rel.startsWith('Plans/flows/runs/') ? readFlowRunDocument(src) : null;
         const refused = !run ? null : opts.noGit ? { error: 'git is off' } : await verifyRun(flowDeps, loc.root, loc.rel, run.state, readFlowRunMeta(src));
         const flow = run ? { flow: docFlow(run.state, registry.writableAt(loc), refused?.error) } : {};
-        return json({ ...common, frontmatter, lineOffset: offset, ...rendered, ...ab, ...flow, contentHash });
+        return json({ ...common, frontmatter, lineOffset: offset, ...rendered, ...ab, ...dialog, ...flow, contentHash });
       }),
 
       /** A file's bytes, with its type — `rawHeaders`. `/api/asset` is the old name. */

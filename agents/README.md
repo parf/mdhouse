@@ -29,6 +29,7 @@ Claude Code: copy `skills/` to `.claude/skills/`. Any other AI: read a `SKILL.md
 - [Install — runbook for an AI](install.md)
 - [mdhouse-rag-sync](rag-sync.md)
 - [Flow authoring packages](flows/README.md) · [catalog.json](flows/catalog.json)
+- [Plan dialog](plan-dialog.md) — what to do on a brainstorm page's button · templates: [New feature](templates/plan/new-feature.md), [Business idea](templates/plan/business-idea.md)
 - [Docs for people](https://github.com/parf/mdhouse/tree/main/doc)
 
 This folder is the installed, read-only reference served as `_mdhouse`. Never write here.

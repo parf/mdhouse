@@ -44,7 +44,7 @@ scripts/
 ```
 
 `lib/` is imported by the client for its **types only** — those imports erase at build time —
-except `filetypes` and `urls`, shared by both (`filetypes`' shiki import is tree-shaken out of the
+except `filetypes`, `urls` and `plan-dialog`, shared by both (`filetypes`' shiki import is tree-shaken out of the
 page — shiki has `sideEffects: false`). No server code ships to the browser.
 
 ## Contracts and invariants
@@ -75,6 +75,14 @@ exact shape / `newFileName` (one segment, no leading dot, no `/` `\` NUL or cont
 `MD_EXT`; the client adds `.md`) 400 `name` · `registry.resolve(dir)` + folder + `allowedRel`/explicit
 exclusions (folder and new file) 404 · `writableAt` 403 · `queueWrite(<target abs>)` · `createFile` →
 201 `{p, url: <doc>?edit}` · 409 `exists`. A nested Team project is written through its own id and grant.
+
+`POST /api/plan/new` `{root, template, name}` (doc-write, Team `write`) — [Project Flow](project-flow/README.md):
+sameOrigin 403 · exact shape, `planTitle` / `planFolder` (`lib/plan-dialog.ts`), `templateId` 400 · project root,
+shipped template `_mdhouse/templates/plan/<id>.md`, `allowedRel`/explicit exclusions 404 · `writableAt` 403 ·
+`queueWrite` · `Registry.makeDir` (`Plans`, then the folder; one segment, a real folder found as is, a file or link
+`ExistsError`) · `createFile(dir, 'BRAINSTORM.md', text)` exclusive → 201 `{p, url}` · 409 `exists` `{p, url}`.
+`GET /api/plan/templates` → `{templates: [{id, title}]}`, `new-feature` first. A page carrying
+`<!-- mdhouse: plan-dialog -->` outside code gets `doc.dialog` (never reference material) and the dialog bar.
 
 Reference roots (`kind: 'reference'`, `Registry.addReference`, `_…` IDs) are never writable or removable
 and do not count as projects for `defaultRoot`/`single`. `Registry.writeFile()` also refuses their files
@@ -245,7 +253,8 @@ contents list, so a heading link and its contents entry cannot disagree.
 - A connection never reads its inbox unfiltered: each call waits for its own topic and tag; earlier-run replies expire by the daemon's TTL. Endpoint/credential changes preserve active connections and the shared job index.
 - **Never `AGENT_BUS_*` from the environment** — a mdhouse started from an AI session's shell would act as that session
 - Alive: `readers > 0`, or `last_used` < 90 s
-- `/api/ab/send` `{p, targets, action, note}` → `{job}`; per target `sent`, then the client's `call` (topic `mdhouse`) → ack, answer / `done` / timeout at 10 min; events → WS topic `ab` and kept per job (last 50) for `/api/ab/job`
+- `/api/ab/send` `{p, targets, action, note}` → `{job}`; `action: 'dialog'` needs a plan dialog page and `note` ∈
+  `send` · `generate` · `more` · `finish` (400 otherwise); its request names the step and the installed `agents/plan-dialog.md`; per target `sent`, then the client's `call` (topic `mdhouse`) → ack, answer / `done` / timeout at 10 min; events → WS topic `ab` and kept per job (last 50) for `/api/ab/job`
 - The request text names the file by its absolute path and the page by its URL (`requestText`)
 - `/api/doc` → `ab: [names]` from `<!-- AB: … -->` — only while on
 - Page: `AgentBusPanel` — a chat panel on the right, `position: fixed`; `main` and the top strip get `margin-right` via `.app:has(.ab-panel)`; full width ≤720px. `a` / the button opens it and turns the left sidebar off (`onAgentPanel`). Closed, it stays mounted (returns null) so its jobs keep listening and the button shows waiting / answered

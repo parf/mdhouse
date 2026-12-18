@@ -22,20 +22,27 @@ Owner 📅2026-12-18: "берём все пункты UX proposal, go" — [brai
 ## Wave 1 — create, answer, generate
 
 - [ ] PF.1 Templates New Feature and Business idea, shipped under `agents/templates/plan/`
+  - Progress: implemented; tests `test/plan-dialog.test.ts`, `test/reference-index.test.ts`
   - Accept: astra's wording; three opening prompts first; served at `/agents`; in `npm pack`
 - [ ] PF.2 `POST /api/plan/new` creates `Plans/<Name>/BRAINSTORM.md` from a template
   - Accept: document write order; name only through `registry.resolve`; exclusive — 409 `exists`;
     folder created through `Registry`, never `mkdir` in the route; fail-first test
   - Gate: independent review
+  - Progress: implemented with `Registry.makeDir` and `createFile(…, data)`; fail-first route tests; review pending
 - [ ] PF.3 Plan something new entry on the Run Flow page: kind → template → name → path → Create
   - Accept: Create opens the new file; existing name → **Open existing**
+  - Progress: implemented; scratch browser check — create, open existing, 1280 light, 390 dark
 - [ ] PF.4 Dialog dispatch: action `dialog` + `agents/plan-dialog.md`
   - Accept: a button only (PF-D6), opted-in brainstorm documents; one turn in flight; `external-send` rules
   - Gate: independent review
+  - Progress: implemented; route test in `test/agent-bus.test.ts`; review pending
 - [ ] PF.5 Dialog bar: "N of M answered", **Send to AI**, **Generate plan**, AI state "…"
   - Accept: buttons wait while the AI works; refresh keeps scroll
+  - Progress: implemented; fake sandbox bus via `safe-smoke --agent-bus`: Send → "AI is writing" → Round 1 appears,
+    buttons back; no default agent and not running states shown
 - [ ] PF.6 Generated plan: `README.md` (+ `TODO.md`) beside `BRAINSTORM.md`, decisions link back
   - Accept: fake agent end to end in `safe-smoke`
+  - Progress: the pipeline is proven with a fake agent; plan quality needs a real agent run
 
 ## Wave 2 — rounds and plan updates
 

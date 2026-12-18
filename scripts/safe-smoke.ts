@@ -1,4 +1,4 @@
-// bun scripts/safe-smoke.ts (<root> | --fixtures <dir>) [--port <n>] [--rw] [--cdp [<n>]] [--src <checkout>] [--timeout <seconds>] -- <cmd…>
+// bun scripts/safe-smoke.ts (<root> | --fixtures <dir>) [--port <n>] [--rw] [--cdp [<n>]] [--agent-bus <sandbox.sock>] [--src <checkout>] [--timeout <seconds>] -- <cmd…>
 // Starts its own mdhouse (and, with --cdp, its own headless Chrome), runs <cmd> against them and stops
 // only what it started. <cmd> gets MDH_URL, MDH_ROOT and CDP_PORT. A timeout exits 124 (default 300s).
 // A script imports `startSmoke()` instead and calls `stop()` when done.
@@ -14,7 +14,7 @@
 //   more starts: startup aborts, `run()` throws. A group still alive or a dir left behind rejects
 //   `stop()` and makes the CLI exit non-zero.
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
-import { closeSync, cpSync, mkdtempSync, openSync, readFileSync, realpathSync, rmSync, statSync } from 'node:fs';
+import { closeSync, cpSync, mkdirSync, mkdtempSync, openSync, readFileSync, realpathSync, rmSync, statSync } from 'node:fs';
 import { constants, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { DEFAULT_TEST_TIMEOUT_SECONDS, TestDeadlineExceeded, withTestDeadline } from './test-deadline';
@@ -46,6 +46,8 @@ export interface SmokeOptions {
   port?: number;
   /** Start a headless Chrome: `true` picks its debugging port. */
   cdp?: number | true;
+  /** A sandbox Agent Bus socket under the system temp dir: mdhouse gets `--agent-bus <it>` and a temp XDG_RUNTIME_DIR. */
+  agentBus?: string;
 }
 
 export interface Smoke {
@@ -283,10 +285,14 @@ export async function startSmoke(opts: SmokeOptions): Promise<Smoke> {
     }
     const cfg = join(dir, 'config');
     const log = join(dir, 'server.log');
-    const server = start('mdhouse', process.execPath, ['run', 'src/cli.ts', wanted!, ...(opts.rw ? ['--rw'] : []), '--port', String(serverPort), '--fg'], {
+    const runtime = join(dir, 'runtime');
+    if (opts.agentBus) mkdirSync(runtime, { mode: 0o700 });
+    const bus = opts.agentBus ? ['--agent-bus', opts.agentBus] : [];
+    const server = start('mdhouse', process.execPath, ['run', 'src/cli.ts', wanted!, ...(opts.rw ? ['--rw'] : []), ...bus, '--port', String(serverPort), '--fg'], {
       cwd: src,
-      // A fresh config starts the Agent Bus as `auto`: a scratch server must never find this machine's real bus, so it searches nowhere.
-      env: { ...process.env, XDG_CONFIG_HOME: cfg, MDHOUSE_AB_SOCKET_DIRS: join(dir, 'no-agent-bus') },
+      // A fresh config starts the Agent Bus as `auto`: a scratch server must never find this machine's real bus, so it searches nowhere;
+      // a sandbox bus is named explicitly, with a runtime dir of its own.
+      env: { ...process.env, XDG_CONFIG_HOME: cfg, MDHOUSE_AB_SOCKET_DIRS: join(dir, 'no-agent-bus'), ...(opts.agentBus ? { XDG_RUNTIME_DIR: runtime } : {}) },
       log,
     });
     const base = `http://127.0.0.1:${serverPort}`;
@@ -349,6 +355,11 @@ function parse(argv: string[]): { opts: SmokeOptions; cmd: string[]; timeout: nu
       if (!/^\d+$/.test(seconds) || timeout < 1 || timeout > 3600) throw new SmokeAbort('--timeout must be 1–3600 seconds', true);
     } else if (a === '--rw') opts.rw = true;
     else if (a === '--src') opts.src = value();
+    else if (a === '--agent-bus') {
+      const sock = resolve(value());
+      if (!sock.endsWith('.sock') || !sock.startsWith(`${realpathSync(tmpdir())}/`)) throw new SmokeAbort('--agent-bus must be a .sock path under the system temp dir', true);
+      opts.agentBus = sock;
+    }
     else if (a === '--fixtures') opts.fixtures = value();
     else if (a.startsWith('-')) throw new SmokeAbort(`unknown option ${a}`, true);
     else if (opts.root === undefined) opts.root = a;

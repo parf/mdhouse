@@ -118,6 +118,8 @@ export interface DocPayload {
   ab?: string[];
   /** On a flow run document: the server's reading of the run's own state; the page never parses the document for it. */
   flow?: import('./flow-model').DocFlow;
+  /** A plan dialog page (`<!-- mdhouse: plan-dialog -->`): the dialog bar shows over it. */
+  dialog?: boolean;
 }
 
 /** Metadata replies carry no rendered body or renderer control token. */
@@ -179,7 +181,7 @@ export interface AbEvent {
   body?: string;
   at: number;
 }
-export type AbAction = 'updated' | 'target' | 'resolve' | 'review' | 'note';
+export type AbAction = 'updated' | 'target' | 'resolve' | 'review' | 'note' | 'dialog';
 
 /** A refused request: the server's message, its status and, when it gives one, its reason. */
 export class ApiError extends Error {
@@ -589,6 +591,8 @@ export const api = {
   /** Unsaved text rendered as document `p` would render, with no controls — the editor's Preview. */
   /** Create an empty Markdown file `name` in folder `dir` (`<root>` or `<root>/<dir>`): the new document and its editor page. */
   newFile: (dir: string, name: string) => post<{ p: string; url: string }>('/api/new-file', { dir, name }),
+  planTemplates: () => get<{ templates: { id: string; title: string }[] }>('/api/plan/templates'),
+  planNew: (root: string, template: string, name: string) => post<{ p: string; url: string }>('/api/plan/new', { root, template, name }),
   preview: (p: string, text: string) =>
     post<{ html: string; hasMermaid: boolean }>('/api/preview', { p, text }),
   abInfo: () => get<AbInfo>('/api/ab'),

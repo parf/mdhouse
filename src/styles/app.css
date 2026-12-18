@@ -2458,6 +2458,25 @@ h1:hover .view-add, .crumbs:hover .view-add, .view-add:focus-within { opacity: 1
 .flow-mini { flex: none; font: inherit; font-size: 12px; padding: 2px 8px; color: var(--fg); background: var(--bg); border: 1px solid var(--border-strong); border-radius: var(--radius); cursor: pointer; }
 .flow-text { font: inherit; width: 100%; box-sizing: border-box; padding: 6px 8px; color: var(--fg); background: var(--bg); border: 1px solid var(--border-strong); border-radius: var(--radius); resize: vertical; }
 .flow-bar-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+/* the bar over a plan dialog page: progress, the AI's state, the buttons that start an AI turn */
+.dialog-bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 14px; padding: 8px 12px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--bg-panel); font-size: 13px; }
+.dialog-progress { font-weight: 600; }
+.dialog-state { color: var(--fg-muted); display: inline-flex; align-items: center; gap: 6px; }
+.dialog-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.dialog-note { margin-left: auto; color: var(--fg-muted); }
+.dialog-error { flex-basis: 100%; color: var(--danger); }
+.plan-new { display: grid; gap: 10px; margin: 0 0 20px; padding: 12px 14px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--bg-panel); justify-items: start; }
+.plan-new h2 { margin: 0; font-size: 16px; }
+.plan-kinds { display: flex; flex-wrap: wrap; gap: 8px; }
+.plan-kind { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border: 1px solid var(--border-strong); border-radius: var(--radius); cursor: pointer; }
+.plan-kind.on { border-color: var(--accent); }
+.plan-name { display: grid; gap: 4px; width: min(100%, 420px); }
+.plan-name input { font: inherit; padding: 6px 8px; color: var(--fg); background: var(--bg); border: 1px solid var(--border-strong); border-radius: var(--radius); }
+.plan-path, .plan-exists { margin: 0; }
+@media (pointer: coarse) {
+  .plan-kind { min-height: 44px; }
+  .plan-name input { min-height: 44px; }
+}
 .flow-go.quiet { margin-left: auto; color: var(--fg-muted); }
 .flow-go.danger { margin-left: auto; color: #fff; background: var(--danger); border-color: var(--danger); }
 @media (pointer: coarse) {

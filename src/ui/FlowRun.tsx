@@ -5,6 +5,7 @@ import {
   TARGET_LABEL, type FlowCatalogEntry, type FlowPreview, type FlowRangeKind, type FlowTargetKind,
 } from './flow-model';
 import { follow } from './PageHead';
+import { PlanNew } from './PlanNew';
 import { safeHtml } from './safe-html';
 import { useViewer } from './viewer';
 import { VIEWER_MESSAGE } from './viewer-text';
@@ -53,6 +54,8 @@ export function FlowPage(props: Props) {
           ← Back
         </a>
       </p>
+
+      {!blocked && <PlanNew rootId={props.rootId} go={props.go} />}
 
       <fieldset class="flow-on" aria-label="Run flow on">
         <legend>Run flow on</legend>

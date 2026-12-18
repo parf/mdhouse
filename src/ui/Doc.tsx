@@ -21,6 +21,7 @@ import type { QaAction, QaChange } from '../lib/qa';
 import { AddEditor } from './AddEditor';
 import type { FileDiff } from '../lib/git';
 import { QaStrip } from './QaStrip';
+import { DialogBar } from './DialogBar';
 import { usePhone } from './phone';
 import { ASK_EVENT, ASK_STATE } from './nav';
 import { FlowBar } from './FlowBar';
@@ -1430,6 +1431,9 @@ export function Doc({
           diagrams and the scroll target, and none of that should be rebuilt by a toggle. */}
       {taskNote && <p class="task-note">{taskNote}</p>}
       {view === 'doc' && md && <QaStrip body={body} html={doc.html} url={doc.url} />}
+      {view === 'doc' && md && doc.dialog && writable && !viewer && (
+        <DialogBar key={doc.url} p={`${doc.root}/${doc.rel}`} root={doc.root} named={doc.ab ?? []} body={body} html={doc.html} canSend={abOn} onNavigate={onNavigate} />
+      )}
       {view === 'doc' && !md && !byLines && <FileView doc={doc} />}
       {view === 'doc' && doc.tooBig && byLines && <FileView doc={doc} />}
       {kept && canEdit && (

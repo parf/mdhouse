@@ -3,7 +3,7 @@
  *
  * Every path that crosses the HTTP boundary is the opaque string `p = "<rootId>/<relpath>"`.
  * Nothing else in the codebase is allowed to turn a request value into an absolute path —
- * `resolve()` is the only door; `writeFile()` and `createFile()` are the only writes.
+ * `resolve()` is the only door; `writeFile()`, `createFile()` and `makeDir()` are the only writes.
  */
 
 import { AsyncLocalStorage } from 'node:async_hooks';
@@ -470,7 +470,7 @@ export class Registry {
   }
 
   /**
-   * Creates the empty file `name` in the existing folder `dir` (a wire path) — the only other write to a served tree.
+   * Creates the file `name`, holding `data` (empty by default), in the existing folder `dir` (a wire path).
    * `name` is one path segment. Never creates folders; never follows or replaces anything at the name: `O_EXCL`
    * refuses an existing entry, a dangling symlink included (`ExistsError`). Null when `dir` is not a served folder now;
    * `ReadOnlyError` when it may not be written. The folder and its write access are asked again right before the create.
@@ -481,7 +481,7 @@ export class Registry {
    * Residual: a grant revoked between the last `writableAt` and the `open` itself is not seen; a swap made and undone
    * between the `open` and the identity check is not seen. Without `/proc` only the identity check runs.
    */
-  async createFile(dir: string, name: string): Promise<Resolved | null> {
+  async createFile(dir: string, name: string, data: string = ''): Promise<Resolved | null> {
     if (!name || name === '.' || name === '..' || /[/\\\0]/.test(name)) throw new Error(`not one file name: ${name}`);
     const first = await this.resolve(dir);
     if (!first) return null;
@@ -509,9 +509,32 @@ export class Registry {
         console.error(`mdhouse  a new file landed outside its checked folder ${loc.abs} and was left there: ${at ?? abs}`);
         return null;
       }
+      if (data) await fh.writeFile(data);
     } finally {
       await fh.close();
     }
     return { root: loc.root, rel: loc.rel ? `${loc.rel}/${name}` : name, abs };
+  }
+
+  /**
+   * Makes the folder `name` in the existing folder `dir` (a wire path), or finds it made: `name` is one path segment.
+   * A real folder already there is returned as it is; a file or a link at the name is `ExistsError`, left as it was.
+   * Null when `dir` is not a served folder now, or the folder does not resolve inside the jail afterwards;
+   * `ReadOnlyError` when it may not be written. Write access is asked again right before the `mkdir`.
+   */
+  async makeDir(dir: string, name: string): Promise<Resolved | null> {
+    if (!name || name === '.' || name === '..' || /[/\\\0]/.test(name)) throw new Error(`not one folder name: ${name}`);
+    const loc = await this.resolve(dir);
+    if (!loc) return null;
+    if (!(await lstat(loc.abs).catch(() => null))?.isDirectory()) return null;
+    if (!this.writableAt(loc)) throw new ReadOnlyError(loc.abs);
+    const abs = join(loc.abs, name);
+    await mkdir(abs).catch(async (err: NodeJS.ErrnoException) => {
+      if (err.code !== 'EEXIST') throw err;
+      if (!(await lstat(abs).catch(() => null))?.isDirectory()) throw new ExistsError(abs);
+    });
+    const made = await this.resolve(loc.rel ? `${this.encode(loc.root, loc.rel)}/${name}` : `${loc.root.id}/${name}`);
+    if (!made || made.abs !== abs) return null;
+    return made;
   }
 }

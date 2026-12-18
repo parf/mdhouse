@@ -130,6 +130,8 @@ const EXPECTED: [path: string, method: string, family: Family | null][] = [
   ['/api/source', 'GET', null],
   ['/api/source', 'POST', 'doc-write'],
   ['/api/new-file', 'POST', 'doc-write'],
+  ['/api/plan/templates', '*', null],
+  ['/api/plan/new', 'POST', 'doc-write'],
   ['/api/preview', '*', null],
   ['/api/admin', '*', null],
   ['/api/admin/session', 'POST', 'admin-session'],
