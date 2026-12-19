@@ -39,3 +39,5 @@ Questions: [proposal](reports/proposal.md#questions) · tasks: [TODO.md](TODO.md
   - Fable's forms: Reply · Reply and next ❓ · Comment · Save changes
 - 📌 BT-D8 Cancel is one `Esc` button: the button and its key hint at once — 👤parf 📅2026-12-18, on Fable's
   "Cancel `Esc`": "just [ESC] button and help at the same time"
+- 📌 BT-D9 The option comment form: Reply only; "Save comment and select" goes — 👤parf 📅2026-12-18, on "💬 Reply ·
+  8 Save comment and select": "reply = default; second option is useless - it is same reply when text entered"
