@@ -79,8 +79,6 @@ export const TEAM_ROUTES: Record<string, TeamPolicy | { denied: string }> = {
   '* /api/git/commits': { denied: DENY_GIT },
   '* /api/git/files': { denied: DENY_GIT },
   '* /api/git/remote': { denied: DENY_GIT },
-  '* /api/git/commit': { denied: DENY_GIT },
-  '* /api/git/commit-file': { denied: DENY_GIT },
   '* /api/git/commit-files': { denied: DENY_GIT },
   '* /api/git/reset': { denied: DENY_GIT },
   '* /api/git/pull': { denied: DENY_GIT },

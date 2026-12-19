@@ -30,6 +30,7 @@
 
 ### Changed
 
+- Git: the server no longer offers `POST /api/git/commit` (`git commit -a`) or `/api/git/commit-file`; every commit goes through the Changes tab (`/api/git/commit-files`), which commits only the files it listed and you ticked.
 - Settings: per project an **Allow editing** switch (was `[RW]` / `[RO]`) and **Save project** (was `[unsaved]`). Automation: **Approve this version** · **Revoke approval** (were Approve this file · Revoke). About: the shortcut table adds `Alt+1…9`, `Ctrl+Shift+Space` and the editor's `Ctrl+S`.
 - Git view: **Commit n files…** opens the Changes tab — each file seen, with its diff and tick, before it goes (was Commit (n), `git commit -a`); **Push n** (was Push / Push n commits), off with "Nothing to push"; a repo with no origin turns Pull and Push off and says how to add one; **↻ Check origin** (was ↻). A document's **Discard changes to <file>** (was Reset file). The phone ⋯ sheet's Git view is gone — the bar's Changes covers it.
 - Plan dialog bar: **Send answers** (was Send to AI); the next step is the one filled button. Run Flow: **Custom run** → Preview → **Run** (were All flows, Confirm run); the run target **Folder** (was Directory); the flow bar's outcome **✅ Done** (was ✅ Complete).
