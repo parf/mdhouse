@@ -79,23 +79,28 @@ export function qaHtml(r: QaRender) {
   /** The whole reply as one run of text — a folded item shows its first lines. */
   const firstLine = (rep: Reply) => `${rep.who ? whoChip(rep.who) : ''}${inline(rep.body.replace(/^\s*[-*+]\s+/gm, '• '))}`;
 
-  /** `issue`: the tooltips name the issue rather than the question; both take ✓ Accept / ✗ Dismiss. */
+  /**
+   * `issue`: the tooltips name the issue rather than the question; both take ✓ Accept / ✗ Dismiss. Each turn says
+   * who wrote it: `by-ai` (👾, or an unsigned 💡) sits on the left, `by-person` (any other author, unsigned too) on
+   * the right; an agent's record (`→ <sha>`) is neither.
+   */
   function replyHtml(rep: Reply, quiet: boolean, issue: boolean, a: Act | null): string {
     const line = ` data-line="${rep.start + 1}"`;
     const at = actAttrs(a, { reply: rep.start + 1 });
     const who = rep.who ? whoChip(rep.who) : '';
+    const by = /^👾/u.test(rep.who ?? '') || (rep.suggest && !rep.who) ? ' by-ai' : ' by-person';
     if (rep.suggest && rep.verdict) {
-      return `<div class="reply proposal decided ${rep.verdict === '✅' ? 'taken' : 'declined'}"${line}>${rep.verdict} 💡 ${who}<span class="txt">${inline(rep.body)}</span></div>`;
+      return `<div class="reply proposal decided ${rep.verdict === '✅' ? 'taken' : 'declined'}${by}"${line}>${rep.verdict} 💡 ${who}<span class="txt">${inline(rep.body)}</span></div>`;
     }
-    if (rep.suggest && quiet) return `<div class="reply proposal decided"${line}>💡 ${who}<span class="txt">${inline(rep.body)}</span></div>`;
+    if (rep.suggest && quiet) return `<div class="reply proposal decided${by}"${line}>💡 ${who}<span class="txt">${inline(rep.body)}</span></div>`;
     if (rep.suggest) {
       const acts =
         `<span class="s-act"><button class="accept" type="button" data-tip="${issue ? 'Accept the solution — the agent does it' : 'It is the answer'}"${at}>✓ Accept</button>` +
         `<button class="reject" type="button" data-tip="Closes the item — the ${issue ? 'issue' : 'question'} becomes 🚫"${at}>✗ Dismiss</button>` +
         `<button class="s-reply" type="button" data-tip="A form — a reply, or Accept / Dismiss with a note"${at}>💬 Reply</button></span>`;
-      return `<div class="reply proposal"${line}>💡 ${who}<span class="txt">${inline(rep.body)}</span>${acts}</div>`;
+      return `<div class="reply proposal${by}"${line}>💡 ${who}<span class="txt">${inline(rep.body)}</span>${acts}</div>`;
     }
-    const cls = `reply${rep.partial ? ' partial' : ''}${isRecord(rep) ? ' record' : ''}`;
+    const cls = `reply${rep.partial ? ' partial' : ''}${isRecord(rep) ? ' record' : by}`;
     const lead = `${rep.partial && !/^elaborate\b/i.test(rep.body) ? '⚠️ ' : ''}${who}`;
     // a plain reply opens its own form when clicked, and ends with ✎ Edit reply; a record does neither
     const open = `${line}${isRecord(rep) ? '' : at}`;

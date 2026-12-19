@@ -327,7 +327,22 @@ describe('Q&A items', () => {
     expect(html).toContain(`data-line="5" data-hash="${items[1]!.hash}" data-k="🔴 open 🎯" data-sev="🔴" id="D1"`);
     expect(html).toContain('<a class="iid" href="#D1">D1</a>');
     expect(html).toContain('<span class="meta">Evidence: ran it</span>');
-    expect(html).toMatch(/<div class="reply" data-line="4" data-act="[0-9a-f]{32}"[^>]*><span class="who" data-kind="agent">👾<\/span>/);
+    expect(html).toMatch(/<div class="reply by-ai" data-line="4" data-act="[0-9a-f]{32}"[^>]*><span class="who" data-kind="agent">👾<\/span>/);
+  });
+
+  test('each turn says who wrote it: the AI on the left, people on the right, records neither', async () => {
+    const src =
+      '- ❓ Q1 asked\n  > 💬👾 from the agent\n  > 💬 👤ann from a person\n  > 💬 unsigned\n  > 💬 📡slack through a channel\n  > 💬 👥ops a team\n  > 💡 unsigned tip\n\n' +
+      '- ⏳ 🟠 B1 sent\n  > 💬👾 → `abc1234` fixed\n';
+    const { html } = await render(src, ctx);
+    const cls = (text: string) => new RegExp(`<div class="([^"]*)" data-line[^>]*>(?:(?!</div>).)*${text}`).exec(html)?.[1];
+    expect(cls('from the agent')).toBe('reply by-ai');
+    expect(cls('from a person')).toBe('reply by-person');
+    expect(cls('unsigned<')).toBe('reply by-person');
+    expect(cls('through a channel')).toBe('reply by-person');
+    expect(cls('a team')).toBe('reply by-person');
+    expect(cls('unsigned tip')).toBe('reply proposal by-ai');
+    expect(cls('fixed')).toBe('reply record');
   });
 
   test('item rows: 💬 Reply on open items, Change answer on answered ones, plain tags, ✎ on replies but not on records', async () => {
@@ -451,7 +466,7 @@ describe('a task in a quote, with or without its list marker', () => {
     const { html } = await render('> intro\n> [ ] a\n> 💬 👤ann x\n> [x] b\n\n> [x]: http://x\n> [x] c\n', ctx);
     expect(html).toContain('<p data-line="1">intro</p>');
     expect(html).toContain(`<input class="task-checkbox" type="checkbox" disabled data-line="2" data-hash="${lineHash('> [ ] a')}"`);
-    expect(html).toMatch(/a<button class="c-btn t-reply"[^>]*>💬<\/button><div class="thread loose" data-line="3"><div class="reply" data-line="3"><span class="who" data-kind="person">👤ann<\/span><span class="txt">x<\/span>/);
+    expect(html).toMatch(/a<button class="c-btn t-reply"[^>]*>💬<\/button><div class="thread loose" data-line="3"><div class="reply by-person" data-line="3"><span class="who" data-kind="person">👤ann<\/span><span class="txt">x<\/span>/);
     expect(html).toContain(`checked data-line="4" data-hash="${lineHash('> [x] b')}"`);
     expect(html).toContain(`checked data-line="7" data-hash="${lineHash('> [x] c')}"`);
     expect(html).not.toContain('data-line="6" data-hash');

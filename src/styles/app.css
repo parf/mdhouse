@@ -1291,17 +1291,16 @@ a.icon-btn { text-decoration: none; }
   font-size: 0.93em; color: var(--fg-muted); }
 .md .alts > li.rejected .g { text-align: center; }
 .md .alts > li.rejected > .thread { grid-column: 2; }
-/* a thread: one reply per turn, green; ⚠️ / elaborate yellow; 💡 blue */
+/* a thread: one bubble per turn, no side rail (BT-D15) — a person's on the right in blue, the AI's on the left in
+   purple (BT-D13, ui-ux #10); an agent's record is a neutral line */
 .md .thread { margin: 4px 0 2px calc(1.6em + 4px); display: grid; gap: 4px; }
 .md .thread.loose { margin-left: 0; }
-/* a reply: its tint and its bottom line fade out fast, left to right, as an open question's do */
-.md .reply { background: linear-gradient(90deg, color-mix(in srgb, var(--qa-answer) 60%, transparent), transparent 12em) bottom / 100% 1px no-repeat, linear-gradient(90deg, var(--qa-answer-bg), transparent 12em);
-  border-left: 3px solid var(--qa-answer); border-radius: 4px; padding: 3px 8px;
-  font-weight: 400; color: var(--fg); }
-.md .reply.partial { background: linear-gradient(90deg, color-mix(in srgb, var(--qa-part) 60%, transparent), transparent 12em) bottom / 100% 1px no-repeat, linear-gradient(90deg, var(--qa-part-bg), transparent 12em); border-left-color: var(--qa-part); }
-.md .reply.record { background: var(--bg-panel); border-left-color: var(--border-strong); color: var(--fg-muted); }
+.md .reply { border-radius: 10px; padding: 4px 10px; max-width: min(100%, 46em); width: fit-content; box-sizing: border-box;
+  font-weight: 400; color: var(--fg); background: var(--bg-panel); }
+.md .reply.by-person { justify-self: end; background: color-mix(in srgb, var(--accent) 18%, var(--bg)); }
+.md .reply.by-ai { justify-self: start; background: var(--who-agent-bg); }
+.md .reply.record { justify-self: stretch; max-width: none; width: auto; background: var(--bg-panel); color: var(--fg-muted); }
 .md .reply p { margin: 0 0 4px; } .md .reply p:last-child { margin: 0; } .md .reply ul { margin: 2px 0; padding-left: 20px; }
-.md .reply.proposal { background: linear-gradient(90deg, color-mix(in srgb, var(--qa-pick) 60%, transparent), transparent 12em) bottom / 100% 1px no-repeat, linear-gradient(90deg, var(--qa-pick-bg), transparent 12em); border-left-color: var(--qa-pick); }
 .md .reply.proposal.decided { opacity: 0.75; }
 .md .reply.proposal.declined .txt { text-decoration: line-through; text-decoration-color: var(--fg-faint); }
 .md .s-act { display: none; gap: 8px; padding: 8px 0 2px; }
