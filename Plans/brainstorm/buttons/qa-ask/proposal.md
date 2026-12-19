@@ -1,0 +1,90 @@
+# BT.17 Proposal — Q&A forms and Ask AI
+
+Sources: [Fable](reports/fable.md) (21 findings, shots of today, 3 mockups) ·
+[Astra](reports/astra-qa-ask.html) (12 interactive scenes + review; images in [astra-designs](reports/astra-designs/)) ·
+round 1 [proposal](../reports/proposal.md), [BT-D1](../DECISIONS.md#answers). F = Fable, A = Astra.
+
+Both arrive at one model: **writing into the file and sending to the AI are two different acts, and the screen says
+which one a button does.**
+
+- **Write** — Reply, Accept, Dismiss, Done, a pick, 🎯: on the item, into the file, nobody is told.
+- **Send** — only in Ask AI: one click that says what leaves and to whom.
+
+| Q&A form (F) | Ask AI (F) | Reply and verdict (A) | Ask AI panel (A) |
+|---|---|---|---|
+| ![](reports/fable-designs/qa-form-1280-light.png) | ![](reports/fable-designs/ask-ai-1280-dark.png) | ![](reports/astra-designs/issue-light-1200.png) | ![](reports/astra-designs/ask-dark-390.png) |
+
+More: F [model](reports/fable-designs/model-1280-light.png) · [today's shots](reports/fable-shots/) · A [plan dialog](reports/astra-designs/plan-light-1200.png) ·
+[Flows](reports/astra-designs/flows-light-1200.png) · [AI is writing](reports/astra-designs/busy-light-1200.png) ·
+[AI off](reports/astra-designs/off-light-1200.png) · [Accept all](reports/astra-designs/batch-light-1200.png).
+
+## Defects found — fix without a question
+
+- 🔴 Bus unreachable, nobody chosen: all five panel send buttons stay enabled, Send filled — `src/ui/AgentBusPanel.tsx:409` (F)
+- 🔴 Bus down → the dialog bar says "No default agent — set one up in Settings": the wrong cause —
+  `src/ui/DialogBar.tsx:104-113` vs `src/ui/FlowSections.tsx:59-71` (F)
+
+## Both agree — goes into BT.5–BT.8, BT.11, BT.13, BT.14
+
+| Control | Change | Task |
+|---|---|---|
+| Q&A form | a header: `Reply to D3 · saves to issues.md · nothing is sent`; editing: `Editing your reply`; option: `your pick stays` | BT.5 |
+| Form save `💬` | **💬 Reply**, filled, first; **Save changes** when editing | BT.5 |
+| 💡 form | the row's ✓ / ✗ / 💬 hide while its form is open — no buttons twice | BT.6 |
+| Row | a visible **Reply** on every open item; **✎ Edit reply** on your own reply | BT.7 |
+| Strip | **❓ n waiting on you** first · **Next ❓ (n)**, also after each save | BT.7, BT.8 |
+| One name | **Ask AI** everywhere: doc icon with the word, phone nav, panel title; "Agent Bus" = the connection, in Settings | BT.11, BT.13 |
+| Panel actions | each with one line of what it sends; off when empty (Do selected at 0 🎯, Resolve at 0 answers, Send note with no note) | BT.13 |
+| Recipients | the chips open the picker; offline agents shown, not choosable; no send with nobody chosen | BT.13 |
+| Dialog bar | one filled button — the next step; the rest plain | BT.14 |
+| AI is writing | says who and what, and what to do meanwhile ("keep answering — your text is safe") | BT.14 |
+| AI off / cannot send | one sentence per cause, the same in panel · bar · Run Flow · toolbar; ends with what still works + **Copy link** | BT.14 |
+| Run Flow | buttons that start an AI turn look different from buttons that only make a file | BT.14 |
+
+## Questions
+
+- ❓ BTQ9 The colour of "goes to the AI"?
+  - ( ) purple — 👾's own colour (`--who-agent`); green stays for Accept and the file — F+A 🌟
+  - ( ) keep green
+- ❓ BTQ10 After a save, say that nothing was sent?
+  - ( ) a saved line under the item: `Saved to issues.md · not sent to the AI` + Next ❓ + Send — until the next action — F+A 🌟
+  - ( ) the form header only
+- ❓ BTQ11 "⏳ To agent" (BT.5) — it only writes a mark?
+  - ( ) **⏳ Waiting on the AI** — a state; "sends nothing" in its tooltip — F 🌟
+  - ( ) keep **⏳ To agent**, under More with "Recorded in this file" — A
+- ❓ BTQ12 The Ask AI panel's main button?
+  - ( ) by state: **Send n to the AI** (answers + accepted 💡 + 🎯) · **Send page** at 0 · off "Nothing new to send" — F 🌟
+  - ( ) always **Send page**, with the hint "Ctrl+Enter sends the page and note" — A
+- ❓ BTQ13 ✓ Accept all n?
+  - ( ) one click when every item is visible; names the ids first when the filter hides some — A 🌟
+  - ( ) always two steps: names the items, then writes — F
+- ❓ BTQ14 After accepting a fix on an issues page?
+  - ( ) **Resolve n issues** on that page, when it is the file the run takes — A 🌟
+  - ( ) a link to Flows
+- ❓ BTQ15 ⋯ More in the form?
+  - ( ) opens a second row in place, desktop and touch — F 🌟
+  - ( ) a popover on desktop, a row on touch
+- ❓ BTQ16 Sign?
+  - ( ) on by default — **☑ Sign as 👤name**, remembered per browser — F, A shows it on 🌟
+  - ( ) off by default, as today
+- ❓ BTQ17 Ask AI when it cannot send?
+  - ( ) the button stays, grey, and says why on click — F+A 🌟
+  - ( ) hidden, as today
+- ❓ BTQ18 "Connection" in the panel?
+  - ( ) Settings only; the panel shows it inside the cannot-reach notice — F 🌟
+  - ( ) keep it in the panel
+
+## Bold ideas — later
+
+- F: the AI answers in the thread under each sent item · **Ask AI about this** on a selection or an item ·
+  "4 answers not sent" on leaving · triage keys `j` / `k` / `y` / `n` · one project inbox (❓ waiting on you,
+  👾 ready for the AI) · opt-in auto-send per page.
+- A: two receipts — "Saved · no request" by the item, "Sent to Atlas" in the activity · "2 answers changed since the
+  AI read this page" · tap the selection count to light every 🎯 row, even filtered ones.
+
+## Risks
+
+- 🟠 "not sent" is known only from this browser's panel log (`mdhouse.ab.<path>`); another browser or a CLI send is
+  not seen — wording "not sent from here" (F).
+- 🟠 Alt+1…9 stay bound while More is closed (BT.6 gate).
+- ⚪ Purple contrast computed 7.9–9.0:1, not checked on a real screen (F).

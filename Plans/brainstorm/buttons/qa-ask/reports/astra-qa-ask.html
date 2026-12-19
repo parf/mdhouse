@@ -1,0 +1,291 @@
+<!doctype html>
+<!-- Save as astra-qa-ask.html. The Review tab contains the report. Use All PNGs to prepare the verified ZIP of 44 sample images or PNG for one sample. The original captures are linked in Review. No project files edited. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>mdhouse · Reply or ask AI?</title>
+<style>
+*{box-sizing:border-box}
+:root{font:15px/1.48 system-ui,sans-serif}
+body{background:#e7eaed;color:#162933;margin:0}
+body.dark{background:#0b1118;color:#e3e9ef;color-scheme:dark}
+button,select,input,textarea{font:inherit;color:inherit;accent-color:var(--file)}
+button,select{border:1px solid var(--edge,#93a0a9);border-radius:8px;padding:8px 12px;background:var(--paper,transparent);cursor:pointer;min-height:44px;font-size:14px;font-weight:600}
+button:hover:not(:disabled),select:hover{border-color:currentColor}
+button:disabled{cursor:default;opacity:.55}
+:focus-visible{outline:3px solid #de8b23;outline-offset:2px}
+nav,.line,.apart,.commands,.actions,.option,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+nav,.apart,footer{justify-content:space-between}
+nav,#pngbox{max-width:1170px;margin:auto;padding:12px 10px}
+nav select{max-width:100%}nav b{font:700 12px ui-monospace,monospace;letter-spacing:.08em}
+nav button,nav select{min-height:40px}
+#box{max-width:1150px;margin:0 auto 28px;box-shadow:0 8px 30px #13262e17}
+#box.phone{max-width:390px}
+.scene{container-type:inline-size;background:var(--paper);color:var(--ink);--paper:#fff;--ink:#1c2931;--muted:#526371;--edge:#d6dfe3;--wash:#f4f6f8;--file:#046b58;--sea:#e7f6f0;--ai:#4834b4;--lilac:#f1efff;--red:#a13921;--fill:#116c5c;--violet:#543fbe;--ring:#cfc7f9;overflow-wrap:anywhere}
+.scene.night{color-scheme:dark;--paper:#161e27;--ink:#f0f3f6;--muted:#b0becc;--edge:#384752;--wash:#202b36;--file:#85e6c7;--sea:#143b34;--ai:#c2b7ff;--lilac:#2a2747;--red:#ffad97;--fill:#086e5b;--violet:#6045c8;--ring:#544c82}
+header{padding:12px 3cqw;border-bottom:1px solid var(--edge)}
+.logo{font-size:19px;letter-spacing:-.8px}.logo:before{content:"◩";margin-right:7px;color:var(--file)}
+main{padding:24px 3cqw 34px;min-height:600px}
+h1,h2,h3,p{margin:0 0 10px}h1{font-size:clamp(27px,3.2cqw,38px);letter-spacing:-.045em;line-height:1.13}
+h2{font-size:21px;letter-spacing:-.035em;line-height:1.22}h3{font-size:17px;line-height:1.35;letter-spacing:-.015em}
+small,.sub{color:var(--muted);font-size:13px}small{display:block}
+code,kbd,.cap{font:600 12px/1.5 ui-monospace,monospace}
+code,kbd{background:var(--wash);padding:2px 5px;border-radius:4px}
+.cap{letter-spacing:.065em;text-transform:uppercase;margin-bottom:6px;color:var(--muted)}
+.file{color:var(--file)}.ai{color:var(--ai)}.warn{color:var(--red)}
+.paper,.rail{min-width:0}
+.columns{display:grid;grid-template-columns:minmax(0,1fr) 354px;gap:3cqw;align-items:start}
+.plain{border-color:transparent;background:transparent;padding:6px 7px}
+.local,button.chosen{color:var(--file);background:var(--sea);border-color:transparent}
+.save,.send{background:var(--fill);border-color:transparent;color:white}
+.send{background:var(--violet)}.ask{background:var(--lilac);color:var(--ai);border-color:var(--ring)}
+.strip{margin-top:16px;padding:6px 0;border-block:1px solid var(--edge)}
+.entry{padding:18px 0;border-bottom:1px solid var(--edge);scroll-margin-top:10px}
+.entry h3{margin:0;flex:1;min-width:125px}
+.entry .apart{gap:6px}
+.id{font:700 13px ui-monospace,monospace}
+.quote{border-left:3px solid var(--edge);padding:6px 0 6px 14px;margin:8px 0}
+.quote p{margin:3px 0}
+.compose,.card,.notice{margin-top:12px;border-radius:12px;padding:16px;background:var(--wash)}
+.compose,.receipt{background:var(--sea);border-left:3px solid var(--file)}
+.compose{border-radius:0 10px 10px 0}
+.receipt{padding:10px 13px;margin:10px 0;color:var(--file)}
+textarea{display:block;resize:vertical;width:100%;min-height:86px;border:1px solid var(--edge);padding:12px;border-radius:7px;background:var(--paper);margin:10px 0}
+label{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-size:14px}
+input{height:18px;width:18px;margin:0;flex:none}
+.actions{margin:8px 0;gap:6px}
+.option{justify-content:space-between;border-bottom:1px solid var(--edge);padding:4px 0}
+.option label{flex:1}
+.rail,.agent{background:var(--lilac);border:1px solid var(--ring);border-radius:14px;padding:18px}
+.rail h2,.agent h2{color:var(--ai);margin:0}
+.rail .cap,.agent .cap{color:var(--ai)}
+.rail label{accent-color:var(--ai)}
+.rail .panel{margin-top:14px}
+.panel{display:grid;gap:7px}
+.panel button{text-align:left;display:flex;gap:10px;align-items:center}
+.panel small{font-weight:400;font-size:12.5px}
+.panel .send small{color:#f5f3ff}
+.panel .send kbd{color:#fff;background:#ffffff21}
+.panel button span{flex:1}
+.panel b{font-size:14px}
+.stack{display:grid;gap:14px}
+.rail .note{border-top:1px solid var(--ring);margin-top:16px;padding-top:15px}
+.rail p{font-size:14px}
+.result{background:var(--paper);padding:14px;border-radius:9px;margin:12px 0}
+.result p{margin:5px 0 0}
+.rail .plain,.agent .plain{color:var(--ai)}
+.flow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 0;border-bottom:1px solid var(--ring)}
+.flow div{flex:1;min-width:180px}
+.flow p{font-size:14px;margin:2px 0}
+footer{padding:14px 3cqw;border-top:1px solid var(--edge)}
+.phonebar{display:none}
+.flash{height:5px;border-radius:6px;background:repeating-linear-gradient(115deg,var(--violet) 0 12px,var(--ring) 12px 23px);margin:12px 0}
+.review{max-width:890px;margin:auto}
+.review h2{margin-top:25px}
+.review a,#pngbox a{color:var(--ai,#4434ab);text-underline-offset:3px}
+.review li{margin:8px 0}.review ul,.review ol{padding-left:21px}
+.review .row{display:grid;grid-template-columns:104px 1fr;gap:12px;border-top:1px solid var(--edge);padding:12px 0}
+.review .row b{color:var(--file)}
+#pngbox{background:white;color:#162933}#pngbox img{max-width:100%;display:block;margin:10px auto}
+@container(max-width:820px){.columns{grid-template-columns:1fr;gap:18px}.columns.show .rail{grid-row:1}.desktop{display:none}.phonebar{display:flex;position:sticky;bottom:0;z-index:2;gap:6px;justify-content:center;align-items:center;background:var(--paper);padding:5px 3cqw;border-block:1px solid var(--edge)}.phonebar button{flex:1}main{padding:16px 14px 24px}.entry{scroll-margin-bottom:70px}header{padding:9px 14px}.rail,.agent{padding:14px}.compose{padding:12px}.actions button,.entry button,.strip button{font-size:13px;padding:8px}.actions{gap:5px}.entry .apart{gap:4px}.entry .compose .apart{gap:2px}.strip{gap:4px}.entry h3{font-size:16px}.review .row{grid-template-columns:1fr;gap:3px}.option button{padding:7px}.rail .panel button{padding:10px}.phonebar button{font-size:13px;padding:5px 7px}.logo{font-size:17px}}
+@container(max-width:440px){.entry>.apart h3{min-width:125px}.entry>.apart{justify-content:flex-start}.entry>.apart .target{margin-left:auto}.micro{display:none}.strip .line{gap:3px}.strip{margin-top:10px}.strip button{padding:5px 7px}.cap{font-size:11px}.entry{padding:13px 0}.actionNote{font-size:12px}}
+</style></head>
+<body>
+<nav aria-label="Design samples"><div class="line"><b>ASTRA / BT.17</b><select id="sample" aria-label="Choose a sample" onchange="loadScene(this.value)"></select></div><div class="line"><button id="theme" onclick="night=!night;paint()">Dark</button><button id="size" onclick="phone=!phone;paint()">390 px</button><button onclick="png()">PNG ↓</button><button id="pack" onclick="bundle()">All PNGs ↓</button><button onclick="loadScene('review')">Review</button></div></nav>
+<div id="pngbox" hidden></div><div id="box"></div>
+<script>
+const $=id=>document.getElementById(id), safe=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const scenes={reply:'01 · Question & reply',issue:'02 · Issue & verdict',option:'03 · Option comment',edit:'04 · Edit reply',batch:'05 · Accept all',ask:'06 · Ask AI',plan:'07 · Plan dialog',flows:'08 · Flows',busy:'09 · AI is writing',off:'10 · AI off',missing:'11 · No default agent',review:'12 · Review & decisions'};
+$('sample').innerHTML=Object.entries(scenes).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('');
+const items={Q1:['Who needs a copy of each export?','Question'],A1:['Two filters produce the wrong CSV','High · Issue','Use the same filters for the table and the CSV.'],Q2:['Which format should open first?','Choose one'],Q3:['Include the date in the filename?','Question','Use the export date in YYYY-MM-DD format.'],Q4:['Which details should we include?','Choose several']};
+const opts=['CSV','Spreadsheet'],checks=['Column names','Active filters','Timezone'];
+let night=matchMedia('(prefers-color-scheme: dark)').matches,phone=false,view,form,draft,stage,targets,replies,sign=true,more,filter,selected,multi,showAI,off,busy,timer,sent,receipt,agents,choose,note,batch,last,focusId,planReady,finished,round,forceBusy,order,editingPick,filterMenu,source,aiResult;
+const file=()=>view==='plan'?'BRAINSTORM.md':'exports.md';
+const btn=(t,js,c='',attrs='')=>'<button class="'+c+'" onclick="'+js+'" '+attrs+'>'+t+'</button>';
+const openIds=()=>order.filter(k=>!stage[k]);
+const accepted=()=>['A1','Q3'].filter(k=>order.includes(k)&&!stage[k]);
+const answered=()=>order.filter(k=>k[0]==='Q'&&['Done','Answered','Accepted'].includes(stage[k]));
+const visible=()=>order.filter(k=>filter==='All'||(filter==='Waiting'&&!stage[k])||(filter==='Selected'&&targets.has(k))||(filter==='High'&&k==='A1')||(filter==='Closed'&&['Dismissed','Done','Answered','Accepted'].includes(stage[k])));
+function loadScene(s){
+ clearTimeout(timer);view=s;stage={Q2:'Answered'};targets=new Set(['A1']);selected=0;multi=[0];order=Object.keys(items);replies={Q1:[['Sam','The reporting team needs a copy.','']]};form=null;draft='';note='';last='';receipt='';focusId='';source='';aiResult='';agents=['Atlas'];filter='All';more=choose=batch=editingPick=filterMenu=finished=forceBusy=false;planReady=false;round=0;sent=0;busy='';off=s==='off'||s==='missing';showAI=['ask','busy','off','missing'].includes(s);
+ if(s==='reply'||off)form={id:'Q1',type:'plain'};
+ if(s==='issue'){order.unshift(order.splice(1,1)[0]);form={id:'A1',type:'proposal'};draft='Keep the original column order too.'}
+ if(s==='option'){order.unshift(order.splice(2,1)[0]);form={id:'Q2',type:'option',opt:1};draft='Will this preserve dates?'}
+ if(s==='edit'){form={id:'Q1',type:'edit',idx:0};draft=replies.Q1[0][1]}
+ if(s==='batch'){filter='High';batch=true}
+ if(s==='ask')note='Check the filter example before you reply.';
+ if(s==='busy'){busy='Review page';sent=1;source='Atlas';forceBusy=true}
+ if(s==='plan'){stage.Q1='Done';order=['Q1','Q2','Q3','Q4'];targets.clear()}
+ if(s==='flows')stage.A1='Accepted';
+ paint();scrollTo(0,0)
+}
+function canLeave(){return !form||!draft.trim()||form.type==='edit'&&draft===replies[form.id][form.idx][1]||confirm('Discard your unsaved text?')}
+function closeForm(){if(!canLeave())return false;form=null;draft='';more=false;return true}
+function jump(id){let n=$(id);if(n){n.focus({preventScroll:true});n.scrollIntoView({block:'nearest'})}}
+function start(id,type='plain',n=0){if(!closeForm())return;form={id,type,idx:n,opt:n};draft=type==='edit'?replies[id][n][1]:'';paint();jump('replyBox')}
+function storeReply(id,mode='Reply',next=false){
+ let text=draft.trim(),f=form;
+ if((mode==='Reply'||mode==='Edit'||mode==='Pick')&&!text){$('replyBox').focus();return}
+ if(mode==='Edit')replies[id][f.idx][1]=text;
+ else if(text)(replies[id]??=[]).push([sign?'Sam':'',text,f.type==='option'?opts[f.opt]:'']);
+ if(mode==='Pick'){selected=f.opt;stage[id]='Answered';editingPick=false}
+ else if(mode==='Accept')stage[id]='Accepted';
+ else if(mode==='Dismiss')stage[id]='Dismissed';
+ else if(mode==='Target'){targets.add(id)}
+ else if(!['Reply','Edit'].includes(mode))stage[id]=mode;
+ form=null;more=false;draft='';saved(id,mode==='Pick'?'Selected '+opts[selected]:mode==='Edit'?'Reply updated':mode==='Reply'?'Reply saved':mode==='Accept'?'Accepted':mode==='Dismiss'?'Dismissed':mode);
+ if(next)nextOpen(id)
+}
+function saved(id,text){last=id;receipt=id+' · '+text+' · Saved to '+file()+' · No AI request';paint();if(!form&&$('ack'))jump('ack')}
+function nextOpen(from=last){if(!canLeave())return;let pool=visible().filter(k=>!stage[k]);if(!pool.length)return;let next=pool.find(k=>order.indexOf(k)>order.indexOf(from))||pool[0];form=null;draft='';more=false;last=next;paint();jump(next)}
+function moveTop(id){if(!canLeave())return;form=null;draft='';filter='All';paint();jump(id)}
+function mark(id){targets.has(id)?targets.delete(id):targets.add(id);saved(id,targets.has(id)?'Selected for next run':'Removed from selection')}
+function direct(id,action){if(form?.id===id){storeReply(id,action);return}stage[id]=action==='Accept'?'Accepted':'Dismissed';saved(id,stage[id])}
+function pick(i){selected=i;editingPick=false;stage.Q2='Answered';saved('Q2',opts[i]+' selected')}
+function check(i){multi=multi.includes(i)?multi.filter(x=>x!==i):multi.concat(i);saved('Q4','Picks saved')}
+function setFilter(k){if(!closeForm())return;filter=k;filterMenu=false;paint()}
+function chooseAll(){if(!closeForm())return;let ids=accepted();ids.forEach(k=>stage[k]='Accepted');batch=false;saved(ids.join(' + '),'Accepted '+ids.length+' suggestions')}
+function compose(id){
+ let {type,opt}=form,edit=type==='edit',option=type==='option',proposal=type==='proposal',plain=type==='plain';
+ let label=edit?'Edit reply':option?'Reply to '+opts[opt]:proposal?'Reply to suggestion':'Reply';
+ let action=(name,verb=name,cls='')=>btn(name,"storeReply('"+id+"','"+verb+"')",cls,'aria-label="'+name+' · '+id+' · '+label+' in '+file()+'"');
+ return `<section class="compose"><div class="cap file">▤ Saves to ${file()}</div><div class="apart"><b>${id} / ${label}</b>${btn('Cancel',"if(closeForm())paint()",'plain')}</div>
+ <textarea id="replyBox" aria-label="${label}" placeholder="Write a reply in Markdown…" oninput="draft=this.value">${safe(draft)}</textarea>
+ <div class="apart">${edit?'<small>Original signature stays in place.</small>':'<label><input type="checkbox" '+(sign?'checked':'')+' onchange="sign=this.checked">Sign as Sam</label>'}<small>Ctrl + Enter · ${edit?'Save changes':'Reply'}</small></div>
+ <div class="actions">${edit?action('Save changes','Edit','save'):action('Reply','Reply','save')+(option?action('Save comment and select','Pick'):action(proposal?'Accept':'Done')+action('Dismiss','Dismiss','warn'))+btn('⋯ More','more=!more;paint()','plain','aria-expanded="'+more+'"')}</div>
+ ${more&&!edit?'<div class="actions">'+(plain?['Defer','To agent','Partial','Ticket'].map((x,i)=>action(x+' · '+(i+3),x)).join(''):'')+action('Explain · 7','Explain')+'</div><small>These actions record a request or status in the file. Use Ask AI to send it.</small>':''}
+ <small class="actionNote">${edit?'Only this reply changes.':option?'Reply keeps '+opts[selected]+' selected.':(proposal?(id==='A1'?'Accept approves a fix.':'Accept uses the suggestion as your answer.'):(id==='A1'?'Done marks the issue fixed.':'Done closes the question as answered.'))+' Dismiss closes the item.'} Nothing is sent to AI.</small></section>`
+}
+function row(id){
+ let [title,kind,sug]=items[id],st=stage[id],isForm=form?.id===id,target=targets.has(id),closed=!!st;
+ let reply=(label,type,n=0)=>btn(label,"start('"+id+"','"+type+"',"+n+")",'plain file','aria-label="'+label+' · '+id+(type==='option'?' '+opts[n]:'')+'"');
+ let options=id==='Q2'?opts.map((o,i)=>'<div class="option"><label><input type="radio" name="format" '+(selected===i?'checked ':'')+(editingPick?'':'disabled ')+'onchange="pick('+i+')">'+o+'</label>'+reply('Reply','option',i)+'</div>').join('')+(!editingPick?btn('Change answer','editingPick=true;paint()','plain file'):'<small>Current choice kept. Selecting another saves immediately.</small>'+btn('Cancel','editingPick=false;paint()','plain')):'';
+ if(id==='Q4')options=checks.map((c,i)=>'<label><input type="checkbox" '+(multi.includes(i)?'checked ':'')+(closed?'disabled ':'')+'onchange="check('+i+')">'+c+'</label>').join('')+(closed?'':btn('Confirm picks',"stage.Q4='Answered';saved('Q4','Picks confirmed')",'local')+'<small>Checks save in the file. Confirm picks marks this answered.</small>');
+ return `<article id="${id}" tabindex="-1" class="entry"><div class="cap ${id==='A1'?'warn':''}">${id}　/　${kind}${st?'　·　'+st:''}</div>
+ <div class="apart"><h3>${title}</h3>${!isForm&&!closed?reply('Reply','plain'):''}
+ ${btn(target?'🎯 Selected':'🎯 Select',"mark('"+id+"')",'target '+(target?'local':'plain'),'aria-pressed="'+target+'" title="Select for the next run" aria-label="Select '+id+' for the next run"')}</div>
+ ${id==='A1'?'<small>export.ts · 84　 The CSV includes hidden rows.</small>':''}
+ ${sug?'<div class="quote"><small>💡 Suggested '+(id==='A1'?'fix':'answer')+'</small>'+sug+'</div>':''}
+ ${sug&&!st&&!isForm?'<div class="actions">'+btn('Accept',"direct('"+id+"','Accept')",'local')+btn('Dismiss',"direct('"+id+"','Dismiss')",'warn')+reply('Reply to suggestion','proposal')+'</div><small>Dismiss closes the item. Verdicts save to this file.</small>':''}
+ ${options}${(replies[id]||[]).map(([name,text,opt],i)=>'<div class="quote"><small>'+safe(name||'Unsigned')+(opt?' · '+opt:'')+'</small><p>'+safe(text)+'</p>'+(!isForm?reply('Edit reply','edit',i):'')+'</div>').join('')}
+ ${st==='Accepted'&&id==='A1'?'<div class="receipt">Accepted · Waiting for a run. No fix verified yet.</div>':''}
+ ${isForm?compose(id):''}</article>`
+}
+function strip(){
+ let n=visible().filter(x=>!stage[x]).length,ids=accepted().filter(k=>order.includes(k)),hidden=ids.filter(k=>!visible().includes(k));
+ const next=btn('Next ❓ ('+n+')','nextOpen()','plain file',n?'':'disabled');
+ return `<div class="strip"><div class="apart"><div class="line">${btn(openIds().length+' waiting on you',"setFilter(filter==='Waiting'?'All':'Waiting')",filter==='Waiting'?'local':'plain')}${btn(filter==='All'?'Filters ▾':filter+' ▾','filterMenu=!filterMenu;paint()','plain')}</div>${next}</div>
+ ${filterMenu?'<div class="line">'+['All','Waiting','High','Selected','Closed'].map(f=>btn(f,"setFilter('"+f+"')",filter===f?'local':'')).join('')+'</div>':''}
+ ${receipt?'<div id="ack" tabindex="-1" class="receipt apart" role="status"><span>'+safe(receipt)+'</span>'+'</div>':''}
+ ${!n?'<small>No open items in this view.</small>':''}</div>
+ ${ids.length>=2&&!batch?'<div class="apart"><small>Suggestions in this section</small>'+btn('Accept all '+ids.length+'…','batch=true;paint()','plain file')+'</div>':''}
+ ${batch&&ids.length>=2?'<div class="compose"><div class="cap file">Section · '+ids.length+' suggestions · '+hidden.length+' hidden</div>'+ids.map(k=>'<p><b>'+k+(hidden.includes(k)?' · Hidden by filter':'')+'</b><br>'+items[k][2]+'</p>').join('')+'<small>Saves both verdicts. No AI request.</small><div class="actions">'+btn('Accept all '+ids.length,'chooseAll()','save')+btn('Cancel','batch=false;paint()','plain')+'</div></div>':''}`
+}
+function toggleAsk(){showAI=!showAI;paint();if(showAI)jump('rail');else jump('paper')}
+function setAgent(x){agents=agents.includes(x)?agents.filter(n=>n!==x):agents.concat(x);paint()}
+const names=()=>['Send page','Send note only','Do selected ('+targets.size+')','Resolve questions ('+answered().length+')','Review page'];
+function send(index){if(!showAI||off||busy||!agents.length||index===1&&!note.trim()||index===2&&!targets.size||index===3&&!answered().length)return;request(names()[index],agents.join(' + '),index);note=''}
+function request(action,to='Atlas',index=-1){
+ if(off||busy)return;
+ busy=action;source=to;sent++;aiResult='';paint();jump('progress');timer=setTimeout(finish,2600)
+}
+function finish(){
+ clearTimeout(timer);forceBusy=false;
+ if(busy==='Generate plan')planReady=true;
+ if(busy==='Finish brainstorm')finished=true;
+ if(busy==='Ask more questions')round++;
+ aiResult=busy+' · '+source+' replied'+(busy==='Generate plan'?' · README.md drafted':busy==='Finish brainstorm'?' · Brainstorm archived':busy==='Ask more questions'?' · Round '+round+' added':'');
+ busy='';paint()
+}
+function progress(){
+ return busy?'<div id="progress" tabindex="-1" class="result" role="status"><strong class="ai">AI is writing…</strong><div class="flash"></div>'+safe(busy)+' · '+source+'<small>You can close this panel. The request continues.</small>'+(forceBusy?btn('Show sample reply','finish()','plain ai'):'')+'</div>':aiResult?'<div class="result" role="status"><b class="ai">'+safe(aiResult)+'</b><p>Sample response · See the updated page for details.</p></div>':''
+}
+function unavailable(){return '<div class="result"><h3>'+(view==='missing'?'No default agent selected':'Ask AI is off')+'</h3><p>Keep answering in the file. Share a link when you’re ready.</p><div class="actions">'+btn('Copy link',"this.textContent='Copied · demo'",'local')+btn('Settings',"this.parentNode.nextElementSibling.hidden=false",'plain ai')+'</div><small hidden>Instance → Agent Bus → Choose a running default agent.</small></div>'}
+function askPanel(){
+ let detail=['Ask the agent to read '+file()+' and reply.','Send just your note. No page request.',targets.size?'Act on '+[...targets].join(', ')+'. May change files.':'Select items with 🎯 first.',answered().length?'Carry answers from '+answered().join(', ')+' into the page.':'No answered questions yet.','Review this page and write feedback.'];
+ return `<aside id="rail" tabindex="-1" class="rail"><div class="apart"><h2>Ask AI</h2>${btn('Close','toggleAsk()','plain')}</div>
+ ${off?unavailable():`<div class="cap" style="margin-top:14px">↗ Sends to agents</div>
+ ${btn('To　'+(agents.join(' + ')||'Choose recipients')+' ▾','choose=!choose;paint()','ask','aria-expanded="'+choose+'"')}
+ ${choose?'<div class="result">'+['Atlas','Scout','Echo'].map(x=>'<label><input type="checkbox" '+(agents.includes(x)?'checked ':'')+(x==='Echo'?'disabled ':'')+'onchange="setAgent(\''+x+'\')">'+x+(x==='Echo'?' · Offline':'')+'</label>').join('')+btn('Done','choose=false;paint()','plain')+'</div>':''}
+ ${progress()}
+ <label for="note">Note for the agent</label><small style="margin-bottom:8px">Ctrl + Enter sends the page and note.</small><textarea id="note" style="margin-top:0" oninput="note=this.value;syncNote()" placeholder="Optional with a page request">${safe(note)}</textarea>
+ <small>Every action below includes this note. Unsaved replies stay here.</small>
+ <div class="panel">${names().map((n,i)=>btn('<kbd>'+(i+1)+'</kbd><span><b>'+n+'</b><small>'+detail[i]+'</small></span>',"send("+i+")",i===0?'send':'','id="agent'+i+'" '+(busy||!agents.length||i===1&&!note.trim()||i===2&&!targets.size||i===3&&!answered().length?'disabled':''))).join('')}</div>
+ <small style="margin-top:10px">Alt + 1–5 runs the named action.</small>`}
+ </aside>`
+}
+function syncNote(){if($('agent1'))$('agent1').disabled=!note.trim()||!agents.length||!!busy}
+function summary(){if(off)return '<aside class="rail">'+unavailable()+'</aside>';return `<aside class="rail" id="rail"><div class="cap">↗ Agent requests　/　${sent}</div><h2>${busy?'In progress':sent?'Activity':'Nothing sent'}</h2>${progress()}<div class="note"><p>${targets.size?'<b>'+[...targets].join(', ')+'</b> selected for the next run.':'Use 🎯 to choose items for a run.'}</p><p>Open Ask AI to check the recipients and choose what to send.</p>${btn('Ask AI　↗','toggleAsk()','ask')}</div></aside>`}
+const agentBtn=(name,primary=false,disable=false)=>btn(name,"request('"+name+"')",primary?'send':'ask',busy||off||disable?'disabled':'');
+function planBar(){
+return `<section class="agent" style="margin-top:14px"><div class="cap">↗ Ask AI　/　Atlas　·　${answered().length} of ${order.length} answered</div>
+${off?unavailable():progress()+(finished?'<b>Archived</b>':'<div class="actions">'+agentBtn('Send answers')+(planReady?agentBtn('Ask more questions',true)+agentBtn('Finish brainstorm'):agentBtn('Generate plan',true))+'</div><small>Send answers asks Atlas to read the saved file. '+(planReady?'Finish brainstorm updates the plan and archives this conversation.':'Generate plan creates a draft beside it.')+'</small>')}</section>`
+}
+function flows(){
+let list=[['Resolve 2 issues','Dec 18 · A1, B2 · May change code. Uses the latest triage and eligible automatic fixes.'],['Detect issues','Since the last review · Write findings to today’s issue file.'],['Write documentation','Exports · Draft a new guide.'],['Update documentation','Exports · Revise the current guide.'],['Write work report','This week · Summarize the work in a report.']];
+return `<h1>Flows</h1><div class="card"><div class="cap file">▤ Open file</div><div class="apart"><b>Export presets</b>${btn('Resume brainstorm',"loadScene('plan')",'local')}</div></div>
+<section class="agent" style="margin-top:16px"><div class="cap">↗ Ask AI / Atlas · Runs immediately</div>${off?unavailable():progress()}
+${list.map(([n,d],i)=>'<div class="flow"><div><b>'+['Latest issues','Review changes','New guide','Existing guide','Work report'][i]+'</b><p>'+d+'</p></div>'+agentBtn(n,i===0)+'</div>').join('')}</section><p class="sub" style="margin-top:14px">Custom run · Choose a scope → Preview → Run</p>`
+}
+function paint(){
+ $('sample').value=view;document.body.classList.toggle('dark',night);$('theme').textContent=night?'Light':'Dark';$('size').textContent=phone?'Full width':'390 px';$('box').classList.toggle('phone',phone);$('pngbox').hidden=true;
+ let askButton=btn('Ask AI'+(busy?' •':''),'toggleAsk()','ask','aria-expanded="'+showAI+'" aria-keyshortcuts="a"');
+ let head='<header class="apart"><div class="line"><strong class="logo">mdhouse</strong><span class="desktop sub">/　Atlas　/　Exports</span></div><div class="line">'+btn('Q&A',"if(canLeave())loadScene('reply')",'plain')+btn('Flows',"if(canLeave())loadScene('flows')",view==='flows'?'local':'plain desktop')+(view==='flows'?'':'<span class="desktop">'+askButton+'</span>')+'</div></header>';
+ let content=view==='review'?review:view==='flows'?flows():`<div class="columns ${showAI?'show':''}"><section class="paper" tabindex="-1" id="paper"><div class="cap file">▤ ${file()}　/　Saves here</div><h1>${view==='plan'?'Export presets':'Export review'}</h1><small>Replies and verdicts update this file. Only agent actions send a request.</small>${view==='plan'?planBar():''}${strip()}${visible().map(row).join('')||'<p class="card">No matching items.</p>'}</section>${showAI?askPanel():summary()}</div>`;
+ let mobile=['review','flows'].includes(view)?'':'<div class="phonebar">'+btn('Next ❓','nextOpen()','plain')+btn('Flows',"if(canLeave())loadScene('flows')",'plain')+askButton+'</div>';
+ $('box').innerHTML='<div id="scene" class="scene '+(night?'night':'')+'">'+(view==='review'?'':head)+'<main>'+content+'</main>'+mobile+'<footer><small>BT.17 · Interactive sample · No file writes or real sends</small>'+btn('Reset sample',"loadScene(view)",'plain')+'</footer></div>';
+}
+document.addEventListener('keydown',e=>{
+ if(['review','flows'].includes(view))return;
+ let key=e.key.toLowerCase(),field=e.target.id,typing=/TEXTAREA|INPUT|SELECT/.test(e.target.tagName);
+ if(key==='a'&&!typing&&!e.altKey&&!e.metaKey&&!e.ctrlKey){e.preventDefault();toggleAsk();return}
+ let hot=(e.ctrlKey||e.metaKey)&&key==='enter',num=e.altKey&&/^Digit[1-9]$/.test(e.code)?Number(e.code.slice(-1)):0;
+ if(e.target.closest('#rail')&&showAI){if(key==='escape')toggleAsk();else if(hot||num&&num<=5){e.preventDefault();send(hot?0:num-1)}return}
+ if(!form||!e.target.closest('.compose'))return;
+ if(key==='escape'){if(closeForm())paint();return}
+ if(hot||num){e.preventDefault();let {id,type}=form;
+ if(hot){storeReply(id,type==='edit'?'Edit':'Reply',e.shiftKey);return}
+ let action=type==='plain'?['','Done','Dismiss','Defer','To agent','Partial','Ticket','Explain','','Target'][num]:type==='proposal'?({1:'Accept',2:'Dismiss',7:'Explain'})[num]:type==='option'?({7:'Explain',8:'Pick'})[num]:null;
+ if(action)storeReply(id,action)}
+});
+async function png(raw=false){
+ let node=$('scene'),w=node.offsetWidth,h=node.offsetHeight,clone=node.cloneNode(true);
+ clone.querySelectorAll('textarea').forEach(t=>t.textContent=$(t.id).value);
+ let content=new XMLSerializer().serializeToString(clone),css=document.querySelector('style').textContent;
+ let svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" style="font:15px/1.48 system-ui,sans-serif"><style>'+css+'</style>'+content+'</div></foreignObject></svg>';
+ let img=new Image(),c=document.createElement('canvas');c.width=w;c.height=h;
+ img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await img.decode();c.getContext('2d').drawImage(img,0,0);
+ let url=c.toDataURL('image/png'),name='astra-'+view+'-'+(night?'dark':'light')+'-'+w+'.png';
+ if(raw)return {name,url};
+ $('pngbox').innerHTML='<div class="apart"><a download="'+name+'" href="'+url+'">Download '+name+'</a>'+btn('Close',"$('pngbox').hidden=true")+'</div><img alt="PNG rendering of sample" src="'+url+'">';$('pngbox').hidden=false;
+}
+
+function archive(files){
+ const table=Array.from({length:256},(_,c)=>{for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0);return c>>>0});
+ const u16=n=>[n&255,n>>>8&255],u32=n=>[...u16(n),...u16(n>>>16)];
+ let data=[],index=[],size=0,dirLen=0;
+ for(let {name,url} of files){
+  let bytes=Uint8Array.from(atob(url.split(',')[1]),x=>x.charCodeAt(0)),n=new TextEncoder().encode(name),len=bytes.length,crc=-1;
+  for(let v of bytes)crc=table[(crc^v)&255]^(crc>>>8);
+  let fields=[20,0,0,0,0,0,0,0,...u16(23954),...u32(~crc),...u32(len),...u32(len),...u16(n.length),0,0];
+  let local=new Uint8Array([80,75,3,4,...fields,...n]),central=new Uint8Array([80,75,1,2,20,0,...fields,...Array(10).fill(0),...u32(size),...n]);
+  data.push(local,bytes);index.push(central);size+=len+local.length;dirLen+=central.length
+ }
+ return new Blob([...data,...index,new Uint8Array([80,75,5,6,0,0,0,0,...u16(files.length),...u16(files.length),...u32(dirLen),...u32(size),0,0])],{type:'application/zip'})
+}
+let zipURL='';
+async function bundle(){
+ let frame=document.createElement('iframe'),out=[],b=$('pack');
+ b.disabled=true;frame.style='position:fixed;left:-5000px;top:0;width:1150px;height:950px;border:none;pointer-events:none';frame.inert=true;
+ try{
+  let ready=new Promise(r=>frame.onload=r);
+  frame.srcdoc='<!doctype html><html><head><style>'+document.querySelector('style').textContent+' body{overflow:hidden}</style></head><body><select id="sample"></select><button id="size"></button><button id="theme"></button><div id="pngbox"></div><div id="box"></div><script>'+document.querySelector('script').textContent+'<\/script></body></html>';
+  document.body.append(frame);await ready;
+  for(let s of Object.keys(scenes).filter(k=>k!=='review'))for(let p of [false,true])for(let d of [false,true]){
+   b.textContent='PNG '+(out.length+1)+' / 44';
+   out.push(await frame.contentWindow.raster(s,p,d))
+  }
+  if(zipURL)URL.revokeObjectURL(zipURL);zipURL=URL.createObjectURL(archive(out));$('pngbox').innerHTML='<div class="apart"><a href="'+zipURL+'" download="astra-qa-ask-samples.zip">Download 44 PNGs · Light and dark · 1150 and 390 px</a>'+btn('Close',"$('pngbox').hidden=true")+'</div>';
+ }catch(e){$('pngbox').textContent='Batch export is unavailable in this preview. Open the HTML in a browser or use PNG for one sample.'}
+ finally{frame.remove();b.disabled=false;b.textContent='All PNGs ↓';$('pngbox').hidden=false}
+}
+async function raster(s,p,d){night=d;phone=p;loadScene(s);return png(true)}
+const review="<article class=\"review\">\n<div class=\"cap file\">mdhouse　/　BT.17　/　Design review</div>\n<h1>Where does my reply go?</h1>\n<p><b>Writing in a thread updates the Markdown file. Asking an agent starts a separate request.</b> Keep both actions one click away. Put a filename above the reply and the recipients above the AI note. Give them separate drafts and separate feedback.</p>\n<div class=\"columns\"><div class=\"compose\"><div class=\"cap file\">▤ File · exports.md</div><h2>Reply</h2>“Please keep the column order.”<p></p><b>Saved to exports.md · No AI request</b></div><div class=\"agent\"><div class=\"cap\">↗ Agent · Atlas</div><h2>Send note only</h2>“Please keep the column order.”<p></p><b>Sent to Atlas · Waiting for a reply</b></div></div>\n<h2>What is wrong today?</h2>\n<p>The <a href=\"../../reports/inventory.md\">inventory at b26b503</a> describes the baseline. <a href=\"../../DECISIONS.md#answers\">BT-D1</a> fixes the vocabulary. The <a href=\"../../TODO.md\">BT.5–8 and BT.13–14 tasks</a> describe intended changes. This review does not assume they have shipped.</p>\n<ul>\n<li><a href=\"../../reports/shots/issues-390-0.png\">Issue and options · 390</a> and <a href=\"../../reports/shots/issues-light-0.png\">wide</a> show three identical bubbles for three targets. A comment on another choice must leave the current answer intact. Samples 02 and 03 name the target in the form.</li>\n<li><a href=\"../../reports/shots/qa-light-0.png\">Q&amp;A · light</a>, <a href=\"../../reports/shots/qa-dark-3.png\">dark</a> and <a href=\"../../reports/shots/qa-390-1.png\">narrow</a> show filters and context before the work. A green question mark can clear a choice. A verdict called Cancel closes a question while form Cancel discards a draft. Samples 01–05 separate these outcomes.</li>\n<li><a href=\"../../reports/shots/readme-light-1.png\">Document toolbar</a> illustrates the icon density. In the inventory, the available agent action is an icon, recipient chips look clickable and “Send” leaves the payload unclear. Ctrl+Enter saves in a reply but sends a page in the agent note. Sample 06 names both shortcuts at their fields.</li>\n<li><a href=\"../../reports/shots/brainstorm-light-0.png\">Brainstorm with AI off</a> advises sharing a link without a nearby copy action. The <a href=\"../../reports/shots/flow-390-0.png\">narrow runner</a> and <a href=\"../../reports/shots/flow-light-0.png\">wide runner</a> show setup, with little evidence of which click starts an agent. Samples 07–11 separate opening a file, running a task and waiting for the result.</li>\n</ul>\n<p class=\"sub\">The supplied captures use touch styling even at 1280 px. The two light Q&amp;A captures are identical. They do not document every open form, picker, busy state or desktop hover. Those states here are proposals. No click-frequency data was supplied.</p>\n<h2>What to keep and change</h2>\n<div class=\"row\"><b>Keep</b><span>Use BT-D1’s <strong>Accept, Dismiss, Done, Reply</strong>. Preserve the existing file words <code>agree / cancel / accept / ignore / done</code> and stage mappings. Accept on a suggestion records agreement. On an issue it approves a proposed fix. Done records completion. Dismiss closes the item. Cancel only exits the form and protects unsaved text.</span></div>\n<div class=\"row\"><b>Rename</b><span>Use <strong>Confirm picks</strong> for several answers. Keep <strong>To agent</strong> and <strong>Explain</strong> under More with “Recorded in this file”. Neither action dispatches a request. <strong>Sign as Sam</strong> shows who will appear in the reply. Editing preserves the signature and uses Save changes.</span></div>\n<div class=\"row\"><b>Remove</b><span>Remove double-click targeting, the form’s duplicate target, the green status click and button styling on passive states. Keep 🎯 on each eligible row and Alt+9 in its existing context. Change answer preserves the pick until a replacement is chosen.</span></div>\n<div class=\"row\"><b>Merge</b><span>Use the same Reply / Done / Dismiss / More layout on desktop and touch. In the suggestion form put Accept in the verdict slot. Options get Reply and Save comment and select. Keep Alt+1–9 mapped by form, even behind More. Voice fills the focused draft only. Edit reply appears only on editable turns.</span></div>\n<div class=\"row\"><b>Add</b><span>Show waiting on you first. Keep severity, status, decision and selected filters. Next ❓ follows open items in the current filter and stays available after saving. Stop after a failed save. Keep Ctrl+Shift+Enter for save and next. The prototype uses a subset of filters.</span></div>\n<div class=\"row\"><b>Keep</b><span>Keep section-wide Accept all. Reveal the exact IDs, any hidden items and the live count. Recheck the file before writing. On a conflict show “Accepted 1 of 2. Review Q3.” Never imply that accepting starts work.</span></div>\n<div class=\"row\"><b>Merge</b><span>Document Ask AI, the <code>a</code> toggle outside fields and phone Ask AI open the same panel. Recipient names open the picker. Show offline agents and disable sends with zero recipients. A closed panel can still have a running request. Keep the activity indicator visible.</span></div>\n<div class=\"row\"><b>Rename</b><span>Use [1] Send page, [2] Send note only, [3] Do selected (n), [4] Resolve questions (n), [5] Review page. The first requests a page read. The second sends the note alone. The third can change files. The fourth carries answers forward. The fifth requests review. Every action includes the typed agent note. Show selected IDs, scope and recipients, including filtered-out targets. Disable empty actions.</span></div>\n<div class=\"row\"><b>Keep</b><span>Use the default agent for plan and flow steps and label it separately from the panel’s recipients. Send answers reads the saved brainstorm. Generate plan drafts the plan. Ask more questions adds a round. Finish brainstorm archives it. Highlight one next step. Keep Detect issues, Resolve n issues, Write documentation, Update documentation and Write work report. Show if automatic fixes are eligible beyond the count.</span></div>\n<div class=\"row\"><b>Add</b><span>During a run show “AI is writing…” with the action and recipient. Block duplicate sends. On failure keep the note, distinguish delivery failure from an unknown outcome and check status before retrying. In read-only or Team views preserve existing restrictions. When AI is off, keep permitted file actions and Copy link. Show Settings only to someone who can act.</span></div>\n<h2>Three ideas to test separately</h2>\n<ol><li><b>Two receipts.</b> Leave “Saved · no request” beside the reply and a separate “Sent to Atlas” record in activity. Opening the panel never increments the count.</li>\n<li><b>Show the difference since the last request.</b> Offer “2 answers changed since Atlas read this page” only when a revision and read acknowledgment exist. Otherwise show “Changed since last send”.</li>\n<li><b>Inspect selected work in place.</b> Tap the selection count to highlight every targeted row, including items hidden by filters. Return to the original reading position after review.</li></ol>\n<h2>Open choices for the owner</h2>\n<ol><li><b>Ctrl+Enter in the agent note</b> — keep Send page with a visible hint, or switch it to Send note only. <b>My pick is to keep Send page</b> for existing users and show the hint beside the note. Keep Alt+2 for note only. Test whether first-time users predict the scope.</li>\n<li><b>Accept all</b> — always inspect first, or inspect only when suggestions are hidden or mixed. <b>My pick is conditional inspection.</b> Preserve one click for a fully visible, uniform set. Sample 05 shows the hidden case.</li>\n<li><b>After accepting a fix</b> — link to Flows or place Resolve n issues on the dated page. <b>My pick is the page action</b> when the file matches the actual run target. If the runner will use a different file, show its name and link instead.</li></ol>\n<h2>How to check the design</h2>\n<p>Try replying to Spreadsheet while CSV stays selected, saving a signed reply, editing it, accepting a hidden suggestion, selecting an issue with zero sends, and sending only a note to one agent. Ask the tester to predict what changes before each click. Repeat with keyboard, touch and AI off. Count wrong writes, accidental sends, lost drafts and successful recoveries.</p>\n<p class=\"sub\">This combines the <a href=\"../../reports/astra.md\">first Astra review</a>, <a href=\"../../reports/fable.md\">Fable review</a>, <a href=\"../../reports/proposal.md\">combined proposal</a>, <a href=\"../../../flow-wishes/reports/astra-flow.html\">in-page actions</a>, <a href=\"../../../flow-wishes/reports/fable-concept-1.html\">Next</a> and the <a href=\"../../../project-flow/README.md\">plan dialog</a>. The explicit agent button follows the later task decisions. Screen samples use fictional data. PNG renders the current design locally. All PNGs prepares a ZIP of 44 proposed screens. Open the standalone HTML in a browser if the preview blocks scripts.</p>\n</article>";loadScene(Object.hasOwn(scenes,location.hash.slice(1))?location.hash.slice(1):'reply');</script></body></html>

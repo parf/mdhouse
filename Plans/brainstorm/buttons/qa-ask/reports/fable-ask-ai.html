@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ask AI — Fable mockup</title>
+<script>var t=new URLSearchParams(location.search).get('theme');if(t)document.documentElement.dataset.theme=t;if(location.hash==='#h')addEventListener('load',function(){document.title='H='+document.documentElement.scrollHeight});</script>
+<style>:root{
+  --bg:#fbfbfa; --bg-panel:#f4f4f2; --bg-raised:#ffffff; --bg-hover:#ececea; --border:#e0e0dc; --border-strong:#cfcfc9;
+  --fg:#1c1c1a; --fg-muted:#6b6b64; --fg-faint:#9a9a91; --accent:#2f6feb; --accent-fg:#ffffff; --danger:#c0392b; --warn:#b7791f;
+  --doc-title:#2b6e3f; --h1:#123a6b; --h2:#1d6f5e;
+  --qa-question:#dc2626; --qa-question-bg:#fee2e2; --qa-answer:#16a34a; --qa-answer-bg:#dcfce7; --qa-dis:#ea580c; --qa-dis-bg:#ffedd5;
+  --qa-pick:#0969da; --qa-pick-bg:#ddf4ff; --qa-part:#9a6700; --qa-part-bg:#fff8c5;
+  --ai:#6b21a8; --ai-bg:#f3e8ff; --ai-line:#c084fc; --ai-fg:#ffffff; --ok-fg:#ffffff;
+  --note:#8a5a1f; --note-bg:#fff8e6; --note-line:#e5c88a;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme=light]){
+  --bg:#16171a; --bg-panel:#1c1e22; --bg-raised:#212429; --bg-hover:#282b31; --border:#2c2f36; --border-strong:#3b3f47;
+  --fg:#e4e4e2; --fg-muted:#9b9ea6; --fg-faint:#6d7178; --accent:#5b95ff; --accent-fg:#0d1117; --danger:#e57373; --warn:#d9a441;
+  --doc-title:#7cc48d; --h1:#9cc2ff; --h2:#7fd1bd;
+  --qa-question:#f87171; --qa-question-bg:#7f1d1d; --qa-answer:#4ade80; --qa-answer-bg:#14532d; --qa-dis:#fb923c; --qa-dis-bg:#7c2d12;
+  --qa-pick:#58a6ff; --qa-pick-bg:#12263f; --qa-part:#d29922; --qa-part-bg:#33290f;
+  --ai:#c9a4ff; --ai-bg:#2e1065; --ai-line:#7e22ce; --ai-fg:#1a0b2e; --ok-fg:#0b1f12;
+  --note:#e0c080; --note-bg:#2a2414; --note-line:#5c4a1e;
+}}
+:root[data-theme=dark]{
+  --bg:#16171a; --bg-panel:#1c1e22; --bg-raised:#212429; --bg-hover:#282b31; --border:#2c2f36; --border-strong:#3b3f47;
+  --fg:#e4e4e2; --fg-muted:#9b9ea6; --fg-faint:#6d7178; --accent:#5b95ff; --accent-fg:#0d1117; --danger:#e57373; --warn:#d9a441;
+  --doc-title:#7cc48d; --h1:#9cc2ff; --h2:#7fd1bd;
+  --qa-question:#f87171; --qa-question-bg:#7f1d1d; --qa-answer:#4ade80; --qa-answer-bg:#14532d; --qa-dis:#fb923c; --qa-dis-bg:#7c2d12;
+  --qa-pick:#58a6ff; --qa-pick-bg:#12263f; --qa-part:#d29922; --qa-part-bg:#33290f;
+  --ai:#c9a4ff; --ai-bg:#2e1065; --ai-line:#7e22ce; --ai-fg:#1a0b2e; --ok-fg:#0b1f12;
+  --note:#e0c080; --note-bg:#2a2414; --note-line:#5c4a1e;
+}
+
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;padding:28px 32px 40px;background:var(--bg);color:var(--fg);font:15px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+code,kbd,.mono{font-family:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
+h1.pg{font-size:22px;margin:0 0 2px;color:var(--h1)} p.pg{margin:0 0 22px;color:var(--fg-muted);font-size:13.5px;max-width:900px}
+.board{margin:0 0 30px;max-width:1160px}
+.board>h2{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--fg-muted);margin:0 0 8px;font-weight:650;display:flex;gap:8px;align-items:center}
+.board>h2 b{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:var(--note-line);color:var(--fg);font-size:11px;letter-spacing:0}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:18px;align-items:start}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.cols2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.notes{margin:0;padding:10px 12px 10px 28px;border:1px dashed var(--note-line);background:var(--note-bg);color:var(--note);border-radius:8px;font-size:12.5px;line-height:1.45}
+.notes li{margin:2px 0} .notes b{color:var(--fg)}
+.ui{border:1px solid var(--border);border-radius:10px;background:var(--bg);padding:14px 16px;min-width:0}
+.ui.flat{padding:0;overflow:hidden}
+.lbl{font-size:11px;color:var(--fg-faint);text-transform:uppercase;letter-spacing:.06em;margin:0 0 6px}
+
+/* buttons */
+.b{font:inherit;font-size:13px;line-height:1.3;padding:4px 11px;border-radius:7px;border:1px solid var(--border-strong);background:var(--bg-raised);color:var(--fg);display:inline-flex;align-items:center;gap:6px;white-space:nowrap;cursor:pointer}
+.b kbd{font-size:10.5px;color:var(--fg-faint);border:1px solid var(--border);border-radius:3px;padding:0 4px;background:var(--bg)}
+.b.ok{background:var(--qa-answer);border-color:var(--qa-answer);color:var(--ok-fg);font-weight:600}
+.b.no{border-color:var(--qa-question);color:var(--qa-question)}
+.b.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-fg);font-weight:600}
+.b.pri kbd,.b.ok kbd,.b.ai kbd{color:inherit;border-color:currentColor;background:none;opacity:.75}
+.b.line{border-color:var(--qa-pick);color:var(--qa-pick)}
+.b.ai{background:var(--ai);border-color:var(--ai);color:var(--ai-fg);font-weight:600}
+.b.ai-o{border-color:var(--ai-line);color:var(--ai);background:var(--bg-raised)}
+.b.ghost{border-color:transparent;background:none;color:var(--fg-muted)}
+.b.off{opacity:.45;cursor:default}
+.b.sm{font-size:12px;padding:2px 8px}
+.tag{font-size:11.5px;color:var(--fg-muted);white-space:nowrap}
+.tag.ai{color:var(--ai)} .tag.ok{color:var(--qa-answer)}
+.dots{display:inline-block;width:18px;height:6px;vertical-align:1px;background:radial-gradient(circle,currentColor 2px,transparent 2.5px) 0 50%/6px 6px repeat-x;opacity:.7}
+.who{font-size:12px;border-radius:9px;padding:0 6px;border:1px solid var(--ai-line);background:var(--ai-bg);color:var(--ai);margin-right:4px}
+.who.p{border-color:var(--border-strong);background:var(--bg-raised);color:var(--fg);font-weight:600}
+
+/* strip */
+.strip{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:0 0 9px;border-bottom:1px solid var(--border);margin-bottom:12px}
+.chip{font-size:13px;border:1px solid var(--border);background:var(--bg-raised);border-radius:12px;padding:1px 9px;white-space:nowrap}
+.chip.on{border-color:var(--qa-pick);background:var(--qa-pick-bg)}
+.chip.me{border-color:var(--qa-question);color:var(--qa-question);font-weight:600;background:var(--bg-raised)}
+.sep{color:var(--border-strong)}
+.strip .sp{flex:1}
+.outbox{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ai);border:1px solid var(--ai-line);background:var(--ai-bg);border-radius:12px;padding:1px 3px 1px 10px}
+.outbox .b{border-radius:10px;padding:1px 10px;font-size:12.5px}
+h3.doc{font-size:24px;color:var(--h1);margin:4px 0 10px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+h3.doc.s{font-size:18px;color:var(--h2)}
+
+/* items */
+.items{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.item{position:relative;border-left:2px solid var(--border);border-radius:5px;padding:4px 8px 6px 8px;min-width:0}
+.item.me{border-left-color:var(--qa-question);background:linear-gradient(90deg,color-mix(in srgb,var(--qa-question-bg) 55%,transparent),transparent 22%)}
+.item.med{border-left-color:var(--qa-dis);background:linear-gradient(90deg,color-mix(in srgb,var(--qa-dis-bg) 55%,transparent),transparent 22%)}
+.item.done{border-left-color:var(--qa-answer)}
+.item.quiet{border-left-color:transparent}
+.head{display:flex;gap:8px;align-items:baseline;min-width:0}
+.head .t{flex:1;min-width:0} .head .t b.id{margin-right:6px}
+.head code{font-size:12.5px;background:var(--bg-hover);border-radius:4px;padding:1px 5px}
+.g{display:inline-grid;place-items:center;border:1px solid color-mix(in srgb,var(--qa-question) 35%,transparent);border-radius:4px;padding:0 2px;line-height:1.25;background:var(--bg-raised);font-size:14px}
+.g.n{border-color:transparent;background:none}
+.g.ans{border-color:var(--qa-answer);color:var(--qa-answer);font-weight:700;width:20px}
+.row-end{display:inline-flex;gap:4px;align-items:center;margin-left:auto;flex:none}
+.tgt{opacity:.4;filter:grayscale(1);font-size:14px;border:0;background:none;padding:0 2px}
+.tgt.on{opacity:1;filter:none}
+.thread{margin:4px 0 0 28px;display:grid;gap:4px}
+.reply{border-left:3px solid var(--qa-answer);padding:1px 8px;background:linear-gradient(90deg,color-mix(in srgb,var(--qa-answer-bg) 50%,transparent),transparent 30%);font-size:14.5px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
+.reply.sug{border-left-color:var(--qa-pick);background:linear-gradient(90deg,color-mix(in srgb,var(--qa-pick-bg) 60%,transparent),transparent 30%)}
+.reply .x{flex:1;min-width:120px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 2px 28px}
+.acts.in{margin-left:0;flex-basis:100%}
+.opts{margin:4px 0 0 28px;display:grid;gap:2px}
+.opt{display:flex;gap:8px;align-items:center;padding:3px 8px;border:1px solid transparent;border-radius:5px}
+.opt.picked{background:var(--qa-pick-bg);border-color:var(--qa-pick);font-weight:600}
+.opt .r{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--fg-muted);flex:none;display:inline-block}
+.opt.picked .r{border:4px solid var(--qa-pick)}
+.opt .c{width:14px;height:14px;border-radius:3px;border:1.5px solid var(--fg-muted);flex:none;display:inline-grid;place-items:center;font-size:11px;line-height:1}
+.opt .c.on{background:var(--qa-pick);border-color:var(--qa-pick);color:#fff}
+.opt .sg{font-size:11.5px;color:var(--fg-muted);font-weight:400}
+.opt .row-end .b{opacity:.75}
+
+/* form */
+.qf{margin:6px 0 2px 28px;border:1px solid var(--border-strong);border-radius:9px;background:var(--bg-raised);overflow:visible;position:relative}
+.qf .ctx{display:flex;gap:8px;align-items:center;padding:5px 10px;border-bottom:1px solid var(--border);font-size:12px;color:var(--fg-muted);border-radius:9px 9px 0 0;background:var(--bg-panel)}
+.qf .ctx b{color:var(--fg)} .qf .ctx .sp{flex:1}
+.qf .ta{padding:9px 44px 22px 11px;min-height:58px;font-size:14.5px;position:relative}
+.qf .ta.ph{color:var(--fg-faint)}
+.qf .mic{position:absolute;right:8px;top:8px;width:28px;height:28px;border:1px solid var(--border);border-radius:7px;display:grid;place-items:center;font-size:13px;background:var(--bg)}
+.qf .bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:7px 9px;border-top:1px solid var(--border)}
+.qf .bar .sp{flex:1}
+.qf .foot{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding:5px 10px 7px;font-size:12px;color:var(--fg-muted);border-top:1px dashed var(--border)}
+.qf .foot .sp{flex:1}
+.ck{display:inline-grid;place-items:center;width:13px;height:13px;border-radius:3px;background:var(--qa-pick);color:#fff;font-size:10px;line-height:1;vertical-align:-1px;margin-right:4px}
+.menu{position:absolute;z-index:3;right:92px;bottom:42px;min-width:230px;border:1px solid var(--border-strong);border-radius:9px;background:var(--bg-raised);box-shadow:0 8px 24px rgba(0,0,0,.18);padding:4px}
+.menu div{display:flex;gap:8px;align-items:center;padding:5px 9px;border-radius:6px;font-size:13.5px}
+.menu div:first-child{background:var(--bg-hover)}
+.menu div span{flex:1} .menu small{color:var(--fg-faint);font-size:11.5px}
+.menu kbd{font-size:10.5px;color:var(--fg-faint);border:1px solid var(--border);border-radius:3px;padding:0 4px}
+.qf .more-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:0 9px 8px}
+.qf .more-row .hint{font-size:11.5px;color:var(--fg-faint);flex-basis:100%}
+.b.on{background:var(--bg-hover)}
+.saved{margin:6px 0 2px 28px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13px;border:1px solid color-mix(in srgb,var(--qa-answer) 45%,var(--border));background:color-mix(in srgb,var(--qa-answer-bg) 45%,transparent);border-radius:8px;padding:5px 10px}
+.saved .sp{flex:1}
+
+/* app chrome bits */
+.toolbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ico{width:28px;height:28px;display:inline-grid;place-items:center;border-radius:6px;color:var(--fg-muted);font-size:14px;border:1px solid transparent}
+.ico.hot{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ai)}
+.badge{display:inline-grid;place-items:center;min-width:17px;height:17px;border-radius:9px;background:var(--ai-fg);color:var(--ai);font-size:11px;font-weight:700;padding:0 4px}
+.b.ai-o .badge{background:var(--ai);color:var(--ai-fg)}
+.phone-nav{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--border);border-radius:10px;background:var(--bg-panel);max-width:390px}
+.phone-nav div{display:grid;justify-items:center;gap:1px;padding:7px 0 6px;font-size:11.5px;color:var(--fg-muted);position:relative}
+.phone-nav div i{font-style:normal;font-size:18px;line-height:1.1}
+.phone-nav div.ai{color:var(--ai);font-weight:600}
+.phone-nav div .badge{position:absolute;top:4px;left:calc(50% + 6px);background:var(--ai);color:var(--ai-fg)}
+
+/* Ask AI panel */
+.panel{border:1px solid var(--border-strong);border-radius:12px;background:var(--bg-panel);overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.panel .hd{display:flex;gap:8px;align-items:center;padding:8px 10px 8px 12px;border-bottom:1px solid var(--border);background:linear-gradient(90deg,color-mix(in srgb,var(--ai-bg) 70%,transparent),transparent)}
+.panel .hd .logo{width:24px;height:24px;border-radius:7px;background:var(--ai);color:var(--ai-fg);display:grid;place-items:center;font-size:13px}
+.panel .hd b{flex:1;font-size:13.5px}
+.panel .to{display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding:7px 12px;border-bottom:1px solid var(--border);font-size:12px;color:var(--fg-faint)}
+.achip{font:11.5px ui-monospace,Menlo,monospace;padding:1px 8px 1px 6px;border-radius:10px;border:1px solid var(--border-strong);background:var(--bg-raised);color:var(--fg)}
+.achip::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:5px;background:var(--qa-answer)}
+.achip.dead{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 45%,transparent)} .achip.dead::before{background:var(--danger)}
+.panel .log{padding:12px;display:grid;gap:8px;min-height:92px;align-content:end}
+.msg{max-width:90%;padding:6px 10px 7px;border-radius:12px;font-size:13px;line-height:1.4;border:1px solid var(--border);background:var(--bg-raised)}
+.msg.me{justify-self:end;border-bottom-right-radius:4px;background:color-mix(in srgb,var(--ai-bg) 60%,var(--bg-raised));border-color:var(--ai-line)}
+.msg.ag{justify-self:start;border-bottom-left-radius:4px}
+.msg small{display:block;font:11px ui-monospace,Menlo,monospace;color:var(--fg-faint)}
+.gets{margin:0 12px 10px;border:1px solid var(--border);border-radius:9px;background:var(--bg-raised);font-size:13px}
+.gets .l{display:flex;gap:8px;align-items:center;padding:4px 10px;border-top:1px solid var(--border)}
+.gets .l:first-child{border-top:0;color:var(--fg-muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.05em}
+.gets .l span{flex:1;min-width:0} .gets .l small{color:var(--fg-faint)}
+.compose{padding:10px 12px 12px;border-top:1px solid var(--border);background:var(--bg-raised);display:grid;gap:8px}
+.compose .in{border:1px solid var(--border);border-radius:9px;padding:7px 10px;min-height:38px;font-size:13px;color:var(--fg-faint);background:var(--bg)}
+.compose .b{justify-content:center}
+.compose .big{padding:8px 12px;font-size:14px}
+.others{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.others .b{font-size:12.5px;justify-content:space-between}
+.notice{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;border:1px solid var(--border-strong);border-left:3px solid var(--warn);background:var(--bg-panel);border-radius:8px;padding:7px 11px;font-size:13px}
+.notice .sp{flex:1}
+.notice a,.lnk{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+
+/* dialog bar & flow */
+.dbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 12px;border:1px solid var(--border-strong);border-radius:10px;background:var(--bg-panel);font-size:13px}
+.dbar.ai{border-color:var(--ai-line);background:color-mix(in srgb,var(--ai-bg) 55%,var(--bg-panel))}
+.dbar .sp{flex:1}
+.prog{display:inline-block;width:90px;height:6px;border-radius:3px;background:var(--border);overflow:hidden;vertical-align:1px}
+.prog i{display:block;height:100%;background:var(--qa-answer)}
+.sect{border:1px solid var(--border-strong);border-radius:10px;background:var(--bg-panel);padding:12px 14px;display:grid;gap:9px}
+.sect h4{margin:0;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-muted)}
+.sect .r{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+.sect .b{font-size:14px;padding:5px 13px}
+table.w{border-collapse:collapse;font-size:13px;width:100%}
+table.w td,table.w th{border-top:1px solid var(--border);padding:5px 8px;text-align:left;vertical-align:top}
+table.w th{border-top:0;color:var(--fg-muted);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em}
+
+/* model page */
+.lanes{display:grid;grid-template-columns:1fr auto 1fr;gap:0;align-items:stretch}
+.lane{border:1px solid var(--border-strong);border-radius:12px;padding:14px 16px;background:var(--bg-raised)}
+.lane.w{border-color:color-mix(in srgb,var(--qa-answer) 50%,var(--border))}
+.lane.s{border-color:var(--ai-line);background:color-mix(in srgb,var(--ai-bg) 45%,var(--bg-raised))}
+.lane h4{margin:0 0 4px;font-size:16px} .lane p{margin:0 0 8px;font-size:13px;color:var(--fg-muted)}
+.lane .r{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.bridge{display:grid;align-content:center;justify-items:center;gap:6px;padding:0 14px;font-size:12px;color:var(--fg-muted);text-align:center;min-width:170px}
+.bridge .arr{font-size:22px;color:var(--ai);line-height:1}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.step{border:1px solid var(--border);border-radius:10px;padding:9px 10px;background:var(--bg-raised);font-size:12.5px;position:relative}
+.step b{display:block;font-size:13.5px;margin-bottom:2px}
+.step .w{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-faint)}
+.step.you{border-top:3px solid var(--qa-question)} .step.file{border-top:3px solid var(--qa-answer)} .step.aii{border-top:3px solid var(--ai)}
+
+@media (max-width:760px){
+  body{padding:14px 10px 30px;font-size:15px}
+  .cols,.cols2,.cols3,.lanes{grid-template-columns:minmax(0,1fr);gap:10px}
+  .steps{grid-template-columns:minmax(0,1fr)}
+  .bridge{padding:4px 0;min-width:0} .bridge .arr{transform:rotate(90deg)}
+  .ui{padding:10px 8px}
+  .thread,.acts,.opts,.qf,.saved{margin-left:10px}
+  .acts.in{margin-left:0}
+  .b{min-height:44px;padding:6px 14px;font-size:15px}
+  .b.sm{min-height:36px;font-size:13px}
+  .b kbd{display:none}
+  .qf .bar{gap:8px}
+  .qf .bar .wide,.qf .bar .cancel{flex:1 1 100%;justify-content:center}
+  .qf .bar .b{flex:1 1 auto;justify-content:center}
+  .qf .bar .sp{display:none}
+  .qf .ctx{flex-wrap:wrap;gap:2px 8px} .qf .ctx .sp{display:none}
+  .head{flex-wrap:wrap} .head .t{flex:1 1 calc(100% - 40px)}
+  .head .row-end{flex:1 1 100%;justify-content:flex-end;gap:8px}
+  .opt .row-end{flex:none}
+  .qf .foot .b{min-height:36px}
+  .qf .more-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .qf .more-row .b{justify-content:center}
+  .qf .more-row .hint{grid-column:1/-1}
+  .tgt{min-width:40px;min-height:40px;font-size:18px}
+  .opt{min-height:44px}
+  .outbox{flex-basis:100%;justify-content:space-between;border-radius:10px;padding:3px 4px 3px 10px}
+  .others{grid-template-columns:1fr}
+  .desk{display:none!important}
+  h3.doc{font-size:21px}
+}
+@media (min-width:761px){.touch{display:none!important}}
+</style></head><body>
+
+<h1 class="pg">Ask AI — one door, one colour</h1>
+<p class="pg">Mockup, Fable · BT.17. Builds on BT-D1 / BT.13 / BT.14 (Ask AI · Send page · Do selected (n) · Resolve questions (n) · Review page · Send answers). Purple is the only colour that means "this goes to the AI". Dashed boxes are notes, not UI.</p>
+
+<section class="board"><h2><b>1</b> Entry points — the same words and the same count</h2>
+<div class="cols"><div class="ui" style="display:grid;gap:14px">
+  <div><p class="lbl">Document toolbar</p><div class="toolbar"><span class="b">✎ Edit <kbd>e</kbd></span><span class="b ai-o">👾 Ask AI <span class="badge">4</span> <kbd>a</kbd></span><span class="ico">☆</span><span class="ico">🔗</span><span class="ico">⋯</span></div></div>
+  <div><p class="lbl">…while the AI works · when a reply came · when Ask AI is off</p><div class="toolbar"><span class="b ai-o">👾 AI is writing <span class="dots"></span></span><span class="b ai">👾 AI replied</span><span class="b off">👾 Ask AI is off</span></div></div>
+  <div><p class="lbl">Q&amp;A strip (page with items)</p><div class="strip" style="border:0;margin:0;padding:0"><span class="chip me">❓ 3 waiting on you</span><span class="sep">│</span><span class="chip">🔴 1</span><span class="chip">🟠 6</span><span class="sp"></span><span class="outbox">👾 4 ready for the AI <span class="b ai">Ask AI</span></span></div></div>
+  <div><p class="lbl">Phone nav</p><div class="phone-nav"><div><i>📄</i>Files</div><div><i>⑂</i>Changes</div><div><i>🔍</i>Search</div><div class="ai"><i>👾</i>Ask AI<span class="badge">4</span></div></div></div>
+</div>
+<ul class="notes">
+  <li>The icon gets its words: <b>Ask AI</b>, in the toolbar, the strip, the phone nav, Settings, notices. "Agent Bus" stays the name of the connection only.</li>
+  <li>The count is read from the file: answered ❓ + accepted 💡 + 🎯. 0 → no badge.</li>
+  <li><kbd>a</kbd> opens and closes.</li>
+  <li>Off is shown, not hidden: the button stays, greyed, and says why on click.</li>
+</ul></div></section>
+
+<section class="board"><h2><b>2</b> The panel — ready · working · cannot send</h2>
+<div class="cols3"><div class="panel"><div class="hd"><span class="logo">👾</span><b>Ask AI</b><span class="tag">issues.md</span><span class="ico">✕</span></div>
+<div class="to">to <span class="achip">claude ▾</span><span class="achip">codex ▾</span><span class="b sm ghost">+ add</span></div>
+<div class="log"><div class="msg me"><small>you → claude · 14:02</small><b>Review page</b></div><div class="msg ag"><small>claude · 14:06</small>Wrote 6 issues, 2 with a 💡. D3 needs your answer.</div></div>
+<div class="gets"><div class="l"><span>The AI gets</span></div>
+ <div class="l"><span>📄 <b class="mono">issues.md</b> as it is now</span></div>
+ <div class="l"><span>✓ 3 answers <small>D3, port, touches</small></span></div>
+ <div class="l"><span>✓ 1 accepted 💡 <small>D5</small></span></div>
+ <div class="l"><span>🎯 1 selected <small>D4</small></span></div></div>
+<div class="compose"><div class="in">Add a note (optional)</div>
+ <span class="b ai big">Send 4 to the AI <kbd>Ctrl ↵</kbd></span>
+ <div class="others"><span class="b">Do 1 selected 🎯 <kbd>3</kbd></span><span class="b">Resolve questions (3) <kbd>4</kbd></span><span class="b">Review page <kbd>5</kbd></span><span class="b">Send note only <kbd>2</kbd></span></div></div></div><div class="panel"><div class="hd"><span class="logo">👾</span><b>Ask AI</b><span class="tag">issues.md</span><span class="ico">✕</span></div>
+<div class="to">to <span class="achip">claude ▾</span></div>
+<div class="log"><div class="msg me"><small>you → claude · 14:31</small><b>Sent 4</b> — 3 answers, 1 accepted 💡, 1 🎯<br>Keep the port fix small.</div><div class="tag ai">👾 claude is writing <span class="dots"></span> the page updates by itself</div></div>
+<div class="gets"><div class="l"><span>The AI gets</span></div><div class="l"><span>Nothing new since 14:31</span></div></div>
+<div class="compose"><div class="in">Add a note (optional)</div>
+ <span class="b ai big off">Nothing new to send</span>
+ <div class="others"><span class="b off">Do selected 🎯 (0) <kbd>3</kbd></span><span class="b off">Resolve questions (0) <kbd>4</kbd></span><span class="b">Review page <kbd>5</kbd></span><span class="b">Send note only <kbd>2</kbd></span></div></div></div><div class="panel"><div class="hd"><span class="logo">👾</span><b>Ask AI</b><span class="tag">issues.md</span><span class="ico">✕</span></div>
+<div class="to">to <span class="achip dead">claude ▾</span></div>
+<div class="log"><div class="notice"><span>⛔ <b>Ask AI cannot reach the agent bus.</b> Your answers are saved in the file.</span><span class="sp"></span><span class="b sm">Retry</span><span class="b sm">Copy link to this page</span></div></div>
+<div class="gets"><div class="l"><span>Waiting to be sent</span></div><div class="l"><span>✓ 3 answers · ✓ 1 accepted 💡 · 🎯 1 selected</span></div></div>
+<div class="compose"><div class="in">Add a note (optional)</div>
+ <span class="b ai big off">Send 4 to the AI</span>
+ <div class="others"><span class="b off">Do 1 selected 🎯</span><span class="b off">Resolve questions (3)</span><span class="b off">Review page</span><span class="b off">Send note only</span></div></div></div></div>
+<ul class="notes" style="margin-top:12px">
+  <li><b>The AI gets</b> — the list of what leaves, before it leaves. The filled button names it: <b>Send 4 to the AI</b>; with nothing new it is off and says so.</li>
+  <li>Recipient chips are the picker (click ▾); no separate change / done.</li>
+  <li>The four other requests keep Alt+2…5, carry their counts, and are off at 0.</li>
+  <li>Cannot send: one notice with the cause and what still works; every send button off — today they stay enabled.</li>
+</ul></section>
+
+<section class="board"><h2><b>3</b> Plan dialog bar — the next step is the one filled button</h2>
+<div class="cols"><div style="display:grid;gap:10px">
+  <div class="dbar"><b>3 of 13 answered</b><span class="prog"><i style="width:23%"></i></span><span class="tag">3 not sent</span><span class="sp"></span><span class="b sm ghost">Hide 10 unanswered</span><span class="b ai">👾 Send 3 answers</span><span class="b">Generate plan</span><span class="b">⋯</span></div>
+  <div class="dbar ai"><b>3 of 13 answered</b><span class="prog"><i style="width:23%"></i></span><span class="tag ai">👾 AI is writing <span class="dots"></span> keep answering — your text is not overwritten</span><span class="sp"></span><span class="b off">Send answers</span></div>
+  <div class="dbar"><b>13 of 13 answered</b><span class="prog"><i style="width:100%"></i></span><span class="tag">plan written</span><span class="sp"></span><span class="b ai">👾 Finish brainstorm</span><span class="b">Ask more questions</span><span class="b">⋯</span></div>
+  <div class="dbar"><b>3 of 13 answered</b><span class="prog"><i style="width:23%"></i></span><span class="sp"></span><span class="tag">⛔ Ask AI is off — your answers are in the file</span><span class="b sm">Copy link to this page</span></div>
+</div>
+<ul class="notes">
+  <li>One filled purple button by state: Send n answers → Generate plan → Finish brainstorm. The others plain; the rare ones in ⋯.</li>
+  <li>"Waiting for you" goes: the count already says it.</li>
+  <li>While the AI writes the bar itself turns purple and says the form stays usable.</li>
+  <li>Off: the same sentence as everywhere, plus the one thing that still works.</li>
+</ul></div></section>
+
+<section class="board"><h2><b>4</b> Run Flow — AI buttons look like AI buttons</h2>
+<div class="cols"><div style="display:grid;gap:10px">
+  <div class="sect"><h4>Issues</h4>
+   <div class="r"><span class="b ai-o">👾 Detect issues</span><span class="tag">12 commits since the last review</span></div>
+   <div class="r"><span class="b ai">👾 Resolve 2 issues</span><span class="lnk">Latest issues · 2026-12-18</span><span class="tag">4 more wait on you</span></div></div>
+  <div class="sect"><h4>Work report</h4>
+   <div class="r"><span class="b ai-o off">👾 Write work report</span><span class="tag ai">👾 AI is writing <span class="dots"></span> opens here when it is ready</span></div></div>
+  <div class="notice"><span>⛔ <b>Ask AI is off.</b> Start mdhouse with <code>--agent-bus</code>. Plans and files still work.</span><span class="sp"></span><span class="lnk">Settings</span></div>
+</div>
+<ul class="notes">
+  <li>Every button that starts an AI turn has 👾 and the purple outline; the one that is ready by state is filled.</li>
+  <li>Buttons that only write a file (Create brainstorm, Plan the project) stay neutral.</li>
+  <li>"AI is writing" sits in the row and says where the result lands.</li>
+</ul></div></section>
+
+<section class="board"><h2><b>5</b> One sentence per cause — the same in the panel, the bar, Run Flow and the toolbar</h2>
+<div class="ui"><table class="w"><tr><th>Cause</th><th>Sentence</th><th>Action</th></tr>
+<tr><td>started without a bus</td><td>⛔ Ask AI is off. Start mdhouse with <code>--agent-bus</code>.</td><td>Settings</td></tr>
+<tr><td>bus not reachable</td><td>⛔ Ask AI cannot reach the agent bus.</td><td>Retry</td></tr>
+<tr><td>no agent chosen</td><td>⛔ No agent to ask.</td><td>Choose an agent</td></tr>
+<tr><td>agent not running</td><td>⛔ <span class="mono">claude</span> is not running.</td><td>Choose another</td></tr>
+<tr><td>Team access / Viewer</td><td>⛔ Ask AI is off for Team access.</td><td>—</td></tr>
+<tr><td colspan="3" class="tag">Each ends with what still works: "Your answers are saved in the file." + Copy link to this page.</td></tr></table></div></section>
+</body></html>
