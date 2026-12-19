@@ -49,7 +49,9 @@ Questions: [proposal](reports/proposal.md#questions) · tasks: [TODO.md](TODO.md
 - 📌 BT-D11 Wide text fields — 👤parf on [Astra 2](qa-ask/proposal.md#reply-to-a-question):
   "cant have buttons on right of wide textarea". Keep primary actions together at the left edge so
   the pointer travel from the start of the text stays short as the field grows.
-- 📌 BT-D12 [Fable 2](qa-ask/proposal.md#reply-to-a-question) — 👤parf, BTQ20 and BTQ16.
+- 📌 BT-D12 [B · Rounded tabs](qa-ask/reports/comparison/reply-rounded.png) — 👤parf "BEST ONE !!" (BTQ20, BTQ16).
+  - Attach compact buttons to the question field’s bottom edge. Straight sides, rounded lower corners,
+    12 px labels and 3 px gaps. Keep comfortable touch targets on narrow screens.
   - 👤parf "or if u wan to keep it - move it below". Keep the action row below the field.
     Left — 💬 `Ctrl ↵` · red ✕ Dismiss · 🔍 Elaborate · ⋯ More. Keep Esc at the far right, even after wrapping.
   - Q&A and Ask AI — mic inside the bottom-right corner of the textarea. Reserve room for the last line and caret.

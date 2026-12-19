@@ -8,15 +8,13 @@ On wide forms, [keep actions near the start of the text](../DECISIONS.md#answers
 
 ### Reply to a question
 
-**A · Angled tabs** — joined edges and a mirrored Esc tab.
-
-![Compact angled buttons attached to the reply field](reports/comparison/reply-angled.png)
-
-**B · Rounded tabs** — straight sides with rounded lower corners.
+**Selected — B · Rounded tabs** · [BT-D12](../DECISIONS.md#answers)
 
 ![Compact rounded buttons attached to the reply field](reports/comparison/reply-rounded.png)
 
-**Revised Fable 2** — mic inside the bottom-right corner. Reply below on the left, Esc at the far right. Double-click the item to toggle 🎯.
+[Alternative A · Angled tabs](reports/comparison/reply-angled.png)
+
+**Earlier layout and tooltip examples** — mic inside the bottom-right corner. Reply below on the left, Esc at the far right. Double-click the item to toggle 🎯.
 
 ![Reply below the focused field, shortcut tooltip and just doubleclick on the target](reports/comparison/reply.png)
 
@@ -140,7 +138,7 @@ More: F [model](reports/fable-designs/model-1280-light.png) · [today's shots](r
   - ( ) Astra 2 — compact row inside the field
   - ( ) Fable 1 — keep the main actions in one row below the answer
   - ( ) Fable 2 — put Reply inside the field and the other actions below
-  > 💬👾 → [BT-D12](../DECISIONS.md#answers) — 👤parf "or if u wan to keep it - move it below". Keep Reply and Esc below the field.
+  > 💬👾 → [BT-D12](../DECISIONS.md#answers) — 👤parf "or if u wan to keep it - move it below". Final choice — [B · Rounded tabs](reports/comparison/reply-rounded.png).
 - ❓ BTQ21 Where should the [suggestion controls](#comment-on-a-suggestion) sit when the comment field opens?
   - ( ) Astra 1 — separate footer below the comment
   - ( ) Astra 2 — compact row inside the field
