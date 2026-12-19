@@ -130,6 +130,18 @@ export function AboutModal({ open, onClose }: Props) {
               </tr>
               <tr>
                 <td>
+                  <kbd>Alt+1</kbd>…<kbd>Alt+9</kbd>
+                </td>
+                <td>The form's action with that number</td>
+              </tr>
+              <tr>
+                <td>
+                  <kbd>Ctrl+Shift+Space</kbd>
+                </td>
+                <td>Voice input: start, and accept</td>
+              </tr>
+              <tr>
+                <td>
                   <kbd>Alt+E</kbd>
                 </td>
                 <td>Open the file at this line in your editor</td>
@@ -139,6 +151,15 @@ export function AboutModal({ open, onClose }: Props) {
                   <kbd>Esc</kbd>
                 </td>
                 <td>Cancel</td>
+              </tr>
+              <tr class="shortcuts-group">
+                <td colSpan={2}>In the editor</td>
+              </tr>
+              <tr>
+                <td>
+                  <kbd>Ctrl+S</kbd> / <kbd>⌘S</kbd>
+                </td>
+                <td>Save</td>
               </tr>
             </tbody>
           </table>

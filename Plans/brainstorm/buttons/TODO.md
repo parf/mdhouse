@@ -56,6 +56,7 @@ by label (`scripts/`, `Plans/*/scripts/`) — in one commit. Alt+1…9 keep thei
 - [x] BT.15 Git: Commit n files… → the Changes tab · Push n, off with "Nothing to push" · no remote → off with the
   reason · ↻ Check origin · Discard changes to <file> · `DocCommit` and phone "Git view" go
   - [ ] Gate: independent review (commit and push paths)
-- [ ] BT.16 Settings: Allow editing switch · Save project · Approve this version · Revoke approval · About shortcut
+- [x] BT.16 Settings: Allow editing switch · Save project · Approve this version · Revoke approval · About shortcut
   table (Alt+1…9, Ctrl+S, Ctrl+Shift+Space)
 - [ ] BT.18 Refresh README screenshots after B3
+- [ ] BT.19 After B3: remove the git write routes without UI (`/api/git/commit`, `/api/git/commit-file`): authz, tests, docs — CTO, with a security review

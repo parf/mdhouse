@@ -2200,6 +2200,13 @@ h1:hover .view-add, .crumbs:hover .view-add, .view-add:focus-within { opacity: 1
 .settings-scheme.project-name { width: min(24em, 100%); font-family: inherit; }
 .icon-btn.project-remove { width: 24px; height: 24px; padding: 0; color: var(--danger); }
 :is(.project-save, .project-mode) { font-family: inherit; cursor: pointer; }
+.project-save { font-size: 12px; padding: 2px 10px; color: var(--accent-fg); background: var(--accent); border: 1px solid var(--accent); border-radius: var(--radius); }
+.project-mode { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 2px 8px 2px 4px; color: var(--fg); background: none; border: 1px solid transparent; border-radius: var(--radius); }
+.project-mode:hover:not(:disabled) { background: var(--bg-hover); }
+.project-mode .knob { position: relative; flex: none; width: 26px; height: 14px; border-radius: 7px; background: var(--border-strong); transition: background .15s; }
+.project-mode .knob::after { content: ''; position: absolute; top: 2px; left: 2px; width: 10px; height: 10px; border-radius: 50%; background: var(--bg); transition: transform .15s; }
+.project-mode[aria-checked='true'] .knob { background: var(--accent); }
+.project-mode[aria-checked='true'] .knob::after { transform: translateX(12px); }
 .project-ab-value { font-size: 12px; color: var(--accent); overflow-wrap: anywhere; }
 .project-ab-editor { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius); }
 .project-ab-editor .settings-scheme-field { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -2339,7 +2346,7 @@ h1:hover .view-add, .crumbs:hover .view-add, .view-add:focus-within { opacity: 1
 /* Finger-sized controls. */
 @media (pointer: coarse) {
   :is(.admin-logout, .project-add-btn, .project-ab-save, .project-ab-clear, .ab-check, .rag-act, .mode-btn, .project-pick, .project-save, .project-mode, .ab-filter-save, .ab-select) { min-height: 44px; padding-block: 6px; }
-  .tag.project-mode { padding-inline: 12px; }
+  .project-mode { padding-inline: 8px 12px; }
   .settings-option label, .project-add-mode, .rag-src { min-height: 44px; display: inline-flex; align-items: center; }
   .settings input[type="checkbox"] { width: 22px; height: 22px; }
   .head-gear .icon-btn, .topstrip .icon-btn, .icon-btn.project-remove { width: 44px; height: 44px; }
