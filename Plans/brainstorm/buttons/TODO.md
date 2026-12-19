@@ -8,9 +8,12 @@ by label (`scripts/`, `Plans/*/scripts/`) — in one commit. Alt+1…9 keep thei
 
 - [ ] BT.5 Verdict words: ✓ Accept · ✗ Dismiss (tooltip: closes the item) · ✅ Done · 💬 Reply; the file keeps today's
   words (BTQ1, BTQ2)
-  - also: ✓ Confirm picks · ⚠️ Partial · 🔍 Explain · ⏳ To agent · Cancel (Esc a key hint; a non-empty draft asks)
-    · Save comment and select (a plain comment never changes the pick)
-- [ ] BT.6 Form layout on desktop as on touch: Reply · Done · Dismiss · ⋯ More; 🎫 ⏸️ behind More; form 🎯 goes (BTQ8)
+  - also: ✓ Confirm picks · 🔍 Elaborate · Cancel (Esc a key hint; a non-empty draft asks) · Save comment and select
+    (a plain comment never changes the pick)
+  - [BT-D2](DECISIONS.md#answers): no ⏳ button (the AI's status only), no Partial, no Done in the form
+- [ ] BT.6 The form, desktop and touch: **Reply** (default; it answers) · **Dismiss** · **Elaborate** · ⋯ More (🎫 Ticket ·
+  ⏸️ Defer); form 🎯 goes ([BT-D2](DECISIONS.md#answers), replaces BTQ8)
+  - empty Reply = OK (accepts the 💡 / closes the ❓) waits on ❓ [BTQ19](qa-ask/proposal.md#questions)
   - Gate: touch 44px targets inside ⋯; keyboard reaches every action
 - [ ] BT.7 Item rows: visible 💬 Reply at the row end of every open item · ✎ Edit reply · green `?` status only +
   Change answer (BTQ4) · double-click 🎯 goes (BTQ3) · row 🎯 tooltip "Select for the next run", 0.4 on pointer ·
