@@ -14,11 +14,13 @@
 
 ## Reply to a question
 
+Proposed shortcuts — **Alt+1** Dismiss · **Alt+2** Elaborate · **Alt+3** Ticket · **Alt+4** Defer.
+
 ![Reply, expand More, follow up and see keyboard shortcuts](reports/rounded/boards/reply.png)
 
 ## Answer choices
 
-![Choose one or several answers, comment on a question or option and change an answer](reports/rounded/boards/choices.png)
+![Two choices with 🌟 for the top recommendation and ⭐ for the runner-up, comments and a multiple-choice example](reports/rounded/boards/choices.png)
 
 ## Comment on a suggestion
 

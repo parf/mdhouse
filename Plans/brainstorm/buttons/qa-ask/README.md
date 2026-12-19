@@ -59,3 +59,4 @@ Reports: `reports/`
 - [x] BT.17d [Message identity](#message-identity) — checked author colors and alignment in Ask AI, replies and suggestions at 390 and 908 px.
 - [x] BT.17e Match item edges to [Glyphs](../../../../agents/skills/glyphs.md). Verified all 12 H2 links in the default table of contents at 390 and 1280 px.
 - [x] BT.17f Check [connection states](proposal.md#connection-states) and Ctrl+Enter with and without a selection.
+- [x] BT.17g Number secondary actions, show 🌟 and ⭐ on the two choices and use ✓ Ctrl ↵ for both Accept and Confirm picks. Checked at 390 and 908 px.

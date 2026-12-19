@@ -12,7 +12,7 @@ Questions: [proposal](reports/proposal.md#questions) · tasks: [TODO.md](TODO.md
   - Run Flow keeps its names; **Work report** → **Write work report** (BTQ5)
   - head tabs: **Changes n** · **Flows** · **⋯**; tab **Run Flow** → **Flows** (BTQ6)
   - tree rows: **⋯ File actions** on every row, touch and keyboard (BTQ7)
-  - Q&A form on desktop: **Reply · Done · Dismiss · ⋯ More**, Alt+1…9 unchanged (BTQ8)
+  - Q&A form on desktop: **Reply · Done · Dismiss · ⋯ More**, shortcuts per BT-D17 (BTQ8)
   - a row without a question: its first label ("A: …" and "F: …" alternatives drop)
 - 📌 BT-D2 The Q&A form: three actions — 👤parf 📅2026-12-18, on Fable's form design ([BT.17](qa-ask/proposal.md)):
   "this form is overloaded / Waiting on AI is AI-only status - user should not set it in any way / for me most
@@ -36,7 +36,7 @@ Questions: [proposal](reports/proposal.md#questions) · tasks: [TODO.md](TODO.md
   declining user can add a reason"
 - 📌 BT-D7 Every form's send button is one shape: icon + key hint, no text — 👤parf 📅2026-12-18, extends BT-D5: "with
   [💬 Reply Ctrl ↵] button - be consistent - make it alwways like this [icon [CTRL]] instad of many forms"
-  - Fable's forms: Reply · Comment · Save changes
+  - Reply, Comment and Save changes use 💬 `Ctrl ↵`. Accept and Confirm picks use ✓ `Ctrl ↵`, with the action name in the tooltip and accessible label.
 - 📌 BT-D8 Cancel is one `Esc` button: the button and its key hint at once — 👤parf 📅2026-12-18, on Fable's
   "Cancel `Esc`": "just [ESC] button and help at the same time"
 - 📌 BT-D9 The option comment form: Reply only; "Save comment and select" goes — 👤parf 📅2026-12-18, on "💬 Reply ·
@@ -70,3 +70,8 @@ Questions: [proposal](reports/proposal.md#questions) · tasks: [TODO.md](TODO.md
   - Blue on a message identifies the user. The attention scale applies only to item edges.
 - 📌 BT-D16 [Connection states](qa-ask/proposal.md#connection-states) — 👤parf 📅2026-12-18
   - Waiting — grey icon, label and text. Errors — bright red text and alert triangle. Keep the panel free of side rails.
+
+- 📌 BT-D17 [Form shortcuts](qa-ask/proposal.md#reply-to-a-question) — 👤parf
+  - Alt+1 Dismiss · Alt+2 Elaborate · Alt+3 Ticket · Alt+4 Defer. Keep the numbers stable when a form omits actions.
+  - Show digits beside the labels. Ticket and Defer stay under More. Ctrl+Enter remains the default.
+  - Implementation must remove conflicting Alt+1 Done/Accept bindings before switching to this layout.

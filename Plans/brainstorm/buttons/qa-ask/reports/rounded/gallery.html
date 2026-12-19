@@ -44,6 +44,9 @@ textarea::placeholder{color:#748093}
 .mic{position:absolute;bottom:7px;right:7px;width:32px;height:32px;padding:0;border:1px solid var(--line);border-radius:9px;display:grid;place-items:center;background:white;color:#6b6b64}
 nav{gap:3px}
 nav button{height:21px;padding:0 11px;font:500 12px "DejaVu Sans",sans-serif;color:var(--ink);border:1px solid var(--edge);border-top:none;border-radius:0 0 7px 7px;background:var(--secondary);justify-content:center;gap:5px;white-space:nowrap}
+.shortcut{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.shortcut kbd{display:inline-grid;place-items:center;background:#ffffffbf;border:1px solid #bdc9da;color:inherit;border-radius:4px;font:600 11px/1 "DejaVu Sans",sans-serif;min-width:15px;height:15px;padding:0 2px}
+.danger kbd{border-color:#dca9a5}
 nav button:hover,nav button:focus-visible{filter:brightness(.94)}
 nav .fill{background:var(--primary);color:white;border-color:transparent;background-origin:border-box;font-weight:bold}
 .avatar{width:16px;height:16px;vertical-align:-.25em;flex:none}
@@ -56,7 +59,7 @@ nav .inactive{color:#707b8b;border-color:#c4ccd7;background:#e9edf2}
 .line.error{color:#df1019;font-weight:600;display:grid;grid-template-columns:18px 1fr;gap:6px}
 .error svg{width:18px;height:18px}
 .extra{margin:4px 0 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:4px 0 8px;font-size:12px;color:#3c4e67}
-.extra kbd,kbd{font:500 12px "DejaVu Sans",sans-serif;background:#f6f8fa;border:1px solid #d5dce3;border-radius:4px;padding:1px 5px}
+kbd{font:500 12px "DejaVu Sans",sans-serif;background:#f6f8fa;border:1px solid #d5dce3;border-radius:4px;padding:1px 5px}
 .ai-name{color:var(--agent);font-size:13px;font-weight:bold}
 .panel{padding:0;border-radius:0}
 .panel .title{background:var(--paper);padding:10px 12px;border-bottom:1px solid var(--line)}
@@ -93,7 +96,7 @@ label input{margin:0;accent-color:#2362dc;width:14px;height:14px;flex-shrink:0}
 @media(max-width:720px){
  article{padding:12px 10px}section{padding:9px 9px 0}.split{grid-template-columns:minmax(0,1fr)}
  header{font-size:17px}header span{font-size:10px}
- nav button,.mic{min-height:44px;min-width:44px}nav button{padding:0 6px}
+ nav button,.mic{min-height:44px;min-width:44px}nav button{padding:0 4px}nav:has(.shortcut){gap:2px}nav:has(.shortcut) button{padding-inline:3px;gap:2px}.shortcut{gap:2px}
  textarea{padding-right:58px;min-height:60px}
  .choices label{min-height:44px}.more{font-size:0}.more::after{content:"⋯";font-size:16px}
  .line,.title{gap:6px}.panel .inside{padding-inline:10px}
@@ -106,9 +109,11 @@ const person=avatar('<circle cx="10" cy="6" r="4"/><path d="M2.5 17.5c0-4 3.2-6.
 const mic='<button class="mic" aria-label="Dictate"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 18 18"><rect x="6.5" y="1.5" width="5" height="9" rx="2.5"/><path d="M3.5 8a5.5 5.5 0 0 0 11 0M9 13.5v3m-3 0h6"/></svg></button>';
 const button=(text,style='',label='')=>'<button class="'+style+'"'+(label?' aria-label="'+label+'"':'')+'>'+text+'</button>';
 const tab=(t)=>button(t,'fill'), esc=button('Esc','cancel'), more=button('⋯ More','more'), red=t=>button(t,'danger');
-const reply=button('💬 Ctrl ↵','fill','Reply'),dismiss=red('✕ Dismiss'),detail=button('🔍 Elaborate');
+const shortcut=(label,key)=>'<span class="shortcut" title="Alt+'+key+'">'+label+'<kbd>'+key+'</kbd></span>';
+const reply=button('💬 Ctrl ↵','fill','Reply'),dismiss=red(shortcut('✕ Dismiss',1)),detail=button(shortcut('🔍 Elaborate',2));
 const ai=t=>tab(robot+t),ok=tab,off=t=>button(t,'inactive');
-const actions=reply+dismiss+detail+more+esc, comment=reply+detail+more+esc, accept=ok('✓ Ctrl ↵')+dismiss+detail+esc;
+const confirmAction=label=>'<button class="fill" aria-label="'+label+'" title="'+label+' · Ctrl+Enter">✓ Ctrl ↵</button>';
+const actions=reply+dismiss+detail+more+esc, comment=reply+detail+more+esc, accept=confirmAction('Accept')+dismiss+detail+esc;
 const target='<span class="target">🎯</span>',edit='<span class="edit">✎ Edit reply</span>';
 const row=(s,c='line')=>'<div class="'+c+'">'+s+'</div>';
 const title=t=>row(t,'title'), link=s=>'<span class="link">'+s+'</span>',side=s=>'<span class="link right">'+s+'</span>',sub=s=>'<small>'+s+'</small>';
@@ -149,8 +154,8 @@ board('connection','Ask AI','Waiting and unavailable',
 board('reply','Reply to a question','Answer and follow up',
  card(title('❓ Who keeps eating the yoghurt labelled “DO NOT TOUCH”?')+area('Not me — ask the intern.'))+
  card(title('⁉️ The README says the build takes two minutes. The build disagrees by forty.')+
- area('Which build did we time?',reply+dismiss+detail+button('⋯ Less')+esc)+
- row('🎫 Ticket <kbd>Alt 6</kbd>　 ⏸ Defer <kbd>Alt 3</kbd>　 ↗ Open in editor <kbd>Alt E</kbd>','extra'))+
+ area('Which build did we time?',reply+dismiss+detail+button('⋯ Less','more')+esc)+
+ row(shortcut('🎫 Ticket',3)+shortcut('⏸ Defer',4)+shortcut('↗ Open in editor','E'),'extra'))+
  card(title('❓ Can the rubber duck be promoted to senior engineer?'+target)+
  bot('It reviews every line and never interrupts.')+
  area('Only if it writes the release notes.'))+
@@ -158,16 +163,16 @@ board('reply','Reply to a question','Answer and follow up',
 const bubble=side('💬');
 board('choices','Choose an answer','One or several',
  card(title('❓ Who gets the coffee machine’s on-call rotation?'+side('💬 Reply'))+
- opts(choice('The coffee machine itself 🌟',false,'radio',bubble)+choice('Whoever drinks the most',false,'radio',bubble)+choice('The intern',false,'radio',bubble)),'plain')+
+ opts(choice('The coffee machine itself 🌟',false,'radio',bubble)+choice('Whoever drinks the most ⭐',false,'radio',bubble)),'plain')+
  card(title('💬 Comment on the question')+area('Can we rotate the shift weekly?',comment))+
  card(title('💬 The coffee machine itself '+sub('Comment and select'))+area('It already handles the night shift.',comment))+
  card(title('❓ What goes into the release party?'+side('💬 Reply'))+
  opts(choice('Cake',true,'checkbox',bubble)+choice('A demo that works',true,'checkbox',bubble)+choice('A demo that almost works',false,'checkbox',bubble))+
- bar(ok('✓ Confirm picks')))+
+ bar(confirmAction('Confirm picks')))+
  card(row('<span class="ok">?</span> Who gets the coffee machine’s on-call rotation?'+side('Change answer'))+row(sub('The coffee machine itself　·　▸ Show replies')),'plain answered'));
 board('suggestions','Comment on a suggestion','Accept or dismiss',
  card(title('❓ Should the meeting about fewer meetings be a meeting?'+target)+
- suggestion('An email. A short one.')+bar(ok('✓ Accept')+dismiss+button('💬 Reply')))+
+ suggestion('An email. A short one.')+bar(confirmAction('Accept')+red('✕ Dismiss')+button('💬 Reply')))+
  card(title('❓ Should the meeting about fewer meetings be a meeting?')+
  suggestion('An email. A short one.')+area('One paragraph is plenty.',accept))+
  card(title('🔴 <code>save.ts:42</code> Saving a stale draft overwrites a newer edit.')+
@@ -212,7 +217,7 @@ board('review','Review a page','Filter and select',
  card(row('<span class="chosen">❓ 3 waiting on you</span><span>All 12</span><span>🔴 1</span><span>🟠 1</span><span>⚪ 1</span><span>✅ 3</span><span>🚫 1</span><span>📌 2</span><span>🎯 2</span>'+side('Next ❓ (3)'),'filter'),'plain')+
  card(title('❓ Is it a bug or a feature if nobody filed a ticket?'+side('💬 Reply')+target)+row(sub('Double-click to select')),'plain')+
  card(title('❓ Is it a bug or a feature if nobody filed a ticket?'+side('🎯'))+
- suggestion('A feature, until a customer finds it.')+bar(ok('✓ Accept')+dismiss+button('💬 Reply')))+
+ suggestion('A feature, until a customer finds it.')+bar(confirmAction('Accept')+red('✕ Dismiss')+button('💬 Reply')))+
  card(title('Release checks'+side('✓ Accept all 2'))+suggestion(link('D1')+'　Print the night before.')+suggestion(link('D4')+'　Test the build on a clean machine.'),'plain')+
  card(title('Accept 2 suggestions?')+box('D1 is visible. D4 is hidden by the current filter.')+bar(ok('✓ Accept both')+button('Show hidden')+esc)));
 board('plan','Plan dialog','Brainstorm on the page',
