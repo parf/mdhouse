@@ -179,7 +179,8 @@ if (want('edit')) {
 if (want('diff')) {
   await go('/repo/README.md');
   await audit('doc-uncommitted');
-  await tap('button.uncommitted', 0);
+  if (await ev("!!document.querySelector('.doc-context:not([open]) > summary')")) await tap('.doc-context > summary', 0);
+  await tap('button.commit.local', 0);
   await sleep(700);
   await audit('diff');
   say('  diff view: ' + await ev(`(document.querySelector('.diff, .doc-diff, [class*=diff]')||{}).className||'none'`));

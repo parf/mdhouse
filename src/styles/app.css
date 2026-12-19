@@ -1371,12 +1371,15 @@ a.icon-btn { text-decoration: none; }
   border-top: 1px dashed var(--qa-target); border-bottom: 1px dashed var(--qa-target); }
 .md li.item[data-k~="🎯"]::before { content: "➤"; position: absolute; left: -26px; top: 50%; transform: translateY(-50%);
   font-size: 22px; line-height: 1; color: var(--qa-target); pointer-events: none; }
-/* instant tooltips: data-tip, shown on hover / focus */
+/* instant tooltips: data-tip, shown on hover — only where hover is real: a tap leaves :hover on, and the
+   bubble would stick and take the touch hit area (::after) */
 .md :is(.g-btn, .g-answered, .c-btn, .c-done, .tgt, .s-act button) { position: relative; }
-.md.qa-rw [data-tip]:hover::after, .qa-strip [data-tip]:hover::after, .qa-edit [data-tip]:hover::after {
-  content: attr(data-tip); position: absolute; left: 0; top: calc(100% + 4px); z-index: 10; white-space: nowrap;
-  font: 12px/1.4 var(--sans); font-weight: 400; color: var(--bg); background: var(--fg); padding: 2px 7px; border-radius: 4px; pointer-events: none; }
-.md.qa-rw .tgt[data-tip]:hover::after { left: auto; right: 0; }
+@media (hover: hover) {
+  .md.qa-rw [data-tip]:hover::after, .qa-strip [data-tip]:hover::after, .qa-edit [data-tip]:hover::after {
+    content: attr(data-tip); position: absolute; left: 0; top: calc(100% + 4px); z-index: 10; white-space: nowrap;
+    font: 12px/1.4 var(--sans); font-weight: 400; color: var(--bg); background: var(--fg); padding: 2px 7px; border-radius: 4px; pointer-events: none; }
+  .md.qa-rw .tgt[data-tip]:hover::after { left: auto; right: 0; }
+}
 /* the strip: the total, then thresholds 🔴 ⊂ 🟠 ⊂ ⚪ (open), ✅ (closed), 🎯 */
 .qa-strip { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
   background: var(--bg); padding: 6px 0; margin: 0 0 6px; border-bottom: 1px solid var(--border); }
@@ -1812,10 +1815,6 @@ kbd {
   .md.qa-rw :is(.r-btn, .ch-ans) { margin-right: 0; }
   .md.qa-rw .e-btn { min-width: 44px; min-height: 44px; font-size: 16px; vertical-align: middle; }
   .md.qa-rw :is(.head, summary):has(> .tgt) { padding-right: 44px; }
-}
-/* A tap leaves :hover on: the data-tip bubble would stick and run off the screen. */
-@media (hover: none) {
-  .md.qa-rw [data-tip]:hover::after, .qa-strip [data-tip]:hover::after, .qa-edit [data-tip]:hover::after { display: none; }
 }
 /* The editor: a neutral block, since it is not yet any kind. */
 .md .add-editor {
@@ -2447,6 +2446,7 @@ h1:hover .view-add, .crumbs:hover .view-add, .view-add:focus-within { opacity: 1
 /* The Q&A form on touch: no key hint; 44px targets. */
 @media (pointer: coarse) {
   :is(.md .qa-edit .bar .save, .md .add-kind) .kb { display: none; }
+  .md .add-sign { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding-inline: 6px; cursor: pointer; }
   :is(.md .qa-edit .bar .cancel, .md .answer-cancel) .kb { font-size: 13px; padding: 2px 5px; }
   .md .qa-edit .discard button { min-height: 44px; min-width: 44px; padding: 4px 12px; font-size: 14px; }
 }

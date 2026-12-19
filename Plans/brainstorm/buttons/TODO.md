@@ -60,3 +60,6 @@ by label (`scripts/`, `Plans/*/scripts/`) — in one commit. Alt+1…9 keep thei
   table (Alt+1…9, Ctrl+S, Ctrl+Shift+Space)
 - [ ] BT.18 Refresh README screenshots after B3
 - [ ] BT.19 After B3: remove the git write routes without UI (`/api/git/commit`, `/api/git/commit-file`): authz, tests, docs — CTO, with a security review
+- [x] BT.20 Touch-walk at 390 (from main): heading menu flagged covered (it is a popup — the audit lists it as one) ·
+  13px 👤 sign box in the add form → 44px label · the 21×18 ❓ after a tap (the hover-tip rule hid its hit area) ·
+  touch-walk's stale `button.uncommitted` → `button.commit.local`

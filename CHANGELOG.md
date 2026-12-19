@@ -58,6 +58,7 @@
 
 ### Fixed
 
+- Phones: a tapped ❓ keeps its full touch area (the hover tooltip took it); the add form's 👤 sign box is 44px tall; hover tooltips show only where hover is real.
 - `mdhouse <dir> --name …` on a fresh start: the launcher and the first page show the name, not the folder's (a slow disk let the daemon answer first).
 - Agents can read project Markdown at the same document URLs that open the app in a browser.
 - Installed agent docs start at `/agents/README.md` and return Markdown with working relative links.
