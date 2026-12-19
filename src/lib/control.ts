@@ -99,7 +99,7 @@ export interface AdminHandlers {
 export interface Handlers {
   add: (req: AddRequest) => Promise<AddReply>;
   remove: (req: RemoveRequest) => Promise<RemoveReply>;
-  ping: () => PingReply;
+  ping: () => PingReply | Promise<PingReply>;
   exit: () => void;
   admin?: AdminHandlers;
 }
@@ -357,7 +357,7 @@ export async function serveControl(port: number, handlers: Handlers): Promise<{ 
         const { pathname } = new URL(req.url);
         if (req.method !== 'POST') return Response.json({ error: 'not found' }, { status: 404 });
 
-        if (pathname === '/ping') return Response.json(handlers.ping());
+        if (pathname === '/ping') return Response.json(await handlers.ping());
 
         if (pathname === '/exit') {
           // Answer first: the caller is a terminal waiting to hear what it stopped.

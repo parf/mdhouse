@@ -407,6 +407,8 @@ contents list, so a heading link and its contents entry cannot disagree.
   exits 1 instead of handing over, so `Restart=on-failure` retries.
 - A control call times out — ping / exit 2 s, add / remove 60 s: a daemon that does not answer
   (Ctrl+Z) is `{error}` "not answering", its socket kept; every command says so and exits 1.
+- A fresh start answers nothing about the trees until its `-p` and `--name` have landed: `serve({ready})` holds
+  HTTP (but `/__app/`) and the control ping / add / remove; `/exit` is not held.
 - One control socket per port, bound at `controlPath`. A caller tries it, then the pre-2.4 config-dir path, for one release — a stale file at the new place is removed and the old place still tried; `knownPorts` lists both; `controlInsecurity` checks the folder the socket is in. A live one is never unlinked: a second server on the port (another
   host) runs without it and says `mdhouse exit` cannot reach it.
 - Tests: `bun test`, against a temp config dir (`test/preload.ts`); types: `npx tsc --noEmit -p .`, which covers `src/` and `test/`.

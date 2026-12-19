@@ -40,6 +40,7 @@
 
 ### Fixed
 
+- `mdhouse <dir> --name …` on a fresh start: the launcher and the first page show the name, not the folder's (a slow disk let the daemon answer first).
 - Agents can read project Markdown at the same document URLs that open the app in a browser.
 - Installed agent docs start at `/agents/README.md` and return Markdown with working relative links.
 - Agent Bus uses the bare `#mdhouse` name. RAG sync accepts bare provider names and uses the daemon's canonical names to verify replies and existing source bindings.

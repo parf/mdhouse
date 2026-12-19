@@ -877,9 +877,12 @@ if (!REFERENCE) {
 // Last, so the project roots keep their ids and the first of them stays the default.
 await registry.addReference(REFERENCE, '_mdhouse', 'mdhouse reference');
 
+// Nothing answers until `-p` and `--name` below have landed: the launcher reports the first answer.
+const { promise: ready, resolve: answer } = Promise.withResolvers<void>();
 let started: Awaited<ReturnType<typeof serve>>;
 try {
   started = await serve({
+    ready,
     registry,
     prefs,
     port: opts.port,
@@ -915,6 +918,7 @@ await saveServer();
 if (opts.perm) for (const dir of named) await prefs.addSaved(dir, opts.rw ? 'rw' : null);
 // `--name` on a fresh start, once `-p` has saved: the name goes to prefs for a saved root, else memory.
 if (nameArg !== undefined) await started.setRootName(canonical(dirs[0]!), nameArg);
+answer();
 
 const url = pageUrl(opts.host, server.port);
 console.log(`mdhouse  ${url}`);

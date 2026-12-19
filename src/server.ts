@@ -91,6 +91,11 @@ export interface ServeOptions {
   localAdmin?: boolean;
   /** GitHub transport seam for verifying Team administration without a live provider. */
   teamFetch?: typeof fetch;
+  /**
+   * Every answer about the trees — HTTP (but `/__app/`) and the control socket's ping, add and remove —
+   * waits for it: the CLI's start-up (`-p`, `--name`) lands before anyone sees a root.
+   */
+  ready?: Promise<unknown>;
   /** Test seam: awaited after a scoped read settled and before its account is checked again — where a ban can land. */
   teamAfterHandler?: (req: Request) => Promise<void>;
 }
@@ -944,8 +949,10 @@ export async function serve(opts: ServeOptions) {
 
   /** Every handler behind the host check, then the access check. */
   type Handler = (req: Request) => Response | Promise<Response>;
-  const check = (h: Handler): Handler => async (req) =>
-    !trustedHost(req.headers.get('host'), hostname, prefs.currentHostNames()) ? fail(421, 'unrecognised host name') : ((await admit(req)) ?? h(req));
+  const check = (h: Handler): Handler => async (req) => {
+    await opts.ready;
+    return !trustedHost(req.headers.get('host'), hostname, prefs.currentHostNames()) ? fail(421, 'unrecognised host name') : ((await admit(req)) ?? h(req));
+  };
 
   /**
    * The app's page. Bun serves the HTML bundle only as a route of its own, which no check can
@@ -3062,6 +3069,7 @@ export async function serve(opts: ServeOptions) {
     }),
 
     async fetch(req, srv) {
+      await opts.ready;
       if (!trustedHost(req.headers.get('host'), hostname, prefs.currentHostNames())) return fail(421, 'unrecognised host name');
       const denied = await admit(req);
       if (denied) return denied;
@@ -3331,21 +3339,30 @@ export async function serve(opts: ServeOptions) {
   };
 
   const control = await serveControl(port, {
-    add: (req) => rootOps(() => addRoots(req.dirs, req.rw === true, req.save === true, req.name)),
-    remove: (req) => rootOps(() => removeRoots(req.dirs)),
-    ping: () => ({
-      pid: process.pid,
-      url: pageUrl(hostname, server.port),
-      roots: registry.list().map((r) => ({
-        name: customName(r.path) ?? r.name,
-        path: r.path,
-        writable: r.writable,
-        saved: prefs.isSaved(r.path),
-        kind: r.kind ?? 'project',
-      })),
-      service: ownUnit(),
-      stop: ownStopCommand(),
-    }),
+    add: async (req) => {
+      await opts.ready;
+      return rootOps(() => addRoots(req.dirs, req.rw === true, req.save === true, req.name));
+    },
+    remove: async (req) => {
+      await opts.ready;
+      return rootOps(() => removeRoots(req.dirs));
+    },
+    ping: async () => {
+      await opts.ready;
+      return {
+        pid: process.pid,
+        url: pageUrl(hostname, server.port),
+        roots: registry.list().map((r) => ({
+          name: customName(r.path) ?? r.name,
+          path: r.path,
+          writable: r.writable,
+          saved: prefs.isSaved(r.path),
+          kind: r.kind ?? 'project',
+        })),
+        service: ownUnit(),
+        stop: ownStopCommand(),
+      };
+    },
     // `mdhouse exit`. The daemon runs detached with no terminal attached to it, so asking it
     // over the socket is the supported way to stop it — there is no Ctrl+C to press.
     exit: shutdown,
