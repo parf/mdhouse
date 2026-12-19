@@ -169,19 +169,46 @@ Spec: [Run Flow — sections](README.md#run-flow-sections). Defaults: [PF-D14](D
     new does not list it (`PROJECT_TEMPLATE`); browser `runflow-check.ts` (#md/w2, branch `pf-e1-2`)
   - ✅ PF.22 + PF.24 + PF.28: #md/w2 `4a4dfc6`, review PASS, merged `df43fcc`
 
-## Automations — later ([PF-D13](DECISIONS.md#run-flow))
+## Wave E2 — Automations ([PF-D13](DECISIONS.md#run-flow))
 
-Owner: "next big work - automations - run flows on AB cron". Spec: [Automations](README.md#automations-later).
-Builds on MW.11 (`lib/automation.ts`, the Automation page). After wave E1.
+Owner 📅2026-12-18: "next big work - automations - run flows on AB cron"; "делай automations (try to reuse same code /
+html) … dailty/weekly thingy, code reviews (check app/realty prompt) - create 2 version i was talking about".
+Spec: [Automations](README.md#automations-later). Builds on MW.11 (`lib/automation.ts`, the Automation page).
+Results are live pages ([PF-D13](DECISIONS.md#run-flow)); cron is tested only on a sandbox bus in a scratch.
 
-- [ ] PF.26 Scheduled flow step: a registration names a step (`detect`, `report`, `docs-update`), never
-  `resolve`; approval, caps and the `schedule` stamp as MW.11 (PFQ8)
+Two reports, from `/app/realty/service/code-review` (`review` and `merges` modes):
+
+- [ ] PF.29 **Code review** — realty `review`: every branch; ToC, then per person by volume, exact numbers, what
+  changed for the product; Errors from the diffs (`file:line` — what — severity — 👤author) go to today's issues file
+  as 🔴🟠⚪ issues, so triage → **Resolve** acts on them; the report links them under Problems
+  - Steps `report` (since the last one) and `report-week`; buttons **Code review** · **This week** (replaces **Write
+    work report**, BTQ5); output `Plans/reports/work/YYYY-MM/YYYY-MM-DD.md` as today
+- [ ] PF.30 **Feature delivery** — realty `merges`: what landed on the main branch in the last 7 days, for
+  non-technical readers; per feature, then per person by volume with exact numbers; no errors, no tests
+  - Step `delivery`, button **Feature delivery**; output `Plans/reports/delivery/YYYY-MM/YYYY-MM-DD.md`
+
+Automations:
+
+- [ ] PF.26 Scheduled flow step: a registration names a step instead of a package —
+  `{"id", "step", "when", "maxLate"?, "notify"?}`; steps `detect` · `docs-update` · `report` · `report-week` ·
+  `delivery`, never `resolve` or `docs-new` (code and new pages only on a person's button); approval, caps, replay
+  and the `schedule` stamp as MW.11; a firing sends the same `flow` message as the button to the project's default
+  Ask AI agent and records the output file in the run index (PFQ8)
   - Gate: independent review (cron target, approval)
-- [ ] PF.27 Set up a scheduled flow on the Automation page: pick a step, a clock → registration + approval
-  (admin only)
+- [ ] PF.27 Set up a scheduled flow: **New automation** on the Automation page — pick a step, a clock (weekdays 08:00 ·
+  Friday 17:00 · every day at · custom cron) → writes `.mdhouse/automation/<id>.json`, then the existing Approve
+  (admin only); each schedulable Run Flow button gets a ⏰ link to it, prefilled
+  - Write route in the document write order; exclusive — 409 `exists`; the file passes `parseRegistration`
   - Gate: independent review (write route)
-- [ ] PF.25 Daily and weekly edition: where automation results are read — the day's and the week's results
-  composed from the files the steps write; day and week switchers; open issues carried over (PFQ3, PFQ4)
+- [ ] PF.25 Daily and weekly edition at `/<project>/?edition=day|week`: one page composed from the files the steps
+  write, with day and week switchers (PFQ3, PFQ4, [PF-D14](DECISIONS.md#run-flow))
+  - Day: **Issues** · **People** (code review) · **Shipped** (feature delivery) · **Docs** · **Plans**; each result as
+    a link to its live page with its state (`N to resolve · M untriaged`); a section with nothing that day a one-line
+    stub with its button (Run Flow's `StepButton`)
+  - Week: People and Shipped for the week, open issues carried over, links to the week's days
+  - Writes nothing; no new route if the tree's files and `doc.issues` suffice
+
+Order: E2-1 PF.29 + PF.30 (steps, protocol, buttons) · E2-2 PF.26 + PF.27 (gated) · E2-3 PF.25.
 
 ## Wave 4 — good to have
 
