@@ -2,26 +2,31 @@
 
 ## Old form → new layouts
 
-Click an image to compare the original with two Astra and two Fable layouts.
+Click to enlarge. Each comparison uses one light palette and the same desktop width.
 Replies and verdicts save to the file. Only Ask AI sends a message.
+On wide forms, [keep actions near the start of the text](../DECISIONS.md#answers).
 
 ### Reply to a question
 
+**Fable 2** — compact reply, keyboard shortcuts and the 🎯 tooltip. Double-click the item to toggle selection.
+
+![Fable 2 at rest, Reply shortcut tooltip and just doubleclick on the target](reports/comparison/reply.png)
+
 ![Original question and four reply layouts](reports/comparison/question.png)
 
-[Choose the reply layout](#BTQ20) · [Original screenshot](reports/fable-shots/form-question-1280-light.png)
+[Reply decision](#BTQ20) · [Original screenshot](reports/fable-shots/form-question-1280-light.png)
 
 ### Comment on a suggestion
 
 ![Original suggestion and four layouts with one set of buttons](reports/comparison/suggestion.png)
 
-[Choose the suggestion layout](#BTQ21) · [Original screenshot](reports/fable-shots/form-suggestion-touch-390-dark.png)
+[Choose the suggestion layout](#BTQ21) · [Original screenshot](reports/comparison/suggestion-original-1280-light.png)
 
 ### Ask AI
 
 ![Original five actions and four layouts with one Send button](reports/comparison/ask.png)
 
-[Choose the Ask AI layout](#BTQ22) · [Original screenshot](reports/fable-shots/ask-panel-1280-light.png)
+[Selection count decision](#BTQ22) · [Original screenshot](reports/fable-shots/ask-panel-1280-light.png)
 
 ## First round
 
@@ -47,14 +52,15 @@ More: F [model](reports/fable-designs/model-1280-light.png) · [today's shots](r
 
 | Control | Change | Task |
 |---|---|---|
-| Q&A form | a header: `Reply to D3 · saves to issues.md · nothing is sent`; editing: `Editing your reply`; option: `your pick stays` | BT.5 |
-| Form save `💬` | Icon + shortcut. Reply saves to the file. Esc closes the form. | BT.5 |
+| Q&A form | Compact field. Signing in Settings. Red ✕ Dismiss · Elaborate · More · Esc below. | BT.6a |
+| Form save `💬` | 💬 `Ctrl ↵` and mic inside at left. Reply tooltip includes `Ctrl+Shift+Enter` for Reply and next. | BT.6a |
 | 💡 form | Keep Accept and Dismiss visible when Reply opens the field. Each action includes the optional note. | BT.6 |
 | Row | a visible **Reply** on every open item; **✎ Edit reply** on your own reply | BT.7 |
 | Strip | **❓ n waiting on you** first · **Next ❓ (n)**, also after each save | BT.7, BT.8 |
 | One name | **Ask AI** everywhere: doc icon with the word, phone nav, panel title; "Agent Bus" = the connection, in Settings | BT.11, BT.13 |
 | Panel actions | One Send button (`Ctrl ↵`) sends the page URL, optional note and any 🎯 items, even on a return visit. | BT.13 |
-| Recipients | the chips open the picker; offline agents shown, not choosable; no send with nobody chosen | BT.13 |
+| Recipients | Show the recipient once at the top. Open the picker from there. Disable offline agents. | BT.13 |
+| Selection | Only 🎯 and the count beside Send. Hide at zero. Omit the page name and item IDs. | BT.13 |
 | Dialog bar | one filled button — the next step; the rest plain | BT.14 |
 | AI is writing | says who and what, and what to do meanwhile ("keep answering — your text is safe") | BT.14 |
 | AI off / cannot send | one sentence per cause, the same in panel · bar · Run Flow · toolbar; ends with what still works + **Copy link** | BT.14 |
@@ -89,9 +95,10 @@ More: F [model](reports/fable-designs/model-1280-light.png) · [today's shots](r
 - ❓ BTQ15 ⋯ More in the form (now Ticket · Defer only, [BT-D2](../DECISIONS.md#answers))?
   - ( ) opens a second row in place, desktop and touch — F 🌟
   - ( ) a popover on desktop, a row on touch
-- ❓ BTQ16 Sign?
+- ✅ BTQ16 Sign?
   - ( ) on by default — **☑ Sign as 👤name**, remembered per browser — F, A shows it on 🌟
   - ( ) off by default, as today
+  > 💬👾 → [BT-D12](../DECISIONS.md#answers) — 👤parf "Sign as - we better remove this - we have it in config"
 - ❓ BTQ17 Ask AI when it cannot send?
   - ( ) the button stays, grey, and says why on click — F+A 🌟
   - ( ) hidden, as today
@@ -116,18 +123,16 @@ More: F [model](reports/fable-designs/model-1280-light.png) · [today's shots](r
 
 ## Layout choices — 📅2026-12-18
 
-- ❓ BTQ20 Which layout should the [question form](#reply-to-a-question) use?
-  - ( ) Astra 1 — keep the actions inside the editor ⭐
-  - ( ) Astra 2 — stack them beside the answer
-  - ( ) Fable 1 — keep the main actions in one row below the answer 🌟
+- ✅ BTQ20 Which layout should the [question form](#reply-to-a-question) use?
+  - ( ) Astra 1 — separate footer below the answer
+  - ( ) Astra 2 — compact row inside the field
+  - ( ) Fable 1 — keep the main actions in one row below the answer
   - ( ) Fable 2 — put Reply inside the field and the other actions below
+  > 💬👾 → [BT-D12](../DECISIONS.md#answers) — Fable 2 with the revised footer and Reply tooltip.
 - ❓ BTQ21 Where should the [suggestion controls](#comment-on-a-suggestion) sit when the comment field opens?
-  - ( ) Astra 1 — in the editor footer
-  - ( ) Astra 2 — beside the comment
+  - ( ) Astra 1 — separate footer below the comment
+  - ( ) Astra 2 — compact row inside the field
   - ( ) Fable 1 — below the comment ⭐
   - ( ) Fable 2 — keep the buttons in place and open the field below 🌟
-- ❓ BTQ22 How should [Ask AI](#ask-ai) show what goes to the agent?
-  - ( ) Astra 1 — put the recipient beside Send ⭐
-  - ( ) Astra 2 — show the recipient and page above the note
-  - ( ) Fable 1 — summarize the page, marked items and note in one line
-  - ( ) Fable 2 — link each marked item inside the composer 🌟
+- ✅ BTQ22 How should [Ask AI](#ask-ai) show what goes to the agent?
+  > 💬👾 → [BT-D13](../DECISIONS.md#answers) — 👤parf "near send button - no extra texts". Show `🎯 2` beside Send for two marked items. Hide the count at zero.

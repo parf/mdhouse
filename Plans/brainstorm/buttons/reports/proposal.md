@@ -20,6 +20,7 @@ Owner 📅2026-12-18: "берём все 🌟 в BTQ1–BTQ8" → [BT-D1](../DEC
 - ✅ BTQ3 Double-click = 🎯?
   - (x) remove; the row 🎯 stays, Alt+9 stays — F, A ("after checking existing use") 🌟
   - ( ) keep
+  > 💬👾 → [BT-D14](../DECISIONS.md#answers) — 👤parf "right now we can doubleclick on item anywhere - i use it". Keep the gesture.
 - ✅ BTQ4 Green `?` on an answered item — a click on a single-choice question clears the pick (`src/ui/qa-page.ts:137`)?
   - (x) no click: status only; **Change answer** opens the form with the pick kept — A 🌟
   - ( ) keep the click; tooltip says what it does ("undo the pick" / "edit the answer") — F
@@ -61,11 +62,11 @@ Rows marked BTQn follow that question's 🌟 ([BT-D1](../DECISIONS.md#answers)).
 | item glyph / body click | add | a visible 💬 Reply at the row end of every open item | the product's main action has no visible button | F+A |
 | reply text click | add | ✎ Edit reply, records read-only | a hidden edit | A |
 | green `?` | rename (BTQ4) | status only + Change answer | label ≠ action | F+A |
-| row 🎯 | rename | tooltip "Select for the next run"; visible at 0.4 on pointer | opacity 0 hides it | F+A |
-| double-click = 🎯 | remove (BTQ3) | — | collides with word selection | F+A |
+| row 🎯 | rename | tooltip `just doubleclick` · visible at 0.4 on pointer | opacity 0 hides it | F+A |
+| double-click = 🎯 | keep ([BT-D14](../DECISIONS.md#answers)) | `just doubleclick` | Toggle selection on the item | 👤parf |
 | "waiting on agent", "ticket pending" | rename | plain tag, not button style | look like buttons, do nothing | F+A |
 | strip filters | keep + add | ❓ n waiting on you as the first filter | "what waits for me" is the job | F+A |
-| Sign ☐ 👤 | rename | ☐ Sign as 👤parf | glyph-only, whose name is unclear | F+A |
+| Sign ☐ 👤 | remove from form | Settings ([BT-D12](../DECISIONS.md#answers)) | Configure once | 👤parf |
 | "✓ Accept all n" | keep | live count; hidden items named before applying | already the word | F+A |
 
 ### Document page

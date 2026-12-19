@@ -35,3 +35,4 @@ Reports: `reports/`
 ## Comparing layouts
 
 - [x] BT.17a [Original forms and alternatives](proposal.md#reply-to-a-question) — two Astra and two Fable layouts per form. Checked image zoom, anchors and four choices per question at 1280 and 390 px.
+- [x] BT.17b [Revised layouts](proposal.md#reply-to-a-question) — compare the original and both teams’ variants in one light palette. Show the Reply and 🎯 tooltips and Ask AI with zero and two selections.
