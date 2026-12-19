@@ -3,6 +3,10 @@
 Every `/find-issues` reviewer checks its subsystem's changes against all of this. Shipped:
 `.claude/skills/review-checklist.md`.
 
+## Constitution
+- If the project has a constitution, cite the article for each deviation. Block it unless the
+  article explicitly covers this case and links to the approving decision. Verify the link and scope.
+
 ## Interface
 - Check every new UI element against [UI/UX Principles](ui-ux.md#before-approval).
 
