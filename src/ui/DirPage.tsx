@@ -40,7 +40,6 @@ interface Props {
   /** A folder's page url, root-relative dir. */
   dirUrl: (dir: string) => string;
   go: (url: string) => void;
-  onAbout?: () => void;
   gear?: preact.ComponentChildren;
   rootId: string;
   /** The project's name, from the live root list. */
@@ -67,7 +66,7 @@ const loadSort = (): Sort => {
  * Built from the tree the sidebar already holds, so it costs no request and follows live
  * changes with it.
  */
-export function DirPage({ tree, dir, onOpen, fileUrl, dirUrl, go, onAbout, gear, rootId, rootName, chips }: Props) {
+export function DirPage({ tree, dir, onOpen, fileUrl, dirUrl, go, gear, rootId, rootName, chips }: Props) {
   const [inRepo, setInRepo] = useState(false);
   useEffect(() => {
     let live = true;
@@ -163,7 +162,6 @@ export function DirPage({ tree, dir, onOpen, fileUrl, dirUrl, go, onAbout, gear,
         view={null}
         repo={inRepo}
         go={go}
-        onAbout={onAbout}
         gear={gear}
         chips={chips}
         rootId={rootId}

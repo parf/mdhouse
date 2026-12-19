@@ -62,7 +62,6 @@ interface Props {
   onOpenDir: (dir: string) => void;
   /** A breadcrumb folder's page url. */
   dirUrl: (dir: string) => string;
-  onAbout?: () => void;
   /** The settings button, placed on the title's line. */
   gear?: preact.ComponentChildren;
   /** The root, first in the breadcrumb, linking to its folder page. */
@@ -83,9 +82,8 @@ interface Props {
   onUnmark?: (mark: Mark) => void;
   /** The Agent Bus panel opened: the left sidebar makes room. */
   onAgentPanel?: () => void;
-  /** The view chips on the title, and on the breadcrumbs (the document's folder). */
+  /** The ▾ Views menu on the title — the document's views and its folder's. */
   chips?: preact.ComponentChildren;
-  crumbChips?: preact.ComponentChildren;
   /** May the document be written now: its project's current access (`liveWritable`), not the copy it was loaded with. */
   writable: boolean;
 }
@@ -100,7 +98,6 @@ export function Doc({
   onMark,
   onOpenDir,
   dirUrl,
-  onAbout,
   gear,
   rootName,
   rootDirUrl,
@@ -114,7 +111,6 @@ export function Doc({
   onUnmark,
   onAgentPanel,
   chips,
-  crumbChips,
   writable,
 }: Props) {
   const body = useRef<HTMLDivElement>(null);
@@ -1167,7 +1163,7 @@ export function Doc({
           <p class="dead-marks">
             {deadMarks.includes('favorite') && (
               <button class="git-btn" onClick={() => onUnmark?.('favorite')}>
-                ★ Remove from favorites
+                ★ Unfavorite
               </button>
             )}
             {deadMarks.includes('muted') && (
@@ -1461,7 +1457,6 @@ export function Doc({
               </span>
             );
           })}
-          {dirs.length > 0 && !phone && crumbChips}
           <NewFile
             key={doc.url}
             enabled={canCreateFile({ writable, viewer })}
@@ -1475,16 +1470,14 @@ export function Doc({
             pinned to the corner floated beside that instead. */}
         <div class="doc-title-row">
           <h1 class="doc-title">
-            {!phone && <button class="mark" onClick={onAbout} title="About mdhouse" aria-label="About mdhouse" />}
             <span class="doc-title-text">{title}</span>
-            {!phone && chips}
-            {/* The file's favorite beside its views: a filled star stays, the outline one shows on hover — the same mark as ★ in the actions. */}
+            {/* ★ ▾: the file's favorite — a plain click toggles it — then its views. */}
             {!phone && !viewer && (
-              <span class={isFav ? 'view-chips fav-chip' : 'view-chips fav-chip view-add'}>
+              <span class="view-chips fav-chip">
                 <button
                   type="button"
                   class={`view-chip fav${isFav ? ' on' : ' add'}`}
-                  title={isFav ? 'Favorite — click to unfavorite' : 'Add to favorites'}
+                  title={isFav ? 'Favorite — click to unfavorite' : 'Favorite'}
                   aria-label={isFav ? 'Unfavorite' : 'Favorite'}
                   aria-pressed={isFav}
                   onClick={() => onMark(doc.rel, 'favorite', !isFav)}
@@ -1493,6 +1486,7 @@ export function Doc({
                 </button>
               </span>
             )}
+            {!phone && chips}
           </h1>
           {/* The project's places: Changes n and Flows, the rest behind ⋯. A phone has its bottom bar. */}
           {!phone && rootDirUrl && <HeadTabs dirUrl={rootDirUrl} view={null} repo={rootInRepo} go={onNavigate} flowHref={flowPageUrl(rootDirUrl, doc.rel)} docRow changes={changes} />}

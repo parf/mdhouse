@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 
 /**
- * A ⋯ button and its menu of buttons: a popover (the top layer — no scroll box clips it), placed under the button's
+ * A ⋯ button (or `face`) and its menu of buttons: a popover (the top layer — no scroll box clips it), placed under the button's
  * right edge. A click or Enter opens it with focus on the first item; ↓ ↑ move; a pick or Esc closes it and focus
  * goes back to the button; a click outside closes it. No click inside reaches an enclosing link.
  * `settle`: a value a pick changes (a mark) — when it changes after a pick, focus goes back to the button, since the
  * change may have moved the button's row and a moved node loses focus.
  */
-export function PopMenu({ label, title, btnClass, menuClass, settle, children }: { label: string; title?: string; btnClass: string; menuClass?: string; settle?: unknown; children: preact.ComponentChildren }) {
+export function PopMenu({ label, title, btnClass, menuClass, settle, face = '⋯', children }: { label: string; title?: string; btnClass: string; menuClass?: string; settle?: unknown; face?: preact.ComponentChildren; children: preact.ComponentChildren }) {
   const button = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLSpanElement>(null);
   const [open, setOpen] = useState(false);
@@ -52,7 +52,7 @@ export function PopMenu({ label, title, btnClass, menuClass, settle, children }:
           m.querySelector<HTMLButtonElement>('button')?.focus();
         }}
       >
-        ⋯
+        {face}
       </button>
       <span
         ref={menu}

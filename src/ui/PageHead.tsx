@@ -150,7 +150,6 @@ interface Props {
   /** The folder is inside a repo: GIT, Commits and Files show. */
   repo: boolean;
   go: (url: string) => void;
-  onAbout?: () => void;
   gear?: preact.ComponentChildren;
   /** The view chips on the title (`ViewChips`). */
   chips?: preact.ComponentChildren;
@@ -163,7 +162,7 @@ interface Props {
  * between them moves nothing. The name leads to the other view; the tabs on the right are
  * the git view's own tabs under a GIT mark, then Flows.
  */
-export function PageHead({ rootName, dir, dirUrl, crumbUrl, view, repo, go, onAbout, gear, chips, rootId }: Props) {
+export function PageHead({ rootName, dir, dirUrl, crumbUrl, view, repo, go, gear, chips, rootId }: Props) {
   const segments = dir ? dir.split('/') : [];
   const name = segments.at(-1) ?? rootName;
   const onGit = view !== null;
@@ -186,7 +185,6 @@ export function PageHead({ rootName, dir, dirUrl, crumbUrl, view, repo, go, onAb
       )}
       <header class="home-head">
         <h1>
-          <button class="mark" onClick={onAbout} title="About mdhouse" aria-label="About mdhouse" />
           {onGit || !repo ? (
             <Link class="head-name" href={dirUrl} go={go} title="Every file in this folder, as a list">
               {name}/

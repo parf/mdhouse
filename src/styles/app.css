@@ -2061,7 +2061,11 @@ button.sync-chip { cursor: pointer; }
 h1:hover .view-add, .crumbs:hover .view-add, .view-add:focus-within { opacity: 1; }
 .crumbs .view-chips { margin-left: 8px; }
 /* A document's favorite beside its view chips, and ★ in its actions: yellow when set, as in the sidebar. */
-.view-chips.fav-chip { margin-left: 4px; }
+.view-chips.fav-chip { margin-left: 10px; }
+.fav-chip + .view-chips { margin-left: 2px; }
+.view-chip.views-btn { gap: 3px; color: var(--fg-muted); background: none; border: 1px solid var(--border); }
+.view-chip.views-btn.on { color: #fff; background: var(--accent); border-color: var(--accent); }
+.view-chip.views-btn[aria-expanded="true"] { border-color: var(--accent); }
 .view-chip.fav.on { color: var(--mark-fav); background: none; border: 1px solid transparent; }
 .view-chip.fav.on:hover { opacity: 0.6; }
 .icon-btn.fav-btn[aria-pressed="true"] { color: var(--mark-fav); }

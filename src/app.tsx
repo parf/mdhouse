@@ -676,8 +676,8 @@ function App({ entry: first }: { entry: AdminEntry }) {
       return { ...all, [root]: { ...mine, [id]: toggle(mine[id], item) } };
     });
   /** The view chips for a page's title: a file `rel`, or a folder `dir/`; none for a root's own page. */
-  const chipsFor = (root: string, item: string) =>
-    root && item && item !== '/' ? <ViewChips item={item} views={views[root] ?? noViews()} onToggle={(id, it) => toggleView(root, id, it)} /> : null;
+  const chipsFor = (root: string, item: string, folder?: string) =>
+    root && item && item !== '/' ? <ViewChips item={item} folder={folder} views={views[root] ?? noViews()} onToggle={(id, it) => toggleView(root, id, it)} /> : null;
 
   // the page shown, remembered for its root
   // — a document by its own address: while the next page loads, the address bar is already its
@@ -939,7 +939,6 @@ function App({ entry: first }: { entry: AdminEntry }) {
             revision={revision}
             onOpen={openFile}
             fileUrl={fileUrl}
-            onAbout={() => setAboutOpen(true)}
             gear={pageGear}
             dir={dirTarget.dir}
             dirUrl={dirPageUrl(dirTarget.dir, dirTarget.rootId)}
@@ -957,7 +956,6 @@ function App({ entry: first }: { entry: AdminEntry }) {
             fileUrl={fileUrl}
             dirUrl={(d) => dirPageUrl(d, dirTarget.rootId)}
             go={go}
-            onAbout={() => setAboutOpen(true)}
             gear={pageGear}
             rootId={dirTarget.rootId}
             rootName={nameOf(dirTarget.rootId, tree?.root.name ?? '')}
@@ -972,7 +970,6 @@ function App({ entry: first }: { entry: AdminEntry }) {
             fileUrl={fileUrl}
             dirUrl={(d) => dirPageUrl(d, rootId)}
             go={go}
-            onAbout={() => setAboutOpen(true)}
             gear={pageGear}
             rootId={rootId}
             rootName={nameOf(rootId, tree?.root.name ?? '')}
@@ -986,7 +983,6 @@ function App({ entry: first }: { entry: AdminEntry }) {
             revision={revision}
             onOpen={openFile}
             fileUrl={fileUrl}
-            onAbout={() => setAboutOpen(true)}
             gear={pageGear}
             dir=""
             dirUrl={dirPageUrl('')}
@@ -1012,8 +1008,7 @@ function App({ entry: first }: { entry: AdminEntry }) {
           )
         ) : (
         <Doc
-          chips={doc ? chipsFor(doc.root, doc.rel) : null}
-          crumbChips={doc && doc.rel.includes('/') ? chipsFor(doc.root, `${doc.rel.slice(0, doc.rel.lastIndexOf('/'))}/`) : null}
+          chips={doc ? chipsFor(doc.root, doc.rel, doc.rel.includes('/') ? `${doc.rel.slice(0, doc.rel.lastIndexOf('/'))}/` : undefined) : null}
           doc={doc}
           metadataRevision={docMetadataRevision(doc)}
           loading={loadingDoc}
@@ -1028,7 +1023,6 @@ function App({ entry: first }: { entry: AdminEntry }) {
             revealDir(dir);
             openDirPage(dir, doc?.root);
           }}
-          onAbout={() => setAboutOpen(true)}
           gear={pageGear}
           rootName={docRoot?.name}
           editHref={editHref}

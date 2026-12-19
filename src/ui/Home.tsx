@@ -27,7 +27,6 @@ interface Props {
   onOpen: (path: string) => void;
   /** A document's URL, for the file links. */
   fileUrl: (path: string) => string;
-  onAbout?: () => void;
   /** The settings button, at the end of the header row. */
   gear?: preact.ComponentChildren;
   /** The folder this is the git view of, root-relative; '' for the root. */
@@ -144,7 +143,6 @@ export function Home(props: Props) {
         view={view}
         repo={!!git}
         go={props.go}
-        onAbout={props.onAbout}
         gear={props.gear}
         chips={props.chips}
         rootId={props.rootId}
