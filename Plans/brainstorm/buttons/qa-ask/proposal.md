@@ -12,6 +12,10 @@ On wide forms, [keep actions near the start of the text](../DECISIONS.md#answers
 
 ![Reply below the focused field, shortcut tooltip and just doubleclick on the target](reports/comparison/reply.png)
 
+**Alternative — bottom tabs** · 12 px labels
+
+![Five adjoining action buttons along the bottom of the reply field](reports/comparison/reply-tabs.png)
+
 ![Original question and four reply layouts](reports/comparison/question.png)
 
 [Reply decision](#BTQ20) · [Original screenshot](reports/fable-shots/form-question-1280-light.png)

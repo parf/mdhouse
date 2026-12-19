@@ -67,7 +67,22 @@ button:is(:hover,:focus-visible) .tip,.preview .tip{display:block}
 #ask img{left:-897px;top:-722px}
 #ask .wide{margin-top:13px;border-top:1px solid #d5dce3;padding-top:4px}
 #ask .primary span{filter:brightness(0) invert(1)}
+#tabs header{margin-bottom:14px}
+#tabs .field{margin-bottom:2px}
+#tabs nav{display:grid;grid-template-columns:1.35fr 1fr 1.15fr .9fr .55fr;gap:0;padding:0;border-radius:0 0 6px 6px;border-color:#b8c4d3;background:linear-gradient(#f8f9fb,#e9edf3)}
+#tabs nav button{width:100%;min-height:38px;border:0;border-radius:0;font-size:12px;font-weight:500}
+#tabs kbd{font-size:11px;font-weight:600}
+#tabs nav button+button{border-left:1px solid #cbd3de}
+#tabs nav .primary{background:linear-gradient(#2f6feb,#1956c6);border-radius:0 0 0 6px}
+#tabs nav .primary+.red{border-left:0}
+#tabs nav .esc{background:transparent;border-radius:0 0 6px}
+#tabs nav button:is(:hover,:focus-visible){box-shadow:inset 0 0 0 2px #8fb7ff}
 @media(max-width:720px){
+ #tabs nav{grid-template-columns:auto 1fr 1fr 44px 44px}
+ #tabs nav button{min-height:44px;padding:2px 4px;gap:3px;font-size:12px}
+ #tabs nav button:nth-child(4){font-size:0}
+ #tabs nav button:nth-child(4)::before{content:'⋯';font-size:17px}
+
  article{padding:10px}section{padding:10px}nav{gap:4px}
  button,.mic{min-width:44px;min-height:44px}textarea{padding-right:58px;min-height:60px}
  .tip{white-space:normal;width:215px}.tgt .tip{width:auto;white-space:nowrap}
@@ -75,6 +90,7 @@ button:is(:hover,:focus-visible) .tip,.preview .tip{display:block}
 }
 </style>
 <article id="reply"><header>Reply to a question <small>Actions below the field</small></header></article>
+<article id="tabs"><header>Reply to a question <small>Bottom tabs</small></header></article>
 <article id="question"><header>Reply to a question <small>Original form ↓</small></header></article>
 <article id="suggestion"><header>Comment on a suggestion <small>Original form ↓</small></header></article>
 <article id="ask"><header>Ask AI <small>One Send button</small></header><div class="grid"></div><div class="grid wide"></div></article>
@@ -95,6 +111,7 @@ function qa(question,v,preview=false){
  return '<section class="v'+v+(preview?' preview':'')+'"><b>'+prompt+'</b>'+layouts[v-1]+'</section>';
 }
 document.querySelector('#reply').insertAdjacentHTML('beforeend','<p>Typing</p>'+qa(true,1)+'<p>Hover over Reply</p>'+qa(true,1,true)+'<p>Hover over the target</p><section class="target-row preview"><span>'+promptText+'</span><button class="tgt"><span>🎯</span><span class="tip">just doubleclick</span></button></section>');
+document.querySelector('#tabs').insertAdjacentHTML('beforeend',qa(true,2));
 for(const id of ['question','suggestion']){
  const q=id==='question',article=document.getElementById(id);
  article.insertAdjacentHTML('beforeend',old(q?'../fable-shots/form-question-1280-light.png':'suggestion-original-1280-light.png'));
