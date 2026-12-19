@@ -104,6 +104,8 @@ export function QaEditor({ kind, first, issue, initial, me, onText, onAct, onCan
   const [opened, setOpened] = useState(false);
   const [more, setMore] = useState(false);
   const [asking, setAsking] = useState(false);
+  // The text the form opened with: the page re-renders the editor with the current draft as `initial`.
+  const start = useRef(initial);
   const keep = useRef<HTMLButtonElement>(null);
   const voice = useVoiceInput(
     text,
@@ -146,7 +148,7 @@ export function QaEditor({ kind, first, issue, initial, me, onText, onAct, onCan
   const save = first && first !== 'reply' ? first : null;
   /** Cancel: a draft that would be lost — typed, or changed from the reply being edited — asks first. */
   const cancel = () => {
-    if (text.trim() && (kind !== 'edit' || text !== initial)) setAsking(true);
+    if (text.trim() && (kind !== 'edit' || text !== start.current)) setAsking(true);
     else onCancel();
   };
   const resume = () => {
@@ -243,7 +245,7 @@ export function QaEditor({ kind, first, issue, initial, me, onText, onAct, onCan
           onClick={() => act(null)}
           data-tip="Save — Ctrl+Enter · Ctrl+Shift+Enter: save and open the next open question"
         >
-          {saving ? '…' : kind === 'edit' ? '💬 Save' : '💬 Reply'}
+          {saving ? '…' : '💬 Reply'}
         </button>
         {actions.map(([a, label, tip]) => (
           <button

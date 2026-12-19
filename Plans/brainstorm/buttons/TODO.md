@@ -44,3 +44,4 @@ by label (`scripts/`, `Plans/*/scripts/`) — in one commit. Alt+1…9 keep thei
   - Gate: independent review (commit and push paths)
 - [ ] BT.16 Settings: Allow editing switch · Save project · Approve this version · Revoke approval · About shortcut
   table (Alt+1…9, Ctrl+S, Ctrl+Shift+Space)
+- [ ] BT.18 Refresh README screenshots after B3
