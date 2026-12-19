@@ -37,7 +37,7 @@ await page('blocked', flow, '1280,900', 'light',
   until(`[...document.querySelectorAll('.flow-section h2')].map((h) => h.textContent).join() === 'Plans,Issues,Docs,Work report'`),
   until(`document.querySelector('.flow-ai-note')?.textContent.includes('No default agent') && document.querySelector('.flow-ai-note a[href*="settings"]')`),
   until(`${step('detect')}.disabled && ${step('resolve')}.disabled && ${step('report')}.disabled && ${step('docs-new')}.disabled`),
-  until(`document.querySelector('.plan-name input') && !document.querySelector('.flow-on')`),
+  until(`document.querySelector('input.plan-name') && !document.querySelector('.flow-on')`),
   `document.querySelector('.flow-all-toggle').click(), true`,
   until(`document.querySelector('.flow-on')?.offsetParent != null && document.querySelector('.flow-all-toggle').getAttribute('aria-expanded') === 'true'`));
 

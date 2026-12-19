@@ -88,8 +88,7 @@ export function FlowSections({ rootId, files, blocked, aiOff, go }: {
           <p class="settings-hint">{blocked}</p>
         ) : (
           <>
-            <PlanProject rootId={rootId} go={go} />
-            <PlanNew rootId={rootId} go={go} />
+            <PlanNew rootId={rootId} go={go} lead={<PlanProject rootId={rootId} go={go} />} />
           </>
         )}
       </section>
