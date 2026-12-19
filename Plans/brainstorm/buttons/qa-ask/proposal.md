@@ -20,7 +20,7 @@ Proposed shortcuts — **Alt+1** Dismiss · **Alt+2** Elaborate · **Alt+3** Tic
 
 ## Answer choices
 
-![Two choices with 🌟 for the top recommendation and ⭐ for the runner-up, comments and a multiple-choice example](reports/rounded/boards/choices.png)
+![Three choices with 🌟 for the top recommendation and ⭐ for the runner-up, comments and a multiple-choice example](reports/rounded/boards/choices.png)
 
 ## Comment on a suggestion
 

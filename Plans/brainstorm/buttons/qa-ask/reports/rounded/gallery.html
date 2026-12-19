@@ -174,7 +174,8 @@ board('reply','Reply to a question','Answer and follow up',
 const bubble=side('💬');
 board('choices','Choose an answer','One or several',
  card(title('❓ Who gets the coffee machine’s on-call rotation?'+side('💬 Reply'))+
- opts(choice('The coffee machine itself 🌟',false,'radio',bubble)+choice('Whoever drinks the most ⭐',false,'radio',bubble)),'plain')+
+ opts(['The coffee machine itself 🌟','Whoever drinks the most ⭐','The intern']
+   .map(text=>'<label><input type="radio" name="on-call">'+text+bubble+'</label>').join('')),'plain')+
  card(title('💬 Comment on the question')+area('Can we rotate the shift weekly?',comment))+
  card(title('💬 The coffee machine itself '+sub('Comment and select'))+area('It already handles the night shift.',comment))+
  card(title('❓ What goes into the release party?'+side('💬 Reply'))+
