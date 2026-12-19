@@ -24,18 +24,23 @@ implementing and reviewing each new element, including additions to existing scr
 8. **Consistent glyphs.** Follow the [glyph dictionary](glyphs.md). One glyph, one meaning.
    Give icon-only controls an accessible name and a tooltip on hover and focus.
 9. **Visual hierarchy.** Give urgent problems the strongest signal. Dim settled items.
-   In mdhouse, reserve colored left edges for findings and informational notes.
+   Give every item awaiting user action a colored left edge. Mark the whole question,
+   suggestion or confirmation once. Mark independent tasks individually. Preserve an
+   explicit severity color. Otherwise use amber until the user acts.
 
    | Item | Left edge |
    | --- | --- |
    | 🔴 Critical, open | Red |
    | 🟠 Important | Orange |
+   | User action needed, no severity | Amber |
    | ⚪ Minor | Light grey |
    | ✅ Verified fix | Light green |
    | 🔵 Information only, safe to skip | Blue |
 
    An accepted suggestion can still need a fix. 🟢 means OK and gets no edge.
-   Keep forms, decisions and chat free of colored edges. Show waiting in grey.
+   An optional action alone needs no edge. Keep chat bubbles and the Ask AI panel plain.
+   Render open questions and disagreements as muted red `?` and `!?`.
+   Show waiting for an agent in grey.
    Show errors in bright red with an alert triangle and a recovery action.
 
 10. **Clear authorship.** In conversations, put the user's messages on the right with a blue

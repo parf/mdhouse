@@ -23,7 +23,9 @@ Keep actions usable by mouse and touch. Omit repeated context and separate short
 
 - [BT-D15](../DECISIONS.md#answers) — red (critical) → orange (important) → light grey (minor) → light green (solved) → blue (information only, safe to ignore).
 - Use small labels for decisions, deferred items and waiting for AI. Waiting is grey. Errors use a bright red alert triangle and text. Only a completed fix gets the green edge.
-- Omit side rails on chat bubbles, Ask AI panels and ordinary forms.
+- Every item awaiting user action gets a colored left edge. Use its severity color or amber by default.
+- Use muted red for `?` and `!?`. Keep bright red for critical findings and errors.
+- Mark independent tasks separately. Keep optional actions, chat bubbles and Ask AI panels free of edges.
 
 ## Scope
 
@@ -59,7 +61,8 @@ Reports: `reports/`
 - [x] BT.17d [Message identity](#message-identity) — checked author colors and alignment in Ask AI, replies and suggestions at 390 and 908 px.
 - [x] BT.17e Match item edges to [Glyphs](../../../../agents/skills/glyphs.md). Verified all 12 H2 links in the default table of contents at 390 and 1280 px.
 - [x] BT.17f Check [connection states](proposal.md#connection-states) and Ctrl+Enter with and without a selection.
-- [x] BT.17g Number secondary actions, show 🌟 and ⭐ on the two choices and use ✓ Ctrl ↵ for both Accept and Confirm picks. Checked at 390 and 908 px.
+- [x] BT.17g Number secondary actions, show 🌟 and ⭐ on the top two choices and use ✓ Ctrl ↵ for both Accept and Confirm picks. Checked at 390 and 908 px.
 - [x] BT.17h Inline robot on AI messages and suggestions. Filed tickets show the assignee and linked ID. FAC-123 is an example.
 - [x] BT.17i [Review filter](proposal.md#review-a-page) — show only ❓ and the count. Reveal “3 waiting on you” on hover or keyboard focus.
 - [x] BT.17j Show Reply for checked and unchecked tasks and the compact send shortcut in the plan dialog. Verify hover, keyboard, touch and AI icon placement.
+- [x] BT.17k Mark each item awaiting input, preserve finding severity and soften question marks. Checked all 12 boards at 390 and 908 px, including checklist state changes.

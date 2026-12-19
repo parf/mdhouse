@@ -68,7 +68,10 @@ Questions: [proposal](reports/proposal.md#questions) · tasks: [TODO.md](TODO.md
 - 📌 BT-D15 [Attention scale](qa-ask/proposal.md#findings-and-decisions) — 👤parf 📅2026-12-18
   - Left edge, highest attention first — 🔴 critical → 🟠 important → ⚪ minor → ✅ solved → 🔵 information only (safe to ignore).
   - Reserve red for open critical items. Light green marks a verified fix. Accepting a suggestion alone leaves the fix pending.
-  - [Glyphs](../../../agents/skills/glyphs.md) — 🟢 means OK. Keep it and other callouts, decisions, forms and chat messages free of colored edges.
+  - Every item awaiting user action gets a colored left edge. Keep its severity color when specified. Otherwise use amber for an open question, suggestion, task or confirmation.
+  - Render ❓ and ⁉️ as muted red `?` and `!?`. Keep the Markdown glyphs unchanged.
+  - Mark each independent item once. Clear the action edge when answered, checked or handed off. Optional actions alone need no edge.
+  - [Glyphs](../../../agents/skills/glyphs.md) — 🟢 means OK. Keep passive callouts, decisions and chat messages free of colored edges.
   - Blue on a message identifies the user. The attention scale applies only to item edges.
 - 📌 BT-D16 [Connection states](qa-ask/proposal.md#connection-states) — 👤parf 📅2026-12-18
   - Waiting — grey text. Errors — bright red text and alert triangle. Keep the panel free of side rails.

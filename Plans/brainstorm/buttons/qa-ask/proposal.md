@@ -12,6 +12,9 @@
 
 # In-page forms
 
+**A colored left edge marks each item waiting for you.** Amber means an answer, choice or action is due.
+Questions use a muted red `?` or `!?`. Findings keep their severity color. The action marker clears when you respond.
+
 ## Reply to a question
 
 Proposed shortcuts — **Alt+1** Dismiss · **Alt+2** Elaborate · **Alt+3** Ticket · **Alt+4** Defer.
@@ -30,7 +33,7 @@ Proposed shortcuts — **Alt+1** Dismiss · **Alt+2** Elaborate · **Alt+3** Tic
 
 [Glyphs](../../../../agents/skills/glyphs.md) · 🔴 Critical · 🟠 Important · ⚪ Minor · ✅ Fixed · 🔵 FYI
 
-Only these items have a colored left edge. A fix turns the edge light green. 🟢 means all is well.
+A verified fix turns the edge light green. 🟢 means all is well. Optional actions alone leave the edge clear.
 
 ![Severity colors, a verified fix, an informational note and status labels without edges](reports/rounded/boards/findings.png)
 

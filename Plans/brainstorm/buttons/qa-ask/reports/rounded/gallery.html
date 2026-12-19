@@ -5,7 +5,7 @@
 <title>Ask AI and in-page forms · Rounded tabs</title>
 <style>
 *{box-sizing:border-box}
-:root{--ink:#172331;--sub:#596675;--paper:#fff;--line:#d5dce3;--edge:#98aaca;--blue:#1959c5;--red:#c0392b;
+:root{--ink:#172331;--sub:#596675;--paper:#fff;--line:#d5dce3;--edge:#98aaca;--action:#e9ad20;--question:#ad5055;--blue:#1959c5;--red:#c0392b;
  --primary:linear-gradient(#236cff,#1254d9);--secondary:linear-gradient(#fcfdff,#e7ebf1);
  --me:#174fae;--me-bg:#dfecff;--agent:#6b21a8;--agent-bg:#f3e8ff}
 body{margin:0;background:#f2f4f6;color:var(--ink);font:14px/1.45 "DejaVu Sans",sans-serif}
@@ -15,6 +15,7 @@ header{margin-bottom:14px;font-size:20px;font-weight:700;letter-spacing:-.55px}
 header span{margin-left:auto;font-size:12px;color:#596675;letter-spacing:1px;text-transform:uppercase}
 h3{font-size:14px;margin:0;line-height:1.5}
 section{background:white;border-radius:11px;padding:11px 14px 0;min-width:0}
+section.action{border-left:3px solid var(--action);padding-left:11px}
 section.critical{border-left:3px solid #ef7171}
 section.warning{border-left:3px solid #ff9800}
 section.minor{border-left:3px solid #c2cad4}
@@ -27,7 +28,10 @@ section+section,.split+section,section+.split,.split+.split{margin-top:14px}
 section.plain{padding-bottom:12px}
 .line+.line,.stack,.title+.line,.title+.msg{margin-top:8px}
 .line,.title{min-height:23px}
+.question-mark{color:var(--question);font-weight:700;font-size:1.13em;line-height:1;letter-spacing:-.04em}
+.fill .question-mark{color:inherit}
 .title{font-weight:650;letter-spacing:-.17px}
+.title>span:first-child:has(.question-mark){flex:1;min-width:0}
 .right{margin-left:auto}
 .link{color:var(--blue);font-size:13px;font-weight:500}
 .sub,small{color:var(--sub);font-size:12px;font-weight:400;letter-spacing:0}
@@ -84,6 +88,10 @@ kbd{font:500 12px "DejaVu Sans",sans-serif;background:#f6f8fa;border:1px solid #
 .choices{padding:4px 0 3px}
 .choices label{min-height:28px;flex-wrap:nowrap}
 .choices label+label{border-top:1px solid #edf0f3}
+.task,.required{position:relative}
+.task:has(input:not(:checked),.task-form:not([hidden]))::before,.required::before{
+ content:"";position:absolute;left:-14px;top:2px;bottom:2px;width:3px;border-radius:3px;background:var(--action)
+}
 .task+.task{border-top:1px solid #edf0f3}
 .task-row{display:flex;gap:10px;align-items:center;justify-content:space-between}
 .task-row label{flex:1;min-width:0}
@@ -110,6 +118,8 @@ label input{margin:0;accent-color:#2362dc;width:14px;height:14px;flex-shrink:0}
  header{font-size:17px}header span{font-size:10px}
  nav button,.mic{min-height:44px;min-width:44px}nav button{padding:0 4px}nav:has(.shortcut){gap:2px}nav:has(.shortcut) button{padding-inline:3px;gap:2px}.shortcut{gap:2px}
  textarea{padding-right:58px;min-height:60px}
+ section.action{padding-left:6px}
+ .task:has(input:not(:checked),.task-form:not([hidden]))::before,.required::before{left:-9px}
  .choices label{min-height:44px}.more{font-size:0}.more::after{content:"⋯";font-size:16px}
  .line,.title{gap:6px}.panel .inside{padding-inline:10px}
 }
@@ -128,8 +138,11 @@ const confirmAction=label=>'<button class="fill" aria-label="'+label+'" title="'
 const actions=reply+dismiss+detail+more+esc, comment=reply+detail+more+esc, accept=confirmAction('Accept')+dismiss+detail+esc;
 const target='<span class="target">🎯</span>',edit='<span class="edit">✎ Edit reply</span>';
 const row=(s,c='line')=>'<div class="'+c+'">'+s+'</div>';
+const question='<b class="question-mark" role="img" aria-label="Question">?</b>';
+const disagreement='<b class="question-mark" role="img" aria-label="Disagreement">!?</b>';
 const title=t=>row(t,'title'), link=s=>'<span class="link">'+s+'</span>',side=s=>'<span class="link right">'+s+'</span>',sub=s=>'<small>'+s+'</small>';
 const card=(s,c='')=>'<section class="'+c+'">'+s+'</section>',pair=(l,r)=>row(l+r,'split');
+const action=(s,c='')=>card(s,'action '+c);
 const bar=buttons=>'<nav>'+buttons+'</nav>';
 const box=t=>row(t,'box');
 const area=(text,buttons=actions,placeholder='',voice=true)=>'<div class="entry"><textarea rows="2" aria-label="Note" placeholder="'+placeholder+'">'+text+'</textarea>'+(voice?mic:'')+'</div>'+bar(buttons);
@@ -163,29 +176,29 @@ board('connection','Ask AI','Waiting and unavailable',
  panel(errorLine('This agent is offline.')+row(link('Choose another agent')+side('Copy link'))+send('Check the two findings.',2,true),'#md/docs'))+
  card(row('<strong>Ask AI</strong> Agent Bus is off.'+side('Settings')+link('Copy link')),'plain'));
 board('reply','Reply to a question','Answer and follow up',
- card(title('❓ Who keeps eating the yoghurt labelled “DO NOT TOUCH”?')+area('Not me — ask the intern.'))+
- card(title('⁉️ The README says the build takes two minutes. The build disagrees by forty.')+
+ action(title('<span>'+question+' Who keeps eating the yoghurt labelled “DO NOT TOUCH”?</span>')+area('Not me — ask the intern.'))+
+ action(title('<span>'+disagreement+' The README says the build takes two minutes. The build disagrees by forty.</span>')+
  area('Which build did we time?',reply+dismiss+detail+button('⋯ Less','more')+esc)+
  row(shortcut('🎫 Ticket',3)+shortcut('⏸ Defer',4)+shortcut('↗ Open in editor','E'),'extra'))+
- card(title('❓ Can the rubber duck be promoted to senior engineer?'+target)+
+ action(title('<span>'+question+' Can the rubber duck be promoted to senior engineer?</span>'+target)+
  bot('It reviews every line and never interrupts.')+
  area('Only if it writes the release notes.'))+
  card(row('<span class="tip">Reply · Ctrl+Enter　 Reply and next · Ctrl+Shift+Enter</span><span class="right tip">just doubleclick</span> 🎯'),'plain'));
 const bubble=side('💬');
 board('choices','Choose an answer','One or several',
- card(title('❓ Who gets the coffee machine’s on-call rotation?'+side('💬 Reply'))+
+ action(title('<span>'+question+' Who gets the coffee machine’s on-call rotation?</span>'+side('💬 Reply'))+
  opts(['The coffee machine itself 🌟','Whoever drinks the most ⭐','The intern']
    .map(text=>'<label><input type="radio" name="on-call">'+text+bubble+'</label>').join('')),'plain')+
- card(title('💬 Comment on the question')+area('Can we rotate the shift weekly?',comment))+
- card(title('💬 The coffee machine itself '+sub('Comment and select'))+area('It already handles the night shift.',comment))+
- card(title('❓ What goes into the release party?'+side('💬 Reply'))+
+ action(title('💬 Comment on the question')+area('Can we rotate the shift weekly?',comment))+
+ action(title('💬 The coffee machine itself '+sub('Comment and select'))+area('It already handles the night shift.',comment))+
+ action(title('<span>'+question+' What goes into the release party?</span>'+side('💬 Reply'))+
  opts(choice('Cake',true,'checkbox',bubble)+choice('A demo that works',true,'checkbox',bubble)+choice('A demo that almost works',false,'checkbox',bubble))+
  bar(confirmAction('Confirm picks')))+
  card(row('<span class="ok">?</span> Who gets the coffee machine’s on-call rotation?'+side('Change answer'))+row(sub('The coffee machine itself　·　▸ Show replies')),'plain answered'));
 board('suggestions','Comment on a suggestion','Accept or dismiss',
- card(title('❓ Should the meeting about fewer meetings be a meeting?'+target)+
+ action(title('<span>'+question+' Should the meeting about fewer meetings be a meeting?</span>'+target)+
  suggestion('An email. A short one.')+bar(confirmAction('Accept')+red('✕ Dismiss')+button('💬 Reply')))+
- card(title('❓ Should the meeting about fewer meetings be a meeting?')+
+ action(title('<span>'+question+' Should the meeting about fewer meetings be a meeting?</span>')+
  suggestion('An email. A short one.')+area('One paragraph is plenty.',accept))+
  card(title('🔴 <code>save.ts:42</code> Saving a stale draft overwrites a newer edit.')+
  suggestion('Check the revision before writing.')+area('',accept,'Optional note…'),'critical')+
@@ -205,27 +218,27 @@ board('findings','Findings and decisions','Review in place',
  card(row('<span class="tag">⏳ Waiting on AI</span> Check the release notes.'+side('Open thread')),'plain waiting')+
  card(row('🟢　All build checks passed.'),'plain'));
 board('thread','Replies and drafts','Thread controls',
- card(title('❓ What is the plan for Friday deploys?'+target)+
+ action(title('<span>'+question+' What is the plan for Friday deploys?</span>'+target)+
  bot('Avoid them. Bring snacks for the on-call if you must deploy.')+
  mine('Who brings the snacks?','',true)+row(side('💬 Reply')),'plain')+
- card(title('✎ Edit reply')+area('Who brings the snacks for the on-call?',button('💬 Ctrl ↵','fill','Save changes')+more+esc))+
- pair(card(title('Discard draft?')+box('Who brings the snacks?')+bar(tab('Keep')+red('Discard'))),
+ action(title('✎ Edit reply')+area('Who brings the snacks for the on-call?',button('💬 Ctrl ↵','fill','Save changes')+more+esc))+
+ pair(action(title('Discard draft?')+box('Who brings the snacks?')+bar(tab('Keep')+red('Discard'))),
  card(title('External editor')+box('Opened qa-playground.md')+bar(tab('Back')+button('Close','cancel'))))+
- card(row('<span class="ok">✓ Saved</span>'+sub('On this page only')+side('Next ❓ (3)')+link('Ask AI')),'plain'));
+ card(row('<span class="ok">✓ Saved</span>'+sub('On this page only')+side('Next '+question+' (3)')+link('Ask AI')),'plain'));
 board('voice','Voice input','Reply and Ask AI',
- card(title('❓ Does “works on my machine” count as a test environment?')+area('',actions,'Reply…'))+
- card(title('🎙 Listening…')+box(row([6,9,12,17,30,20,9,14,19,10,7,18,25,31,15,8,10,22,27,12,8,7,23,12,7].map(h=>'<i style="height:'+h+'px"></i>').join('')+sub('　00:04'),'wave')+'Only if your machine ships with the product.')+bar(ok('✓ Ctrl ⇧ Space')+esc))+
- card(title('❓ Does “works on my machine” count as a test environment?')+area('Only if your machine ships with the product.'))+
+ action(title('<span>'+question+' Does “works on my machine” count as a test environment?</span>')+area('',actions,'Reply…'))+
+ action(title('🎙 Listening…')+box(row([6,9,12,17,30,20,9,14,19,10,7,18,25,31,15,8,10,22,27,12,8,7,23,12,7].map(h=>'<i style="height:'+h+'px"></i>').join('')+sub('　00:04'),'wave')+'Only if your machine ships with the product.')+bar(ok('✓ Ctrl ⇧ Space')+esc))+
+ action(title('<span>'+question+' Does “works on my machine” count as a test environment?</span>')+area('Only if your machine ships with the product.'))+
  card(errorLine('Microphone unavailable. You can keep typing.'),'plain'));
 const task=(id,text,checked=false)=>row(
  row(choice(text,checked)+'<button class="link task-reply" aria-expanded="false" aria-controls="'+id+'">💬 Reply</button>','task-row')+
  '<div id="'+id+'" class="task-form" hidden>'+area('',reply+esc,'Add a comment…')+'</div>','task');
 board('insert','Add a block','Section actions',
- card(title('Release checklist '+link('#')+side('✎ Edit section')+link('＋ Add ▾')+link('Copy link'))+
+ action(title('Release checklist '+link('#')+side('✎ Edit section')+link('＋ Add ▾')+link('Copy link'))+
  row('↓ After heading　　⇊ At end','line borderline')+
- area('Who will verify the build?',button('¶ Text')+tab('❓ Ctrl ↵')+button('💡 Tip')+button('❝ Quote')+button('🔴')+button('🟠')+button('⚪')+more+esc,'',false)+
- row('⁉️ Disagreement　　💬 Answer　　↗ Open in editor','extra'))+
- card(title('❝ Quote')+area('If the build is green, try it on a clean machine.',tab('❝ Ctrl ↵')+button('¶ Text')+button('❓ Question')+button('💡 Tip')+more+esc,'',false))+
+ area('Who will verify the build?',button('¶ Text')+tab(question+' Ctrl ↵')+button('💡 Tip')+button('❝ Quote')+button('🔴')+button('🟠')+button('⚪')+more+esc,'',false)+
+ row(disagreement+' Disagreement　　💬 Answer　　↗ Open in editor','extra'))+
+ action(title('❝ Quote')+area('If the build is green, try it on a clean machine.',tab('❝ Ctrl ↵')+button('¶ Text')+button(question+' Question')+button('💡 Tip')+more+esc,'',false))+
  card(title('Checklist')+opts(task('mute','Is it a meeting if everyone is on mute?')+task('restart','Did turning it off and on again work?',true)),'plain'));
 for(const trigger of document.querySelectorAll('.task-reply')){
  const form=document.getElementById(trigger.getAttribute('aria-controls'));
@@ -249,29 +262,29 @@ for(const trigger of document.querySelectorAll('.task-reply')){
  };
 }
 board('review','Review a page','Filter and select',
- card(row('<button type="button" class="chosen" aria-pressed="true" aria-label="3 waiting on you">❓ 3</button><span>All 12</span><span>🔴 1</span><span>🟠 1</span><span>⚪ 1</span><span>✅ 3</span><span>🚫 1</span><span>📌 2</span><span>🎯 2</span>'+side('Next ❓ (3)'),'filter'),'plain')+
- card(title('❓ Is it a bug or a feature if nobody filed a ticket?'+side('💬 Reply')+target)+row(sub('Double-click to select')),'plain')+
- card(title('❓ Is it a bug or a feature if nobody filed a ticket?'+side('🎯'))+
+ card(row('<button type="button" class="chosen" aria-pressed="true" aria-label="3 waiting on you">'+question+' 3</button><span>All 12</span><span>🔴 1</span><span>🟠 1</span><span>⚪ 1</span><span>✅ 3</span><span>🚫 1</span><span>📌 2</span><span>🎯 2</span>'+side('Next '+question+' (3)'),'filter'),'plain')+
+ action(title('<span>'+question+' Is it a bug or a feature if nobody filed a ticket?</span>'+side('💬 Reply')+target)+row(sub('Double-click to select')),'plain')+
+ action(title('<span>'+question+' Is it a bug or a feature if nobody filed a ticket?</span>'+side('🎯'))+
  suggestion('A feature, until a customer finds it.')+bar(confirmAction('Accept')+red('✕ Dismiss')+button('💬 Reply')))+
- card(title('Release checks'+side('✓ Accept all 2'))+suggestion(link('D1')+'　Print the night before.')+suggestion(link('D4')+'　Test the build on a clean machine.'),'plain')+
- card(title('Accept 2 suggestions?')+box('D1 is visible. D4 is hidden by the current filter.')+bar(ok('✓ Accept both')+button('Show hidden')+esc)));
+ action(title('Release checks'+side('✓ Accept all 2'))+suggestion(link('D1')+'　Print the night before.')+suggestion(link('D4')+'　Test the build on a clean machine.'),'plain')+
+ action(title('Accept 2 suggestions?')+box('D1 is visible. D4 is hidden by the current filter.')+bar(ok('✓ Accept both')+button('Show hidden')+esc)));
 const sendAnswers=(style='')=>'<button class="'+style+'" aria-label="Send answers" title="Send answers · Ctrl+Enter"'+(style==='inactive'?' disabled':'')+'>Ctrl ↵</button>';
 board('plan','Plan dialog','Brainstorm on the page',
- card(title('New feature'+side('Hide 2 unanswered'))+box('4 of 6 answered'+sub('　·　First round'))+
+ action(title('New feature'+side('Hide 2 unanswered'))+box('4 of 6 answered'+sub('　·　First round'))+
  bar(sendAnswers('fill')+button('Generate plan')+button('Ask more questions')))+
  card(row('<span class="ai-name">#md/cto</span> is reading your answers','title pending')+box('Keep answering while the agent writes.')+bar(sendAnswers('inactive')+off('Generate plan')))+
- card(title('Draft the plan')+box('6 of 6 answered')+bar(sendAnswers()+tab('Generate plan')+button('Ask more questions')))+
- card(title('Plan ready'+side('Show 2 hidden'))+box('Review '+link('README.md')+' and '+link('TODO.md')+' before finishing.')+
+ action(title('Draft the plan')+box('6 of 6 answered')+bar(sendAnswers()+tab('Generate plan')+button('Ask more questions')))+
+ action(title('Plan ready'+side('Show 2 hidden'))+box('Review '+link('README.md')+' and '+link('TODO.md')+' before finishing.')+
  bar(sendAnswers()+button('Ask more questions')+tab('Finish brainstorm')))+
- card(row('No default agent.'+link('Choose an agent in Settings')+side('Copy link')),'plain'));
+ action(row('No default agent.'+link('Choose an agent in Settings')+side('Copy link')),'plain'));
 board('run','Flow run','Evidence and outcomes',
  card(title('Verify the release '+sub('In progress'))+
- row('Build log '+sub('Missing')+side('Mark supplied'),'line borderline')+
+ row('Build log '+sub('Missing')+side('Mark supplied'),'line borderline required')+
  row('Test report '+sub('Supplied')+side('Mark missing'))+
- row('❓ Has the owner reviewed the release?'+side('Mark answered'),'line borderline')+
- row('❓ Are checks green?'+side('Reopen'))+
+ row('<span>'+question+' Has the owner reviewed the release?</span>'+side('Mark answered'),'line borderline required')+
+ row('<span class="answered"><b class="ok">?</b> Are checks green?</span>'+side('Reopen'))+
  area('Waiting for the owner to review the release.',ok('✓ Done')+button('⛔ Blocked')+red('✕ Failed')+button('Cancel run','cancel'),'',false))+
- card(title('Cancel this run?')+area('The release was postponed.',red('Confirm cancel'),'',false))+
+ action(title('Cancel this run?')+area('The release was postponed.',red('Confirm cancel'),'',false))+
  card(row('<span class="ok">✓ Done</span> Verify the release'+side('Open report')),'plain complete'));
 </script>
 </body>
