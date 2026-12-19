@@ -105,7 +105,7 @@ export function AboutModal({ open, onClose }: Props) {
                 <td>
                   <kbd>a</kbd>
                 </td>
-                <td>Ask an agent about the document (Agent Bus, when on)</td>
+                <td>Ask AI about the document (Agent Bus, when on)</td>
               </tr>
               <tr>
                 <td>

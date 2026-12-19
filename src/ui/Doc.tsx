@@ -1404,17 +1404,7 @@ export function Doc({
             </button>
           </>
         )}
-        {abOn && (
-          <button
-            class={`icon-btn ab-btn ${abState}`}
-            aria-pressed={abOpen}
-            title={`Ask an agent (a)${abState === 'waiting' ? ' — waiting for a reply' : abState === 'answered' ? ' — a reply came' : ''}`}
-            onClick={() => (abOpen ? setAbOpen(false) : openAb())}
-          >
-            <IconBus size={15} />
-          <span class="lbl">Ask an agent</span>
-          </button>
-        )}
+        {askBtn}
         <button
           class="icon-btn"
           title="Copy link"

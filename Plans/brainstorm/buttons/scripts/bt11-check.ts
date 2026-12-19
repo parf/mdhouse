@@ -1,10 +1,25 @@
 // BT.11 document page. Usage, inside safe-smoke with --rw: bun bt11-check.ts <shots-dir>
-// Desktop (mouse) layout: run inside safe-smoke with CHROME=Plans/brainstorm/buttons/scripts/chrome-mouse.sh
+// Desktop: inside safe-smoke with CHROME=Plans/brainstorm/buttons/scripts/chrome-mouse.sh. Touch: TOUCH=1 AUDIT=scripts/touch-audit.js CHROME=…/chrome-touch.sh.
 import { click, ev, finish, key, open, report, root, send, shot, tabTo, until } from './cdp-lib';
 const [out = '.'] = process.argv.slice(2);
 const ready = `!!document.querySelector('.doc-actions')`;
 const bar = () => ev(`[...document.querySelectorAll('.doc-actions > *')].map(e=>e.matches('.diff-switch')?'Changes'+(e.querySelector('.seg')?' [patch|marked]':''):(e.querySelector('.lbl')&&getComputedStyle(e.querySelector('.lbl')).display!=='none'?e.querySelector('.lbl').textContent:(e.getAttribute('aria-label')||e.querySelector('button')?.getAttribute('aria-label')||e.title))).join(' | ')`);
 const FILE = `${root}/bt.md`;
+if (process.env.TOUCH) {
+// touch, without the mouse wrapper (TOUCH=1): the ⋯ menu lists Edit section · Add after heading · Add at end, each ≥44
+await open('/repo/bt.md', ready, 1024, 900, 'light', true);
+await click(`document.querySelector('.md h2 .heading-more')`);
+const tm = await ev(`[...document.querySelector('.md h2').querySelectorAll('.heading-menu .heading-act')].filter(b=>b.getBoundingClientRect().width).map(b=>b.querySelector('.tl')?.textContent+':'+Math.round(b.getBoundingClientRect().height)).join(' | ')`);
+report(/^Edit section:4\d \| Add after heading:4\d \| Add at end:4\d$/.test(tm), 'touch ⋯: Edit section · Add after heading · Add at end, ≥44', tm);
+await shot(out, 'bt11-heading-touch-1024');
+await key('Escape', 'Escape', 0, 27);
+await ev(`document.querySelector('.md h2 .heading-more').click()`);
+const audit = JSON.parse(await ev(await Bun.file(process.env.AUDIT!).text()));
+// the crumbs' new-file ＋ (35px wide) predates B2 and is not this step's
+const ours = (x: string[]) => x.filter((e) => !/new-file-btn/.test(e) && /view-chip|views-btn|header-anchor|heading-|diff-switch|doc-set-more|pop-menu/.test(e));
+report(!ours(audit.small).length && !ours(audit.cut).length && !ours(audit.overlap).length, 'touch audit: the title ★ ▾, # and heading controls — none small, cut or overlapping', [ours(audit.small), ours(audit.cut), ours(audit.overlap)]);
+  finish();
+}
 await Bun.write(FILE, (await Bun.file(FILE).text()) + '\nChanged.\n'); // a change, so Changes shows
 await open('/repo/bt.md', ready);
 await until(`!!document.querySelector('.diff-switch')`, 6000);
@@ -91,10 +106,4 @@ await shot(out, 'bt11-toolbar-dark-1280');
 await open('/repo/bt.md', ready, 760, 900, 'light');
 report(await ev(`(()=>{const r=document.querySelector('.doc-actions').getBoundingClientRect();return r.right<=innerWidth+1})()`), '760: the toolbar fits');
 await shot(out, 'bt11-toolbar-light-760');
-// touch (the mouse wrapper still says hover; the touch rules match pointer: coarse here): the ⋯ menu lists Edit section · Add after heading · Add at end, each ≥44
-await open('/repo/bt.md', ready, 1024, 900, 'light', true);
-await click(`document.querySelector('.md h2 .heading-more')`);
-const tm = await ev(`[...document.querySelector('.md h2').querySelectorAll('.heading-menu .heading-act')].filter(b=>b.getBoundingClientRect().width).map(b=>b.querySelector('.tl')?.textContent+':'+Math.round(b.getBoundingClientRect().height)).join(' | ')`);
-report(/^Edit section:4\d \| Add after heading:4\d \| Add at end:4\d$/.test(tm), 'touch ⋯: Edit section · Add after heading · Add at end, ≥44', tm);
-await shot(out, 'bt11-heading-touch-1024');
 finish();
