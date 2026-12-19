@@ -15,8 +15,7 @@ await shot(out, 'bt11-heading-touch-1024');
 await key('Escape', 'Escape', 0, 27);
 await ev(`document.querySelector('.md h2 .heading-more').click()`);
 const audit = JSON.parse(await ev(await Bun.file(process.env.AUDIT!).text()));
-// the crumbs' new-file ＋ (35px wide) predates B2 and is not this step's
-const ours = (x: string[]) => x.filter((e) => !/new-file-btn/.test(e) && /view-chip|views-btn|header-anchor|heading-|diff-switch|doc-set-more|pop-menu/.test(e));
+const ours = (x: string[]) => x.filter((e) => /view-chip|views-btn|new-file|header-anchor|heading-|diff-switch|doc-set-more|pop-menu/.test(e));
 report(!ours(audit.small).length && !ours(audit.cut).length && !ours(audit.overlap).length, 'touch audit: the title ★ ▾, # and heading controls — none small, cut or overlapping', [ours(audit.small), ours(audit.cut), ours(audit.overlap)]);
   finish();
 }
