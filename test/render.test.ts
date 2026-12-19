@@ -330,13 +330,36 @@ describe('Q&A items', () => {
     expect(html).toMatch(/<div class="reply by-ai" data-line="4" data-act="[0-9a-f]{32}"[^>]*><span class="who" data-kind="agent">👾<\/span>/);
   });
 
-  test('a filed ticket reads "Ticketed to" its owner and the ID as text, never a link', async () => {
+  test('a filed ticket reads "Ticketed to" its owner and the bare ID as text', async () => {
     const src = '- ✅ ⚪ B2 no labels\n  > 💬 👤ann 👥facilities\n  > 💬👾 🎫FAC-123 → 👥facilities\n\n- ✅ ⚪ B3 x\n  > 💬👾 🎫<img/src=x> → 👤<b>bo</b>\n';
     const { html } = await render(src, ctx);
     expect(html).toContain('🎫 Ticketed to <span class="who" data-kind="team">👥facilities</span> · <span class="tid">FAC-123</span></div>');
     expect(html).toContain('class="reply record ticketed"');
     expect(html).not.toMatch(/<a [^>]*FAC-123/);
     expect(html).toContain('🎫 Ticketed to 👤&lt;b&gt;bo&lt;/b&gt; · <span class="tid">&lt;img/src=x&gt;</span></div>');
+  });
+
+  test('a filed ticket with an http(s) URL links its ID; any other URL leaves the ID text', async () => {
+    const item = (rec: string) => `- ✅ ⚪ B2 x\n  > 💬 👤ann ok\n  > 💬👾 ${rec}\n`;
+    const tid = (html: string) => /<span class="tid">(.*?)<\/span><\/div>/.exec(html)?.[1];
+    const web = await render(item('🎫[FAC-123](https://tracker.example/FAC-123?a=1&b=2) → 👥facilities'), ctx);
+    expect(tid(web.html)).toBe('<a href="https://tracker.example/FAC-123?a=1&amp;b=2" target="_blank" rel="noopener noreferrer" class="md-external-link">FAC-123</a>');
+    expect(web.html).toContain('🎫 Ticketed to <span class="who" data-kind="team">👥facilities</span>');
+    expect(tid((await render(item('🎫[GH-7](http://gh.example/7) → 👤bo'), ctx)).html)).toBe('<a href="http://gh.example/7" target="_blank" rel="noopener noreferrer" class="md-external-link">GH-7</a>');
+    for (const bad of ['javascript:alert(1)', 'JaVaScRiPt:alert(1)', 'data:text/html,x', 'vbscript:x', '//evil.example/x', '/local', 'mailto:a@b']) {
+      const { html } = await render(item(`🎫[FAC-9](${bad}) → 👥facilities`), ctx);
+      expect(tid(html)).toBe('FAC-9');
+      expect(html).not.toContain(bad);
+    }
+    const odd = await render(item('🎫[<b>x</b>](https://t.example/1) → 👥f'), ctx);
+    expect(tid(odd.html)).toBe('<a href="https://t.example/1" target="_blank" rel="noopener noreferrer" class="md-external-link">&lt;b&gt;x&lt;/b&gt;</a>');
+    expect(tid((await render(item('🎫[*A_1*](https://t.example/2) → 👥f'), ctx)).html)).toContain('>*A_1*</a>');
+    const two = await render(item('🎫[F-1](https://a.example/x)[y](javascript:alert(1)) → 👥f'), ctx);
+    expect(tid(two.html)).toBe('<a href="https://a.example/x)%5By%5D(javascript:alert(1)" target="_blank" rel="noopener noreferrer" class="md-external-link">F-1</a>');
+    const angle = await render(item('🎫[F-2](https://a.example/<x>"q) → 👥f'), ctx);
+    expect(tid(angle.html)).toBe('<a href="https://a.example/%3Cx%3E%22q" target="_blank" rel="noopener noreferrer" class="md-external-link">F-2</a>');
+    const bare = await render(item('🎫FAC-123 → 👥facilities'), ctx);
+    expect(tid(bare.html)).toBe('FAC-123');
   });
 
   test('each turn says who wrote it: the AI on the left, people on the right, records neither', async () => {

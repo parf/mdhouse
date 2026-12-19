@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Changed
+
+- A filed ticket's ID links to the ticket when the agent wrote its URL (`🎫[ID](https://…) → 👥team`); only http(s) URLs link, a bare `🎫ID` stays text.
+
 ### Security
 
 - dompurify 3.5.0 (from 3.4.17): fixes two `SAFE_FOR_TEMPLATES` bypasses (high, moderate). mdhouse does not use that option.
