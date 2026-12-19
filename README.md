@@ -79,10 +79,10 @@ Writes need a project served with `--rw`: `mdhouse -p --rw folder(s)`. The marku
 **Edit while reading**
 
 - ☑️ Tick a checkbox — that one line is saved
-- Hover a heading: ＋ Add ▾ — after the heading · at the end of its section — as text, question, tip,
-  quote (👤 signs it), 🔴 🟠 ⚪ issue; ⁉️ disagreement and 💬 answer behind ⋯; Ctrl+Enter — the last one used, a signed quote at first
+- Hover a heading: ＋ Add ▾ — after the heading · at the end of its section — as ¶ Text, ? Question, 💡 Tip, ❝ Quote,
+  🔴 🟠 ⚪ issue; ⋯ More: !? Disagreement, 💬 Answer, ↗ Open in editor; Ctrl+Enter — the last one used, a quote at first
 - `#` on a heading copies its link
-- 👤 Settings → Your name — what your replies and quotes are signed with, in this browser only; a name, not a login; Sign my replies — on, a reply starts with it
+- 👤 Settings → Your name — what your replies and quotes are signed with, in this browser only; a name, not a login; Sign my replies and quotes — on, a reply starts with it and an added quote is signed
 - **Edit** / `e` — the whole source on its own page (`<doc>?edit`): Markdown styled in place, its marks shown on the line you are on; **Preview** shows the unsaved text rendered; **Save** / Ctrl+S keeps you editing
 - ↗ Open in editor / `x` — open in your external editor; Alt+E in a form opens at that line (`edit:/path:line`; Settings → Scheme changes `edit`, e.g. `mdedit:/path:line` for Typora)
 

@@ -1,4 +1,7 @@
-/** "Sign my replies": a reply, comment or verdict note starts with 👤name. Set in Settings; kept per browser. */
+/**
+ * "Sign my replies and quotes": a reply, comment or verdict note starts with 👤name; an added quote is `> **name:** …`.
+ * Set in Settings; kept per browser.
+ */
 const SIGN_KEY = 'mdhouse.qa.sign';
 
 export const loadSign = (): boolean => {
