@@ -4,6 +4,7 @@
 
 ### Changed
 
+- Q&A: an empty 💬 Reply no longer closes a question. It is on only when the item has an open 💡, which it takes as it is; otherwise Reply needs text and its tooltip says what to write.
 - A filed ticket's ID links to the ticket when the agent wrote its URL (`🎫[ID](https://…) → 👥team`); only http(s) URLs link, a bare `🎫ID` stays text.
 
 ### Security

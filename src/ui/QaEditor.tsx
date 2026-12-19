@@ -68,7 +68,7 @@ interface Props {
   /** A 💡 on an issue: the tooltips speak of the issue rather than the question. */
   issue?: boolean;
   /**
-   * An empty 💬 Reply answers the item as it is (`'answer'`): a question, or an issue with an open 💡.
+   * The item has an open 💡: an empty 💬 Reply takes it as it is (`'answer'`).
    * Otherwise Reply needs text, and `needs` says what in its tooltip.
    */
   answers?: boolean;
@@ -77,7 +77,7 @@ interface Props {
   initial: string;
   /** Every change, so the draft outlives this editor (the page re-renders after a reload). */
   onText: (text: string) => void;
-  /** Save, with the action pressed (null: a plain 💬; 'answer': an empty Reply); `next` then opens the next open question. */
+  /** Save, with the action pressed (null: a plain 💬; 'answer': an empty Reply on an open 💡); `next` then opens the next open question. */
   onAct: (action: string | null, sign: boolean, next: boolean) => void;
   onCancel: () => void;
   saving: boolean;
@@ -268,7 +268,7 @@ export function QaEditor({ kind, issue, answers, needs, initial, onText, onAct, 
             data-tip={
               !text.trim() && !answers
                 ? `${send} — ${needs ?? 'write it first'}`
-                : `${send}${!text.trim() && answers ? ' as it is' : kind === 'option' ? ' — comment and select' : ''} · Ctrl+Enter · ${send} and next · Ctrl+Shift+Enter`
+                : `${send}${!text.trim() && answers ? ' — takes the 💡 as it is' : kind === 'option' ? ' — comment and select' : ''} · Ctrl+Enter · ${send} and next · Ctrl+Shift+Enter`
             }
           >
             {saving ? '…' : (

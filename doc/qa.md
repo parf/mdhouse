@@ -186,8 +186,8 @@ A question's or an issue's form: the field with the mic inside at its bottom rig
 edge — **💬** `Ctrl ↵` (Reply, the default — Ctrl+Enter; Ctrl+Shift+Enter saves and opens the next open question, named in
 its tooltip) · **✕ Dismiss** · **🔍 Elaborate** · **⋯ More** (a second row: 🎫 Ticket · ⏸️ Defer · ↗ Open in editor) — and
 `Esc` at the right edge (Cancel — the button and its key; a draft asks "Discard draft?" first). Signing: Settings → Sign
-my replies. Every send button is its icon and key: 💬 `Ctrl ↵` is Reply, Comment or Save changes, by the form. An empty Reply answers as
-it is: a 💡 accepted, else the question ✅; an issue without a 💡 needs a reply or Dismiss. A 💡's form: **✓ Accept**
+my replies. Every send button is its icon and key: 💬 `Ctrl ↵` is Reply, Comment or Save changes, by the form. An empty Reply takes
+an open 💡 as it is; without a 💡 Reply needs text, and its tooltip says what to write. A 💡's form: **✓ Accept**
 (the default) · **✕ Dismiss** · **🔍 Elaborate**. Every action takes the note when one is typed. The
 microphone or Ctrl+Shift+Space starts voice input; press it again to accept, or Esc to cancel and
 restore the draft. The name: this browser's own (Settings → Your name; a cookie, attribution only — it gives no
