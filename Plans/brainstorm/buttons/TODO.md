@@ -78,6 +78,8 @@ These take precedence over earlier layouts and shortcut assignments.
   - [x] BT-D17 keys: Alt+1 Dismiss · 2 Elaborate · 3 Ticket · 4 Defer with digits on the labels; Alt+5 / Alt+8 dropped; ↗ Open in editor `E` under More
   - [x] ＋ Add form: rounded tabs, amber `?` / `!?` (Markdown keeps ❓ / ⁉️), ⋯ More row; the 👤 box gone — quotes follow Settings → Sign my replies and quotes
   - [x] Author bubbles: people (👤 👥 📡, unsigned) right in blue, 👾 and its 💡 left in purple, records neutral; no side rails on replies
+  - [x] BT-D18 a filed ticket: 🎫 Ticketed to <who> · <ID> (text; tracker URL ❓ with the owner via CTO)
+  - [x] 💡 ✓ Accept and ✓ Confirm picks as ✓ `Ctrl ↵`; Ctrl+Enter only with focus on the item's own marked control (passive-actions)
   - [x] Drafts and notices: Discard draft? card (Keep first), External editor · Opened <file> · Back · Close, mic errors in red with a triangle, ✓ Saved · On this page only · Next ? · Ask AI
 - [x] BT.22 Ask AI, plan dialog and flow — match author sides, colors, icons, send/count, errors,
   waiting, selection defaults and action states. Keep existing permissions and delivery.

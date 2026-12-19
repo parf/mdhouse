@@ -44,7 +44,7 @@ turns so GitHub keeps them apart:
 ```
 
 - 💡 is a proposed answer — the question still waits on me
-- **✓ Accept** — at once: `💡` → `✅ 💡`, and an answer `💬 👤parf agree` — signed, always
+- **✓ Accept** (shown as ✓ `Ctrl ↵`; Ctrl+Enter with focus on the row's buttons) — at once: `💡` → `✅ 💡`, and an answer `💬 👤parf agree` — signed, always
 - **✗ Dismiss** — at once: `💡` → `🚫 💡`, an answer `💬 👤parf cancel`, and the question `🚫`
 - **💬 Reply** — the field under the row: a reply, the question stays open; the row's ✓ Accept / ✗ Dismiss stay and take the typed text as the reason
 
@@ -69,7 +69,7 @@ auto-ignores the issue: `🚫 💡` + `💬 👤parf ignore`, the issue `🚫`.
 | `❓` + severity | waiting on **me** | loudest |
 | `⏳` + severity | waiting on the agent | normal |
 | `⏸️` + severity | deferred | muted |
-| `🎫` + severity | a ticket requested (who: `👤name` / `👥team`, required) — the agent files it, then `✅` + `🎫<ID>` | open, "ticket pending" |
+| `🎫` + severity | a ticket requested (who: `👤name` / `👥team`, required) — the agent files it, then `✅` + `🎫<ID>` | open, "ticket pending"; filed: "🎫 Ticketed to 👥team · ID" |
 | `✅` `🚫` + severity | settled | muted, folded |
 | `🔵` | informational — treated as done or not relevant | muted, folded |
 
@@ -108,7 +108,7 @@ The markup decides: `( )` / `(x)` — one of (radio), `[ ]` / `[x]` — any of (
 - a click on `( )` writes `(x)` and clears the others — my answer: the question shows answered
   (green ?); `✅` is set by the agent once it carried the pick over
 - the green ? is status only; **Change answer** at the row end opens the form, the pick kept
-- a click on `[ ]` writes `[x]`; **✓ Confirm picks** (on its line) answers `💬 👤parf done`
+- a click on `[ ]` writes `[x]`; **✓ Confirm picks** (on its line, shown as ✓ `Ctrl ↵`; Ctrl+Enter with focus on an option) answers `💬 👤parf done`
 - a comment on one option goes indented under it, as under any item
 
 ## 🎯 Selecting what to process

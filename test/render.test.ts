@@ -32,7 +32,7 @@ describe('markdown rendering', () => {
   test('verdict words: ✓ Accept · ✗ Dismiss · 💬 Reply on a 💡 of a question and of an issue; ✓ Confirm picks', async () => {
     for (const src of ['- ❓ keep it?\n  > 💡👾 yes\n', '- 🟠 a bug\n  > 💡👾 fix it\n']) {
       const { html } = await render(src, ctx);
-      expect(html).toMatch(/<button class="accept"[^>]*>✓ Accept<\/button>/);
+      expect(html).toMatch(/<button class="accept" type="button" aria-label="Accept"[^>]*>✓ <kbd class="kb">Ctrl ↵<\/kbd><\/button>/);
       expect(html).toMatch(/<button class="reject" type="button" data-tip="Closes the item — [^"]*"[^>]*>✗ Dismiss<\/button>/);
       expect(html).toMatch(/<button class="s-reply"[^>]*>💬 Reply<\/button>/);
       expect(html).not.toMatch(/>✓ (agree|accept)<|>✗ (cancel|ignore)<|>💬 reply</);
@@ -40,7 +40,7 @@ describe('markdown rendering', () => {
       for (const [, tip] of html.matchAll(/data-tip="([^"]*)"/g)) expect(tip!.replace(/\s/g, '')).not.toMatch(/^[a-z+.\-]+:/i);
     }
     const { html } = await render('- ❓ which?\n  - [ ] a\n  - [ ] b\n', ctx);
-    expect(html).toMatch(/<button class="c-done"[^>]*>✓ Confirm picks<\/button>/);
+    expect(html).toMatch(/<button class="c-done" type="button" aria-label="Confirm picks"[^>]*>✓ <kbd class="kb">Ctrl ↵<\/kbd><\/button>/);
   });
 
   test('№A2 in the text is a badge linking to #A2 — not in code', async () => {
@@ -328,6 +328,15 @@ describe('Q&A items', () => {
     expect(html).toContain('<a class="iid" href="#D1">D1</a>');
     expect(html).toContain('<span class="meta">Evidence: ran it</span>');
     expect(html).toMatch(/<div class="reply by-ai" data-line="4" data-act="[0-9a-f]{32}"[^>]*><span class="who" data-kind="agent">👾<\/span>/);
+  });
+
+  test('a filed ticket reads "Ticketed to" its owner and the ID as text, never a link', async () => {
+    const src = '- ✅ ⚪ B2 no labels\n  > 💬 👤ann 👥facilities\n  > 💬👾 🎫FAC-123 → 👥facilities\n\n- ✅ ⚪ B3 x\n  > 💬👾 🎫<img/src=x> → 👤<b>bo</b>\n';
+    const { html } = await render(src, ctx);
+    expect(html).toContain('🎫 Ticketed to <span class="who" data-kind="team">👥facilities</span> · <span class="tid">FAC-123</span></div>');
+    expect(html).toContain('class="reply record ticketed"');
+    expect(html).not.toMatch(/<a [^>]*FAC-123/);
+    expect(html).toContain('🎫 Ticketed to 👤&lt;b&gt;bo&lt;/b&gt; · <span class="tid">&lt;img/src=x&gt;</span></div>');
   });
 
   test('each turn says who wrote it: the AI on the left, people on the right, records neither', async () => {

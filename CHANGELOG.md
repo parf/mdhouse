@@ -32,6 +32,8 @@
 
 ### Changed
 
+- A 💡's **✓ Accept** and an any-of question's **✓ Confirm picks** show as ✓ `Ctrl ↵` (the name is in the tooltip); Ctrl+Enter presses them while focus is on that item's buttons or options.
+- A filed ticket (`💬👾 🎫FAC-123 → 👥team`) reads **🎫 Ticketed to 👥team · FAC-123**; the ID is text until a tracker address is configured.
 - Q&A forms: **Discard draft?** shows the draft with **Keep** first; handing the file to your editor shows **External editor · Opened <file>** with Back and Close; a microphone that fails says so in red with an alert triangle and keeps your text; after a save the line reads **✓ Saved** On this page only, with Next ? (n) and **Ask AI** at the right.
 - Q&A replies are chat bubbles without a colored side rail: a person's (👤, 👥, 📡, or unsigned) on the right in blue, an agent's 👾 and its 💡 on the left in purple; an agent's record (`→ abc1234`) stays a plain grey line.
 - ＋ Add form: rounded tabs under the field like the Q&A form — ¶ Text · ? Question · 💡 Tip · ❝ Quote · 🔴 🟠 ⚪, ⋯ More (!? Disagreement · 💬 Answer · ↗ Open in editor) and Esc. Questions and disagreements show as amber `?` and `!?`; the file still gets ❓ and ⁉️. The 👤 box is gone: a quote is signed when Settings → **Sign my replies and quotes** is on (off by default, so new quotes are unsigned until you turn it on).

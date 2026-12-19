@@ -95,11 +95,14 @@ export function qaHtml(r: QaRender) {
     if (rep.suggest && quiet) return `<div class="reply proposal decided${by}"${line}>💡 ${who}<span class="txt">${inline(rep.body)}</span></div>`;
     if (rep.suggest) {
       const acts =
-        `<span class="s-act"><button class="accept" type="button" data-tip="${issue ? 'Accept the solution — the agent does it' : 'It is the answer'}"${at}>✓ Accept</button>` +
+        `<span class="s-act"><button class="accept" type="button" aria-label="Accept" data-tip="Accept — ${issue ? 'the agent does it' : 'it is the answer'} · Ctrl+Enter"${at}>✓ <kbd class="kb">Ctrl ↵</kbd></button>` +
         `<button class="reject" type="button" data-tip="Closes the item — the ${issue ? 'issue' : 'question'} becomes 🚫"${at}>✗ Dismiss</button>` +
         `<button class="s-reply" type="button" data-tip="A form — a reply, or Accept / Dismiss with a note"${at}>💬 Reply</button></span>`;
       return `<div class="reply proposal${by}"${line}>💡 ${who}<span class="txt">${inline(rep.body)}</span>${acts}</div>`;
     }
+    // a filed ticket (`🎫ID → 👥team`): who has it and its ID as text — the tracker URL is not known (BT-D18)
+    const filed = isRecord(rep) ? /^🎫(\S+)\s*→\s*(.+)$/u.exec(rep.body.trim()) : null;
+    if (filed) return `<div class="reply record ticketed"${line}>🎫 Ticketed to ${badges(esc(filed[2]!))} · <span class="tid">${esc(filed[1]!)}</span></div>`;
     const cls = `reply${rep.partial ? ' partial' : ''}${isRecord(rep) ? ' record' : by}`;
     const lead = `${rep.partial && !/^elaborate\b/i.test(rep.body) ? '⚠️ ' : ''}${who}`;
     // a plain reply opens its own form when clicked, and ends with ✎ Edit reply; a record does neither
@@ -233,7 +236,7 @@ export function qaHtml(r: QaRender) {
       .join(' ');
     // checkboxes (any of): ticking does not settle the question — ✓ done does
     const doneBtn = options.some((o) => o.option === 'check')
-      ? `<button class="c-done" type="button" data-tip="Answers the question with the ticked options"${actAttrs(a)}>✓ Confirm picks</button>`
+      ? `<button class="c-done" type="button" aria-label="Confirm picks" data-tip="Confirm picks — answers the question with the ticked options · Ctrl+Enter"${actAttrs(a)}>✓ <kbd class="kb">Ctrl ↵</kbd></button>`
       : '';
     const chip = status === '🎫' ? '<span class="tag">ticket pending</span>' : status === '⏳' || st.triaged ? '<span class="tag">waiting on agent</span>' : doneBtn;
     // an open question or finding opens its form when its body is clicked (`opens`), and ends with a visible 💬 Reply;
