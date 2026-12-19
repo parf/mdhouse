@@ -80,7 +80,7 @@ These take precedence over earlier layouts and shortcut assignments.
   - [x] Author bubbles: people (👤 👥 📡, unsigned) right in blue, 👾 and its 💡 left in purple, records neutral; no side rails on replies
   - [x] BT-D18 a filed ticket: 🎫 Ticketed to <who> · <ID> (text; tracker URL ❓ with the owner via CTO)
   - [x] 💡 ✓ Accept and ✓ Confirm picks as ✓ `Ctrl ↵`; Ctrl+Enter only with focus on the item's own marked control (passive-actions)
-  - [x] Choices: 🌟 / ⭐ alone (name in tooltip); form titles ✎ Edit reply · 💬 Comment · 💬 Comment and select
+  - [x] Choices: 🌟 / ⭐ alone (name in tooltip); form titles ✎ Edit reply · 💬 Comment · 💬 Comment and select · 💬 Reply (task)
   - [x] A refused save (409 / 403) gives focus back to the Q&A field, so Esc works (w2's ⚪)
   - [x] Drafts and notices: Discard draft? card (Keep first), External editor · Opened <file> · Back · Close, mic errors in red with a triangle, ✓ Saved · On this page only · Next ? · Ask AI
 - [x] BT.22 Ask AI, plan dialog and flow — match author sides, colors, icons, send/count, errors,

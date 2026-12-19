@@ -156,7 +156,7 @@ export function QaEditor({ kind, issue, answers, needs, initial, onText, onAct, 
     onAct(action, sign, next);
   };
   /** A form that does not answer says what it does above its field; a question's or a 💡's form stands under it. */
-  const title = kind === 'edit' ? '✎ Edit reply' : kind === 'comment' ? '💬 Comment' : kind === 'option' ? '💬 Comment and select' : null;
+  const title = kind === 'edit' ? '✎ Edit reply' : kind === 'comment' ? '💬 Comment' : kind === 'option' ? '💬 Comment and select' : kind === 'task' ? '💬 Reply' : null;
   /** The send button's words — it shows only 💬 and its key; they are its name and tooltip. */
   const send = kind === 'edit' ? 'Save changes' : kind === 'comment' ? 'Comment' : 'Reply';
   /** The default: Ctrl+Enter, the filled button. A 💡's form has no plain reply — its default is ✓ Accept. */
