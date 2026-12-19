@@ -41,8 +41,9 @@ by label (`scripts/`, `Plans/*/scripts/`) — in one commit. Alt+1…9 keep thei
 
 ## Wave B3 — Agent Bus, dialog, Run Flow, Git, Settings
 
-- [ ] BT.13 Agent Bus panel: Send page · Send note only · Do selected (n), off at 0 · Resolve questions (n) ·
-  Review page · the chips open the picker · `a` toggles · phone nav Ask AI
+- [ ] BT.13 Agent Bus panel: one **Send** button, `Ctrl ↵` — the page URL, the note, the 🎯 when any; no Send note
+  only · Do selected · Resolve questions · Review page ([BT-D10](DECISIONS.md#answers)) · the chips open the picker ·
+  `a` toggles · phone nav Ask AI
 - [ ] BT.14 Dialog and Run Flow: the next step is the one filled button · Send answers · Write work report (BTQ5) ·
   All flows → Custom run → Preview → Run · target Folder · FlowBar ✅ Done
 - [ ] BT.15 Git: Commit n files… → the Changes tab · Push n, off with "Nothing to push" · no remote → off with the

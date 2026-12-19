@@ -41,3 +41,8 @@ Questions: [proposal](reports/proposal.md#questions) · tasks: [TODO.md](TODO.md
   "Cancel `Esc`": "just [ESC] button and help at the same time"
 - 📌 BT-D9 The option comment form: Reply only; "Save comment and select" goes — 👤parf 📅2026-12-18, on "💬 Reply ·
   8 Save comment and select": "reply = default; second option is useless - it is same reply when text entered"
+- 📌 BT-D10 The Ask AI panel: one Send button, `Ctrl ↵`; 🎯 go with it by themselves — 👤parf 📅2026-12-18, on
+  "[1] Send · [2] Send note · [3] Do 🎯 · [4] Resolve · [5] Review": "IMO we need only one button; when 🎯 present - u
+  should add it to task automatically; and use same button with [CTRL enter]"
+  - Send note · Do 🎯 · Resolve · Review go
+  - with BTQ12's note: always send; the page URL instead of the word "UPDATED"
