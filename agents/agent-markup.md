@@ -221,18 +221,18 @@ turns so GitHub keeps them apart:
   without spaces
 - a partial answer = my `💬 ⚠️` while the glyph stays `❓`
 
-  Each action has one number, the same in every form; **Alt+number** presses it — a key with no button
-  too. A form without the action skips its number — the others never move. No key or button sets ⏳.
+  Each action has one number, the same in every form, shown beside its label; **Alt+number** presses it — a key with
+  no button too. A form without the action skips its number — the others never move. No key or button sets ⏳.
 
-  | # | Action | Question | Finding | 💡 suggestion | 👉 request | Option comment |
-  |---|---|---|---|---|---|---|
-  | 1 | ✅ | key: close ✅ | key: close ✅ | ✓ Accept | Done | |
-  | 2 | 🚫 | Dismiss | Dismiss | ✗ Dismiss | Dismiss | |
-  | 3 | ⏸️ | Defer (⋯) | Defer (⋯) | | Defer | |
-  | 5 | ⚠️ | key: partial | key: partial | | | |
-  | 6 | 🎫 | Ticket (⋯) — the answer will be there | Ticket (⋯) | | | |
-  | 7 | 🔍 | Elaborate | Elaborate | Elaborate | Elaborate | Elaborate |
-  | 8 | | | | | | key: 💬 Reply — comment and select |
+  | # | Action | Question | Finding | 💡 suggestion | Option comment |
+  |---|---|---|---|---|---|
+  | 1 | 🚫 | Dismiss | Dismiss | ✕ Dismiss | |
+  | 2 | 🔍 | Elaborate | Elaborate | Elaborate | Elaborate |
+  | 3 | 🎫 | Ticket (⋯) — the answer will be there | Ticket (⋯) | | |
+  | 4 | ⏸️ | Defer (⋯) | Defer (⋯) | | |
+  | 9 | 🎯 | key: select | key: select | | |
+
+  ✓ Accept is the 💡 form's Ctrl+Enter; an empty 💬 Reply (Ctrl+Enter) closes a question ✅.
 
   A question and a finding carry the same glyphs; only the words differ.
 
