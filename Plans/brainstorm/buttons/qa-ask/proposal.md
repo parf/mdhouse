@@ -20,9 +20,10 @@ More: F [model](reports/fable-designs/model-1280-light.png) · [today's shots](r
 
 ## Defects found — fix without a question
 
-- 🔴 Bus unreachable, nobody chosen: all five panel send buttons stay enabled, Send filled — `src/ui/AgentBusPanel.tsx:409` (F)
-- 🔴 Bus down → the dialog bar says "No default agent — set one up in Settings": the wrong cause —
-  `src/ui/DialogBar.tsx:104-113` vs `src/ui/FlowSections.tsx:59-71` (F)
+- 🟠 Bus down → the dialog bar says "No default agent — set one up in Settings": the wrong cause —
+  `src/ui/DialogBar.tsx:104-113` vs `src/ui/FlowSections.tsx:59-71` (F) — 🎫 #md/w1
+- ⚪ Bus unreachable, nobody chosen: all five panel send buttons stay enabled, Send filled; a click is refused with
+  an error, nothing goes out — `src/ui/AgentBusPanel.tsx:409` (F; rated by #md/cto) — 🎫 #md/w1
 
 ## Both agree — goes into BT.5–BT.8, BT.11, BT.13, BT.14
 
