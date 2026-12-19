@@ -31,3 +31,7 @@ Each of Fable and Astra on their own; then one combined proposal with ❓ for th
 - Keep · rename · remove · merge · add, each with the reason; bold ideas apart.
 
 Reports: `reports/`
+
+## Comparing layouts
+
+- [x] BT.17a [Original forms and alternatives](proposal.md#reply-to-a-question) — two Astra and two Fable layouts per form. Checked image zoom, anchors and four choices per question at 1280 and 390 px.
