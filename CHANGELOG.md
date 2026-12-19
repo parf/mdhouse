@@ -74,6 +74,7 @@
 
 ### Fixed
 
+- Q&A form: after a refused save (the file changed, or the project is read-only) focus returns to the field, so Esc works without clicking back into it.
 - Phones: a tapped ❓ keeps its full touch area (the hover tooltip took it); the add form's 👤 sign box is 44px tall; hover tooltips show only where hover is real.
 - `mdhouse <dir> --name …` on a fresh start: the launcher and the first page show the name, not the folder's (a slow disk let the daemon answer first).
 - Agents can read project Markdown at the same document URLs that open the app in a browser.

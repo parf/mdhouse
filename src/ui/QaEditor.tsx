@@ -120,6 +120,13 @@ export function QaEditor({ kind, issue, answers, needs, initial, onText, onAct, 
     el?.focus();
     if (el) el.selectionStart = el.selectionEnd = el.value.length;
   }, []);
+  // A save that came back refused (stale, read-only, an error) leaves the form open with its note: the page around it
+  // was re-rendered meanwhile, so focus may be on nothing — give it back to the field, never take it from elsewhere.
+  useEffect(() => {
+    if (saving || note === null) return;
+    const active = document.activeElement;
+    if (!active || active === document.body) area.current?.focus();
+  }, [saving, note]);
   useEffect(() => {
     const el = area.current;
     if (!el) return;

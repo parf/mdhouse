@@ -9,6 +9,7 @@ AUDIT=$PWD/scripts/touch-audit.js bun scripts/safe-smoke.ts --fixtures Plans/bra
 - `bt-check.ts <shots> rw|ro` — BT.5 labels, BT.8 Next ❓ (ro: without `--rw`)
 - `bt6-check.ts <shots> rw` — BT.6 form, keys, empty Reply, touch 44px
 - `bt21-check.ts <shots>` — BT.21 Discard draft?, External editor notice, mic error, saved line (mouse Chrome; bus and speech faked)
+- `bt21-focus-check.ts` — BT.21 a refused save (409 / 403) keeps focus in the field, Esc works (mouse Chrome; /api/qa, /api/insert faked)
 - `fixtures/bt.md` — the items both use
 - `bt22-check.ts <shots>` — BT.22 Ask AI panel states and the flow run bar (bus and run faked); `CHROME` = `chrome-mouse.sh`
 - `bt23-check.ts <shots> mouse|touch` — BT.23 a reply under a checked / unchecked task, quoted tasks, reveal, amber edge, 409 / 403 (faked)
