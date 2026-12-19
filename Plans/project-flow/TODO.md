@@ -154,7 +154,7 @@ Spec: [Run Flow — sections](README.md#run-flow-sections). Defaults: [PF-D14](D
   - Owner: "еще обязательный flow -> review (by person ToC + summary- check my /app/realty code-review) & review
     (what was added - feature delivery report) - with default write to some directory (~ similar idea to issue
     detection)"
-  - Accept: ToC, then a summary per person (the realty code-review shape, as Markdown), then the overall
+  - Accept: ToC, then a summary per person (the owner's code-review shape, as Markdown), then the overall
     direction and what was added by feature; links into Issues
   - Progress: `agents/flow-steps.md` "Work report" — heading `<from>..<sha>`, all branches, people by volume, exact
     numbers, no file paths, Problems → issues files; step `report-week` beside `report`; button **This week**
@@ -176,16 +176,19 @@ html) … dailty/weekly thingy, code reviews (check app/realty prompt) - create 
 Spec: [Automations](README.md#automations-later). Builds on MW.11 (`lib/automation.ts`, the Automation page).
 Results are live pages ([PF-D13](DECISIONS.md#run-flow)); cron is tested only on a sandbox bus in a scratch.
 
-Two reports, from `/app/realty/service/code-review` (`review` and `merges` modes):
+Two reports, the method of the owner's code-review prompts (its review and merges modes):
 
-- [ ] PF.29 **Code review** — realty `review`: every branch; ToC, then per person by volume, exact numbers, what
+- [ ] PF.29 **Code review** — every branch; ToC, then per person by volume, exact numbers, what
   changed for the product; Errors from the diffs (`file:line` — what — severity — 👤author) go to today's issues file
   as 🔴🟠⚪ issues, so triage → **Resolve** acts on them; the report links them under Problems
   - Steps `report` (since the last one) and `report-week`; buttons **Code review** · **This week** (replaces **Write
     work report**, BTQ5); output `Plans/reports/work/YYYY-MM/YYYY-MM-DD.md` as today
-- [ ] PF.30 **Feature delivery** — realty `merges`: what landed on the main branch in the last 7 days, for
+- [ ] PF.30 **Feature delivery** — what landed on the main branch in the last 7 days, for
   non-technical readers; per feature, then per person by volume with exact numbers; no errors, no tests
   - Step `delivery`, button **Feature delivery**; output `Plans/reports/delivery/YYYY-MM/YYYY-MM-DD.md`
+  - Progress (PF.29 + PF.30): `agents/flow-steps.md` "Code review" (errors → `# Code review errors` in today's issues
+    file, ids `R<n>`) and "Feature delivery"; step `delivery`, `DELIVERY_DIR`; buttons Code review · This week ·
+    Feature delivery with their latest files; browser `runflow-check.ts` (#md/w2, branch `pf-e2-1`)
 
 Automations:
 

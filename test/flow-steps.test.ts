@@ -9,6 +9,7 @@ describe('flow steps', () => {
     expect(flowOutput('detect', day)).toBe('Plans/issues/2026-01/2026-01-05.md');
     expect(flowOutput('report', day)).toBe('Plans/reports/work/2026-01/2026-01-05.md');
     expect(flowOutput('report-week', day)).toBe('Plans/reports/work/2026-01/2026-01-05.md');
+    expect(flowOutput('delivery', day)).toBe('Plans/reports/delivery/2026-01/2026-01-05.md');
     expect(flowOutput('resolve', day)).toBeNull();
     expect(flowOutput('docs-new', day)).toBeNull();
   });

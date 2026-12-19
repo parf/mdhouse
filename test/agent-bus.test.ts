@@ -348,7 +348,7 @@ describe('agent bus — Run Flow steps (PF.21)', () => {
     const { Prefs } = await import('../src/lib/prefs');
     const { serve } = await import('../src/server');
     const { mkdir } = await import('node:fs/promises');
-    const { dayFile, ISSUES_DIR, REPORTS_DIR } = await import('../src/lib/flow-steps');
+    const { dayFile, DELIVERY_DIR, ISSUES_DIR, REPORTS_DIR } = await import('../src/lib/flow-steps');
     const d = await fakeDaemon();
     const dir = await mkdtemp(join(tmpdir(), 'mdhouse-ab-flow-'));
     const rw = join(dir, 'rw');
@@ -392,6 +392,9 @@ describe('agent bus — Run Flow steps (PF.21)', () => {
       let sent2 = next();
       expect((await flow(`${a!.id}/`, 'report')).status).toBe(200);
       expect(await sent2).toContain(join(rw, dayFile(REPORTS_DIR, new Date())));
+      sent2 = next();
+      expect((await flow(`${a!.id}/`, 'delivery')).status).toBe(200);
+      expect(await sent2).toContain(`step "delivery" in the project ${rw}. Write ${join(rw, dayFile(DELIVERY_DIR, new Date()))}.`);
       sent2 = next();
       expect((await flow(`${a!.id}/`, 'docs-update')).status).toBe(200);
       expect(await sent2).not.toContain(' Write ');

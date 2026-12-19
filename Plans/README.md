@@ -266,10 +266,10 @@ contents list, so a heading link and its contents entry cannot disagree.
 - Alive: `readers > 0`, or `last_used` < 90 s
 - `/api/ab/send` `{p, targets, action, note}` → `{job}`; `action: 'dialog'` needs a plan dialog page and `note` ∈
   `send` · `generate` · `more` · `finish` (400 otherwise); its request names the step and the installed `agents/plan-dialog.md`;
-  `action: 'flow'` (Run Flow, `lib/flow-steps.ts`): `note` ∈ `detect` · `resolve` · `docs-new` · `docs-update` · `report` · `report-week` (400);
+  `action: 'flow'` (Run Flow, `lib/flow-steps.ts`): `note` ∈ `detect` · `resolve` · `docs-new` · `docs-update` · `report` · `report-week` · `delivery` (400);
   `p` = `<root>/` (404 not a project), for `resolve` the project's newest `Plans/issues/YYYY-MM/YYYY-MM-DD.md` with something
   triaged (`issuesState().todo`; 400 otherwise); reference → 403, read-only → 403; the request (`flowText`) names the
-  project or file, the step's output (`flowOutput`: today's issues file / `Plans/reports/work/…`) and the installed `agents/flow-steps.md`; per target `sent`, then the client's `call` (topic `mdhouse`) → ack, answer / `done` / timeout at 10 min; events → WS topic `ab` and kept per job (last 50) for `/api/ab/job`
+  project or file, the step's output (`flowOutput`: today's issues file / `Plans/reports/work/…` / `Plans/reports/delivery/…`) and the installed `agents/flow-steps.md`; per target `sent`, then the client's `call` (topic `mdhouse`) → ack, answer / `done` / timeout at 10 min; events → WS topic `ab` and kept per job (last 50) for `/api/ab/job`
 - The request text names the file by its absolute path and the page by its URL (`requestText`)
 - `/api/doc` → `ab: [names]` from `<!-- AB: … -->` — only while on
 - Page: `AgentBusPanel` — a chat panel on the right, `position: fixed`; `main` and the top strip get `margin-right` via `.app:has(.ab-panel)`; full width ≤720px. `a` / the button opens it and turns the left sidebar off (`onAgentPanel`). Closed, it stays mounted (returns null) so its jobs keep listening and the button shows waiting / answered

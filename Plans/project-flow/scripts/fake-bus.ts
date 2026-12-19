@@ -3,7 +3,7 @@
 // one question for send, two for more, and "No more questions" from round 3 on; generate writes the plan line and a
 // README.md with three open 💡 suggestions; finish writes the Finished line.
 // Run Flow (`flow`): detect writes the named issues file with two untriaged issues; resolve marks each accepted one ✅;
-// report / report-week write the named report; the docs steps only answer.
+// report / report-week / delivery write the named report; the docs steps only answer.
 // bun fake-bus.ts <socket> <log>
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
@@ -42,7 +42,8 @@ Bun.serve({
             writeFileSync(f, text);
           };
           if (flow === 'detect' && out) write(out, '# Issues — fake\n\n- 🟠 A1 `a.ts:1` fake one\n  > 💡👾 Fix one.\n- ⚪ A2 `b.ts:2` fake two\n  > 💡👾 Fix two.\n');
-          if ((flow === 'report' || flow === 'report-week') && out) write(out, '# Work report — fake\n\n- SP — fake summary\n');
+          if ((flow === 'report' || flow === 'report-week') && out) write(out, '# Code review — fake\n\n- SP — fake summary\n');
+          if (flow === 'delivery' && out) write(out, '# Feature delivery — fake\n\n## Delivered\n\n- fake feature\n');
           if (flow === 'resolve' && on) writeFileSync(on, readFileSync(on, 'utf8').replace(/^- ((?:🔴|🟠|⚪) [^\n]*\n  > ✅ 💡)/gmu, '- ✅ $1'));
           queued.get(m.tag)!.push({ ...base, message_id: `${id}-b`, body: `${flow} done` });
         }, DELAY_MS);

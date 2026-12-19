@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import { latestIssues, REPORTS_DIR, type FlowStep, type IssuesState } from '../lib/flow-steps';
+import { DELIVERY_DIR, latestIssues, REPORTS_DIR, type FlowStep, type IssuesState } from '../lib/flow-steps';
 import { BRAINSTORM_FILE, brainstormFiles, PLANS_DIR, PROJECT_TEMPLATE } from '../lib/plan-dialog';
 import { fileUrl } from '../lib/urls';
 import { useAiTurn } from './ai-turn';
@@ -17,8 +17,9 @@ const STEP: Record<FlowStep, [label: string, tip: string]> = {
   resolve: ['Resolve issues', 'The AI does what you decided on the issues page and records each outcome there'],
   'docs-new': ['Write documentation', 'The AI writes the documentation the project lacks'],
   'docs-update': ['Update documentation', 'The AI finds docs the code no longer matches and proposes each fix as 💡'],
-  report: ['Work report', 'The AI writes what the team did — by person and overall — since the last report'],
-  'report-week': ['This week', 'The AI writes what the team did — by person and overall — in the last 7 days'],
+  report: ['Code review', 'The AI reviews every branch since the last review: what each person did, and errors as issues to triage'],
+  'report-week': ['This week', 'The AI reviews every branch over the last 7 days: what each person did, and errors as issues to triage'],
+  delivery: ['Feature delivery', 'The AI writes what landed on the main branch in the last 7 days — by feature and by person, for everyone'],
 };
 
 /** What may stop every AI button: the reader, the project, the bus, the agent. `none` = no default agent. */
@@ -74,7 +75,8 @@ export function FlowSections({ rootId, files, blocked, aiOff, go }: {
   const rels = useMemo(() => files?.map((f) => f.rel) ?? [], [files]);
   const issues = latestIssues(rels);
   const issuesAt = issues ? (files?.find((f) => f.rel === issues)?.mtime ?? 0) : 0;
-  const report = useMemo(() => rels.filter((r) => r.startsWith(`${REPORTS_DIR}/`) && r.endsWith('.md')).sort().at(-1) ?? null, [rels]);
+  const report = useMemo(() => newest(rels, REPORTS_DIR), [rels]);
+  const delivery = useMemo(() => newest(rels, DELIVERY_DIR), [rels]);
 
   return (
     <div class="flow-sections">
@@ -110,12 +112,19 @@ export function FlowSections({ rootId, files, blocked, aiOff, go }: {
         <div class="flow-buttons">
           <StepButton rootId={rootId} step="report" p={`${rootId}/`} ai={ai} targets={send} />
           <StepButton rootId={rootId} step="report-week" p={`${rootId}/`} ai={ai} targets={send} />
-          {report && <FileLink rootId={rootId} rel={report} label="Latest report" go={go} />}
+          {report && <FileLink rootId={rootId} rel={report} label="Latest code review" go={go} />}
+        </div>
+        <div class="flow-buttons">
+          <StepButton rootId={rootId} step="delivery" p={`${rootId}/`} ai={ai} targets={send} />
+          {delivery && <FileLink rootId={rootId} rel={delivery} label="Latest delivery report" go={go} />}
         </div>
       </section>
     </div>
   );
 }
+
+/** The newest `.md` under `dir` among project-relative paths (day files sort by name). */
+const newest = (rels: string[], dir: string): string | null => rels.filter((r) => r.startsWith(`${dir}/`) && r.endsWith('.md')).sort().at(-1) ?? null;
 
 /** Plan the project: the Project template's brainstorm, `Plans/project/BRAINSTORM.md` — made once, then opened. */
 function PlanProject({ rootId, go }: { rootId: string; go: Go }) {
