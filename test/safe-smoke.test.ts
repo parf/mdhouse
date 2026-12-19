@@ -94,7 +94,7 @@ const killGroups = (...pgids: (number | undefined)[]) => {
 
 let outN = 0;
 /** Runs the launcher; resolves with its exit code, stderr and the pids the fixture wrote. */
-async function run(args: string[], env: Record<string, string> = {}, onStart?: (pid: number) => void, termAfter?: number) {
+async function run(args: string[], env: Record<string, string> = {}, onStart?: (pid: number) => void, stopDuringStartup = false) {
   const out = join(dir, `pids-${++outN}`);
   writeFileSync(out, '');
   const child = spawn(process.execPath, [SCRIPT, ...args], { env: { ...process.env, FIX_OUT: out, ...env }, stdio: ['ignore', 'pipe', 'pipe'] });
@@ -108,8 +108,14 @@ async function run(args: string[], env: Record<string, string> = {}, onStart?: (
     }
   });
   child.stdout.on('data', (d) => (stdout += d));
-  if (termAfter !== undefined) setTimeout(() => child.kill('SIGTERM'), termAfter);
+  // Signal only after the slow fixture has started its process tree, while it still returns 503.
+  const stop = stopDuringStartup ? setInterval(() => {
+    if (!readFileSync(out, 'utf8').includes('grandchild=')) return;
+    clearInterval(stop);
+    child.kill('SIGTERM');
+  }, 10) : undefined;
   const code = await new Promise<number | null>((done) => child.once('exit', (c) => done(c)));
+  clearInterval(stop);
   const pids = Object.fromEntries(readFileSync(out, 'utf8').trim().split('\n').filter(Boolean).map((l) => l.split('=')).map(([k, v]) => [k!, Number(v)]));
   return { code, stderr, stdout, pids };
 }
@@ -300,7 +306,7 @@ describe('startSmoke(): the API scripts import', () => {
 describe('nothing starts once stopping has begun', () => {
   test('SIGTERM during startup: the rest of startup and the command never run', async () => {
     const mark = join(dir, 'ran-after-stop');
-    const r = await run([root, '--port', String(P[0]), '--cdp', String(P[1]), '--src', fixture, '--', 'touch', mark], { FIX: 'slow', CHROME: fakeChrome }, undefined, 300);
+    const r = await run([root, '--port', String(P[0]), '--cdp', String(P[1]), '--src', fixture, '--', 'touch', mark], { FIX: 'slow', CHROME: fakeChrome }, undefined, true);
     expect(r.code).toBe(143);
     expect(existsSync(mark)).toBe(false);
     expect(r.pids.chrome).toBeUndefined();
