@@ -64,7 +64,7 @@ mdhouse service install      # starts now and at every login, serving the saved 
 - 🕐 **Recent and Mine** — what changed lately, and what *you* changed.
 - 👁 **Views V1 / V2** — pick the folders and files you work on (▾ on a page's title); its sidebar tab shows only them.
 
-![The Recent tab in the compact sidebar: file, folder and commit subject per row, a diamond on your own files, and the age colored by how fresh it is](doc/recent.png)
+![The Recent tab in the sidebar: file, folder and commit subject per row, a diamond on your own files, and the age colored by how fresh it is](doc/recent.png)
 
 - 🔒 **Safe** — nothing is copied or uploaded; it only reads, unless you allow writing.
 - 🌙 Light and dark, on a phone too.
@@ -86,7 +86,7 @@ Writes need a project served with `--rw`: `mdhouse -p --rw folder(s)`. The marku
 - **Edit** / `e` — the whole source on its own page (`<doc>?edit`): Markdown styled in place, its marks shown on the line you are on; **Preview** shows the unsaved text rendered; **Save** / Ctrl+S keeps you editing
 - ↗ Open in editor / `x` — open in your external editor; Alt+E in a form opens at that line (`edit:/path:line`; Settings → Scheme changes `edit`, e.g. `mdedit:/path:line` for Typora)
 
-<img src="doc/rw-add.png" alt="A heading with its edit, add-below and add-at-end buttons, and the add editor open at the end of its section with its Add as buttons and Cancel" width="560">
+<img src="doc/rw-add.png" alt="A heading with its ✎ and ＋ Add buttons, and the add editor open at the end of its section: the Add as buttons, the last one used with Ctrl ↵, and Esc" width="560">
 
 **Answer an agent's questions**
 
@@ -94,7 +94,7 @@ Writes need a project served with `--rw`: `mdhouse -p --rw folder(s)`. The marku
 - You click the ❓, the item or its **💬 Reply**, write or use the microphone, **💬** `Ctrl ↵` (Reply); Ctrl+Shift+Enter saves and opens the next one; **Next ❓ (n)** in the strip and after each save does too. An empty Reply answers as it is. On a 💡: ✓ Accept / ✗ Dismiss. A click picks an option. ✕ Dismiss, 🔍 Elaborate, ⋯ More (Alt+1…9)
 - `/resolve-questions` carries the answers into `DECISIONS.md` / `TODO.md` and marks them ✅
 
-<img src="doc/rw-answer.png" alt="An answered question folded open, a question with an agent's proposal and its agree, cancel and reply buttons, a question with two options, and a question with its answer form open: the 💬 save button and the numbered actions settled, drop, defer, agent, need more, ticket, more, target, then ESC" width="560">
+<img src="doc/rw-answer.png" alt="A settled question with its answer on one line, a question with an agent's proposal and its Accept, Dismiss and Reply buttons, a question with two options, and a question with its answer form open: the microphone in the field, then the tabs 💬 Ctrl ↵, Dismiss, Elaborate, More and Esc" width="560">
 
 **Review and fix with an agent**
 
