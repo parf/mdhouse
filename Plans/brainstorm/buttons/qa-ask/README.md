@@ -12,6 +12,14 @@ Keep the form lean. Buttons double as shortcut hints. Show the common shortcut o
 (💬 `Ctrl ↵`, `Esc`). Put variants such as Reply and next in its hover and focus tooltip.
 Keep actions usable by mouse and touch. Omit repeated context and separate shortcut legends.
 
+### Message identity
+
+- You (person icon) — right, blue label, pale blue background.
+- AI (rounded robot icon) — left, purple label, pale purple background.
+- Mirror the bottom corners. Keep the icon and label on every message, including suggestions. Reuse the robot in the header and Send button.
+- Use the same blue primary tab in every form. Dismiss stays red.
+- Reserve the red left edge for critical bugs or critical information. Omit side rails on chat bubbles, Ask AI panels and ordinary forms.
+
 ## Scope
 
 - **Q&A forms** — everything on a question, an issue, a 💡 suggestion and its options: the row controls, the reply /
@@ -43,3 +51,4 @@ Reports: `reports/`
 - [x] BT.17a Compare two Astra and two Fable layouts for each form.
 - [x] BT.17b Revise layouts in one light palette. [Review notes and questions](QUESTIONS.md)
 - [x] BT.17c [Rounded tabs](proposal.md) — 51 states across 12 boards, based on the [Q&A playground](../../../../test/fixtures/qa-playground.md). [HTML source](reports/rounded/gallery.html) checked at 390 and 908 px.
+- [x] BT.17d [Message identity](#message-identity) — checked author colors and alignment in Ask AI, replies and suggestions at 390 and 908 px.
