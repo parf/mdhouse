@@ -13,7 +13,8 @@ by label (`scripts/`, `Plans/*/scripts/`) — in one commit. Alt+1…9 keep thei
   - [BT-D2](DECISIONS.md#answers): no ⏳ button (the AI's status only), no Partial, no Done in the form
 - [ ] BT.6 The form, desktop and touch: **Reply** (default; it answers) · **Dismiss** · **Elaborate** · ⋯ More (🎫 Ticket ·
   ⏸️ Defer); form 🎯 goes ([BT-D2](DECISIONS.md#answers), replaces BTQ8)
-  - empty Reply = OK (accepts the 💡 / closes the ❓) waits on ❓ [BTQ19](qa-ask/proposal.md#questions)
+  - the 💡 form: **Accept** (default) · **Dismiss** · **Elaborate** — no "with note" labels; every action takes the
+    note when typed, none needs it — an empty Reply answers as is ([BT-D3](DECISIONS.md#answers))
   - Gate: touch 44px targets inside ⋯; keyboard reaches every action
 - [ ] BT.7 Item rows: visible 💬 Reply at the row end of every open item · ✎ Edit reply · green `?` status only +
   Change answer (BTQ4) · double-click 🎯 goes (BTQ3) · row 🎯 tooltip "Select for the next run", 0.4 on pointer ·

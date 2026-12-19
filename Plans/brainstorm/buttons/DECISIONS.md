@@ -22,3 +22,8 @@ Questions: [proposal](reports/proposal.md#questions) · tasks: [TODO.md](TODO.md
   - ⏳ is the AI's status only: no button sets it
   - no separate Done; no Partial
   - replaces BT-D1's form layout (BTQ8: Reply · Done · Dismiss · ⋯ More)
+- 📌 BT-D3 The 💡 form, and the note on every action — 👤parf 📅2026-12-18, on Fable's 💡 form ("💬 Reply · ✓ Accept
+  with note · ✗ Dismiss with note"): "with note is useless; when note is here it is here / again same Accept (maybe
+  with note when entered) = default; Dismiss; Elaborate - all actions support note when entered"
+  - the 💡 form: **Accept** (the default) · **Dismiss** · **Elaborate**; no "with note" in any label
+  - every action takes the typed note when there is one; none needs it — an empty **Reply** answers as is (BTQ19)

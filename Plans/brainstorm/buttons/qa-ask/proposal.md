@@ -54,9 +54,10 @@ More: F [model](reports/fable-designs/model-1280-light.png) · [today's shots](r
   - ( ) **⏳ Waiting on the AI** — a state; "sends nothing" in its tooltip — F 🌟
   - ( ) keep **⏳ To agent**, under More with "Recorded in this file" — A
   > 💬👾 → [BT-D2](../DECISIONS.md#answers): 👤parf "Waiting on AI is AI-only status - user should not set it in any way" — no button
-- ❓ BTQ19 **Reply = OK = answer**: Reply with an empty field — does it answer the item as is (✓ the 💡, close the ❓)?
+- ✅ BTQ19 **Reply = OK = answer**: Reply with an empty field — does it answer the item as is (✓ the 💡, close the ❓)?
   - ( ) yes: empty Reply = OK — accepts the 💡 / closes the question as answered; with text it answers with the text 🌟
   - ( ) no: Reply needs text; ✓ on the 💡 stays the way to accept
+  > 💬👾 → [BT-D3](../DECISIONS.md#answers): 👤parf "all actions support note when entered" — the note is optional on every action; on a 💡 the default is **Accept**
 - ❓ BTQ12 The Ask AI panel's main button?
   - ( ) by state: **Send n to the AI** (answers + accepted 💡 + 🎯) · **Send page** at 0 · off "Nothing new to send" — F 🌟
   - ( ) always **Send page**, with the hint "Ctrl+Enter sends the page and note" — A
