@@ -15,6 +15,20 @@ const ACTIONS: Array<[AbAction, string, string]> = [
   ['resolve', 'Resolve', 'Carry the answered questions over, then reply'],
   ['review', 'Review', 'Review the page in the agent markup, then reply'],
 ];
+/**
+ * Why an action cannot be sent now, or null: the bus not checked yet, off or unreachable, nobody chosen, a chosen agent
+ * not running, a note action without a note. The buttons are off for it and say it; `send` refuses it.
+ */
+export function sendBlock(action: AbAction, s: { targets: number; enabled: boolean | null; connected: boolean; unavailable: string[]; note: string }): string | null {
+  if (s.enabled === null) return 'Checking the Agent Bus…';
+  if (!s.enabled) return 'The Agent Bus is off — nothing can be sent';
+  if (!s.connected) return 'The Agent Bus is not reachable — nothing can be sent';
+  if (!s.targets) return 'Nobody to ask — pick an agent';
+  if (s.unavailable.length) return `Not running: ${s.unavailable.join(', ')} — untick it or start it`;
+  if (action === 'note' && !s.note.trim()) return 'Write a note first';
+  return null;
+}
+
 const LABEL = Object.fromEntries(ACTIONS.map(([a, l]) => [a, l])) as Record<AbAction, string>;
 
 /** Where the page's requests stand, for its button: nothing sent, waiting, or an answer in. */
@@ -219,19 +233,16 @@ export function AgentBusPanel({ open, onClose, p, root, named, onState }: Props)
       return { ...c, picked: [...next] };
     });
 
+  const blockOf = (action: AbAction) =>
+    sendBlock(action, { targets: chosen.size, enabled: info ? info.enabled : null, connected: !!info?.enabled && info.connected, unavailable: unavailable.map(short), note });
   const send = async (action: AbAction) => {
     if (sending) return;
     const targets = [...chosen];
-    if (!targets.length) {
-      setPicking(true);
-      return setError('Pick an agent');
+    const why = blockOf(action);
+    if (why) {
+      if (!targets.length || unavailable.length) setPicking(true);
+      return setError(why);
     }
-    if (!info?.enabled) return setError('The Agent Bus is not reachable — nothing was sent');
-    if (unavailable.length) {
-      setPicking(true);
-      return setError(`Not running: ${unavailable.map(short).join(', ')} — nothing was sent. Untick it or start it.`);
-    }
-    if (action === 'note' && !note.trim()) return setError('Write a note');
     setSending(true);
     setError(null);
     try {
@@ -406,9 +417,9 @@ export function AgentBusPanel({ open, onClose, p, root, named, onState }: Props)
               type="button"
               key={a}
               class={i === 0 ? 'default' : ''}
-              disabled={sending}
+              disabled={sending || !!blockOf(a)}
               data-n={i + 1}
-              title={`${tip} — ${i === 0 ? 'Ctrl+Enter · ' : ''}Alt+${i + 1}`}
+              title={blockOf(a) ?? `${tip} — ${i === 0 ? 'Ctrl+Enter · ' : ''}Alt+${i + 1}`}
               onClick={() => void send(a)}
             >
               <span class="n">[{i + 1}]</span> {label}

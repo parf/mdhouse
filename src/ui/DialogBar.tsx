@@ -2,7 +2,7 @@ import type { RefObject } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { api, type AbRootInfo } from './api';
 import { useAiTurn } from './ai-turn';
-import { resolveTargets } from './ab-targets';
+import { resolveTargets, type Targets } from './ab-targets';
 import { follow } from './PageHead';
 import { settingsUrl } from './SettingsNav';
 import { barSteps, hideable, NO_MORE, type DialogRow, type DialogState, type DialogStep } from '../lib/plan-dialog';
@@ -34,6 +34,18 @@ function saveHide(p: string, on: boolean): void {
   } catch {
     /* unavailable */
   }
+}
+
+/**
+ * Why the bar cannot send, or null when it can: Ask AI off, the bus off or unreachable, `'none'` for no
+ * agent to ask (the bar then links to Settings), or the named agents that are not running.
+ */
+export function barBlock(canSend: boolean, info: AbRootInfo | null, targets: Targets | null): string | null {
+  if (!canSend || (info && !info.enabled)) return 'Ask AI is off — answer here and hand the file over by link';
+  if (info?.enabled && info.connected === false) return 'The Agent Bus is not reachable — answer here and hand the file over by link';
+  if (targets && !targets.targets.length) return 'none';
+  if (targets?.unavailable.length) return `Not running: ${targets.unavailable.join(', ')}`;
+  return null;
 }
 
 /** A question row as `hideable` reads it: a person's reply or a picked option under the row itself, not a nested item. */
@@ -101,15 +113,7 @@ export function DialogBar({ p, root, named, body, html, state, canSend, onNaviga
 
   const targets = info?.enabled ? resolveTargets({ picked: null, named, spaceDefault: info.spaceDefault, instanceDefault: info.default, agents: info.agents }) : null;
   const instance = settingsUrl('instance');
-  const blocked = !canSend
-    ? 'Ask AI is off — answer here and hand the file over by link'
-    : info && !info.enabled
-      ? 'The Agent Bus is not reachable — answer here and hand the file over by link'
-      : targets && !targets.targets.length
-        ? 'none'
-        : targets?.unavailable.length
-          ? `Not running: ${targets.unavailable.join(', ')}`
-          : null;
+  const blocked = barBlock(canSend, info, targets);
 
   const steps = barSteps(state);
 
