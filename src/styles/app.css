@@ -2492,15 +2492,20 @@ h1:hover .view-add, .crumbs:hover .view-add, .view-add:focus-within { opacity: 1
 .flow-ai-note { margin: 0; padding: 8px 12px; border-radius: var(--radius); background: var(--bg-panel); font-size: 13px; color: var(--fg-muted); }
 .flow-all { margin: 0 0 12px; }
 .flow-all-toggle { font: inherit; font-size: 14px; padding: 0; border: 0; background: none; color: var(--accent); cursor: pointer; text-decoration: underline; }
-.plan-kinds { display: flex; flex-wrap: wrap; gap: 8px; }
+.plan-kinds { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .plan-kind { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border: 1px solid var(--border-strong); border-radius: var(--radius); cursor: pointer; }
 .plan-kind.on { border-color: var(--accent); }
-.plan-name { display: grid; gap: 4px; width: min(100%, 420px); }
-.plan-name input { font: inherit; padding: 6px 8px; color: var(--fg); background: var(--bg); border: 1px solid var(--border-strong); border-radius: var(--radius); }
+/* Plan the project · the new plan's name · Create brainstorm — one row; the name the widest, the eye's first stop */
+.plan-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; width: 100%; }
+.plan-row .flow-plan-project { margin: 0; }
+.plan-name { flex: 1 1 260px; min-width: 0; font: inherit; font-size: 17px; font-weight: 600; padding: 8px 12px; color: var(--fg); background: var(--bg); border: 2px solid var(--accent); border-radius: var(--radius); }
+.plan-name::placeholder { font-weight: 400; color: var(--fg-muted); }
+.plan-under { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: 13px; }
+.plan-under .plan-kind { padding: 2px 10px; }
 .plan-path, .plan-exists { margin: 0; }
 @media (pointer: coarse) {
   .plan-kind { min-height: 44px; }
-  .plan-name input { min-height: 44px; }
+  .plan-name { min-height: 44px; }
 }
 .flow-go.quiet { margin-left: auto; color: var(--fg-muted); }
 .flow-go.danger { margin-left: auto; color: #fff; background: var(--danger); border-color: var(--danger); }

@@ -588,11 +588,11 @@ export function requestText(action: AbAction, abs: string, url: string, note = '
 
 /**
  * The message a Run Flow step sends: the project (or, for `resolve`, the issues file) by its absolute path, the
- * file the step writes when it has one, and the flow steps protocol — `protocol`, the installed copy when known.
+ * files the step writes when it has any, and the flow steps protocol — `protocol`, the installed copy when known.
  */
-export function flowText(step: string, abs: string, url: string, output: string | null, protocol = FLOW_PROTOCOL): string {
+export function flowText(step: string, abs: string, url: string, outputs: string[], protocol = FLOW_PROTOCOL): string {
   const on = step === 'resolve' ? `on ${abs}` : `in the project ${abs}`;
-  const out = output ? ` Write ${output}.` : '';
+  const out = outputs.length ? ` Write ${outputs.join(' and ')}.` : '';
   return `mdhouse: Run Flow — step "${step}" ${on}.${out} Follow ${protocol}, then reply.\nPage: ${url}`;
 }
 

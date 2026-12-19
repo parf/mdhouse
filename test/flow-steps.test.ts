@@ -6,11 +6,13 @@ describe('flow steps', () => {
   test('a step writes its day file; docs and resolve write none of their own', () => {
     const day = new Date(2026, 0, 5, 23, 59);
     expect(dayFile('Plans/issues', day)).toBe('Plans/issues/2026-01/2026-01-05.md');
-    expect(flowOutput('detect', day)).toBe('Plans/issues/2026-01/2026-01-05.md');
-    expect(flowOutput('report', day)).toBe('Plans/reports/work/2026-01/2026-01-05.md');
-    expect(flowOutput('report-week', day)).toBe('Plans/reports/work/2026-01/2026-01-05.md');
-    expect(flowOutput('resolve', day)).toBeNull();
-    expect(flowOutput('docs-new', day)).toBeNull();
+    expect(flowOutput('detect', day)).toEqual(['Plans/issues/2026-01/2026-01-05.md']);
+    // the code review: its report, and its errors in the day's issues file
+    expect(flowOutput('report', day)).toEqual(['Plans/reports/work/2026-01/2026-01-05.md', 'Plans/issues/2026-01/2026-01-05.md']);
+    expect(flowOutput('report-week', day)).toEqual(flowOutput('report', day));
+    expect(flowOutput('delivery', day)).toEqual(['Plans/reports/delivery/2026-01/2026-01-05.md']);
+    expect(flowOutput('resolve', day)).toEqual([]);
+    expect(flowOutput('docs-new', day)).toEqual([]);
   });
 
   test('the newest issues file is the latest day; other files and a month folder that does not match are skipped', () => {

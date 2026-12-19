@@ -4,12 +4,15 @@
  */
 import { CLOSED, parseQa, SEVERITY, stateOf } from './qa';
 
-export const FLOW_STEPS = ['detect', 'resolve', 'docs-new', 'docs-update', 'report', 'report-week'] as const;
+export const FLOW_STEPS = ['detect', 'resolve', 'docs-new', 'docs-update', 'report', 'report-week', 'delivery'] as const;
 export type FlowStep = (typeof FLOW_STEPS)[number];
 export const isFlowStep = (s: unknown): s is FlowStep => FLOW_STEPS.includes(s as FlowStep);
 
 export const ISSUES_DIR = 'Plans/issues';
+/** Code review reports (`report`, `report-week`). */
 export const REPORTS_DIR = 'Plans/reports/work';
+/** Feature delivery reports (`delivery`). */
+export const DELIVERY_DIR = 'Plans/reports/delivery';
 /** A day's issues file: `Plans/issues/YYYY-MM/YYYY-MM-DD.md`, the month folder matching the day. */
 export const ISSUES_FILE = /^Plans\/issues\/(\d{4}-\d{2})\/\1-\d{2}\.md$/;
 
@@ -21,11 +24,15 @@ export function dayFile(dir: string, date: Date): string {
   return `${dir}/${month}/${month}-${pad(date.getDate())}.md`;
 }
 
-/** The file a step writes, relative to the project; null when it edits docs in place or acts on a file it is given. */
-export function flowOutput(step: FlowStep, date: Date): string | null {
-  if (step === 'detect') return dayFile(ISSUES_DIR, date);
-  if (step === 'report' || step === 'report-week') return dayFile(REPORTS_DIR, date);
-  return null;
+/**
+ * The files a step writes, relative to the project; none when it edits docs in place or acts on a file it is given.
+ * The code review writes its report and its errors into the day's issues file, beside **detect**'s runs.
+ */
+export function flowOutput(step: FlowStep, date: Date): string[] {
+  if (step === 'detect') return [dayFile(ISSUES_DIR, date)];
+  if (step === 'report' || step === 'report-week') return [dayFile(REPORTS_DIR, date), dayFile(ISSUES_DIR, date)];
+  if (step === 'delivery') return [dayFile(DELIVERY_DIR, date)];
+  return [];
 }
 
 /** The newest day's issues file among project-relative paths; null when there is none. */

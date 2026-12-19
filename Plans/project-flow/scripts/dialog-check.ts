@@ -24,11 +24,11 @@ async function page(name: string, target: string, size: string, scheme: string, 
   if ((await p.exited) !== 0 || /\bERR\b/.test(text)) throw new Error(`${name} failed`);
 }
 
-const setName = `(() => { const i = document.querySelector('.plan-name input'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, 'Search filters'); i.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`;
+const setName = `(() => { const i = document.querySelector('input.plan-name'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, 'Search filters'); i.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`;
 
 // No default agent: create a brainstorm, the bar sends the user to Settings
 await page('create', `${url}/repo/?flow=`, '1280,900', 'light',
-  until(`document.querySelector('.plan-name input')`), setName,
+  until(`document.querySelector('input.plan-name')`), setName,
   `document.querySelector('.plan-new button[type=submit]').click(), true`,
   until(`location.pathname.endsWith('/BRAINSTORM.md') && ${bar}.includes('0 of 13 answered')`),
   until(`${bar}.includes('No default agent') && document.querySelector('.dialog-bar a[href*="settings"]')`));

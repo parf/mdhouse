@@ -1,4 +1,4 @@
-// The Run Flow sections check (PF.19–PF.22, PF.24, PF.28), run inside safe-smoke with a fake bus:
+// The Run Flow sections check (PF.19–PF.22, PF.24, PF.28–PF.30), run inside safe-smoke with a fake bus:
 //   B=$(mktemp -d /tmp/mdhfb-XXXX); bun Plans/project-flow/scripts/fake-bus.ts $B/bus.sock $B/log &
 //   bun scripts/safe-smoke.ts --fixtures <dir> --rw --cdp --agent-bus $B/bus.sock --timeout 150 -- \
 //     bun Plans/project-flow/scripts/runflow-check.ts <out-prefix>
@@ -37,7 +37,7 @@ await page('blocked', flow, '1280,900', 'light',
   until(`[...document.querySelectorAll('.flow-section h2')].map((h) => h.textContent).join() === 'Plans,Issues,Docs,Work report'`),
   until(`document.querySelector('.flow-ai-note')?.textContent.includes('No default agent') && document.querySelector('.flow-ai-note a[href*="settings"]')`),
   until(`${step('detect')}.disabled && ${step('resolve')}.disabled && ${step('report')}.disabled && ${step('docs-new')}.disabled`),
-  until(`document.querySelector('.plan-name input') && !document.querySelector('.flow-on')`),
+  until(`document.querySelector('input.plan-name') && !document.querySelector('.flow-on')`),
   `document.querySelector('.flow-all-toggle').click(), true`,
   until(`document.querySelector('.flow-on')?.offsetParent != null && document.querySelector('.flow-all-toggle').getAttribute('aria-expanded') === 'true'`));
 
@@ -61,11 +61,11 @@ await page('resolve', flow, '1280,900', 'light',
   until(`${text('Issues')}.includes('0 to resolve · 1 untriaged') && !${text('Issues')}.includes('AI is writing')`));
 if (!/^- ✅ 🟠 A1 /m.test(await Bun.file(file).text())) throw new Error('resolve: A1 not marked ✅');
 
-// Work report → its file lands and the section links it
+// Code review → its file lands and the section links it
 await page('report', flow, '1280,900', 'light',
   until(`${step('report')} && !${step('report')}.disabled`),
   `${step('report')}.click(), true`,
-  until(`${text('Work report')}.includes('Latest report') && !${text('Work report')}.includes('AI is writing')`));
+  until(`${text('Work report')}.includes('Latest code review') && !${text('Work report')}.includes('AI is writing')`));
 
 // This week: a second report into the same day file
 await page('week', flow, '1280,900', 'light',
@@ -73,6 +73,12 @@ await page('week', flow, '1280,900', 'light',
   `${step('report-week')}.click(), true`,
   until(`${text('Work report')}.includes('AI is writing')`),
   until(`!${text('Work report')}.includes('AI is writing')`));
+
+// Feature delivery → its own file and link
+await page('delivery', flow, '1280,900', 'light',
+  until(`${step('delivery')} && !${step('delivery')}.disabled && ${step('delivery')}.textContent.includes('Feature delivery')`),
+  `${step('delivery')}.click(), true`,
+  until(`${text('Work report')}.includes('Latest delivery report') && !${text('Work report')}.includes('AI is writing')`));
 
 // Plan the project: the Project brainstorm opens with its bar; Plan something new does not offer the Project template
 await page('project', flow, '1280,900', 'light',

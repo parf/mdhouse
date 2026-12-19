@@ -71,7 +71,7 @@ Owner: "Я нажимаю на кнопку Flows, Run Flows. У меня поя
 | Issues | **Detect issues** | `flow` · `detect` — skill `find-issues` |
 | Issues | **Resolve N issues** | `flow` · `resolve` — skill `fix-issues`, once the issues file has triage |
 | Docs | **Write documentation** / **Update documentation** | `flow` · `docs-new` / `docs-update` — new pages and fixes as 💡 ([PF-D15](DECISIONS.md#run-flow)) |
-| Work report | **Work report** (since the last report) · **This week** | `flow` · `report` / `report-week` |
+| Work report | **Code review** (since the last one) · **This week** · **Feature delivery** | `flow` · `report` / `report-week` (people + errors → issues) · `delivery` (main branch, 7 days) |
 | any | ✓ / ✗ / answer on a result | nothing — saved to the file only |
 
 - Work report: what the team did — per person and overall, where the project moved — over a week or since
