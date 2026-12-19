@@ -2400,76 +2400,6 @@ export async function serve(opts: ServeOptions) {
         return json({ ...(await state), cachedAt: null });
       }),
       /**
-       * Commit, pull, push — a writable folder only, same origin, one at a time per repo.
-       * `git commit -a`: the page shows the files it takes, and a non-Markdown one has to be
-       * confirmed; a file outside the root or in a read-only root refuses it. Pull and push with
-       * uncommitted files: confirmed, and only when they are all Markdown. Pull is refused while
-       * the repo holds a read-only root or files outside the root.
-       */
-      '/api/git/commit': {
-        POST: mutation('git-write', async (req) => {
-          const body = (await req.json().catch(() => null)) as { p?: string; message?: string; files?: string[]; nonMd?: boolean } | null;
-          const at = await gitWrite(req, body?.p);
-          if ('error' in at) return at.error;
-          const message = body?.message?.trim();
-          if (!message) return fail(400, 'a commit message is needed');
-          if (message.length > 100_000) return fail(413, 'the commit message is too long');
-          return queueWrite(`git:${at.repo}`, async () => {
-            const denied = gitStillWritable(at);
-            if (denied) return denied;
-            const files = commitable(await dirtyFiles(at.repo));
-            if (!files.length) return fail(409, 'nothing to commit');
-            const foreign = files.filter((f) => {
-              const abs = `${at.repo}/${f.path}`;
-              return !within(abs, at.root.path) || registry.all().some((r) => !r.writable && within(abs, r.path));
-            });
-            if (foreign.length) return json({ error: `changes outside ${at.root.name} or in a read-only folder — commit in a terminal`, files: foreign }, 409);
-            const listed = [...(body?.files ?? [])].sort().join('\n');
-            if (listed !== files.map((f) => f.path).sort().join('\n')) return json({ error: 'the files changed meanwhile — have a look', files }, 409);
-            if (files.some((f) => !f.md) && !body?.nonMd) return json({ error: 'confirm the files that are not Markdown', files }, 409);
-            const r = await run(at.repo, ['commit', '-a', '-m', message]);
-            return r.code === 0 ? json({ ok: true, output: r.out.trim() }) : fail(500, (r.err || r.out).trim());
-          });
-        }),
-      },
-      /**
-       * One file, from its own page: `git commit -- <file>`, which takes that path from the
-       * working tree and leaves anything else staged alone. An untracked file is added first.
-       * No non-Markdown tick, unlike `/api/git/commit`: that one guards files the user never
-       * looked at, and this is the file on screen.
-       */
-      '/api/git/commit-file': {
-        POST: mutation('git-write', async (req) => {
-          const body = (await req.json().catch(() => null)) as { p?: string; message?: string } | null;
-          // The file's folder: same origin, git on, in a repo, writable.
-          const at = await gitWrite(req, body?.p?.replace(/\/[^/]*$/, ''));
-          if ('error' in at) return at.error;
-          const message = body?.message?.trim();
-          if (!body?.p) return fail(400, 'expected {p, message}');
-          if (!message) return fail(400, 'a commit message is needed');
-          if (message.length > 100_000) return fail(413, 'the commit message is too long');
-          const loc = await fileAt(body.p);
-          if (!loc) return fail(404, 'no such file');
-          const { repo } = at;
-          const rel = repoRel(repo, loc.abs);
-          if (!within(loc.abs, at.root.path) || registry.all().some((r) => !r.writable && within(loc.abs, r.path))) {
-            return fail(409, `${rel} is outside ${at.root.name} or in a read-only folder — commit in a terminal`);
-          }
-          // One git write at a time per repo, as commit / pull / push; and after any write to the file.
-          return queueWrite(`git:${repo}`, () => queueWrite(loc.abs, async () => {
-            const denied = gitStillWritable(at, loc.abs);
-            if (denied) return denied;
-            const dirty = (await dirtyFiles(repo)).find((f) => f.path === rel);
-            if (!dirty) return fail(409, 'nothing to commit — this file matches the last commit');
-            if (dirty.code === '??' && (await run(repo, ['add', '--', literal(rel)])).code !== 0) {
-              return fail(500, `could not add ${rel}`);
-            }
-            const r = await run(repo, ['commit', '-m', message, '--', literal(rel)]);
-            return r.code === 0 ? json({ ok: true, output: r.out.trim() }) : fail(500, (r.err || r.out).trim());
-          }));
-        }),
-      },
-      /**
        * The files the Changes view ticked, as the page showed them (`{path, code}`, repo-relative, porcelain
        * XY): each must still be uncommitted with that code, inside the folder's root and in no read-only root,
        * and no rename, copy or conflict. Untracked ones are added, then `git commit -- <those paths>` takes
@@ -2537,6 +2467,11 @@ export async function serve(opts: ServeOptions) {
           }));
         }),
       },
+      /**
+       * Pull and push — a writable folder only, same origin, one at a time per repo. With uncommitted
+       * files: confirmed, and only when they are all Markdown. Pull is refused while the repo holds a
+       * read-only root or files outside the root.
+       */
       '/api/git/pull': { POST: mutation('git-sync', (req) => syncRepo(req, ['pull', '--ff-only'])) },
       '/api/git/push': { POST: mutation('git-sync', (req) => syncRepo(req, ['push'])) },
 

@@ -305,9 +305,9 @@ describe('the git view — /api/git', () => {
       expect(info.writable).toBe(false);
       expect((await fetch(url('/api/git?p=plain/'))).status).toBe(404);
       expect((await fetch(url('/api/git/commits?p=repo/'))).status).toBe(200);
-      const commit = { p: 'repo/', message: 'm', files: ['a.md'] };
-      expect((await post('/api/git/commit', commit)).status).toBe(403); // read-only
-      expect((await post('/api/git/commit', commit, { 'sec-fetch-site': 'cross-site' })).status).toBe(403);
+      const commit = { p: 'repo/', message: 'm', files: [{ path: 'a.md', code: ' M' }] };
+      expect((await post('/api/git/commit-files', commit)).status).toBe(403); // read-only
+      expect((await post('/api/git/commit-files', commit, { 'sec-fetch-site': 'cross-site' })).status).toBe(403);
       expect((await post('/api/git/push', { p: 'repo/' })).status).toBe(403);
     } finally {
       server.stop(true);
@@ -317,7 +317,7 @@ describe('the git view — /api/git', () => {
     }
   });
 
-  test('a writable repo: commit, pull and push refuse another site, changed files, unconfirmed non-Markdown and a read-only root inside', async () => {
+  test('a writable repo: commit-files, pull and push refuse another site, changed files and a read-only root inside; pull and push refuse non-Markdown', async () => {
     const { mkdtemp, rm, writeFile, mkdir } = await import('node:fs/promises');
     const { tmpdir } = await import('node:os');
     const { join } = await import('node:path');
@@ -349,26 +349,24 @@ describe('the git view — /api/git', () => {
     try {
       await writeFile(join(repo, 'a.md'), 'a2\n');
       const first = await head();
-      for (const route of ['/api/git/commit', '/api/git/pull', '/api/git/push']) {
-        expect((await post(route, { p, message: 'm', files: ['a.md'] }, crossSite)).status).toBe(403);
+      for (const route of ['/api/git/commit-files', '/api/git/pull', '/api/git/push']) {
+        expect((await post(route, { p, message: 'm', files: [{ path: 'a.md', code: ' M' }] }, crossSite)).status).toBe(403);
       }
       // Markdown changed, not confirmed: pull and push ask first.
       const ask = await post('/api/git/pull', { p });
       expect(ask.status).toBe(409);
       expect(await ask.json()).toMatchObject({ confirm: true });
       expect((await post('/api/git/push', { p })).status).toBe(409);
-      // The page showed other files than git has now.
-      expect((await post('/api/git/commit', { p, message: 'm', files: [] })).status).toBe(409);
+      // The page showed another state than git has now.
+      expect((await post('/api/git/commit-files', { p, message: 'm', files: [{ path: 'a.md', code: '??' }] })).status).toBe(409);
       await writeFile(join(repo, 'b.txt'), 'b2\n');
-      expect((await post('/api/git/commit', { p, message: 'm', files: ['a.md'] })).status).toBe(409);
-      // A file that is not Markdown: commit needs it confirmed, pull and push refuse it.
-      expect((await post('/api/git/commit', { p, message: 'm', files: ['a.md', 'b.txt'] })).status).toBe(409);
+      // A file that is not Markdown: pull and push refuse it.
       const pull = await post('/api/git/pull', { p, confirmed: true });
       expect(pull.status).toBe(409);
       expect(await pull.json()).not.toHaveProperty('confirm');
       expect((await post('/api/git/push', { p, confirmed: true })).status).toBe(409);
       expect(await head()).toBe(first);
-      expect((await post('/api/git/commit', { p, message: 'm', files: ['a.md', 'b.txt'], nonMd: true })).status).toBe(200);
+      expect((await post('/api/git/commit-files', { p, message: 'm', files: [{ path: 'a.md', code: ' M' }, { path: 'b.txt', code: ' M' }] })).status).toBe(200);
       expect(await head()).not.toBe(first);
       expect((await git(['status', '--porcelain'])).out.trim()).toBe('');
       // A read-only root inside the repo (A1): pull would rewrite it, a change in it is not this root's to commit.
@@ -379,7 +377,7 @@ describe('the git view — /api/git', () => {
       await registry.add(join(repo, 'ro'));
       expect((await post('/api/git/pull', { p })).status).toBe(409);
       await writeFile(join(repo, 'ro', 'r.md'), 'r2\n');
-      expect((await post('/api/git/commit', { p, message: 'm', files: ['ro/r.md'] })).status).toBe(409);
+      expect((await post('/api/git/commit-files', { p, message: 'm', files: [{ path: 'ro/r.md', code: ' M' }] })).status).toBe(409);
       expect((await git(['status', '--porcelain'])).out.trim()).toBe('M ro/r.md');
     } finally {
       server.stop(true);
@@ -461,8 +459,8 @@ test('POST /api/git/reset — a file back to its last commit; refuses read-only,
   }
 });
 
-test('POST /api/git/commit-file — one file, leaving the rest of the repo alone; refuses read-only, other sites, a clean file and no message', async () => {
-  const { mkdtemp, rm, writeFile, mkdir } = await import('node:fs/promises');
+test('POST /api/git/commit and /api/git/commit-file are gone: 404, nothing committed or staged', async () => {
+  const { mkdtemp, rm, writeFile } = await import('node:fs/promises');
   const { tmpdir } = await import('node:os');
   const { join } = await import('node:path');
   const { Registry } = await import('../src/lib/roots');
@@ -470,57 +468,30 @@ test('POST /api/git/commit-file — one file, leaving the rest of the repo alone
   const { serve } = await import('../src/server');
   const { run } = await import('../src/lib/gitpage');
 
-  const base = await mkdtemp(join(tmpdir(), 'mdhouse-commitfile-'));
+  const base = await mkdtemp(join(tmpdir(), 'mdhouse-commit-gone-'));
   const repo = join(base, 'repo');
-  const ro = join(repo, 'ro');
-  await mkdir(ro, { recursive: true });
-  const git = (args: string[]) => run(repo, ['-c', 'user.name=t', '-c', 'user.email=t@t', ...args]);
+  const git = (args: string[]) => run(base, ['-C', repo, '-c', 'user.name=t', '-c', 'user.email=t@t', ...args]);
+  await run(base, ['init', '-q', repo]);
   await writeFile(join(repo, 'a.md'), 'a\n');
-  await writeFile(join(repo, 'b.md'), 'b\n');
-  await writeFile(join(repo, 'code.ts'), 'const a = 1;\n');
-  await writeFile(join(ro, 'r.md'), 'r\n');
-  await git(['init', '-q']);
   await git(['add', '.']);
   await git(['commit', '-qm', 'first']);
   await writeFile(join(repo, 'a.md'), 'a changed\n');
-  await writeFile(join(repo, 'b.md'), 'b changed\n');
-  await writeFile(join(repo, 'code.ts'), 'const a = 2;\n');
   await writeFile(join(repo, 'new.md'), 'n\n');
-  await writeFile(join(ro, 'r.md'), 'r changed\n');
 
   const port = testPort(61931);
-  const registry = await Registry.create([
-    { path: repo, writable: true },
-    { path: ro, writable: false },
-  ]);
+  const registry = await Registry.create([{ path: repo, writable: true }]);
   const { server, watcher, control } = await serve({ registry, prefs: await Prefs.load(join(base, 'prefs.json')), port, hostname: '127.0.0.1' });
-  const [rwId, roId] = registry.list().map((r) => r.id);
-  const post = (p: string, message = 'one file', headers: Record<string, string> = {}) =>
-    fetch(`http://127.0.0.1:${port}/api/git/commit-file`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', ...headers },
-      body: JSON.stringify({ p, message }),
-    });
-  const dirty = async () => (await git(['status', '--porcelain'])).out.split('\n').filter(Boolean).sort().join('|');
+  const id = registry.list()[0]!.id;
+  const post = (path: string, body: unknown) =>
+    fetch(`http://127.0.0.1:${port}${path}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const head = async () => (await git(['rev-parse', 'HEAD'])).out.trim();
   try {
-    expect((await post(`${rwId}/a.md`, 'm', { 'sec-fetch-site': 'cross-site' })).status).toBe(403);
-    expect((await post(`${roId}/r.md`)).status).toBe(403); // the read-only root itself
-    expect((await post(`${rwId}/ro/r.md`)).status).toBe(409); // that same file through the writable root
-    expect((await post(`${rwId}/a.md`, '  ')).status).toBe(400);
-    expect((await post(`${rwId}/nope.md`)).status).toBe(404);
-
-    // One modified file: the others stay exactly as dirty as they were.
-    expect((await post(`${rwId}/a.md`, 'Update a.md')).status).toBe(200);
-    expect(await dirty()).toBe(' M b.md| M code.ts| M ro/r.md|?? new.md');
-    expect((await git(['log', '-1', '--name-only', '--format='])).out.trim()).toBe('a.md');
-    expect((await post(`${rwId}/a.md`)).status).toBe(409); // nothing to commit now
-
-    // Untracked: added first. And a file that is not Markdown needs no tick — it is the one on screen.
-    expect((await post(`${rwId}/new.md`, 'Add new.md')).status).toBe(200);
-    expect((await git(['log', '-1', '--name-only', '--format='])).out.trim()).toBe('new.md');
-    expect((await post(`${rwId}/code.ts`, 'Update code.ts')).status).toBe(200);
-    expect((await git(['log', '-1', '--name-only', '--format='])).out.trim()).toBe('code.ts');
-    expect(await dirty()).toBe(' M b.md| M ro/r.md');
+    const first = await head();
+    expect((await post('/api/git/commit', { p: `${id}/`, message: 'm', files: ['a.md'], nonMd: true })).status).toBe(404);
+    expect((await post('/api/git/commit-file', { p: `${id}/a.md`, message: 'm' })).status).toBe(404);
+    expect((await post('/api/git/commit-file', { p: `${id}/new.md`, message: 'm' })).status).toBe(404);
+    expect(await head()).toBe(first);
+    expect((await git(['status', '--porcelain'])).out.split('\n').filter(Boolean).sort()).toEqual([' M a.md', '?? new.md']);
   } finally {
     server.stop(true);
     watcher.close();
@@ -1000,12 +971,12 @@ test('pull and commit refuse a repo that holds a read-only root or files outside
     expect(await readFile(join(repo, 'notes', 'n.md'), 'utf8')).toBe('n\n');
     // A change outside the root (here in the read-only one) is not this root's to commit.
     await writeFile(join(repo, 'notes', 'n.md'), 'n local\n');
-    expect((await post('/api/git/commit', { p: `${docs}/`, message: 'm', files: ['notes/n.md'] })).status).toBe(409);
+    expect((await post('/api/git/commit-files', { p: `${docs}/`, message: 'm', files: [{ path: 'notes/n.md', code: ' M' }] })).status).toBe(409);
     expect((await git(repo, ['status', '--porcelain'])).out.trim()).toBe('M notes/n.md');
     // Only the root's own files: committed.
     await git(repo, ['checkout', '--', 'notes/n.md']);
     await writeFile(join(repo, 'docs', 'd.md'), 'd local\n');
-    expect((await post('/api/git/commit', { p: `${docs}/`, message: 'm', files: ['docs/d.md'] })).status).toBe(200);
+    expect((await post('/api/git/commit-files', { p: `${docs}/`, message: 'm', files: [{ path: 'docs/d.md', code: ' M' }] })).status).toBe(200);
 
     // The read-only root gone, the repo still holds files outside `docs`: pull is refused.
     const removed = await fetch(`http://127.0.0.1:${port}/api/roots/remove`, {
@@ -1288,8 +1259,7 @@ describe('a reference root on a running server (MW.0f.1)', () => {
       await unchanged();
       expect((await post('/api/git/reset', { p: `${reference.id}/a.md`, hash: shown })).status).toBe(403);
       await unchanged();
-      expect((await post('/api/git/commit-file', { p: `${projId}/ref/a.md`, message: 'm' })).status).toBe(409);
-      expect((await post('/api/git/commit', { p: projId, message: 'm', files: ['ref/a.md'] })).status).toBe(409);
+      expect((await post('/api/git/commit-files', { p: projId, message: 'm', files: [{ path: 'ref/a.md', code: ' M' }] })).status).toBe(409);
       expect((await post('/api/git/pull', { p: projId })).status).toBe(409);
       expect((await run(repo, ['status', '--porcelain'])).out).toContain('ref/a.md');
 

@@ -515,7 +515,7 @@ describe('POST /api/roots/mode', () => {
 });
 
 describe('writes queued while RW are checked again before they run', () => {
-  test('git commit-file / commit / reset / pull and a document write behind a slow commit: denied once the project is RO, files unchanged', async () => {
+  test('git commit-files / reset / pull and a document write behind a slow reset: denied once the project is RO, files unchanged', async () => {
     const dir = await tmp('mdhouse-access-queue-');
     const t = await start(testPort(61737), { dir, git: true });
     try {
@@ -527,8 +527,10 @@ describe('writes queued while RW are checked again before they run', () => {
       await git(['commit', '-qm', 'first']);
       await git(['config', 'user.name', 't']);
       await git(['config', 'user.email', 't@t']);
-      await writeFile(join(repo, '.git/hooks/pre-commit'), '#!/bin/sh\nsleep 1.5\n');
-      await chmod(join(repo, '.git/hooks/pre-commit'), 0o755);
+      // A slow reset of b.md: post-checkout runs after the file is written back, while the reset still
+      // holds the repo's and b.md's queues.
+      await writeFile(join(repo, '.git/hooks/post-checkout'), '#!/bin/sh\nsleep 1.5\n');
+      await chmod(join(repo, '.git/hooks/post-checkout'), 0o755);
       const head = async () => (await git(['rev-parse', 'HEAD'])).out.trim();
       const first = await head();
 
@@ -540,11 +542,10 @@ describe('writes queued while RW are checked again before they run', () => {
       await writeFile(join(repo, 'c.md'), 'c edited\n');
       const p = `${ses.id}/`;
 
-      const slow = t.post('/api/git/commit-file', { p: `${ses.id}/b.md`, message: 'slow' });
+      const slow = t.post('/api/git/reset', { p: `${ses.id}/b.md`, hash: lineHash('- [ ] s\nedited\n') });
       await Bun.sleep(300); // the hook is running: the repo's and b.md's queues are held
       const queued = {
-        commitFile: t.post('/api/git/commit-file', { p: `${ses.id}/c.md`, message: 'm' }),
-        commit: t.post('/api/git/commit', { p, message: 'm', files: ['b.md', 'c.md'] }),
+        commitFiles: t.post('/api/git/commit-files', { p, message: 'm', files: [{ path: 'c.md', code: ' M' }] }),
         reset: t.post('/api/git/reset', { p: `${ses.id}/c.md`, hash: lineHash('c edited\n') }),
         pull: t.post('/api/git/pull', { p, confirmed: true }),
         task: t.post('/api/task', { p: `${ses.id}/b.md`, line: 1, hash: lineHash('- [ ] s') }),
@@ -555,10 +556,10 @@ describe('writes queued while RW are checked again before they run', () => {
 
       expect((await slow).status).toBe(200); // already running: never cancelled
       const statuses = Object.fromEntries(await Promise.all(Object.entries(queued).map(async ([k, r]) => [k, (await r).status])));
-      expect(statuses).toEqual({ commitFile: 403, commit: 403, reset: 403, pull: 403, task: 403 });
+      expect(statuses).toEqual({ commitFiles: 403, reset: 403, pull: 403, task: 403 });
       expect(await readFile(join(repo, 'c.md'), 'utf8')).toBe('c edited\n');
-      expect(await readFile(join(repo, 'b.md'), 'utf8')).toBe('- [ ] s\nedited\n');
-      expect((await git(['log', '--format=%s', `${first}..HEAD`])).out.trim()).toBe('slow');
+      expect(await readFile(join(repo, 'b.md'), 'utf8')).toBe(await (await git(['show', 'HEAD:b.md'])).out); // the slow reset, nothing after it
+      expect(await head()).toBe(first);
       expect((await git(['status', '--porcelain', '--', 'c.md'])).out.trim()).toBe('M c.md');
     } finally {
       t.stop();

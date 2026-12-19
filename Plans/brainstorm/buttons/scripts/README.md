@@ -9,3 +9,14 @@ AUDIT=$PWD/scripts/touch-audit.js bun scripts/safe-smoke.ts --fixtures Plans/bra
 - `bt-check.ts <shots> rw|ro` — BT.5 labels, BT.8 Next ❓ (ro: without `--rw`)
 - `bt6-check.ts <shots> rw` — BT.6 form, keys, empty Reply, touch 44px
 - `fixtures/bt.md` — the items both use
+
+README pictures (`doc/screenshot|recent|rw-add|rw-answer|agent-bus.png`):
+
+```sh
+S=/var/tmp/readme; mkdir -p $S/out
+Plans/brainstorm/buttons/scripts/readme-fixture.sh $S
+GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 CHROME=$PWD/Plans/brainstorm/buttons/scripts/chrome-mouse.sh \
+  bun scripts/safe-smoke.ts $S/mdhouse --rw --cdp --timeout 180 -- bun Plans/brainstorm/buttons/scripts/readme-shots.ts $S/out
+```
+
+- the project: this repo's public docs, `release.md` with Q&A items, a history by ann (you) and dana; no global git config

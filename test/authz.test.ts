@@ -158,8 +158,6 @@ const EXPECTED: [path: string, method: string, family: Family | null][] = [
   ['/api/git/commits', '*', null],
   ['/api/git/files', '*', null],
   ['/api/git/remote', '*', null],
-  ['/api/git/commit', 'POST', 'git-write'],
-  ['/api/git/commit-file', 'POST', 'git-write'],
   ['/api/git/commit-files', 'POST', 'git-write'],
   ['/api/git/reset', 'POST', 'git-write'],
   ['/api/git/pull', 'POST', 'git-sync'],

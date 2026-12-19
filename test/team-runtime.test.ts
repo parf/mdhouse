@@ -607,7 +607,7 @@ describe('Team in a running server', () => {
     expect((await w.api(carol, `/api/doc?p=${w.a.id}/note.md`)).status).toBeGreaterThanOrEqual(400);
     const bob = await w.login('bob');
     for (const [method, path] of [
-      ['GET', '/api/git'], ['POST', '/api/git/commit'], ['POST', '/api/git/push'], ['GET', '/api/git/log'], ['GET', '/api/digest'],
+      ['GET', '/api/git'], ['POST', '/api/git/commit-files'], ['POST', '/api/git/push'], ['GET', '/api/git/log'], ['GET', '/api/digest'],
       ['GET', '/api/ab'], ['POST', '/api/ab/send'], ['GET', '/api/ab/config'], ['GET', '/api/rag'], ['GET', '/api/rag/search'], ['GET', '/rag'],
       ['POST', '/api/settings'], ['GET', '/api/author'], ['POST', '/api/author'], ['GET', '/api/marks'],
       ['POST', '/api/roots/add'], ['POST', '/api/roots/remove'], ['POST', '/api/roots/mode'], ['GET', '/api/flow/catalog'], ['POST', '/api/flow/start'],
