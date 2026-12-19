@@ -18,9 +18,11 @@ Keep actions usable by mouse and touch. Omit repeated context and separate short
 - AI (rounded robot icon) — left, purple label, pale purple background.
 - Mirror the bottom corners. Keep the icon and label on every message, including suggestions. Reuse the robot in the header and Send button.
 - Use the same blue primary tab in every form. Dismiss stays red.
-- Reserve red edges for open critical findings or critical notices. Use orange for 🟠 and light grey for ⚪.
-- Decisions use gold, deferred items slate, information blue and waiting for AI the agent’s purple.
-- Accepted, answered and done — light green overrides severity.
+
+### Item edges
+
+- [BT-D15](../DECISIONS.md#answers) — red (critical) → orange (important) → light grey (minor) → light green (solved) → blue (information only, safe to ignore).
+- Decisions use gold, deferred items slate and waiting for AI the agent’s purple.
 - Omit side rails on chat bubbles, Ask AI panels and ordinary forms.
 
 ## Scope

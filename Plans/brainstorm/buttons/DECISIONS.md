@@ -62,3 +62,7 @@ Questions: [proposal](reports/proposal.md#questions) · tasks: [TODO.md](TODO.md
     Omit the page name and item IDs. Still send the page URL, optional note and all marked items.
 - 📌 BT-D14 Keep double-click on the item to toggle 🎯 — 👤parf "right now we can doubleclick on item anywhere - i use it".
   Keep the row button and Alt+9. Show `just doubleclick` on 🎯 hover or focus. Replaces BTQ3.
+- 📌 BT-D15 [Attention scale](qa-ask/proposal.md#findings-and-decisions) — 👤parf 📅2026-12-18
+  - Left edge, highest attention first — 🔴 critical → 🟠 important → ⚪ minor → 🟢 solved → 🔵 information only (safe to ignore).
+  - Reserve red for open critical items. On resolution, replace the severity color with light green.
+  - Blue on a message identifies the user. The attention scale applies only to item edges.
