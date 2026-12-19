@@ -39,7 +39,7 @@ implementing and reviewing each new element, including additions to existing scr
 
    An accepted suggestion can still need a fix. 🟢 means OK and gets no edge.
    An optional action alone needs no edge. Keep chat bubbles and the Ask AI panel plain.
-   Render open questions and disagreements as muted red `?` and `!?`.
+   Render open questions and disagreements as amber `?` and `!?`.
    Show waiting for an agent in grey.
    Show errors in bright red with an alert triangle and a recovery action.
 

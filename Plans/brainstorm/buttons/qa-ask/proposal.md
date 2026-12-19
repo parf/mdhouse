@@ -13,7 +13,7 @@
 # In-page forms
 
 **A colored left edge marks each item waiting for you.** Amber means an answer, choice or action is due.
-Questions use a muted red `?` or `!?`. Findings keep their severity color. The action marker clears when you respond.
+Use amber for `?` and `!?`. Reserve red for critical alerts and errors. Findings keep their severity color. The action marker clears when you respond.
 
 ## Reply to a question
 

@@ -69,7 +69,7 @@ Questions: [proposal](reports/proposal.md#questions) · tasks: [TODO.md](TODO.md
   - Left edge, highest attention first — 🔴 critical → 🟠 important → ⚪ minor → ✅ solved → 🔵 information only (safe to ignore).
   - Reserve red for open critical items. Light green marks a verified fix. Accepting a suggestion alone leaves the fix pending.
   - Every item awaiting user action gets a colored left edge. Keep its severity color when specified. Otherwise use amber for an open question, suggestion, task or confirmation.
-  - Render ❓ and ⁉️ as muted red `?` and `!?`. Keep the Markdown glyphs unchanged.
+  - Render ❓ and ⁉️ as amber `?` and `!?`. Keep the Markdown glyphs unchanged.
   - Mark each independent item once. Clear the action edge when answered, checked or handed off. Optional actions alone need no edge.
   - [Glyphs](../../../agents/skills/glyphs.md) — 🟢 means OK. Keep passive callouts, decisions and chat messages free of colored edges.
   - Blue on a message identifies the user. The attention scale applies only to item edges.
