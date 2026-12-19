@@ -4,6 +4,7 @@ import {
   type Approval, type AutoDeps, type LoadedRegistration, type Registration,
 } from '../src/lib/automation';
 import type { FlowError, FlowStarted, FlowStartRequest } from '../src/lib/flow-host';
+import type { ScheduledStep } from '../src/lib/flow-steps';
 
 const REG: Registration = { id: 'weekly-review', flow: 'recent-commits-review', range: { kind: 'since-last-run' }, when: { cron: '30 8 * * 1-5' }, maxLateMs: 3_600_000, overlap: 'skip' };
 const text = (o: Record<string, unknown> = {}) => JSON.stringify({ id: 'weekly-review', flow: 'recent-commits-review', range: 'since-last-run', when: { cron: '30 8 * * 1-5' }, ...o });
@@ -12,7 +13,7 @@ describe('the registration file', () => {
   test('a valid one, with the defaults', () => {
     expect(parseRegistration(text(), 'weekly-review')).toEqual({ ok: true, value: REG });
     expect(parseRegistration(text({ maxLate: '30m', notify: '#claude/x@host', range: { kind: 'baseline', commit: 'ABC1234'.toLowerCase() }, when: { at: '2026-12-01T09:00:00Z' } }), 'weekly-review')).toEqual({
-      ok: true, value: { ...REG, maxLateMs: 1_800_000, notify: '#claude/x@host', range: { kind: 'baseline', commit: 'abc1234' }, when: { at: '2026-12-01T09:00:00Z' } },
+      ok: true, value: { ...REG, maxLateMs: 1_800_000, notify: '#claude/x@host', range: { kind: 'baseline' as const, commit: 'abc1234' }, when: { at: '2026-12-01T09:00:00Z' } },
     });
   });
   test.each([
@@ -31,6 +32,10 @@ describe('the registration file', () => {
     ['a maxLate over a week', text({ maxLate: '8d' }), /maxLate/],
     ['an overlap that is not built', text({ overlap: 'queue1' }), /only "skip"/],
     ['a notify that is not an agent', text({ notify: 'bob' }), /notify/],
+    ['a step that changes code', text({ flow: undefined, range: undefined, step: 'resolve' }), /step: one of detect/],
+    ['a step that adds pages', text({ flow: undefined, range: undefined, step: 'docs-new' }), /step:/],
+    ['a step with a flow', text({ range: undefined, step: 'detect' }), /no flow and no range/],
+    ['a step with a range', text({ flow: undefined, step: 'detect' }), /no flow and no range/],
   ])('refuses %s', (_name, body, why) => {
     const r = parseRegistration(body, 'weekly-review');
     expect(r.ok).toBe(false);
@@ -40,6 +45,10 @@ describe('the registration file', () => {
   test('the hash is of the exact bytes: one more space is another registration', () => {
     expect(contentHash(text())).toBe(contentHash(text()));
     expect(contentHash(text())).not.toBe(contentHash(text() + ' '));
+  });
+  test('a Run Flow step instead of a package: no range', () => {
+    const step = JSON.stringify({ id: 'detect', step: 'detect', when: { cron: '0 13 * * 1-5' } });
+    expect(parseRegistration(step, 'detect')).toEqual({ ok: true, value: { id: 'detect', step: 'detect', when: { cron: '0 13 * * 1-5' }, maxLateMs: 3_600_000, overlap: 'skip' } });
   });
   test('durations and crons', () => {
     expect([parseDuration('30s'), parseDuration('2h'), parseDuration('7d'), parseDuration('8d'), parseDuration('0s'), parseDuration('x')]).toEqual([30_000, 7_200_000, 604_800_000, null, null, null]);
@@ -62,8 +71,9 @@ describe('the bus stamp', () => {
 });
 
 /** A handler on fakes: the host answers from `start`, time moves with `clock`. */
-function rig(o: { approval?: Approval; reg?: Registration | null; start?: (req: FlowStartRequest) => Promise<FlowStarted | FlowError> } = {}) {
+function rig(o: { approval?: Approval; reg?: Registration | null; start?: (req: FlowStartRequest) => Promise<FlowStarted | FlowError>; sendStep?: AutoDeps['sendStep'] | null } = {}) {
   const calls: FlowStartRequest[] = [];
+  const steps: Array<{ rootId: string; step: string }> = [];
   const audit: string[] = [];
   const told: string[] = [];
   const clock = { t: Date.parse('2026-11-13T08:30:05Z') };
@@ -77,6 +87,14 @@ function rig(o: { approval?: Approval; reg?: Registration | null; start?: (req: 
       calls.push(req);
       return o.start ? o.start(req) : { status: 'held', runPath: `Plans/flows/runs/x/run-${++n}.md`, url: `/p/run-${n}`, created: true };
     },
+    ...(o.sendStep === null
+      ? {}
+      : {
+          sendStep: async (req: { rootId: string; step: ScheduledStep }) => {
+            steps.push(req);
+            return o.sendStep ? o.sendStep(req) : { outputs: ['Plans/issues/2026-11/2026-11-13.md'] };
+          },
+        }),
     index,
     audit: (level, line) => audit.push(`${level} ${line}`),
     notify: async (agent, t) => void told.push(`${agent}: ${t}`),
@@ -91,7 +109,7 @@ function rig(o: { approval?: Approval; reg?: Registration | null; start?: (req: 
     });
     return JSON.parse(reply) as { ok: boolean; error?: { code: string; msg: string }; skipped?: string; status?: string; created?: boolean; runPath?: string };
   };
-  return { auto, calls, audit, told, clock, index, fire };
+  return { auto, calls, steps, audit, told, clock, index, fire };
 }
 
 describe('FAIL CLOSED: nothing runs until the owner has answered Q-R3-AUTO2', () => {
@@ -239,5 +257,36 @@ describe('a firing that is approved (a test double: none exists yet)', () => {
     const h = await r.index.history('p', 'weekly-review', 500);
     expect(h).toHaveLength(200);
     expect(h[0]!.requestId).toBe('r204');
+  });
+});
+
+describe('a scheduled Run Flow step (PF.26)', () => {
+  const STEP: Registration = { id: 'weekly-review', step: 'detect', when: { cron: '0 13 * * 1-5' }, maxLateMs: 3_600_000, overlap: 'skip' };
+  test('is sent as its button sends it, never through the flow host; the first file it writes is the run\'s', async () => {
+    const r = rig({ reg: STEP });
+    expect(await r.fire()).toMatchObject({ ok: true, status: 'sent', step: 'detect', runPath: 'Plans/issues/2026-11/2026-11-13.md', created: true });
+    expect(r.steps).toEqual([{ rootId: 'p', step: 'detect' }]);
+    expect(r.calls).toEqual([]);
+    expect((await r.index.history('p', 'weekly-review'))[0]).toMatchObject({ outcome: 'started', runPath: 'Plans/issues/2026-11/2026-11-13.md' });
+    expect(r.told).toEqual([]);
+  });
+  test('approval, caps and replay hold as for a package: not approved sends nothing; a repeated slot sends once', async () => {
+    const no = rig({ reg: STEP, approval: async () => false });
+    expect((await no.fire()).error?.code).toBe('not-approved');
+    expect(no.steps).toEqual([]);
+    const r = rig({ reg: STEP });
+    await r.fire();
+    await r.fire();
+    expect(r.steps.length).toBe(1);
+    r.clock.t += 60_000;
+    expect(await r.fire({ slot: '2026-11-13T08:31:00Z' })).toMatchObject({ skipped: 'interval' });
+    expect(r.steps.length).toBe(1);
+  });
+  test('a step that cannot go (no agent, the bus down) is a failure, counted toward the stop', async () => {
+    const r = rig({ reg: STEP, sendStep: async () => ({ error: 'no default agent for Ask AI', reason: 'no-agent' }) });
+    expect(await r.fire()).toMatchObject({ ok: false, error: { code: 'failed', msg: 'no-agent: no default agent for Ask AI' } });
+    expect((await r.index.state('p', 'weekly-review')).failures).toBe(1);
+    const none = rig({ reg: STEP, sendStep: null });
+    expect((await none.fire()).error?.code).toBe('failed');
   });
 });

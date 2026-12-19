@@ -22,6 +22,7 @@ async function fakeDaemon() {
   const schedules = new Map<string, Record<string, unknown>>();
   const added: Array<Record<string, unknown>> = [];
   const deleted: string[] = [];
+  const sends: Array<{ to: string; body: string }> = [];
   const kv = new Map<string, Record<string, unknown>>();
   const state = { refuse: '', kvDown: false, kvSetDown: false };
   let n = 0;
@@ -56,6 +57,12 @@ async function fakeDaemon() {
         if (url.pathname === '/kv/set') return kv.set(b.name, b.value!), Response.json({});
         if (url.pathname === '/kv/delete') return Response.json({ deleted: kv.delete(b.name) });
       }
+      if (url.pathname === '/send') {
+        const m = (await req.json()) as { to: string; body?: string; topic: string; tag: string };
+        sends.push({ to: m.to, body: m.body ?? '' });
+        return Response.json({ message_id: `m${sends.length}`, from: agent, ...m });
+      }
+      if (url.pathname === '/consume') return new Response(null, { status: 204 });
       if (url.pathname === '/schedule/list') return Response.json({ schedules: [...schedules.values()] });
       if (url.pathname === '/schedule/delete') {
         const { id } = (await req.json()) as { id: string };
@@ -65,7 +72,7 @@ async function fakeDaemon() {
       return new Response('not found', { status: 404 });
     },
   });
-  return { socket, schedules, added, deleted, state, kv, stop: async () => (server.stop(true), rm(dir, { recursive: true, force: true })) };
+  return { socket, schedules, added, deleted, sends, state, kv, stop: async () => (server.stop(true), rm(dir, { recursive: true, force: true })) };
 }
 
 const REG = { id: 'review', flow: 'recent-commits-review', range: 'since-last-run', when: { cron: '30 8 * * 1-5' }, maxLate: '30m' };
@@ -238,5 +245,47 @@ describe('/api/automation — this machine approves a registration file', () => 
     t.bus.state.kvSetDown = true;
     expect((await t.post('/api/automation/approve', { root: t.id, registration: 'review', hash }))[0]).toBe(503);
     expect([t.bus.added.length, t.bus.schedules.size]).toEqual([1, 0]);
+  });
+});
+
+describe('/api/automation/new — a scheduled Run Flow step (PF.26, PF.27)', () => {
+  test('writes the registration file once; approved, a firing sends the step to the default agent', async () => {
+    const t = await start(62101);
+    const ask = { root: t.id, step: 'detect', cron: '0 13 * * 1-5' };
+    expect(await t.post('/api/automation/new', ask)).toEqual([201, { registration: 'detect', file: '.mdhouse/automation/detect.json' }]);
+    const text = await readFile(join(t.proj, '.mdhouse/automation/detect.json'), 'utf8');
+    expect(JSON.parse(text)).toEqual({ id: 'detect', step: 'detect', when: { cron: '0 13 * * 1-5' } });
+    // never over a file — a second one, or an edited one, stays as it is
+    expect(await t.post('/api/automation/new', { ...ask, cron: '0 9 * * *' })).toEqual([409, expect.objectContaining({ reason: 'exists', registration: 'detect' })]);
+    expect(await readFile(join(t.proj, '.mdhouse/automation/detect.json'), 'utf8')).toBe(text);
+    const reg = (await t.list()).registrations.find((r) => r.id === 'detect')!;
+    expect(reg).toMatchObject({ step: 'detect', approval: 'none', when: { cron: '0 13 * * 1-5' } });
+    expect(reg.flow).toBeUndefined();
+
+    const fire = (slot: string) =>
+      t.s.automation.handle({ from: '#bus', schedule: { id: 'sch-1', by: '#mdhouse@h', slot }, body: JSON.stringify({ v: 1, op: 'run', project: t.key, registration: 'detect' }) }).then((r) => JSON.parse(r));
+    expect((await t.post('/api/automation/approve', { root: t.id, registration: 'detect', hash: reg.hash }))[0]).toBe(200);
+    // no default agent: refused, nothing sent
+    expect(await fire('2026-11-13T13:00:00Z')).toMatchObject({ ok: false, error: { code: 'failed', msg: expect.stringContaining('no-agent') } });
+    const toAgents = () => t.bus.sends.filter((m) => m.to !== '#bus');
+    expect(toAgents()).toEqual([]);
+    await t.prefs.setAgentBus({ default: ['#claude/fake@h'] });
+    expect(await fire('2026-11-14T13:00:00Z')).toMatchObject({ ok: true, status: 'sent', step: 'detect', runPath: expect.stringMatching(/^Plans\/issues\/\d{4}-\d{2}\/\d{4}-\d{2}-\d{2}\.md$/) });
+    for (let i = 0; i < 50 && !toAgents().length; i++) await Bun.sleep(20);
+    expect(toAgents()).toEqual([{ to: '#claude/fake@h', body: expect.stringContaining(`Run Flow — step "detect" in the project ${t.proj}. Write ${join(t.proj, 'Plans/issues/')}`) }]);
+  });
+
+  test('refuses what is not a scheduled step, a bad cron, other keys, another site, an unknown or read-only project', async () => {
+    const t = await start(62102);
+    const ok = { root: t.id, step: 'delivery', cron: '0 22 * * 5' };
+    for (const bad of [{ ...ok, step: 'resolve' }, { ...ok, step: 'docs-new' }, { ...ok, cron: '* * *' }, { ...ok, cron: '* * * * $(id)' }, { ...ok, id: 'x' }, { root: t.id, step: 'delivery' }]) {
+      expect([bad, (await t.post('/api/automation/new', bad))[0]]).toEqual([bad, 400]);
+    }
+    expect((await t.post('/api/automation/new', { ...ok, root: 'nope' }))[0]).toBe(404);
+    expect((await t.post('/api/automation/new', ok, { origin: 'http://evil.example' }))[0]).toBe(403);
+    expect(await readFile(join(t.proj, '.mdhouse/automation/delivery.json'), 'utf8').catch(() => null)).toBeNull();
+    const ro = await start(62103, { mode: 'ro' });
+    expect((await ro.post('/api/automation/new', { ...ok, root: ro.id }))[0]).toBe(403);
+    expect(await readFile(join(ro.proj, '.mdhouse/automation/delivery.json'), 'utf8').catch(() => null)).toBeNull();
   });
 });

@@ -91,6 +91,7 @@ export const TEAM_ROUTES: Record<string, TeamPolicy | { denied: string }> = {
   '* /api/flow/event': { denied: DENY_FLOW },
   '* /api/automation': { denied: DENY_FLOW },
   '* /api/automation/approve': { denied: DENY_FLOW },
+  '* /api/automation/new': { denied: DENY_FLOW },
   '* /api/automation/revoke': { denied: DENY_FLOW },
   'GET /api/settings': 'read',
   'POST /api/settings': { denied: DENY_ADMIN },

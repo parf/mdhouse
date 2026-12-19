@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import { DELIVERY_DIR, latestIssues, REPORTS_DIR, type FlowStep, type IssuesState } from '../lib/flow-steps';
+import { DELIVERY_DIR, isScheduledStep, latestIssues, REPORTS_DIR, STEP_WORDS as STEP, type FlowStep, type ScheduledStep, type IssuesState } from '../lib/flow-steps';
 import { BRAINSTORM_FILE, brainstormFiles, PLANS_DIR, PROJECT_TEMPLATE } from '../lib/plan-dialog';
 import { fileUrl } from '../lib/urls';
 import { useAiTurn } from './ai-turn';
+import { newAutomationUrl, stepName } from './automation-model';
 import { api, ApiError, type AbRootInfo } from './api';
 import { resolveTargets } from './ab-targets';
 import { follow } from './PageHead';
@@ -11,16 +12,6 @@ import { settingsUrl } from './SettingsNav';
 
 type Go = (url: string) => void;
 
-/** Each step's button and what it does, for its tooltip. */
-const STEP: Record<FlowStep, [label: string, tip: string]> = {
-  detect: ['Detect issues', 'The AI reviews the commits since the last review and writes today’s issues file — never code'],
-  resolve: ['Resolve issues', 'The AI does what you decided on the issues page and records each outcome there'],
-  'docs-new': ['Write documentation', 'The AI writes the documentation the project lacks'],
-  'docs-update': ['Update documentation', 'The AI finds docs the code no longer matches and proposes each fix as 💡'],
-  report: ['Code review', 'The AI reviews every branch since the last review: what each person did, and errors as issues to triage'],
-  'report-week': ['This week', 'The AI reviews every branch over the last 7 days: what each person did, and errors as issues to triage'],
-  delivery: ['Feature delivery', 'The AI writes what landed on the main branch in the last 7 days — by feature and by person, for everyone'],
-};
 
 /** What may stop every AI button: the reader, the project, the bus, the agent. `none` = no default agent. */
 export type AiBlock = string | 'none' | null;
@@ -101,20 +92,20 @@ export function FlowSections({ rootId, files, blocked, aiOff, go }: {
       <section class="flow-section" aria-labelledby="flow-s-docs">
         <h2 id="flow-s-docs">Docs</h2>
         <div class="flow-buttons">
-          <StepButton rootId={rootId} step="docs-new" p={`${rootId}/`} ai={ai} targets={send} />
-          <StepButton rootId={rootId} step="docs-update" p={`${rootId}/`} ai={ai} targets={send} />
+          <StepButton go={go} rootId={rootId} step="docs-new" p={`${rootId}/`} ai={ai} targets={send} />
+          <StepButton go={go} rootId={rootId} step="docs-update" p={`${rootId}/`} ai={ai} targets={send} />
         </div>
       </section>
 
       <section class="flow-section" aria-labelledby="flow-s-report">
         <h2 id="flow-s-report">Work report</h2>
         <div class="flow-buttons">
-          <StepButton rootId={rootId} step="report" p={`${rootId}/`} ai={ai} targets={send} />
-          <StepButton rootId={rootId} step="report-week" p={`${rootId}/`} ai={ai} targets={send} />
+          <StepButton go={go} rootId={rootId} step="report" p={`${rootId}/`} ai={ai} targets={send} />
+          <StepButton go={go} rootId={rootId} step="report-week" p={`${rootId}/`} ai={ai} targets={send} />
           {report && <FileLink rootId={rootId} rel={report} label="Latest code review" go={go} />}
         </div>
         <div class="flow-buttons">
-          <StepButton rootId={rootId} step="delivery" p={`${rootId}/`} ai={ai} targets={send} />
+          <StepButton go={go} rootId={rootId} step="delivery" p={`${rootId}/`} ai={ai} targets={send} />
           {delivery && <FileLink rootId={rootId} rel={delivery} label="Latest delivery report" go={go} />}
         </div>
       </section>
@@ -236,7 +227,7 @@ function IssuesSection({ rootId, rel, at, ai, targets, go }: { rootId: string; r
   return (
     <>
       <div class="flow-buttons">
-        <StepButton rootId={rootId} step="detect" p={`${rootId}/`} ai={ai} targets={targets} />
+        <StepButton go={go} rootId={rootId} step="detect" p={`${rootId}/`} ai={ai} targets={targets} />
         {rel && <FileLink rootId={rootId} rel={rel} label="Latest issues" go={go} />}
       </div>
       {rel && state && (
@@ -245,14 +236,24 @@ function IssuesSection({ rootId, rel, at, ai, targets, go }: { rootId: string; r
         </p>
       )}
       <div class="flow-buttons">
-        <StepButton rootId={rootId} step="resolve" p={rel ? `${rootId}/${rel}` : ''} ai={ai} targets={targets} label={todo ? `Resolve ${todo} issue${todo === 1 ? '' : 's'}` : undefined} off={why ?? (state ? null : 'Reading the issues file…')} />
+        <StepButton go={go} rootId={rootId} step="resolve" p={rel ? `${rootId}/${rel}` : ''} ai={ai} targets={targets} label={todo ? `Resolve ${todo} issue${todo === 1 ? '' : 's'}` : undefined} off={why ?? (state ? null : 'Reading the issues file…')} />
       </div>
     </>
   );
 }
 
+/** ⏰ beside a step that can run on a schedule: New automation on the Automation page, with the step picked. */
+function Clock({ rootId, step, go }: { rootId: string; step: ScheduledStep; go: Go }) {
+  const url = newAutomationUrl(rootId, step);
+  return (
+    <a class="flow-clock" href={url} data-clock={step} title={`Run ${stepName(step)} on a schedule`} aria-label={`Schedule ${stepName(step)}`} onClick={(e) => follow(e, () => go(url))}>
+      ⏰
+    </a>
+  );
+}
+
 /** One step's button: one turn in flight per project and step; "…" while the AI writes. */
-function StepButton({ rootId, step, p, ai, targets, label, off = null }: { rootId: string; step: FlowStep; p: string; ai: AiBlock; targets: string[]; label?: string; off?: string | null }) {
+function StepButton({ go, rootId, step, p, ai, targets, label, off = null }: { go: Go; rootId: string; step: FlowStep; p: string; ai: AiBlock; targets: string[]; label?: string; off?: string | null }) {
   const { working, failed, start } = useAiTurn(`mdhouse.flowTurn.${rootId}.${step}`);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -275,6 +276,7 @@ function StepButton({ rootId, step, p, ai, targets, label, off = null }: { rootI
       <button type="button" class="flow-go" data-step={step} title={why ?? STEP[step][1]} disabled={!!why || sending || working} onClick={() => void run()}>
         {label ?? STEP[step][0]}
       </button>
+      {isScheduledStep(step) && <Clock rootId={rootId} step={step} go={go} />}
       {working ? (
         <span class="flow-step-state" aria-live="polite">
           AI is writing<span class="ab-dots" aria-hidden="true" />

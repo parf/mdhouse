@@ -611,7 +611,7 @@ describe('Team in a running server', () => {
       ['GET', '/api/ab'], ['POST', '/api/ab/send'], ['GET', '/api/ab/config'], ['GET', '/api/rag'], ['GET', '/api/rag/search'], ['GET', '/rag'],
       ['POST', '/api/settings'], ['GET', '/api/author'], ['POST', '/api/author'], ['GET', '/api/marks'],
       ['POST', '/api/roots/add'], ['POST', '/api/roots/remove'], ['POST', '/api/roots/mode'], ['GET', '/api/flow/catalog'], ['POST', '/api/flow/start'],
-      ['GET', '/api/automation'], ['POST', '/api/automation/approve'], ['GET', '/api/team'], ['POST', '/api/team'], ['POST', '/api/team/preview'], ['POST', '/api/team/activation'],
+      ['GET', '/api/automation'], ['POST', '/api/automation/approve'], ['POST', '/api/automation/new'], ['GET', '/api/team'], ['POST', '/api/team'], ['POST', '/api/team/preview'], ['POST', '/api/team/activation'],
     ] as const) {
       const r = await w.api(bob, path, { method, headers: { 'content-type': 'application/json' }, ...(method === 'POST' ? { body: '{}' } : {}) });
       expect([method, path, r.status]).toEqual([method, path, path.startsWith('/api/team') ? 401 : 403]);
