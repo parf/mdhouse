@@ -82,13 +82,13 @@ report(bar === '💬 Ctrl ↵ | ✕ Dismiss1 | 🔍 Elaborate2 | ⋯ More | Esc'
 report(await ev(`document.querySelector('.qa-edit .bar').getBoundingClientRect().left - document.querySelector('.qa-edit textarea').getBoundingClientRect().left < 2`), 'BT-D11: the row starts at the field\'s left edge');
 report(await ev(`(()=>{const p=document.createElement('span');p.style.color='var(--danger)';document.body.append(p);const c=getComputedStyle(p).color;p.remove();return getComputedStyle(document.querySelector('.qa-edit .bar button.dismiss')).color===c})()`), '✕ Dismiss is red (--danger)');
 report(!(await ev(`!!document.querySelector('.qa-edit .sign, .qa-edit input[type=checkbox]')`)), 'no sign box in the form (Settings has it)');
-report((await ev(`document.querySelector('.qa-edit .bar .save').disabled`)) === false, 'empty Reply is on for a question (it answers as is)');
+report((await ev(`document.querySelector('.qa-edit .bar .save').disabled`)) === true, 'empty Reply is off for a question without 💡 (BT-D21)');
 await shot('bt6-question-light-1280');
 // keyboard: Tab from the textarea reaches every action, More opens in place, the next Tab lands on Ticket
 const tabTo = async () => { await key('Tab', 'Tab', 0, 9); return ev(`document.activeElement?.textContent?.trim()`); };
 const order: string[] = [];
-for (let i = 0; i < 4; i++) order.push(await tabTo() || ((await ev(`document.activeElement?.matches('.voice-btn')`)) ? 'mic' : '?'));
-report(order.join(' | ') === 'mic | 💬 Ctrl ↵ | ✕ Dismiss1 | 🔍 Elaborate2', 'Tab: the mic in the field → Reply → Dismiss → Elaborate', order);
+for (let i = 0; i < 3; i++) order.push(await tabTo() || ((await ev(`document.activeElement?.matches('.voice-btn')`)) ? 'mic' : '?'));
+report(order.join(' | ') === 'mic | ✕ Dismiss1 | 🔍 Elaborate2', 'Tab: the mic in the field → Dismiss → Elaborate (an empty Reply is off, BT-D21)', order);
 report(await ev(`(()=>{const t=document.querySelector('.qa-edit textarea').getBoundingClientRect(), m=document.querySelector('.qa-edit .voice-btn').getBoundingClientRect();return m.right<=t.right && m.bottom<=t.bottom && m.left > t.left + t.width/2 && parseFloat(getComputedStyle(document.querySelector('.qa-edit textarea')).paddingRight) >= m.width})()`), 'the mic is inside the field at the bottom right; the text keeps clear of it');
 const m = await tabTo();
 report(m === '⋯ More', 'Tab reaches ⋯ More', m);
@@ -133,13 +133,13 @@ await key('4', 'Digit4', 1, 52);
 await until(`!document.querySelector('.qa-edit')`, 4000);
 await Bun.sleep(500);
 report(/^- ⏸️ Q4/.test(await lineOf('Q4')), 'Alt+4 defers Q4 ⏸️ with More closed', await lineOf('Q4'));
-// empty Reply: a question without 💡 → ✅; with 💡 → ✅ 💡 agree; an issue with 💡 → accept; without 💡 → off
+// empty Reply: a question without 💡 → off, Ctrl+Enter writes nothing; with 💡 → ✅ 💡 agree; an issue with 💡 → accept; without 💡 → off
 await reset();
 await opens(`${itemSel('Q4')}.querySelector('span.g-btn').click()`);
 await key('Enter', 'Enter', 2, 13);
-await until(`!document.querySelector('.qa-edit')`, 4000);
-await Bun.sleep(500);
-report(/^- ✅ Q4/.test(await lineOf('Q4')) && /settled/.test(await after('Q4')), 'empty Reply on Q4 (no 💡): closed ✅ settled', await after('Q4'));
+await Bun.sleep(700);
+report(/^- ⁉️ Q4/.test(await lineOf('Q4')) && !!(await ev(`document.querySelector('.qa-edit')`)), 'Ctrl+Enter on an empty Q4 (no 💡): nothing written, the form stays', await after('Q4'));
+await key('Escape', 'Escape', 0, 27);
 await reset();
 await opens(`${itemSel('Q1')}.querySelector('span.g-btn').click()`);
 await ev(`document.querySelector('.qa-edit .bar .save').click()`);

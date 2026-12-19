@@ -20,7 +20,7 @@ by label (`scripts/`, `Plans/*/scripts/`) — in one commit. For form shortcuts 
   - a 💡 row: 💬 Reply opens the field under it, ✓ Accept · ✗ Dismiss stay and take the typed reason
     ([BT-D6](DECISIONS.md#answers))
   - the 💡 form: **Accept** (default) · **Dismiss** · **Elaborate** — no "with note" labels; every action takes the
-    note when typed, none needs it — an empty Reply answers as is ([BT-D3](DECISIONS.md#answers))
+    note when typed, none needs it — an empty Reply takes an open 💡 as it is, else needs text ([BT-D3](DECISIONS.md#answers), [BT-D21](DECISIONS.md#answers))
   - Gate: touch 44px targets inside ⋯; keyboard reaches every action
 - [x] BT.6a [B · Rounded tabs](qa-ask/reports/comparison/reply-rounded.png) — compact field, the mic inside at bottom right;
   the actions as rounded tabs on the field's bottom edge: blue 💬 Reply · red ✕ Dismiss · Elaborate · More, Esc at the right edge. Signing in Settings. Check full width, touch and

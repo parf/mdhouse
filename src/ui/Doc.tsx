@@ -15,7 +15,7 @@ import { fileSize, timeAgo } from './format';
 import { Ago } from './Ago';
 import { Diff, DiffHead } from './Diff';
 import { markChanges } from './mark-changes';
-import { QaEditor } from './QaEditor';
+import { QaEditor, type QaKind } from './QaEditor';
 import { actOf, formFor, itemsOf, markFolded, nextIndex, openItems, openSuggestion, openTarget, tasksOf, wireQa, type Act, type QaTarget } from './qa-page';
 import type { QaAction, QaChange } from '../lib/qa';
 import { AddEditor } from './AddEditor';
@@ -85,6 +85,15 @@ interface Props {
   /** May the document be written now: its project's current access (`liveWritable`), not the copy it was loaded with. */
   writable: boolean;
 }
+
+/** What an empty form's 💬 needs before it is on — its tooltip says so. */
+const NEEDS: Partial<Record<QaKind, string>> = {
+  question: 'write your answer',
+  finding: 'write what was done, or Dismiss',
+  option: 'write a comment',
+  comment: 'write a comment',
+  task: 'write your reply',
+};
 
 export function Doc({
   doc,
@@ -779,12 +788,10 @@ export function Doc({
       saving.current = true;
       setEditing((e) => (e ? { ...e, saving: true, note: null } : e));
       const text = draft.current;
-      // An empty Reply answers as it is: the item's open 💡 accepted, else the question closed ✅.
+      // An empty Reply on an item with an open 💡 takes the 💡 as it is.
       const change: QaChange =
-        action === 'answer'
-          ? sug !== undefined
-            ? { op: 'verdict', sug, yes: true, text: '' }
-            : { op: 'say', text: '', sign, action: '✅' }
+        action === 'answer' && sug !== undefined
+          ? { op: 'verdict', sug, yes: true, text: '' }
           : editing.kind === 'edit'
           ? { op: 'edit', reply: editing.at ?? 0, text }
           : editing.kind === 'proposal' && (action === 'yes' || action === 'no')
@@ -822,8 +829,8 @@ export function Doc({
         key={editing.id}
         kind={editing.kind}
         issue={editing.issue}
-        answers={editing.kind === 'question' || (editing.kind === 'finding' && sug !== undefined)}
-        needs={editing.kind === 'finding' ? 'write what was done, or Dismiss' : undefined}
+        answers={sug !== undefined}
+        needs={NEEDS[editing.kind]}
         initial={draft.current}
         onText={(text) => (draft.current = text)}
         onAct={(action, sign, next) => void save(action, sign, next)}

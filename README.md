@@ -91,7 +91,7 @@ Writes need a project served with `--rw`: `mdhouse -p --rw folder(s)`. The marku
 **Answer an agent's questions**
 
 - `/ask-questions` writes `- ❓ …` items — with a `💡` proposal or `( )` / `[ ]` options
-- You click the ❓, the item or its **💬 Reply**, write or use the microphone, **💬** `Ctrl ↵` (Reply); Ctrl+Shift+Enter saves and opens the next one; **Next ❓ (n)** in the strip and after each save does too. An empty Reply answers as it is. On a 💡: ✓ Accept / ✗ Dismiss. A click picks an option. ✕ Dismiss, 🔍 Elaborate, ⋯ More (Alt+1…9)
+- You click the ❓, the item or its **💬 Reply**, write or use the microphone, **💬** `Ctrl ↵` (Reply); Ctrl+Shift+Enter saves and opens the next one; **Next ❓ (n)** in the strip and after each save does too. An empty Reply takes an open 💡 as it is; otherwise Reply needs text. On a 💡: ✓ Accept / ✗ Dismiss. A click picks an option. ✕ Dismiss, 🔍 Elaborate, ⋯ More (Alt+1…9)
 - `/resolve-questions` carries the answers into `DECISIONS.md` / `TODO.md` and marks them ✅
 
 <img src="doc/rw-answer.png" alt="A settled question with its answer on one line, a question with an agent's proposal and its Accept, Dismiss and Reply buttons, a question with two options, and a question with its answer form open: the microphone in the field, then the tabs 💬 Ctrl ↵, Dismiss, Elaborate, More and Esc" width="560">

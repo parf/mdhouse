@@ -214,7 +214,7 @@ turns so GitHub keeps them apart:
 - the item glyph is the state: `❓` waiting on me · `⏳` waiting on the agent · `✅` settled
 - a `❓` / `⁉️` item is answered, as a quote one is, when its last 💬 is whole (not ⚠️) and from a
   person — a reply from 👾 / 📡 asks me again
-- every editor: 💬 `Ctrl ↵` (Reply, the default; empty, it answers as it is), Dismiss, Elaborate, ⋯ More (a second row: Ticket, Defer, ✎), `Esc` at the right edge (Cancel; a draft asks first); signing is Settings → Sign my replies —
+- every editor: 💬 `Ctrl ↵` (Reply, the default; empty, it takes an open 💡 as it is — without a 💡 it needs text), Dismiss, Elaborate, ⋯ More (a second row: Ticket, Defer, ✎), `Esc` at the right edge (Cancel; a draft asks first); signing is Settings → Sign my replies —
   set, the reply starts with my badge
   (`💬 👤parf …`); remembered per browser. The name: this browser's own (Settings → Your name; a cookie, attribution only — it gives no
   access), else `"me"` in prefs.json settings; default from git — the local part of `user.email` (a badge name is one word), else `user.name`
@@ -232,7 +232,7 @@ turns so GitHub keeps them apart:
   | 4 | ⏸️ | Defer (⋯) | Defer (⋯) | | |
   | 9 | 🎯 | key: select | key: select | | |
 
-  ✓ Accept is the 💡 form's Ctrl+Enter; an empty 💬 Reply (Ctrl+Enter) closes a question ✅.
+  ✓ Accept is the 💡 form's Ctrl+Enter; an empty 💬 Reply (Ctrl+Enter) takes an open 💡; without one it does nothing.
 
   A question and a finding carry the same glyphs; only the words differ.
 

@@ -26,7 +26,7 @@ Questions: [proposal](reports/proposal.md#questions) · tasks: [TODO.md](TODO.md
   with note · ✗ Dismiss with note"): "with note is useless; when note is here it is here / again same Accept (maybe
   with note when entered) = default; Dismiss; Elaborate - all actions support note when entered"
   - the 💡 form: **Accept** (the default) · **Dismiss** · **Elaborate**; no "with note" in any label
-  - every action takes the typed note when there is one; none needs it — an empty **Reply** answers as is (BTQ19)
+  - every action takes the typed note when there is one; none needs it — an empty **Reply** takes an open 💡 as it is; without a 💡 it needs text ([BT-D21](#answers), BTQ19)
 - 📌 BT-D4 UX rule: settled is dimmed, unsettled is highlighted by its level — 👤parf 📅2026-12-18: "UX ideology -
   settled items - dimmed / unsettled (one that needed attention) - highlighed according to level"
 - 📌 BT-D5 The form's Reply button: 💬 + `Ctrl ↵`, no "Reply" text — 👤parf 📅2026-12-18, on Fable's form: "we can
@@ -84,3 +84,7 @@ Questions: [proposal](reports/proposal.md#questions) · tasks: [TODO.md](TODO.md
   - Owner: “External ai should provide u connectivity” · “Even right now u have a claude connection with all required connectors” — mdhouse keeps no tracker setting; the agent files with the tracker tool it has and writes `🎫[ID](url)` with the URL the tool returned; none → `🎫ID`.
 - 📌 BT-D19 [Checklist](../../../doc/qa-ask.md#add-a-block) — every item supports comments, checked or unchecked. Reveal Reply on hover and keyboard focus. Keep it visible on touch. Commenting leaves the checkbox unchanged.
 - 📌 BT-D20 [Plan dialog](../../../doc/qa-ask.md#plan-dialog) — show only `Ctrl ↵` for Send answers, with the action name in its tooltip and accessible label. Keep robot icons off user controls.
+- 📌 BT-D21 Empty Reply — 👤parf 📅2026-12-19: "You should not be able to do empty reply / For an item" · "Unless there is a suggestion" ([archive](resolved/owner-answers-20261219.md))
+  - 💬 Reply with an empty field is on only when the item has an open 💡 (a question or an issue): it takes the 💡 as it is
+  - otherwise — a question or an issue without 💡, an option, a task — Reply is off until text is typed; its tooltip says what to write; Ctrl+Enter on the empty field does nothing
+  - Accept, Dismiss, Elaborate, Ticket and Defer still take an empty note

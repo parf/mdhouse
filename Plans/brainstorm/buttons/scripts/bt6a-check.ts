@@ -42,8 +42,10 @@ for (const scheme of ['light', 'dark']) {
 }
 // the Reply tooltip: on hover, and on keyboard focus
 const tip = `getComputedStyle(document.querySelector('.qa-edit .bar .save'), '::after').content`;
-const want = /Reply as it is · Ctrl\+Enter · Reply and next · Ctrl\+Shift\+Enter/;
+const want = /^"Reply · Ctrl\+Enter · Reply and next · Ctrl\+Shift\+Enter"$/;
+report((await ev(`document.querySelector('.qa-edit .bar .save').dataset.tip`)) === 'Reply — write your answer', 'empty, on a question without 💡: Reply is off and says what to write (BT-D21)');
 await ev(`document.querySelector('.qa-edit textarea').focus()`);
+await send('Input.insertText', { text: 'x' });
 await key('Tab', 'Tab', 0, 9); // the mic
 await key('Tab', 'Tab', 0, 9); // 💬
 report((await ev(`document.activeElement?.classList.contains('save')`)) === true, 'Tab from the field: the mic, then 💬');
@@ -56,6 +58,8 @@ await Bun.sleep(150);
 report(want.test(await ev(tip)), 'on hover: the same tooltip', await ev(tip));
 await shot(out, 'bt6a-tip-hover-light-1700');
 await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 5, y: 5 });
+await ev(`document.querySelector('.qa-edit textarea').focus()`);
+await key('Backspace', 'Backspace', 0, 8);
 // More: a second row under the first
 await ev(`document.querySelector('.qa-edit .bar .more-toggle').click()`);
 await Bun.sleep(150);

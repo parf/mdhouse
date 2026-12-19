@@ -8,6 +8,7 @@ AUDIT=$PWD/scripts/touch-audit.js bun scripts/safe-smoke.ts --fixtures Plans/bra
 
 - `bt-check.ts <shots> rw|ro` — BT.5 labels, BT.8 Next ❓ (ro: without `--rw`)
 - `bt6-check.ts <shots> rw` — BT.6 form, keys, empty Reply, touch 44px
+- `bt-empty-check.ts <shots> mouse|touch` — BT-D21 an empty Reply is on only with an open 💡; question, issue, option, task
 - `bt21-check.ts <shots>` — BT.21 Discard draft?, External editor notice, mic error, saved line (mouse Chrome; bus and speech faked)
 - `bt21-focus-check.ts` — BT.21 a refused save (409 / 403) keeps focus in the field, Esc works (mouse Chrome; /api/qa, /api/insert faked)
 - `fixtures/bt.md` — the items both use
