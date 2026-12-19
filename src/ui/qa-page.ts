@@ -86,6 +86,19 @@ export function itemsOf(root: HTMLElement, token: string): Array<{ li: HTMLEleme
   return [...out].map(([li, act]) => ({ li, act }));
 }
 
+/**
+ * Next ❓: of the open items' lines, in page order, the index of the first one below `from`;
+ * past the last it wraps to the first. -1 when nothing is open. With no `from`, the first.
+ */
+export function nextIndex(lines: number[], from: number | null): number {
+  if (!lines.length) return -1;
+  const i = from === null ? 0 : lines.findIndex((l) => l > from);
+  return i < 0 ? 0 : i;
+}
+
+/** The open questions and issues — what waits on me, what Next ❓ steps through and counts. */
+export const openItems = (root: HTMLElement, token: string) => itemsOf(root, token).filter(({ li }) => li.matches('.wait-me, .finding'));
+
 /** A question's form or an issue's: an issue is an item with a severity that does not ask; a 📌 decision takes a reply. */
 export function formFor(a: Act): QaTarget {
   const ask = a.k[0] === '❓' || a.k[0] === '⁉️';

@@ -16,11 +16,11 @@ import { Ago } from './Ago';
 import { Diff, DiffHead } from './Diff';
 import { markChanges } from './mark-changes';
 import { QaEditor } from './QaEditor';
-import { actOf, formFor, itemsOf, markFolded, openTarget, wireQa, type Act, type QaTarget } from './qa-page';
+import { actOf, formFor, itemsOf, markFolded, nextIndex, openItems, openTarget, wireQa, type Act, type QaTarget } from './qa-page';
 import type { QaAction, QaChange } from '../lib/qa';
 import { AddEditor } from './AddEditor';
 import type { FileDiff } from '../lib/git';
-import { QaStrip } from './QaStrip';
+import { QA_UNFILTER, QaStrip } from './QaStrip';
 import { DialogBar } from './DialogBar';
 import { usePhone } from './phone';
 import { ASK_EVENT, ASK_STATE } from './nav';
@@ -387,6 +387,8 @@ export function Doc({
   const openForm = async (t: QaTarget) => {
     const d = docNow.current;
     if (!d) return;
+    nextFrom.current = { url: d.url, line: t.line };
+    savedAt.current = null;
     // The same button again, while its form is open: closes it, as Cancel does.
     const cur = editingNow.current;
     if (cur && cur.line === t.line && cur.kind === t.kind && cur.at === t.at && cur.first === t.first) {
@@ -640,17 +642,63 @@ export function Doc({
   /** Saved with Ctrl+Shift+Enter: once the page is back, open the next open question. */
   const nextAfter = useRef<{ url: string; line: number } | null>(null);
   useEffect(() => {
-    const el = body.current;
     const after = nextAfter.current;
-    if (!el || !after || !doc || !answerable || after.url !== doc.url) return;
+    if (!after || !doc || !answerable || after.url !== doc.url) return;
     nextAfter.current = null;
-    const next = itemsOf(el, actToken).find(({ li, act }) => li.matches('.wait-me, .finding') && act.line > after.line);
-    if (next) {
-      next.li.scrollIntoView({ block: 'center' });
-      void openForm(formFor(next.act));
-    } else setTaskNote('No open question below.');
+    goNext(after.line);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [doc?.html, answerable]);
+
+  /**
+   * Next ❓ (n): the open questions and issues — the set Ctrl+Shift+Enter steps through — counted on a
+   * writable page; Next opens the one below the item last opened or saved, wrapping to the top. It
+   * shows in the strip and, after a save, under the saved item.
+   */
+  const [openCount, setOpenCount] = useState(0);
+  useEffect(() => {
+    const el = body.current;
+    setOpenCount(el && answerable ? openItems(el, actToken).length : 0);
+  }, [doc?.html, answerable, actToken]);
+  const goNext = (from: number | null) => {
+    const el = body.current;
+    if (!el) return;
+    const items = openItems(el, actToken);
+    const next = items[nextIndex(items.map((x) => x.act.line), from)];
+    if (!next) return setTaskNote('No open question left.');
+    // A strip filter that hides it gives way.
+    if (next.li.classList.contains('qa-hide')) window.dispatchEvent(new CustomEvent(QA_UNFILTER));
+    next.li.scrollIntoView({ block: 'center' });
+    void openForm(formFor(next.act));
+  };
+  const goNextNow = useRef(goNext);
+  goNextNow.current = goNext;
+  const nextFrom = useRef<{ url: string; line: number } | null>(null);
+  const nextFromHere = () => {
+    const f = nextFrom.current;
+    goNext(f && f.url === docNow.current?.url ? f.line : null);
+  };
+  /** The item a reply was last saved on, while no other form has opened since. */
+  const savedAt = useRef<{ url: string; line: number } | null>(null);
+  useEffect(() => {
+    const el = body.current;
+    if (!el) return;
+    for (const old of el.querySelectorAll('button.qa-next')) old.remove();
+    const at = savedAt.current;
+    if (!at || !doc || at.url !== doc.url || !answerable || !openCount || editingNow.current) return;
+    const li = itemsOf(el, actToken).find(({ act }) => act.line === at.line)?.li;
+    if (!li) return;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'qa-next';
+    b.textContent = `Next ❓ (${openCount})`;
+    b.title = 'Open the next open question — after the last it starts at the top';
+    b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      goNextNow.current(at.line);
+    });
+    li.append(b);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [doc?.html, answerable, openCount, editing]);
   useEffect(() => {
     const spot = host.current;
     if (!spot || !editing || !doc) return;
@@ -670,6 +718,7 @@ export function Doc({
       try {
         await api.qa({ p: `${doc.root}/${doc.rel}`, line: editing.line, hash: editing.hash, ...change });
         if (next) nextAfter.current = { url: doc.url, line: editing.line };
+        else savedAt.current = { url: doc.url, line: editing.line };
         draft.current = '';
         setEditing(null);
       } catch (err) {
@@ -1489,7 +1538,7 @@ export function Doc({
       {/* Hidden rather than unmounted: the rendered body carries the link handler, the mermaid
           diagrams and the scroll target, and none of that should be rebuilt by a toggle. */}
       {taskNote && <p class="task-note">{taskNote}</p>}
-      {view === 'doc' && md && <QaStrip body={body} html={doc.html} url={doc.url} />}
+      {view === 'doc' && md && <QaStrip body={body} html={doc.html} url={doc.url} next={answerable && openCount ? { n: openCount, go: nextFromHere } : null} />}
       {view === 'doc' && md && doc.dialog && writable && !viewer && (
         <DialogBar key={doc.url} p={`${doc.root}/${doc.rel}`} root={doc.root} named={doc.ab ?? []} body={body} html={doc.html} state={doc.dialog} canSend={abOn} onNavigate={onNavigate} />
       )}

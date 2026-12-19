@@ -1338,6 +1338,11 @@ main {
 .qa-strip .chip[aria-pressed="true"] { border-color: var(--qa-pick); background: var(--qa-pick-bg); }
 .qa-strip .qa-chips { display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 100%; }
 .qa-strip .sep { color: var(--border-strong); font-size: 18px; line-height: 1; margin: 0 2px; }
+.qa-strip .qa-next-chip { margin-left: auto; border-color: var(--qa-question); color: var(--qa-question); }
+.qa-strip .qa-next-chip[data-tip]:hover::after { left: auto; right: 0; }
+.md button.qa-next { display: block; margin: 4px 0 6px calc(1.6em + 4px); font: inherit; font-size: 13px; padding: 1px 10px; border-radius: 10px;
+  border: 1px solid var(--qa-question); background: var(--bg-raised); color: var(--qa-question); cursor: pointer; user-select: none; }
+.md button.qa-next:hover { background: var(--qa-question); color: #fff; }
 .md.qa-filtered li.item.qa-hide { display: none; }
 @media (max-width: 720px) {
   .md li.item[data-k~="🎯"]::before { display: none; }
@@ -2343,7 +2348,7 @@ h1:hover .view-add, .crumbs:hover .view-add, .view-add:focus-within { opacity: 1
   :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, select) { font-size: 16px; }
   .git-message, .doc-commit .git-message { min-height: 44px; font-size: 16px; padding: 4px 10px; }
   .md .qa-edit .bar { gap: 8px; }
-  :is(.md .qa-edit .bar button, .md .add-kind, .md .answer-cancel, .editor-actions button, .editor-note button, .ab-bar button, .ab-pick, .diff-reset, .git-list h2 .fold, button.sync-chip) { min-height: 44px; min-width: 44px; padding: 4px 12px; font-size: 14px; }
+  :is(.md .qa-edit .bar button, .md button.qa-next, .qa-strip .qa-next-chip, .md .add-kind, .md .answer-cancel, .editor-actions button, .editor-note button, .ab-bar button, .ab-pick, .diff-reset, .git-list h2 .fold, button.sync-chip) { min-height: 44px; min-width: 44px; padding: 4px 12px; font-size: 14px; }
   .md .qa-edit .bar .sign { min-height: 44px; padding-inline: 6px; }
   .md .form-edit { min-width: 44px; min-height: 44px; justify-content: center; }
   .md .qa-edit textarea, .ab-input { padding-right: 56px; }

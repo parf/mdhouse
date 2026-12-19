@@ -19,7 +19,7 @@ by label (`scripts/`, `Plans/*/scripts/`) — in one commit. Alt+1…9 keep thei
 - [ ] BT.7 Item rows: visible 💬 Reply at the row end of every open item · ✎ Edit reply · green `?` status only +
   Change answer (BTQ4) · double-click 🎯 goes (BTQ3) · row 🎯 tooltip "Select for the next run", 0.4 on pointer ·
   "waiting on agent" / "ticket pending" plain tags · ☐ Sign as 👤name · ❓ n waiting on you, first strip filter
-- [ ] BT.8 Next ❓ (n) in the strip and after each save
+- [x] BT.8 Next ❓ (n) in the strip and after each save
 
 ## Wave B2 — document page, top bar, sidebar
 
