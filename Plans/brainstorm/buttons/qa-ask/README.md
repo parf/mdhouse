@@ -6,6 +6,12 @@ come with sample images / designs"
 
 Each of Fable and Astra on their own; then one combined proposal with ❓ for the owner.
 
+## Form design
+
+Keep the form lean. Buttons double as shortcut hints. Show the common shortcut on the button
+(💬 `Ctrl ↵`, `Esc`). Put variants such as Reply and next in its hover and focus tooltip.
+Keep actions usable by mouse and touch. Omit repeated context and separate shortcut legends.
+
 ## Scope
 
 - **Q&A forms** — everything on a question, an issue, a 💡 suggestion and its options: the row controls, the reply /
