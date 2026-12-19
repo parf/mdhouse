@@ -214,30 +214,30 @@ turns so GitHub keeps them apart:
 - the item glyph is the state: `❓` waiting on me · `⏳` waiting on the agent · `✅` settled
 - a `❓` / `⁉️` item is answered, as a quote one is, when its last 💬 is whole (not ⚠️) and from a
   person — a reply from 👾 / 📡 asks me again
-- every editor: 💬 (save — the glyph alone), the actions that fit (below), ESC, and `[ ] 👤` at the far right (sign as me — the name in its tooltip) —
+- every editor: 💬 Reply (save), the actions that fit (below), Cancel (Esc; a draft asks first), and `[ ] 👤` at the far right (sign as me — the name in its tooltip) —
   set, the reply starts with my badge
   (`💬 👤parf …`); remembered per browser. The name: this browser's own (Settings → Your name; a cookie, attribution only — it gives no
   access), else `"me"` in prefs.json settings; default from git — the local part of `user.email` (a badge name is one word), else `user.name`
   without spaces
-- "need more" = my `💬 ⚠️` while the glyph stays `❓`
+- ⚠️ Partial = my `💬 ⚠️` while the glyph stays `❓`
 
   Each action has one number, the same in every form; **Alt+number** presses it. A form without the
   action skips its number — the others never move.
 
   | # | Action | Question | Finding | 💡 suggestion | 👉 request | Option comment |
   |---|---|---|---|---|---|---|
-  | 1 | ✅ | settled | done | ✓ agree / accept | done | |
-  | 2 | 🚫 | drop | reject | ✗ cancel / ignore | drop | |
-  | 3 | ⏸️ | defer | defer | | defer | |
-  | 4 | ⏳ | agent | agent | | | |
-  | 5 | ⚠️ | need more | partial | | | |
-  | 6 | 🎫 | ticket — the answer will be there | ticket | | | |
-  | 7 | 🔍 | more | more | more | more | more |
-  | 8 | | | | | | pick it |
+  | 1 | ✅ | Done | Done | ✓ Accept | Done | |
+  | 2 | 🚫 | Dismiss | Dismiss | ✗ Dismiss | Dismiss | |
+  | 3 | ⏸️ | Defer | Defer | | Defer | |
+  | 4 | ⏳ | To agent | To agent | | | |
+  | 5 | ⚠️ | Partial | Partial | | | |
+  | 6 | 🎫 | Ticket — the answer will be there | Ticket | | | |
+  | 7 | 🔍 | Explain | Explain | Explain | Explain | Explain |
+  | 8 | | | | | | Save comment and select |
 
   A question and a finding carry the same glyphs; only the words differ.
 
-  Every form also has **🔍 more** (elaborate): a signed reply `💬 👤parf elaborate — …` (text optional). It is
+  Every form also has **🔍 Explain** (elaborate): a signed reply `💬 👤parf elaborate — …` (text optional). It is
   never an answer and never closes the item — like `💬 ⚠️`, it asks for more. (the agent flips it to `⏳` when it starts)
 - GitHub: a list item with a quote under it — readable as a chat
 
@@ -249,9 +249,9 @@ turns so GitHub keeps them apart:
 ```
 
 - 💡 is a proposed answer — the question still waits on me
-- **✓ agree** (+ optional text): `💡` → `✅ 💡`, and an answer `💬 👤parf agree — …` — signed, always
-- **✗ cancel** (+ optional text): `💡` → `🚫 💡`, an answer `💬 👤parf cancel — …`, and the question `🚫`
-- **💬 reply**: neither — a reply; the question stays open
+- **✓ Accept** (+ optional text): `💡` → `✅ 💡`, and an answer `💬 👤parf agree — …` — signed, always
+- **✗ Dismiss** (+ optional text): `💡` → `🚫 💡`, an answer `💬 👤parf cancel — …`, and the question `🚫`
+- **💬 Reply**: neither — a reply; the question stays open
 - click on yes — auto-answer yes; same for no; show form only when reply chosen
 - after yes / no the question is answered; the answer is editable later, like any other
 
@@ -263,7 +263,7 @@ turns so GitHub keeps them apart:
 
 ### 2. Findings — stages
 
-An issue's 💡: **✓ accept** (accept solution) → `✅ 💡` + `💬 👤parf accept`; **✗ ignore** — it
+An issue's 💡: **✓ Accept** (accept solution) → `✅ 💡` + `💬 👤parf accept`; **✗ Dismiss** — it
 auto-ignores the issue: `🚫 💡` + `💬 👤parf ignore`, the issue `🚫`.
 
 ```markdown
@@ -325,7 +325,7 @@ On GitHub `[ ]` is a checkbox and `(x)` reads as text — the pick is still plai
 - a click on `( )` writes `(x)` and clears the others — my answer: the question shows answered
   (green ?); `✅` is set by the agent once it carried the pick over
 - a click on that answered mark undoes the pick: `(x)` → `( )` — unanswered again
-- a click on `[ ]` writes `[x]`; **✓ done** (on its line) answers `💬 👤parf done` — answered, `✅` by the agent
+- a click on `[ ]` writes `[x]`; **✓ Confirm picks** (on its line) answers `💬 👤parf done` — answered, `✅` by the agent
 - once something is picked, the unpicked options are muted
 - a 💬 under the options still works: "none — do X instead"
 - to comment: hover a line (the question or an option) → 💬 at its right end → editor under that line; a click on a comment edits it

@@ -19,7 +19,7 @@ Your notes and docs, in one browser tab. Your AI writes questions — you answer
 ## 👾 2. mdhouse as an AI Work tool
 
 - ❓ **Your AI asks — you click** — its questions become buttons; your answer goes back into the file.
-- 💡 **The AI suggests — you decide** — ✓ agree or ✗ cancel. One click.
+- 💡 **The AI suggests — you decide** — ✓ Accept or ✗ Dismiss. One click.
 - 🔴 🟠 ⚪ **Problems, sorted** — the AI finds bugs and marks how bad each is. You pick what to fix.
 - 🎯 **Point at the work** — mark the items you want done next; the AI does just those.
 - ✅ **Done is visible** — fixed items turn green and fold away, with the commit next to them.

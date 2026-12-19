@@ -9,42 +9,42 @@ export type QaKind = 'question' | 'finding' | 'option' | 'proposal' | 'comment' 
 type Action = [string, string, string?];
 
 /**
- * The actions each form offers besides 💬 (save) and ESC. A stage saves the reply and moves the
- * item to that stage; `partial` saves it as 💬 ⚠️ (need more); `pick` saves and picks the option.
+ * The actions each form offers besides 💬 Reply (save) and Cancel. A stage saves the reply and moves the
+ * item to that stage; `partial` saves it as 💬 ⚠️ (Partial); `pick` saves and picks the option.
  */
 const ACTIONS: Record<QaKind, Action[]> = {
   question: [
-    ['✅', '✅ settled', 'Close it, nothing to carry over'],
-    ['🚫', '🚫 drop'],
-    ['⏸️', '⏸️ defer'],
-    ['⏳', '⏳ agent', 'Waiting on the agent'],
-    ['partial', '⚠️ need more', 'A partial answer: it stays open'],
-    ['🎫', '🎫 ticket', 'File a ticket — name who takes it: 👤name or 👥team'],
-    ['🎯', '🎯 target', 'Select it for the next run — the agent then acts on the 🎯 ones only'],
+    ['✅', '✅ Done', 'Close it, nothing to carry over'],
+    ['🚫', '🚫 Dismiss', 'Closes the item 🚫 — say why'],
+    ['⏸️', '⏸️ Defer', 'Deferred — later'],
+    ['⏳', '⏳ To agent', 'Waiting on the agent'],
+    ['partial', '⚠️ Partial', 'A partial answer: it stays open'],
+    ['🎫', '🎫 Ticket', 'File a ticket — name who takes it: 👤name or 👥team'],
+    ['🎯', '🎯 Target', 'Select it for the next run — the agent then acts on the 🎯 ones only'],
   ],
   finding: [
-    ['✅', '✅ done', 'Fixed / done'],
-    ['🚫', '🚫 reject', 'Rejected — say why'],
-    ['⏸️', '⏸️ defer', 'Deferred — later'],
-    ['⏳', '⏳ agent', 'Waiting on the agent'],
-    ['⚠️', '⚠️ partial', 'Partly done — follow-up needed'],
-    ['🎫', '🎫 ticket', 'File a ticket — name who takes it: 👤name or 👥team'],
-    ['🎯', '🎯 target', 'Select it for the next run — the agent then acts on the 🎯 ones only'],
+    ['✅', '✅ Done', 'Fixed / done'],
+    ['🚫', '🚫 Dismiss', 'Closes the item 🚫 — say why'],
+    ['⏸️', '⏸️ Defer', 'Deferred — later'],
+    ['⏳', '⏳ To agent', 'Waiting on the agent'],
+    ['⚠️', '⚠️ Partial', 'Partly done — follow-up needed'],
+    ['🎫', '🎫 Ticket', 'File a ticket — name who takes it: 👤name or 👥team'],
+    ['🎯', '🎯 Target', 'Select it for the next run — the agent then acts on the 🎯 ones only'],
   ],
-  option: [['pick', 'pick it', 'Save and pick this option']],
+  option: [['pick', 'Save comment and select', 'Save the comment and select this option']],
   proposal: [
-    ['yes', '✓ agree', 'It is the answer: 💡 becomes ✅ 💡'],
-    ['no', '✗ cancel', 'Cancel — the question is closed 🚫'],
+    ['yes', '✓ Accept', 'It is the answer: 💡 becomes ✅ 💡'],
+    ['no', '✗ Dismiss', 'Closes the item: the question becomes 🚫'],
   ],
   comment: [],
   edit: [],
 };
-/** An issue's 💡: accepted — the agent does it — or ignored, which closes the issue. */
+/** An issue's 💡: accepted — the agent does it — or dismissed, which closes the issue. */
 const ISSUE_PROPOSAL: Action[] = [
-  ['yes', '✓ accept', 'Accept the solution — the agent does it'],
-  ['no', '✗ ignore', 'Ignore — the issue is closed 🚫'],
+  ['yes', '✓ Accept', 'Accept the solution — the agent does it'],
+  ['no', '✗ Dismiss', 'Closes the item: the issue becomes 🚫'],
 ];
-const ELABORATE: Action = ['elaborate', '🔍 more', "Ask for more: a reply 'elaborate — …'; the item stays open"];
+const ELABORATE: Action = ['elaborate', '🔍 Explain', "Ask for details: a reply 'elaborate — …'; the item stays open"];
 /** On touch the form shows 💬 and these; the rest sit behind More ▾ (a CSS matter: every button stays in the page for Alt+number). */
 const PRIMARY = new Set(['✅', 'yes', '🚫', 'no', 'pick']);
 /** One number per action, the same in every form — Alt+number presses it. */
@@ -71,7 +71,7 @@ interface Props {
   kind: QaKind;
   /** A 💡's form: the button it was opened from — what Ctrl+Enter does. */
   first?: 'yes' | 'no' | 'reply';
-  /** A 💡 on an issue: ✓ accept / ✗ ignore (closes it) rather than yes / no. */
+  /** A 💡 on an issue: the tooltips speak of the issue rather than the question. */
   issue?: boolean;
   /** The draft to start from; from then on the editor keeps the text itself. */
   initial: string;
@@ -90,9 +90,10 @@ interface Props {
 }
 
 /**
- * The form under a Q&A item: a textarea that grows with the text, then 💬 (save), the actions
- * that fit, ESC and `[ ] 👤` (sign as me). Ctrl/⌘+Enter saves, with Shift it also opens the next
+ * The form under a Q&A item: a textarea that grows with the text, then 💬 Reply (save), the actions
+ * that fit, Cancel and `[ ] 👤` (sign as me). Ctrl/⌘+Enter saves, with Shift it also opens the next
  * open question; Alt+1…9 press an action; Alt+E opens the file at the item instead; Esc cancels.
+ * Cancel and Esc with a draft that would be lost ask first, in the form.
  */
 export function QaEditor({ kind, first, issue, initial, me, onText, onAct, onCancel, saving, note, editHref }: Props) {
   const area = useRef<HTMLTextAreaElement>(null);
@@ -102,6 +103,8 @@ export function QaEditor({ kind, first, issue, initial, me, onText, onAct, onCan
   const [need, setNeed] = useState(false);
   const [opened, setOpened] = useState(false);
   const [more, setMore] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const keep = useRef<HTMLButtonElement>(null);
   const voice = useVoiceInput(
     text,
     (value) => {
@@ -141,6 +144,18 @@ export function QaEditor({ kind, first, issue, initial, me, onText, onAct, onCan
     onAct(plain ? null : action, sign, next);
   };
   const save = first && first !== 'reply' ? first : null;
+  /** Cancel: a draft that would be lost — typed, or changed from the reply being edited — asks first. */
+  const cancel = () => {
+    if (text.trim() && (kind !== 'edit' || text !== initial)) setAsking(true);
+    else onCancel();
+  };
+  const resume = () => {
+    setAsking(false);
+    area.current?.focus();
+  };
+  useEffect(() => {
+    if (asking) keep.current?.focus();
+  }, [asking]);
 
   if (opened) return <OpenedNotice onBack={() => setOpened(false)} onClose={onCancel} />;
   return (
@@ -153,6 +168,11 @@ export function QaEditor({ kind, first, issue, initial, me, onText, onAct, onCan
           e.preventDefault();
           e.stopPropagation();
           if (!saving) voice.toggle();
+        } else if (asking) {
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            resume();
+          }
         } else if (voice.listening) {
           if (e.key === 'Escape') {
             e.preventDefault();
@@ -161,7 +181,7 @@ export function QaEditor({ kind, first, issue, initial, me, onText, onAct, onCan
         } else if (e.target === area.current) {
           if (e.key === 'Escape') {
             e.preventDefault();
-            onCancel();
+            cancel();
           } else if (editHref && isEditKey(e)) {
             e.preventDefault();
             location.href = editHref;
@@ -204,7 +224,18 @@ export function QaEditor({ kind, first, issue, initial, me, onText, onAct, onCan
       </div>
       {note && <p class="answer-note">{note}</p>}
       {voice.error && <p class="answer-note">{voice.error}</p>}
-      <div class={`bar${more ? ' more-open' : ''}`} ref={bar} hidden={voice.listening}>
+      {asking && (
+        <p class="answer-note discard" role="alertdialog" aria-label="Discard draft?">
+          Discard draft?{' '}
+          <button type="button" onClick={onCancel}>
+            Discard
+          </button>{' '}
+          <button type="button" ref={keep} onClick={resume}>
+            Keep
+          </button>
+        </p>
+      )}
+      <div class={`bar${more ? ' more-open' : ''}`} ref={bar} hidden={voice.listening || asking}>
         <button
           type="button"
           class={`save${save ? '' : ' default'}`}
@@ -212,7 +243,7 @@ export function QaEditor({ kind, first, issue, initial, me, onText, onAct, onCan
           onClick={() => act(null)}
           data-tip="Save — Ctrl+Enter · Ctrl+Shift+Enter: save and open the next open question"
         >
-          {saving ? '…' : kind === 'proposal' ? '💬 reply' : '💬'}
+          {saving ? '…' : kind === 'edit' ? '💬 Save' : '💬 Reply'}
         </button>
         {actions.map(([a, label, tip]) => (
           <button
@@ -227,9 +258,8 @@ export function QaEditor({ kind, first, issue, initial, me, onText, onAct, onCan
             <span class="n">{NUM[a]}</span> {label}
           </button>
         ))}
-        <button type="button" class="cancel" disabled={saving} onClick={onCancel} data-tip="Cancel — Esc">
-          <span class="kb">ESC</span>
-          <span class="tc">Cancel</span>
+        <button type="button" class="cancel" disabled={saving} onClick={cancel}>
+          Cancel <kbd class="kb">Esc</kbd>
         </button>
         {actions.some(([a]) => !PRIMARY.has(a)) && (
           <button type="button" class="more" aria-expanded={more} onClick={() => setMore((v) => !v)}>

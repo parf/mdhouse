@@ -357,7 +357,7 @@ export function Doc({
   /**
    * Q&A in place (qa-page.ts, QaEditor). In a writable folder and the plain document view, an
    * item's first glyph, its 💬 / 💡 buttons and its replies open a form under it; 🎯, a pick, a
-   * tick and ✓ done write at once. The draft lives here, not in the DOM: the HTML is replaced
+   * tick and ✓ Confirm picks write at once. The draft lives here, not in the DOM: the HTML is replaced
    * whenever the file changes, and the form is mounted again under the same item with the text
    * the reader typed. Leaving the document keeps the draft for when the reader comes back.
    */
@@ -408,7 +408,7 @@ export function Doc({
     setEditing({ ...t, id: ++opened.current, note: null, saving: false });
   };
 
-  /** One change at once — 🎯, a pick, a tick, ✓ done — then the page as the file now is. */
+  /** One change at once — 🎯, a pick, a tick, ✓ Confirm picks — then the page as the file now is. */
   const acting = useRef(false);
   const act = async (line: number, hash: string, change: QaChange) => {
     const d = docNow.current;
@@ -430,7 +430,7 @@ export function Doc({
   };
 
   /**
-   * ✓ agree on every open 💡 of a section, one verdict at a time from the bottom up: a verdict adds lines inside its
+   * ✓ Accept on every open 💡 of a section, one verdict at a time from the bottom up: a verdict adds lines inside its
    * own item only, so each item above keeps the line and fingerprint the page rendered. A stale item stops the run.
    */
   const acceptAll = async (items: Act[]) => {
@@ -845,7 +845,7 @@ export function Doc({
         all.type = 'button';
         all.className = 'heading-accept-all';
         all.textContent = `✓ Accept all ${open.length}`;
-        all.title = `Agree to every open 💡 in this section (${open.length})`;
+        all.title = `Accept every open 💡 in this section (${open.length})`;
         acceptsOf.set(all, open);
         actions.after(all);
       }

@@ -39,8 +39,8 @@ is the **first symbol of the line** — status first, then severity
 | Glyph | Meaning | Use | Renders |
 |---|---|---|---|
 | 💬 | answer / reply — and nothing else | one 💬 per turn, under the ❓ / ⁉️ / item | green block |
-| 💡 | a suggested answer — proposed, not yet the answer | `💡👾 …` under a ❓; **✓ agree** → `✅ 💡` + `💬 👤parf agree — …`; **✗ cancel** → `🚫 💡` + `💬 👤parf cancel — …`, the question `🚫`; **💬 reply** just replies — the text optional; on an issue **✓ accept** / **✗ ignore** (it auto-ignores the issue: `🚫`) | blue block, yes / no / reply (accept / ignore); decided: muted |
-| 💬 ⚠️ | partial answer — "need more" | the line after it says what is missing; the item stays ❓ | amber block |
+| 💡 | a suggested answer — proposed, not yet the answer | `💡👾 …` under a ❓; **✓ Accept** → `✅ 💡` + `💬 👤parf agree — …`; **✗ Dismiss** → `🚫 💡` + `💬 👤parf cancel — …`, the question `🚫`; **💬 Reply** just replies — the text optional; on an issue **✓ Accept** (`💬 👤parf accept`) / **✗ Dismiss** (`💬 👤parf ignore`, the issue `🚫`) | blue block, Accept / Dismiss / Reply; decided: muted |
+| 💬 ⚠️ | partial answer — ⚠️ Partial | the line after it says what is missing; the item stays ❓ | amber block |
 
 <a id="badges--a-glyph-glued-to-a-name"></a>
 

@@ -6,7 +6,7 @@ by label (`scripts/`, `Plans/*/scripts/`) — in one commit. Alt+1…9 keep thei
 
 ## Wave B1 — Q&A items and the form
 
-- [ ] BT.5 Verdict words: ✓ Accept · ✗ Dismiss (tooltip: closes the item) · ✅ Done · 💬 Reply; the file keeps today's
+- [x] BT.5 Verdict words: ✓ Accept · ✗ Dismiss (tooltip: closes the item) · ✅ Done · 💬 Reply; the file keeps today's
   words (BTQ1, BTQ2)
   - also: ✓ Confirm picks · 🔍 Elaborate · Cancel (Esc a key hint; a non-empty draft asks) · Save comment and select
     (a plain comment never changes the pick)

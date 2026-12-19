@@ -90,7 +90,7 @@ Writes need a project served with `--rw`: `mdhouse -p --rw folder(s)`. The marku
 **Answer an agent's questions**
 
 - `/ask-questions` writes `- ❓ …` items — with a `💡` proposal or `( )` / `[ ]` options
-- You click the ❓ (or the item), write or use the microphone, **💬** — Ctrl+Enter; Ctrl+Shift+Enter saves and opens the next one. On a 💡: ✓ agree / ✗ cancel. A click picks an option. ⚠️ need more, 🔍 more (Alt+1…9)
+- You click the ❓ (or the item), write or use the microphone, **💬 Reply** — Ctrl+Enter; Ctrl+Shift+Enter saves and opens the next one. On a 💡: ✓ Accept / ✗ Dismiss. A click picks an option. ⚠️ Partial, 🔍 Explain (Alt+1…9)
 - `/resolve-questions` carries the answers into `DECISIONS.md` / `TODO.md` and marks them ✅
 
 <img src="doc/rw-answer.png" alt="An answered question folded open, a question with an agent's proposal and its agree, cancel and reply buttons, a question with two options, and a question with its answer form open: the 💬 save button and the numbered actions settled, drop, defer, agent, need more, ticket, more, target, then ESC" width="560">
@@ -99,13 +99,13 @@ Writes need a project served with `--rw`: `mdhouse -p --rw folder(s)`. The marku
 
 - `/find-issues` writes issues to `Plans/issues/YYYY-MM/YYYY-MM-DD.md` — 🔴 🟠 ⚪, an id (`B44`),
   Evidence, Impact, a 💡 fix
-- You triage on the page: ✓ accept / ✗ ignore, or a stage — ✅ 🚫 ⏸️ ⏳ ⚠️ 🎫; 🎯 selects what to
+- You triage on the page: ✓ Accept / ✗ Dismiss, or a stage — ✅ 🚫 ⏸️ ⏳ ⚠️ 🎫; 🎯 selects what to
   do next; the strip `N │ 🔴 🟠 ⚪ ✅ 🚫 🎯` counts and filters
 - `/fix-issues` does the accepted and 🎯 ones, checks each first, records ✅ and the commit in place
 
 **Ask the agent**
 
-- Add your own `- ❓` or `⁉️` (↓ ⇊ → question), set ⏳ agent or 🎯 — the agent replies `💬👾` / `💡👾`
+- Add your own `- ❓` or `⁉️` (↓ ⇊ → question), set ⏳ To agent or 🎯 — the agent replies `💬👾` / `💡👾`
 - 🗨 / `a` — Agent Bus (`mdhouse --agent-bus`): tell a running AI session the page changed, see its answer — [Agent Bus integration](doc/agent-bus.md)
 
 **Commit from the page**

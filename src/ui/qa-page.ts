@@ -113,12 +113,12 @@ export function wireQa(el: HTMLElement, h: QaHandlers, token: string): () => voi
       e.stopPropagation();
       return h.act(line, hash, { op: 'target' });
     }
-    // ✓ done on an any-of question
+    // ✓ Confirm picks on an any-of question
     if (exact && node.matches('button.c-done')) {
       e.preventDefault();
       return h.act(line, hash, { op: 'done' });
     }
-    // 💡: ✓ agree / accept and ✗ cancel / ignore answer at once; 💬 reply opens the form
+    // 💡: ✓ Accept and ✗ Dismiss answer at once; 💬 Reply opens the form
     if (exact && node.matches('button.accept, button.reject, button.s-reply') && a.reply !== undefined) {
       e.preventDefault();
       if (node.matches('.accept, .reject')) return h.act(line, hash, { op: 'verdict', sug: a.reply, yes: node.matches('.accept') });

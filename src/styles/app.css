@@ -1148,7 +1148,7 @@ main {
 .md .markdown-alert-tip > :first-child::before { content: '💡'; margin-right: 8px; }
 .md :is(.markdown-alert-note, .markdown-alert-tip) > :first-child { margin-top: 0; }
 
-/* The Q&A form: a reply being written, under its item — 💬, the actions that fit, ESC, 👤. */
+/* The Q&A form: a reply being written, under its item — 💬 Reply, the actions that fit, Cancel, 👤. */
 .md .qa-edit { display: grid; gap: 4px; margin: 6px 0 4px calc(1.6em + 4px); font-weight: 400; color: var(--fg); }
 .md .c-wrap > .answer-host .qa-edit { margin-left: 34px; }
 .md .qa-edit textarea {
@@ -1167,7 +1167,11 @@ main {
 .md .qa-edit .bar .n { font: 600 10px/1 var(--mono); color: var(--fg-muted); border: 1px solid var(--border); border-radius: 3px; padding: 1px 3px; margin-right: 1px; }
 .md .qa-edit .bar .default .n { color: inherit; border-color: currentColor; }
 .md .qa-edit .bar span.xtra { display: contents; }
-.md .qa-edit .bar :is(.more, .tc) { display: none; }
+.md .qa-edit .bar .more { display: none; }
+.md .qa-edit .bar .kb { font: 600 10px/1 var(--mono); color: var(--fg-muted); border: 1px solid var(--border); border-radius: 3px; padding: 1px 3px; margin-left: 2px; }
+.md .qa-edit .discard { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; color: var(--fg); }
+.md .qa-edit .discard button { font: inherit; font-size: 12px; padding: 1px 8px; border-radius: 4px; border: 1px solid var(--border);
+  background: var(--bg-raised); color: var(--fg); cursor: pointer; }
 .md .qa-edit .bar .sign { margin-left: auto; font-size: 12px; color: var(--fg-muted); display: inline-flex; gap: 4px; align-items: center; cursor: pointer; position: relative; }
 .md .qa-edit .bar .sign[data-tip]:hover::after { left: auto; right: 0; }
 .md .answer-cancel { color: var(--fg-muted); background: transparent; border: 1px solid var(--border-strong); }
@@ -2368,7 +2372,7 @@ h1:hover .view-add, .crumbs:hover .view-add, .view-add:focus-within { opacity: 1
 @media (pointer: coarse) {
   .md .qa-edit .bar .more { display: inline-flex; align-items: center; }
   .md .qa-edit .bar .cancel .kb { display: none; }
-  .md .qa-edit .bar .cancel .tc { display: inline; }
+  .md .qa-edit .discard button { min-height: 44px; min-width: 44px; padding: 4px 12px; font-size: 14px; }
   .md .qa-edit .bar:not(.more-open) :is(.xtra, span.xtra) { display: none; }
   .md .qa-edit .bar.more-open .sign { margin-left: 0; }
 }
