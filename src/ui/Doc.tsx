@@ -16,7 +16,7 @@ import { Ago } from './Ago';
 import { Diff, DiffHead } from './Diff';
 import { markChanges } from './mark-changes';
 import { QaEditor } from './QaEditor';
-import { actOf, formFor, itemsOf, markFolded, nextIndex, openItems, openSuggestion, openTarget, wireQa, type Act, type QaTarget } from './qa-page';
+import { actOf, formFor, itemsOf, markFolded, nextIndex, openItems, openSuggestion, openTarget, tasksOf, wireQa, type Act, type QaTarget } from './qa-page';
 import type { QaAction, QaChange } from '../lib/qa';
 import { AddEditor } from './AddEditor';
 import type { FileDiff } from '../lib/git';
@@ -617,7 +617,7 @@ export function Doc({
     if (!el || !spot || !editing || !doc) return;
     // The item by its fingerprint and line; else the same fingerprint nearest its old line —
     // lines added above move it, and two items may read alike; else whatever is on its line.
-    const all = itemsOf(el, actToken).map(({ li, act }) => ({ li, line: act.line, hash: act.hash }));
+    const all = (editing.kind === 'task' ? tasksOf : itemsOf)(el, actToken).map(({ li, act }) => ({ li, line: act.line, hash: act.hash }));
     const alike = all.filter((b) => b.hash === editing.hash);
     const found =
       alike.find((b) => b.line === editing.line) ??
@@ -670,7 +670,7 @@ export function Doc({
       sub.after(spot);
     } else if (editing.kind === 'proposal' && sub) sub.after(spot);
     else {
-      const nested = box.querySelector(':scope > ul.items');
+      const nested = box.querySelector(editing.kind === 'task' ? ':scope > :is(ul, ol)' : ':scope > ul.items');
       nested ? nested.before(spot) : box.append(spot);
     }
     refocus();
@@ -783,7 +783,8 @@ export function Doc({
               ? { op: 'say', text, sign, under: editing.at ?? 0, action: 'pick' }
               : { op: 'say', text, sign, ...(action ? { action: action as QaAction } : {}) };
       try {
-        await api.qa({ p: `${doc.root}/${doc.rel}`, line: editing.line, hash: editing.hash, ...change });
+        if (editing.kind === 'task') await api.taskComment(`${doc.root}/${doc.rel}`, editing.line, editing.hash, text, sign);
+        else await api.qa({ p: `${doc.root}/${doc.rel}`, line: editing.line, hash: editing.hash, ...change });
         if (next) nextAfter.current = { url: doc.url, line: editing.line };
         else savedAt.current = { url: doc.url, line: editing.line };
         draft.current = '';

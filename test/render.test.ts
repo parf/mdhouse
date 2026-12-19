@@ -433,5 +433,39 @@ describe('a render without controls (the editor Preview)', () => {
     expect(inert.html).not.toContain('data-act');
     expect(inert.html).toContain('task-checkbox');
     expect(inert.html).toContain('data-qa="item"');
+    expect(inert.html).not.toContain('t-reply');
+  });
+
+  test('a task, checked or not, ends with its own 💬 marked with the box\'s line and fingerprint', async () => {
+    const { html, actToken } = await render('- [ ] open\n- [x] done\n', ctx);
+    for (const [line, raw] of [[1, '- [ ] open'], [2, '- [x] done']] as const) {
+      expect(html).toContain(
+        `<button class="c-btn t-reply" type="button" aria-label="Reply" data-tip="Reply — the box stays as it is" data-act="${actToken}" data-act-line="${line}" data-act-hash="${lineHash(raw)}">💬</button>`,
+      );
+    }
+  });
+});
+
+describe('a task in a quote, with or without its list marker', () => {
+  test('`> [ ] a` is a task — box, 💬, its turns as its thread — after the lines before it; a reference definition is not', async () => {
+    const { html } = await render('> intro\n> [ ] a\n> 💬 👤ann x\n> [x] b\n\n> [x]: http://x\n> [x] c\n', ctx);
+    expect(html).toContain('<p data-line="1">intro</p>');
+    expect(html).toContain(`<input class="task-checkbox" type="checkbox" disabled data-line="2" data-hash="${lineHash('> [ ] a')}"`);
+    expect(html).toMatch(/a<button class="c-btn t-reply"[^>]*>💬<\/button><div class="thread loose" data-line="3"><div class="reply" data-line="3"><span class="who" data-kind="person">👤ann<\/span><span class="txt">x<\/span>/);
+    expect(html).toContain(`checked data-line="4" data-hash="${lineHash('> [x] b')}"`);
+    expect(html).toContain(`checked data-line="7" data-hash="${lineHash('> [x] c')}"`);
+    expect(html).not.toContain('data-line="6" data-hash');
+    expect(html).not.toContain('href="http://x"');
+  });
+
+  test('a reply inside a quoted item (`>   > 💬 …`) is its thread', async () => {
+    const { html } = await render('> - [ ] a\n>   > 💬 👤ann r\n>   - [ ] sub\n', ctx);
+    expect(html).toMatch(/a<button class="c-btn t-reply"[^>]*>💬<\/button><div class="thread loose" data-line="2">/);
+  });
+
+  test('ticks `> [ ] a` in place, byte for byte', () => {
+    expect(toggleTask('> [ ] a\r\n> 💬 r\r\n', 1, lineHash('> [ ] a'))).toEqual({ src: '> [x] a\r\n> 💬 r\r\n', checked: true });
+    expect(toggleTask('> > [X] b\n', 1, lineHash('> > [X] b'))).toEqual({ src: '> > [ ] b\n', checked: false });
+    expect(toggleTask('[ ] not a task\n', 1, lineHash('[ ] not a task'))).toEqual({ error: 'not-a-task' });
   });
 });

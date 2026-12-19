@@ -102,8 +102,9 @@ report(JSON.stringify(none) === JSON.stringify(['ab-notice ', 'Select an agent t
 report(await ev(`${sendBtn}.disabled`), 'Send is off');
 await shot(out, 'bt22-none-light-1280');
 
-// 🎯 on the page: Send acts on them; the count right after Send
+// 🎯 on the page: Send acts on them; the count right after Send only when positive (BT-D13)
 await openPanel(1280, 900, 'light');
+report(await ev(`!${panel}.querySelector('.ab-tgt') && ${sendBtn}.getAttribute('aria-label') === 'Send'`), '0 🎯: no count beside Send');
 await ev(`document.activeElement?.blur()`);
 await pressA();
 await click(`${item('Q1')}.querySelector('.tgt')`);
@@ -126,7 +127,10 @@ report(await until(`${panel}.querySelector('.ab-line')?.textContent === 'Sending
 const wait = await ev(`getComputedStyle(${panel}.querySelector('.ab-line')).color === getComputedStyle(${panel}.querySelector('.ab-meta')).color`);
 report(wait, 'waiting is the muted grey');
 await click(`${item('Q1')}.querySelector('.tgt')`);
+await until(`!(${item('Q1')}?.dataset.k ?? '').includes('🎯')`, 4000);
 await click(`${item('Q2')}.querySelector('.tgt')`);
+await until(`!(${item('Q2')}?.dataset.k ?? '').includes('🎯')`, 4000);
+report(await until(`!${panel}.querySelector('.ab-tgt') && ${sendBtn}.getAttribute('aria-label') === 'Send'`, 3000), 'back to 0 🎯: the count goes');
 const now = Date.now();
 const chat = {
   sent: [

@@ -22,7 +22,7 @@ import { CONFIG_DIR, Prefs, MARKS, marksOf, publicSpaceAb, SPACE_DEFAULT_MAX, ty
 import { gitStateIn, parseReveal, Store } from './lib/store';
 import { isExplicitlyDenied } from './lib/ignore';
 import { highlightFile, markupHunks, render, splitFrontmatter, toggleTask, type RenderContext } from './lib/render';
-import { applyQa, badgeSource, hasTargets, lineHash, qaRequestOf, replyText, type QaError } from './lib/qa';
+import { applyQa, badgeSource, commentTask, hasTargets, lineHash, qaRequestOf, replyText, type QaError } from './lib/qa';
 import { authorCookieName, authorSetCookie, normalizeAuthorName, readAuthorCookie, type AuthorIdentity } from './lib/author';
 import { searchContent } from './lib/search';
 import { commitDiff, commitInfo, currentUser, fileHistory, gitDirs, literal, newFileDiff, workingDiff, type FileDiff } from './lib/git';
@@ -1504,22 +1504,47 @@ export async function serve(opts: ServeOptions) {
         })),
 
       /**
-       * Tick or untick one task checkbox.
+       * Tick or untick one task checkbox — or, with `op: 'comment'`, reply under the task, checked or not, leaving its box
+       * as it is (`commentTask`; signed like a Q&A reply when `sign`).
        *
        * Refused on a read-only folder before the file is even read; refused with 409 when the
        * page was rendered from an older file (the line's fingerprint no longer matches), so a
-       * stale tab cannot flip whatever now sits on that line. The write goes through
+       * stale tab cannot change whatever now sits on that line. The write goes through
        * `Registry.writeFile()`, and the watcher then tells every open tab.
        */
       '/api/task': {
         POST: mutation('doc-write', async (req) => {
           if (!sameOrigin(req)) return fail(403, 'cross-origin request refused');
-          const body = (await req.json().catch(() => null)) as { p?: string; line?: number; hash?: string } | null;
+          const body = (await req.json().catch(() => null)) as { p?: string; line?: number; hash?: string; op?: unknown; text?: unknown; sign?: unknown } | null;
           if (!body?.p || !Number.isInteger(body.line) || typeof body.hash !== 'string') {
             return fail(400, 'expected {p, line, hash}');
           }
+          if (body.op !== undefined) {
+            if (body.op !== 'comment' || typeof body.text !== 'string' || (body.sign !== undefined && typeof body.sign !== 'boolean')) {
+              return fail(400, "expected {p, line, hash, op: 'comment', text, sign?}");
+            }
+            if (!body.text.trim()) return fail(400, 'the text is empty');
+            if (body.text.length > 100_000) return fail(413, 'the text is too long');
+          }
           const loc = await docAt(body.p);
           if (!loc) return fail(404, 'not a document');
+          if (body.op === 'comment') {
+            if (!registry.writableAt(loc)) return readOnly(loc, 'comment');
+            const me = body.sign ? await signer(req, loc) : null;
+            const text = body.text as string;
+            const done = await queueWrite(loc.abs, async () => {
+              const src = await readDoc(loc.abs);
+              const result = commentTask(src, splitFrontmatter(src).offset, body.line!, body.hash!, text, me);
+              if ('error' in result) return result;
+              await registry.writeFile(body.p!, result.src);
+              return result;
+            });
+            if ('error' in done) {
+              if (done.error === 'empty') return fail(400, 'the text is empty');
+              return json({ error: done.error === 'stale' ? 'the file changed since this page was loaded' : 'that line is no longer a task', reason: done.error }, 409);
+            }
+            return json({ ok: true });
+          }
           if (!registry.writableAt(loc)) return readOnly(loc, 'tick boxes');
 
           const result = await queueWrite(loc.abs, async () => {

@@ -594,6 +594,35 @@ describe('POST /api/task — ticking a box', () => {
       const cross = await post({ p: `${rwId}/todo.md`, line: 4, hash: lineHash('- [ ] two') }, { 'sec-fetch-site': 'cross-site' });
       expect(cross.status).toBe(403);
       expect(await readFile(join(rw, 'todo.md'), 'utf8')).toBe('# T\n\n- [x] one\n- [ ] two\n');
+
+      // A reply under a task, checked or not: the box stays as it is.
+      const say = (line: number, raw: string, text: unknown, extra: Record<string, unknown> = {}, headers: Record<string, string> = {}) =>
+        post({ p: `${rwId}/todo.md`, line, hash: lineHash(raw), op: 'comment', text, ...extra }, headers);
+      expect((await say(3, '- [x] one', 'done, but why?')).status).toBe(200);
+      expect((await say(5, '- [ ] two', 'waiting on review', { sign: false })).status).toBe(200);
+      expect(await readFile(join(rw, 'todo.md'), 'utf8')).toBe('# T\n\n- [x] one\n  > 💬 done, but why?\n- [ ] two\n  > 💬 waiting on review\n');
+      // a page from before the first reply: `- [ ] two` was line 4, now a reply
+      const stale = await say(4, '- [ ] two', 'late');
+      expect(stale.status).toBe(409);
+      expect(await stale.json()).toMatchObject({ reason: 'stale' });
+      expect((await post({ p: `${roId}/todo.md`, line: 1, hash: lineHash('- [ ] locked'), op: 'comment', text: 'no' })).status).toBe(403);
+      expect(await readFile(join(ro, 'todo.md'), 'utf8')).toBe('- [ ] locked\n');
+      expect((await say(6, '- [ ] two', 'x', {}, { 'sec-fetch-site': 'cross-site' })).status).toBe(403);
+      for (const bad of [{ text: 5 }, { text: 'x', sign: 'yes' }, { text: 'x', op: 'delete' }, { text: '  ' }]) {
+        expect((await say(6, '- [ ] two', bad.text, bad)).status).toBe(400);
+      }
+      expect((await say(6, '- [ ] two', 'x'.repeat(100_001))).status).toBe(413);
+      const notTask = await post({ p: `${rwId}/todo.md`, line: 1, hash: lineHash('# T'), op: 'comment', text: 'x' });
+      expect(notTask.status).toBe(409);
+      expect(await notTask.json()).toMatchObject({ reason: 'not-a-task' });
+      expect(await readFile(join(rw, 'todo.md'), 'utf8')).toBe('# T\n\n- [x] one\n  > 💬 done, but why?\n- [ ] two\n  > 💬 waiting on review\n');
+
+      // in a quote: `> - [ ] q` becomes `> [ ] q`, the reply on the next quote line
+      await Bun.write(join(rw, 'quoted.md'), '> - [ ] q\n');
+      expect((await post({ p: `${rwId}/quoted.md`, line: 1, hash: lineHash('> - [ ] q'), op: 'comment', text: 'and this?' })).status).toBe(200);
+      expect(await readFile(join(rw, 'quoted.md'), 'utf8')).toBe('> [ ] q\n> 💬 and this?\n');
+      expect((await post({ p: `${rwId}/quoted.md`, line: 1, hash: lineHash('> [ ] q') })).status).toBe(200);
+      expect(await readFile(join(rw, 'quoted.md'), 'utf8')).toBe('> [x] q\n> 💬 and this?\n');
     } finally {
       server.stop(true);
       watcher.close();

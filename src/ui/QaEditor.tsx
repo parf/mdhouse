@@ -3,8 +3,8 @@ import { EditLink, OpenedNotice, isEditKey } from './ExternalEdit';
 import { VoiceInputControls, useVoiceInput } from './VoiceInput';
 import { loadSign } from './sign';
 
-/** What is being written: a question's answer, an issue's reply, a comment on an option, a verdict on a 💡, an edit. */
-export type QaKind = 'question' | 'finding' | 'option' | 'proposal' | 'comment' | 'edit';
+/** What is being written: a question's answer, an issue's reply, a comment on an option, a verdict on a 💡, an edit, a reply under a task. */
+export type QaKind = 'question' | 'finding' | 'option' | 'proposal' | 'comment' | 'edit' | 'task';
 
 /** An action button: what it does, its label, its tooltip. */
 type Action = [string, string, string?];
@@ -38,6 +38,7 @@ const ACTIONS: Record<QaKind, Action[]> = {
   ],
   comment: [['elaborate', '🔍 Elaborate', "Ask for details: a reply 'elaborate — …'; the item stays open"]],
   edit: [],
+  task: [],
 };
 /** An issue's 💡: accepted — the agent does it — or dismissed, which closes the issue. */
 const ISSUE_PROPOSAL: Action[] = [
