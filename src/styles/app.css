@@ -1190,7 +1190,22 @@ a.icon-btn { text-decoration: none; }
 .md .qa-edit .voice-trigger { right: 16px; }
 /* Esc at the row's right end, flush with the field; on a wrapped row it stays right. */
 .md .qa-edit .bar:not(.more-row) > .cancel { margin-left: auto; }
-.md .qa-edit .bar .sep { width: 1px; align-self: stretch; margin: 2px 4px; background: var(--border); }
+/* BT-D12 rounded tabs: the action row hangs from the field's bottom edge — straight sides, rounded lower corners,
+   no top border, 3px gaps, 12px labels; the field's lower corners square while the tabs show */
+.md .qa-edit > .bar.qa-tabs { margin-top: -4px; gap: 3px; align-items: flex-start; }
+.md .qa-edit .voice-entry:has(+ .bar.qa-tabs:not([hidden])) textarea { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.md .qa-edit .bar.qa-tabs > button { border-top: 0; border-radius: 0 0 7px 7px; padding: 2px 11px 3px; font-size: 12px; line-height: 1.5;
+  border-color: color-mix(in srgb, var(--qa-answer) 35%, var(--border));
+  background: linear-gradient(var(--bg-raised), color-mix(in srgb, var(--fg) 5%, var(--bg-raised))); }
+.md .qa-edit .bar.qa-tabs > button.default { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.md .qa-edit .bar.qa-tabs > button:is(:hover, :focus-visible):not(:disabled) { filter: brightness(0.93); }
+.md .qa-edit .bar.qa-tabs .kb { font: inherit; font-weight: 600; border: 0; background: none; padding: 0; color: inherit; }
+/* narrow: one row still — tighter tabs, ⋯ alone for More, 💬 without its key hint (the tooltip names it) */
+@media (max-width: 480px) {
+  .md .qa-edit > .bar.qa-tabs { gap: 2px; }
+  .md .qa-edit .bar.qa-tabs > button { padding-inline: 6px; }
+  .md .qa-edit .bar.qa-tabs :is(.more-toggle .lbl, .save .kb) { display: none; }
+}
 .md .qa-edit .bar .save[data-tip]:focus-visible::after { content: attr(data-tip); position: absolute; left: 0; top: calc(100% + 4px); z-index: 10; white-space: nowrap;
   font: 12px/1.4 var(--sans); font-weight: 400; color: var(--bg); background: var(--fg); padding: 2px 7px; border-radius: 4px; pointer-events: none; }
 .md .qa-edit .bar .save { position: relative; }
@@ -2411,7 +2426,7 @@ h1:hover .view-add, .crumbs:hover .view-add, .view-add:focus-within { opacity: 1
 @media (pointer: coarse) {
   :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, select) { font-size: 16px; }
   .git-message, .doc-commit .git-message { min-height: 44px; font-size: 16px; padding: 4px 10px; }
-  .md .qa-edit .bar { gap: 8px; }
+  .md .qa-edit .bar:not(.qa-tabs) { gap: 8px; }
   :is(.md .qa-edit .bar button, .md .qa-saved button, .qa-strip .qa-next-chip, .md .add-kind, .md .answer-cancel, .editor-actions button, .editor-note button, .ab-bar button, .ab-pick, .diff-reset, .git-list h2 .fold, button.sync-chip) { min-height: 44px; min-width: 44px; padding: 4px 12px; font-size: 14px; }
   .md .form-edit { min-width: 44px; min-height: 44px; justify-content: center; }
   .ab-input { padding-right: 56px; }

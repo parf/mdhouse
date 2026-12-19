@@ -221,7 +221,8 @@ export function QaEditor({ kind, issue, answers, needs, initial, onText, onAct, 
         }
       }}
     >
-      {/* The mic sits inside the field at its bottom right; one row under it, at the left edge: 💬, the actions, ⋯ More, Esc. */}
+      {/* The mic sits inside the field at its bottom right; the actions hang from the field's bottom edge as tabs —
+          at the left 💬, the actions, ⋯ More; Esc alone at the right. */}
       <div class={`voice-entry${voice.listening ? ' listening' : ''}`}>
         <textarea
           ref={area}
@@ -242,20 +243,7 @@ export function QaEditor({ kind, issue, answers, needs, initial, onText, onAct, 
         />
         <VoiceInputControls voice={voice} disabled={saving} />
       </div>
-      {note && <p class="answer-note">{note}</p>}
-      {voice.error && <p class="answer-note">{voice.error}</p>}
-      {asking && (
-        <p class="answer-note discard" role="alertdialog" aria-label="Discard draft?">
-          Discard draft?{' '}
-          <button type="button" onClick={onCancel}>
-            Discard
-          </button>{' '}
-          <button type="button" ref={keep} onClick={resume}>
-            Keep
-          </button>
-        </p>
-      )}
-      <div class="bar" hidden={voice.listening || asking}>
+      <div class="bar qa-tabs" hidden={voice.listening || asking}>
         {kind !== 'proposal' && (
           <button
             type="button"
@@ -276,11 +264,10 @@ export function QaEditor({ kind, issue, answers, needs, initial, onText, onAct, 
             )}
           </button>
         )}
-        {kind !== 'proposal' && shown.length > 0 && <span class="sep" aria-hidden="true" />}
         {shown.map(button)}
         {(extra.length > 0 || editHref) && (
-          <button type="button" class="more" aria-expanded={more} onClick={() => setMore((v) => !v)}>
-            ⋯ More
+          <button type="button" class="more-toggle" aria-label="More" aria-expanded={more} onClick={() => setMore((v) => !v)}>
+            ⋯ <span class="lbl">More</span>
           </button>
         )}
         <button type="button" class="cancel" aria-label="Cancel" data-tip="Cancel — Esc; a draft asks first" disabled={saving} onClick={cancel}>
@@ -292,6 +279,19 @@ export function QaEditor({ kind, issue, answers, needs, initial, onText, onAct, 
         {extra.map(button)}
         {editHref && <EditLink href={editHref} onOpen={() => setOpened(true)} />}
       </div>
+      {note && <p class="answer-note">{note}</p>}
+      {voice.error && <p class="answer-note">{voice.error}</p>}
+      {asking && (
+        <p class="answer-note discard" role="alertdialog" aria-label="Discard draft?">
+          Discard draft?{' '}
+          <button type="button" onClick={onCancel}>
+            Discard
+          </button>{' '}
+          <button type="button" ref={keep} onClick={resume}>
+            Keep
+          </button>
+        </p>
+      )}
     </div>
   );
 }

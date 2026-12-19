@@ -22,8 +22,8 @@ by label (`scripts/`, `Plans/*/scripts/`) — in one commit. Alt+1…9 keep thei
   - the 💡 form: **Accept** (default) · **Dismiss** · **Elaborate** — no "with note" labels; every action takes the
     note when typed, none needs it — an empty Reply answers as is ([BT-D3](DECISIONS.md#answers))
   - Gate: touch 44px targets inside ⋯; keyboard reaches every action
-- [x] BT.6a [Fable 2](qa-ask/proposal.md#reply-to-a-question) — compact field, the mic inside at bottom right; the actions in
-  the row below: 💬 Reply · red ✕ Dismiss · Elaborate · More, Esc at the right edge. Signing in Settings. Check full width, touch and
+- [x] BT.6a [B · Rounded tabs](qa-ask/reports/comparison/reply-rounded.png) — compact field, the mic inside at bottom right;
+  the actions as rounded tabs on the field's bottom edge: blue 💬 Reply · red ✕ Dismiss · Elaborate · More, Esc at the right edge. Signing in Settings. Check full width, touch and
   Reply tooltip on hover and focus, including Ctrl+Shift+Enter ([BT-D11 and BT-D12](DECISIONS.md#answers)).
 - [x] BT.7 Item rows: visible 💬 Reply at the row end of every open item · ✎ Edit reply · green `?` status only +
   Change answer (BTQ4) · keep item double-click · row 🎯 tooltip `just doubleclick`, 0.4 on pointer ·

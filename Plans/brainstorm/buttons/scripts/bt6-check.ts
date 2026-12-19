@@ -95,7 +95,7 @@ report(m === '⋯ More', 'Tab reaches ⋯ More', m);
 await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' });
 await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
 await Bun.sleep(200);
-report((await ev(`document.querySelector('.qa-edit .bar .more').getAttribute('aria-expanded')`)) === 'true', 'Enter opens More');
+report((await ev(`document.querySelector('.qa-edit .bar .more-toggle').getAttribute('aria-expanded')`)) === 'true', 'Enter opens More');
 const t2 = [await tabTo(), await tabTo(), await tabTo()];
 report(t2.join(' | ') === 'Esc | 🎫 Ticket | ⏸️ Defer', 'the next Tabs: Esc, then the second row — Ticket, Defer', t2);
 bar = await ev(visibleBar);
@@ -198,7 +198,7 @@ await shot('bt6-oneclick-light-1280');
 // dark
 await reset(1280, 900, 'dark');
 await opens(`${itemSel('Q2')}.querySelector('span.g-btn').click()`);
-await ev(`document.querySelector('.qa-edit .bar .more').click()`);
+await ev(`document.querySelector('.qa-edit .bar .more-toggle').click()`);
 await shot('bt6-more-dark-1280');
 // touch 390: 44px inside ⋯
 await reset(390, 844, 'light', true);
@@ -211,7 +211,7 @@ const rb = (await ev(`(()=>{const r=document.querySelector('.qa-edit .bar .save'
 report(rb[0]! >= 44 && rb[1]! >= 44, 'touch: 💬 Reply ≥44×44', rb);
 const cb = (await ev(`(()=>{const c=document.querySelector('.qa-edit .bar .cancel');const r=c.getBoundingClientRect();return [c.innerText.trim(),c.getAttribute('aria-label'),Math.round(r.width),Math.round(r.height)]})()`)) as [string, string, number, number];
 report(cb[0] === 'Esc' && cb[1] === 'Cancel' && cb[2] >= 44 && cb[3] >= 44, 'touch: Cancel is the Esc button, named Cancel, ≥44×44', cb);
-await ev(`document.querySelector('.qa-edit .bar .more').click()`);
+await ev(`document.querySelector('.qa-edit .bar .more-toggle').click()`);
 await Bun.sleep(300);
 await ev(`document.querySelector('.qa-edit').scrollIntoView({block:'center'})`);
 const sizes = await ev(`[...document.querySelectorAll('.qa-edit .bar button, .qa-edit .bar label, .qa-edit .bar a')].filter(e=>e.getBoundingClientRect().height>0).map(e=>{const r=e.getBoundingClientRect();return e.textContent.trim()+' '+Math.round(r.width)+'x'+Math.round(r.height)})`);

@@ -181,7 +181,7 @@ first glyph, on **💬 Reply** at the end of every open item's row, or anywhere 
 open finding opens its form; 💬 beside an option comments on it; **✎** at the end of a reply (or a click on it)
 edits it — the agent's records (`→ <sha>`) are read-only. "waiting on agent" and "ticket pending" are plain tags.
 
-A question's or an issue's form: the field with the mic inside at its bottom right; one row under it, at the left
+A question's or an issue's form: the field with the mic inside at its bottom right; rounded tabs on its bottom edge, at the left
 edge — **💬** `Ctrl ↵` (Reply, the default — Ctrl+Enter; Ctrl+Shift+Enter saves and opens the next open question, named in
 its tooltip) · **✕ Dismiss** · **🔍 Elaborate** · **⋯ More** (a second row: 🎫 Ticket · ⏸️ Defer, the form's ✎) — and
 `Esc` at the right edge (Cancel — the button and its key; a draft asks "Discard draft?" first). Signing: Settings → Sign
