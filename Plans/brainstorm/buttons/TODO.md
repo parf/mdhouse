@@ -14,6 +14,8 @@ by label (`scripts/`, `Plans/*/scripts/`) — in one commit. Alt+1…9 keep thei
 - [x] BT.6 The form, desktop and touch: **Reply** (default; it answers) · **Dismiss** · **Elaborate** · ⋯ More (🎫 Ticket ·
   ⏸️ Defer); form 🎯 goes ([BT-D2](DECISIONS.md#answers), replaces BTQ8)
   - Reply: 💬 + `Ctrl ↵`, no text ([BT-D5](DECISIONS.md#answers)); `aria-label`/`title` "Reply"
+  - a 💡 row: 💬 Reply opens the field under it, ✓ Accept · ✗ Dismiss stay and take the typed reason
+    ([BT-D6](DECISIONS.md#answers))
   - the 💡 form: **Accept** (default) · **Dismiss** · **Elaborate** — no "with note" labels; every action takes the
     note when typed, none needs it — an empty Reply answers as is ([BT-D3](DECISIONS.md#answers))
   - Gate: touch 44px targets inside ⋯; keyboard reaches every action

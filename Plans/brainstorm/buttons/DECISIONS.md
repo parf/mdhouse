@@ -31,3 +31,6 @@ Questions: [proposal](reports/proposal.md#questions) · tasks: [TODO.md](TODO.md
   settled items - dimmed / unsettled (one that needed attention) - highlighed according to level"
 - 📌 BT-D5 The form's Reply button: 💬 + `Ctrl ↵`, no "Reply" text — 👤parf 📅2026-12-18, on Fable's form: "we can
   omit "Reply" text - and keep icon and [CTRL ..] - its"
+- 📌 BT-D6 A 💡 row's Reply opens the text field and keeps Accept · Dismiss — 👤parf 📅2026-12-18, on Fable's 💡 row
+  (✓ Accept · ✗ Dismiss · 💬 Reply): "when Reply is clicked - u show textaere but keep buttons; even when accepting or
+  declining user can add a reason"
