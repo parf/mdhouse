@@ -34,7 +34,7 @@ Questions: [proposal](reports/proposal.md#questions) · tasks: [TODO.md](TODO.md
 - 📌 BT-D6 A 💡 row's Reply opens the text field and keeps Accept · Dismiss — 👤parf 📅2026-12-18, on Fable's 💡 row
   (✓ Accept · ✗ Dismiss · 💬 Reply): "when Reply is clicked - u show textaere but keep buttons; even when accepting or
   declining user can add a reason"
-- 📌 BT-D7 Every form's send button is one shape: icon + key hint, no text — 👤parf 📅2026-12-18, extends BT-D5: "with
+- 📌 BT-D7 Every Q&A form’s send button is one shape: icon + key hint, no text — 👤parf 📅2026-12-18, extends BT-D5: "with
   [💬 Reply Ctrl ↵] button - be consistent - make it alwways like this [icon [CTRL]] instad of many forms"
   - Reply, Comment and Save changes use 💬 `Ctrl ↵`. Accept and Confirm picks use ✓ `Ctrl ↵`, with the action name in the tooltip and accessible label.
 - 📌 BT-D8 Cancel is one `Esc` button: the button and its key hint at once — 👤parf 📅2026-12-18, on Fable's
@@ -58,7 +58,7 @@ Questions: [proposal](reports/proposal.md#questions) · tasks: [TODO.md](TODO.md
   - Keep `Ctrl+Shift+Enter` (Reply and next) in the Reply tooltip on hover or focus. Keep the shortcut.
     Omit the save destination. Signing lives in Settings.
 - 📌 BT-D13 [Ask AI](qa-ask/proposal.md#ask-ai) — 👤parf "near send button - no extra texts" (BTQ22).
-  - Recipient once at the top. Show 🎯 and the count on the single Ctrl+Enter button when items are selected.
+  - Recipient once at the top. Show only `Ctrl ↵` on Send. Show 🎯 and the count separately, immediately to its right, only when items are selected.
     Ctrl+Enter asks the agent to act on the selected items, or read the page if none are selected.
     Omit the page name and item IDs. Still send the page URL and optional note.
 - 📌 BT-D14 Keep double-click on the item to toggle 🎯 — 👤parf "right now we can doubleclick on item anywhere - i use it".
