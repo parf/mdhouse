@@ -73,11 +73,12 @@ kbd{font:500 12px "DejaVu Sans",sans-serif;background:#f6f8fa;border:1px solid #
 .panel textarea{min-height:72px}
 .msg{width:fit-content;max-width:85%;margin-top:8px;padding:7px 11px;border-radius:12px;font-size:13px;overflow-wrap:anywhere}
 .msg.mine{margin-left:auto;background:var(--me-bg);border-bottom-right-radius:3px}
-.msg.bot{margin-right:auto;background:var(--agent-bg);border-bottom-left-radius:3px}
+.msg.bot{display:flex;align-items:flex-start;gap:6px;margin-right:auto;background:var(--agent-bg);border-bottom-left-radius:3px}
 .author{gap:6px;font-size:12px;font-weight:bold;margin-bottom:3px}
 .mine .author{color:var(--me);justify-content:flex-end}
-.bot .author{color:var(--agent)}
-.author time{color:var(--sub);font-weight:400;font-size:11px}
+.bot .identity{color:var(--agent);margin-top:1px}
+.bot time{align-self:flex-end;white-space:nowrap}
+.msg time{color:var(--sub);font-weight:400;font-size:11px}
 .author .edit{font-size:11px;font-weight:400;margin-right:auto}
 .msg+nav{margin-top:7px}
 .choices{padding:4px 0 3px}
@@ -122,14 +123,12 @@ const card=(s,c='')=>'<section class="'+c+'">'+s+'</section>',pair=(l,r)=>row(l+
 const bar=buttons=>'<nav>'+buttons+'</nav>';
 const box=t=>row(t,'box');
 const area=(text,buttons=actions,placeholder='',voice=true)=>'<div class="entry"><textarea rows="2" aria-label="Note" placeholder="'+placeholder+'">'+text+'</textarea>'+(voice?mic:'')+'</div>'+bar(buttons);
-const msg=(side,text,time='',editable=false)=>{
- const mine=side==='mine', stamp=time?'<time>'+time+'</time>':'';
- const identity=mine?'<span class="identity" role="img" aria-label="You">'+person+'</span>':'<span class="identity">'+robot+'AI</span>';
- const author=mine?(editable?edit:'')+stamp+identity:identity+stamp;
- return row(row(author,'author')+text,'msg '+side);
-};
-const mine=(text,time='',editable=false)=>msg('mine',text,time,editable);
-const bot=(text,time='')=>msg('bot',text,time);
+const stamp=time=>time?'<time>'+time+'</time>':'';
+const identity=(icon,label)=>'<span class="identity" role="img" aria-label="'+label+'">'+icon+'</span>';
+const mine=(text,time='',editable=false)=>row(
+ row((editable?edit:'')+stamp(time)+identity(person,'You'),'author')+text,'msg mine');
+const bot=(text,time='')=>row(
+ identity(robot,'AI')+'<span>'+text+'</span>'+stamp(time),'msg bot');
 const suggestion=text=>bot('💡 '+text);
 const choice=(text,checked=false,type='checkbox',hint='')=>'<label><input type="'+type+'" '+(checked?'checked':'')+'>'+text+hint+'</label>';
 const opts=s=>row(s,'choices');
@@ -185,7 +184,7 @@ board('findings','Findings and decisions','Review in place',
  card(title('🟠 <code>coffee.yml:3</code> The coffee machine makes only decaf.'+side('🎯'))+
  area('Restore the regular blend before Monday.'),'warning')+
  card(title('⚪ <code>fridge.md</code> The shelves have no team labels.'+side('💬 Reply')+target)+
- row(sub('🎫 Ticket pending　·　👥 Facilities')),'plain minor')+
+ row(sub('🎫 Ticketed to 👥 Facilities ·')+'<a class="link" href="https://tracker.example/issue/FAC-123">FAC-123 ↗</a>'),'plain minor')+
  card(row('<span class="ok">✅ Fixed</span> Stale drafts now keep the newer edit.'+side('▸ Show replies'))+
  row(sub('Verified with two open tabs.')),'plain solved')+
  card(row('🔵　The office plant was watered.'+side('▸ Show all')),'plain info')+

@@ -59,6 +59,7 @@ Questions: [proposal](reports/proposal.md#questions) · tasks: [TODO.md](TODO.md
     Omit the save destination. Signing lives in Settings.
 - 📌 BT-D13 [Ask AI](qa-ask/proposal.md#ask-ai) — 👤parf "near send button - no extra texts" (BTQ22).
   - Robot icon only for messages from AI or actions it took on its own. Omit it from system status, titles, links and user controls.
+  - Start each AI message with the robot on the first line of text. Keep 💡 on suggestions. Omit the separate author row and visible “AI” label.
   - Recipient once at the top. Show only `Ctrl ↵` on Send. Show 🎯 and the count separately, immediately to its right, only when items are selected.
     Ctrl+Enter asks the agent to act on the selected items, or read the page if none are selected.
     Omit the page name and item IDs. Still send the page URL and optional note.
@@ -76,3 +77,4 @@ Questions: [proposal](reports/proposal.md#questions) · tasks: [TODO.md](TODO.md
   - Alt+1 Dismiss · Alt+2 Elaborate · Alt+3 Ticket · Alt+4 Defer. Keep the numbers stable when a form omits actions.
   - Show digits beside the labels. Ticket and Defer stay under More. Ctrl+Enter remains the default.
   - Implementation must remove conflicting Alt+1 Done/Accept bindings before switching to this layout.
+- 📌 BT-D18 [Ticketed findings](qa-ask/proposal.md#findings-and-decisions) — show “Ticketed to” with the person or team and link the ticket ID to the tracker. Use “Ticket pending” only while filing.

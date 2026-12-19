@@ -15,7 +15,7 @@ Keep actions usable by mouse and touch. Omit repeated context and separate short
 ### Message identity
 
 - Your messages — right, pale blue background. Show the time and blue person icon. Keep “You” as the accessible name only.
-- AI (rounded robot icon) — left, purple label, pale purple background.
+- AI messages — left, pale purple background. Put the purple robot inline before the text, followed by 💡 for suggestions. Keep “AI” as the accessible name only.
 - Mirror the bottom corners. Show the robot only for AI messages and actions the agent took on its own. Show only `Ctrl ↵` on Send.
 - Use the same blue primary tab in every form. Dismiss stays red.
 
@@ -60,3 +60,4 @@ Reports: `reports/`
 - [x] BT.17e Match item edges to [Glyphs](../../../../agents/skills/glyphs.md). Verified all 12 H2 links in the default table of contents at 390 and 1280 px.
 - [x] BT.17f Check [connection states](proposal.md#connection-states) and Ctrl+Enter with and without a selection.
 - [x] BT.17g Number secondary actions, show 🌟 and ⭐ on the two choices and use ✓ Ctrl ↵ for both Accept and Confirm picks. Checked at 390 and 908 px.
+- [x] BT.17h Inline robot on AI messages and suggestions. Filed tickets show the assignee and linked ID. FAC-123 is an example.
