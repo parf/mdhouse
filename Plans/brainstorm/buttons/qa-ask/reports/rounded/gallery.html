@@ -212,8 +212,7 @@ board('insert','Add a block','Section actions',
  row('↓ After heading　　⇊ At end','line borderline')+
  area('Who will verify the build?',button('¶ Text')+tab('❓ Ctrl ↵')+button('💡 Tip')+button('❝ Quote')+button('🔴')+button('🟠')+button('⚪')+more+esc,'',false)+
  row('⁉️ Disagreement　　💬 Answer　　↗ Open in editor','extra'))+
- card(title('❝ Quote')+area('If the build is green, try it on a clean machine.',tab('❝ Ctrl ↵')+button('¶ Text')+button('❓ Question')+button('💡 Tip')+more+esc,'',false)+
- row(choice('👤 Sign quote',true),'extra'))+
+ card(title('❝ Quote')+area('If the build is green, try it on a clean machine.',tab('❝ Ctrl ↵')+button('¶ Text')+button('❓ Question')+button('💡 Tip')+more+esc,'',false))+
  card(title('Checklist')+opts(choice('Is it a meeting if everyone is on mute?')+choice('Did turning it off and on again work?',true)),'plain'));
 board('review','Review a page','Filter and select',
  card(row('<button type="button" class="chosen" aria-pressed="true" aria-label="3 waiting on you">❓ 3</button><span>All 12</span><span>🔴 1</span><span>🟠 1</span><span>⚪ 1</span><span>✅ 3</span><span>🚫 1</span><span>📌 2</span><span>🎯 2</span>'+side('Next ❓ (3)'),'filter'),'plain')+

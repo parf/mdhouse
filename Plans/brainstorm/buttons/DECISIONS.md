@@ -56,7 +56,7 @@ Questions: [proposal](reports/proposal.md#questions) · tasks: [TODO.md](TODO.md
     Left — 💬 `Ctrl ↵` · red ✕ Dismiss · 🔍 Elaborate · ⋯ More. Keep Esc at the far right, even after wrapping.
   - Q&A and Ask AI — mic inside the bottom-right corner of the textarea. Reserve room for the last line and caret.
   - Keep `Ctrl+Shift+Enter` (Reply and next) in the Reply tooltip on hover or focus. Keep the shortcut.
-    Omit the save destination. Signing lives in Settings.
+    Omit the save destination. Signing lives in Settings, including for quotes.
 - 📌 BT-D13 [Ask AI](qa-ask/proposal.md#ask-ai) — 👤parf "near send button - no extra texts" (BTQ22).
   - Robot icon only for messages from AI or actions it took on its own. Omit it from system status, titles, links and user controls.
   - Start each AI message with the robot on the first line of text. Keep 💡 on suggestions. Omit the separate author row and visible “AI” label.
