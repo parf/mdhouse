@@ -8,6 +8,14 @@ On wide forms, [keep actions near the start of the text](../DECISIONS.md#answers
 
 ### Reply to a question
 
+**A · Angled tabs** — joined edges and a mirrored Esc tab.
+
+![Compact angled buttons attached to the reply field](reports/comparison/reply-angled.png)
+
+**B · Rounded tabs** — straight sides with rounded lower corners.
+
+![Compact rounded buttons attached to the reply field](reports/comparison/reply-rounded.png)
+
 **Revised Fable 2** — mic inside the bottom-right corner. Reply below on the left, Esc at the far right. Double-click the item to toggle 🎯.
 
 ![Reply below the focused field, shortcut tooltip and just doubleclick on the target](reports/comparison/reply.png)
