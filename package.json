@@ -42,6 +42,7 @@
     "agents",
     "doc",
     "!doc/*.png",
+    "!doc/qa-ask",
     "doc/agent-bus.png",
     "README.md",
     "CHANGELOG.md",
