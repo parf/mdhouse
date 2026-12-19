@@ -51,7 +51,7 @@ by label (`scripts/`, `Plans/*/scripts/`) — in one commit. Alt+1…9 keep thei
   only · Do selected · Resolve questions · Review page ([BT-D10](DECISIONS.md#answers)) · the chips open the picker ·
   `a` toggles · phone nav Ask AI
   - [BT-D13](DECISIONS.md#answers) Recipient once at top. 🎯 count beside Send only when positive. No page name or IDs.
-- [ ] BT.14 Dialog and Run Flow: the next step is the one filled button · Send answers · Write work report (BTQ5) ·
+- [x] BT.14 Dialog and Run Flow: the next step is the one filled button · Send answers · ⁉️ Write work report (BTQ5) waits on the owner ·
   All flows → Custom run → Preview → Run · target Folder · FlowBar ✅ Done
 - [ ] BT.15 Git: Commit n files… → the Changes tab · Push n, off with "Nothing to push" · no remote → off with the
   reason · ↻ Check origin · Discard changes to <file> · `DocCommit` and phone "Git view" go

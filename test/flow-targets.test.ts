@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { defaultTarget, flowFrom, flowPageUrl, flowTargets, scopeMismatch, subjectOf, type FlowCatalogEntry } from '../src/ui/flow-model';
 
-describe('Run flow on: Page · Directory · Project', () => {
+describe('Run flow on: Page · Folder · Project', () => {
   test('from a file: the file, its folder, the project; a root file has no folder', () => {
     expect(flowTargets('Plans/R3/TODO.md')).toEqual({ page: 'Plans/R3/TODO.md', directory: 'Plans/R3', project: '' });
     expect(flowTargets('README.md')).toEqual({ page: 'README.md', directory: null, project: '' });

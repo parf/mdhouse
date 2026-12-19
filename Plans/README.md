@@ -90,7 +90,7 @@ A day's issues file, `Plans/issues/YYYY-MM/YYYY-MM-DD.md`, gets `doc.issues` `{t
 issues · untriaged · unanswered issue questions; never reference material). Run Flow (`?flow=`) is `FlowSections`: Plans
 (Resume, **Plan the project** — template `project` (`PROJECT_TEMPLATE`, not listed in `PlanNew`) → `Plans/project/BRAINSTORM.md`,
 `PlanNew`) · Issues (Detect, newest issues file, **Resolve N**) · Docs · Work report, each a `flow` step, one turn per
-project and step (`useAiTurn`, `mdhouse.flowTurn.<root>.<step>`); **All flows** opens the catalog runner in place.
+project and step (`useAiTurn`, `mdhouse.flowTurn.<root>.<step>`); **Custom run** opens the catalog runner in place (Preview → Run).
 **Hide N unanswered** folds open `G<N>.<k>` questions with no person's reply or pick; view only, `mdhouse.dialogHide.<p>`.
 The bar's AI steps are `barSteps`; `Finished — 📅YYYY-MM-DD` above the first `## ` ends them. **Accept all N** on a heading
 with two or more open 💡 (an option's excluded): `/api/qa` `verdict` yes per item, bottom-up, stopping at the first 409.

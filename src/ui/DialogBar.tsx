@@ -9,12 +9,12 @@ import { barSteps, hideable, NO_MORE, type DialogRow, type DialogState, type Dia
 
 /** Each step's button — which ones show is `barSteps`. */
 const LABELS: Record<DialogStep, [label: string, tip: string]> = {
-  send: ['Send to AI', 'The AI reads your answers and adds suggestions and follow-ups'],
+  send: ['Send answers', 'The AI reads your answers and adds suggestions and follow-ups'],
   generate: ['Generate plan', 'Ask AI drafts a plan from your answers and adds follow-up questions'],
   more: ['Ask more questions', 'The AI adds the next Grill-Me round: up to 3 questions'],
   finish: ['Finish brainstorm', 'The AI carries your answers into the plan and closes this brainstorm'],
 };
-/** Send to AI once a plan exists: the AI does not rewrite it. */
+/** Send answers once a plan exists: the AI does not rewrite it. */
 const SEND_PLANNED = 'The AI reads your new answers and proposes plan changes as 💡 on the plan page';
 const storeKey = (p: string) => `mdhouse.dialog.${p}`;
 const hideKey = (p: string) => `mdhouse.dialogHide.${p}`;
@@ -166,10 +166,11 @@ export function DialogBar({ p, root, named, body, html, state, canSend, onNaviga
       ) : (
         <span class="dialog-actions">
           {state.ended && <span class="dialog-ended">{NO_MORE}</span>}
-          {steps.map((step) => (
+          {/* the next step is the one filled button */}
+          {steps.map((step, i) => (
             <button
               type="button"
-              class="flow-go"
+              class={`flow-go${i === 0 ? ' primary' : ''}`}
               title={step === 'send' && state.plan ? SEND_PLANNED : LABELS[step][1]}
               disabled={!info || sending || working}
               onClick={() => void ask(step)}

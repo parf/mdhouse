@@ -32,7 +32,7 @@ interface Props {
 
 /**
  * The Run Flow page (`/<root>/?flow=<from>`): one screen of one-click buttons in sections (`FlowSections`), and
- * **All flows** — the catalog's runner, opened in place: what the run is on, a package, a range, the preview and
+ * **Custom run** — the catalog's runner, opened in place: what the run is on, a package, a range, the preview and
  * Confirm. A Viewer, a read-only project and a target nothing runs on are explained; nothing is hidden.
  */
 export function FlowPage(props: Props) {
@@ -66,7 +66,7 @@ export function FlowPage(props: Props) {
 
       <p class="flow-all">
         <button type="button" class="flow-all-toggle" aria-expanded={all} aria-controls="flow-all" onClick={toggle}>
-          {all ? 'Hide all flows' : 'All flows'}
+          {all ? 'Hide custom run' : 'Custom run'}
         </button>
       </p>
       {seen && (
@@ -78,7 +78,7 @@ export function FlowPage(props: Props) {
   );
 }
 
-/** Every flow of the catalog: what the run is on — Page, Directory or Project, from where the page was opened — then the form. */
+/** Every flow of the catalog: what the run is on — Page, Folder or Project, from where the page was opened — then the form. */
 function AllFlows(props: Props & { blocked: string | null }) {
   const targets = useMemo(() => flowTargets(props.from), [props.from]);
   const [kind, setKind] = useState<FlowTargetKind>(() => defaultTarget(targets));
@@ -298,7 +298,7 @@ function FlowForm({ rootId, kind, targets, go }: { rootId: string; kind: FlowTar
               <div class="flow-html md" dangerouslySetInnerHTML={{ __html: safeHtml(preview.html) }} />
               <div class="flow-actions">
                 <button type="button" class="flow-go primary" disabled={busy} onClick={confirm}>
-                  {busy ? '…' : 'Confirm run'}
+                  {busy ? '…' : 'Run'}
                 </button>
               </div>
             </section>

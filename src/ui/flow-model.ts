@@ -167,7 +167,7 @@ export type FlowScope = 'selected-project' | 'selected-subsystem' | 'selected-do
 export type FlowTargetKind = 'page' | 'directory' | 'project';
 export type FlowSubject = { kind: 'project' } | { kind: 'directory' | 'page'; path: string };
 export const TARGET_SCOPE: Record<FlowTargetKind, FlowScope> = { page: 'selected-document', directory: 'selected-subsystem', project: 'selected-project' };
-export const TARGET_LABEL: Record<FlowTargetKind, string> = { page: 'Page', directory: 'Directory', project: 'Project' };
+export const TARGET_LABEL: Record<FlowTargetKind, string> = { page: 'Page', directory: 'Folder', project: 'Project' };
 const SCOPE_TARGET: Record<FlowScope, FlowTargetKind> = { 'selected-document': 'page', 'selected-subsystem': 'directory', 'selected-project': 'project' };
 
 /** The run page's address: the project, and the page or folder (ending `/`) it was opened from (`''` = the project). */
@@ -187,7 +187,7 @@ export function flowTargets(from: string): Record<FlowTargetKind, string | null>
   return { page: f, directory: cut === -1 ? null : f.slice(0, cut), project: '' };
 }
 
-/** The first target offered, narrowest first: Page, then Directory, then Project. */
+/** The first target offered, narrowest first: Page, then Folder, then Project. */
 export const defaultTarget = (targets: Record<FlowTargetKind, string | null>): FlowTargetKind =>
   targets.page !== null ? 'page' : targets.directory !== null ? 'directory' : 'project';
 

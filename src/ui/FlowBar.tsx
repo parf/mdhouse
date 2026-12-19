@@ -5,7 +5,7 @@ import { actionIds, assertionError, barOutcomes, flowReasonText, isTerminal, ref
 import { useViewer } from './viewer';
 
 const api = flowApi();
-const OUTCOME_LABEL: Record<FlowOutcome, string> = { complete: '✅ Complete', blocked: '⛔ Blocked', failed: '❌ Failed' };
+const OUTCOME_LABEL: Record<FlowOutcome, string> = { complete: '✅ Done', blocked: '⛔ Blocked', failed: '❌ Failed' };
 
 interface Props {
   flow: DocFlow;
