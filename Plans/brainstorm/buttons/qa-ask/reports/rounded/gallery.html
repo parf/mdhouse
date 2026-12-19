@@ -16,6 +16,14 @@ header span{margin-left:auto;font-size:12px;color:#596675;letter-spacing:1px;tex
 h3{font-size:14px;margin:0;line-height:1.5}
 section{background:white;border-radius:11px;padding:11px 14px 0;min-width:0}
 section.critical{border-left:3px solid #ef7171}
+section.warning{border-left:3px solid #ff9800}
+section.minor{border-left:3px solid #c2cad4}
+section.decision{border-left:3px solid #dca127}
+section.deferred{border-left:3px solid #748da4}
+section.info{border-left:3px solid #3386df}
+section.waiting{border-left:3px solid var(--agent)}
+section.solved{border-left:3px solid #54b984}
+.solved .ok{color:#248254}
 section+section,.split+section,section+.split,.split+.split{margin-top:14px}
 section.plain{padding-bottom:12px}
 .line+.line,.stack,.title+.line,.title+.msg{margin-top:8px}
@@ -152,7 +160,7 @@ board('choices','Choose an answer','One or several',
  card(title('❓ What goes into the release party?'+side('💬 Reply'))+
  opts(choice('Cake',true,'checkbox',bubble)+choice('A demo that works',true,'checkbox',bubble)+choice('A demo that almost works',false,'checkbox',bubble))+
  bar(ok('✓ Confirm picks')))+
- card(row('<span class="ok">✓</span> Who gets the coffee machine’s on-call rotation?'+side('Change answer'))+row(sub('The coffee machine itself　·　▸ Show replies')),'plain'));
+ card(row('<span class="ok">✓</span> Who gets the coffee machine’s on-call rotation?'+side('Change answer'))+row(sub('The coffee machine itself　·　▸ Show replies')),'plain solved'));
 board('suggestions','Comment on a suggestion','Accept or dismiss',
  card(title('❓ Should the meeting about fewer meetings be a meeting?'+target)+
  suggestion('An email. A short one.')+bar(ok('✓ Accept')+dismiss+button('💬 Reply')))+
@@ -160,17 +168,17 @@ board('suggestions','Comment on a suggestion','Accept or dismiss',
  suggestion('An email. A short one.')+area('One paragraph is plenty.',accept))+
  card(title('🔴 <code>printer.c:1987</code> The printer only jams before a deadline.')+
  suggestion('Print the night before.')+area('',accept,'Optional note…'),'critical')+
- card(row('<span class="ok">✓ Accepted</span> Print the night before.'+side('▸ Show replies'))+row('Two fixes accepted'+side('Resolve 2 issues')),'plain'));
+ card(row('<span class="ok">✓ Accepted</span> Print the night before.'+side('▸ Show replies'))+row('Two fixes accepted'+side('Resolve 2 issues')),'plain solved'));
 board('findings','Findings and decisions','Review in place',
  card(title('🟠 <code>coffee.yml:3</code> The coffee machine makes only decaf.'+side('🎯'))+
- area('Restore the regular blend before Monday.'))+
+ area('Restore the regular blend before Monday.'),'warning')+
  card(title('⚪ <code>fridge.md</code> The shelves have no team labels.'+side('💬 Reply')+target)+
- row(sub('🎫 Ticket pending　·　👥 Facilities')),'plain')+
+ row(sub('🎫 Ticket pending　·　👥 Facilities')),'plain minor')+
  card(title('📌 '+link('P1')+' Friday is pizza day'+target)+row('Order by Thursday noon, from the same place.')+
- area('Can we add a dairy-free option?',comment))+
- card(row('⏸️　Rewrite everything in a language invented last Tuesday.'+side('▸ Show all'))+
- row('🔵　The office plant was watered.'+side('▸ Show all'),'line borderline')+
- row('⏳　Waiting on the AI'+side('Open thread'),'line borderline'),'plain'));
+ area('Can we add a dairy-free option?',comment),'decision')+
+ card(row('⏸️　Rewrite everything in a language invented last Tuesday.'+side('▸ Show all')),'plain deferred')+
+ card(row('🔵　The office plant was watered.'+side('▸ Show all')),'plain info')+
+ card(row('⏳　Waiting on the AI'+side('Open thread')),'plain waiting'));
 board('thread','Replies and drafts','Thread controls',
  card(title('❓ What is the plan for Friday deploys?'+target)+
  bot('Avoid them. Bring snacks for the on-call if you must deploy.')+
@@ -215,7 +223,7 @@ board('run','Flow run','Evidence and outcomes',
  row('❓ Are checks green?'+side('Reopen'))+
  area('Waiting for the owner to review the release.',ok('✓ Done')+button('⛔ Blocked')+red('✕ Failed')+button('Cancel run','cancel'),'',false))+
  card(title('Cancel this run?')+area('The release was postponed.',red('Confirm cancel'),'',false))+
- card(row('<span class="ok">✓ Done</span> Verify the release'+side('Open report')),'plain'));
+ card(row('<span class="ok">✓ Done</span> Verify the release'+side('Open report')),'plain solved'));
 </script>
 </body>
 </html>

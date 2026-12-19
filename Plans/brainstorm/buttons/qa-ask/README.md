@@ -18,7 +18,10 @@ Keep actions usable by mouse and touch. Omit repeated context and separate short
 - AI (rounded robot icon) — left, purple label, pale purple background.
 - Mirror the bottom corners. Keep the icon and label on every message, including suggestions. Reuse the robot in the header and Send button.
 - Use the same blue primary tab in every form. Dismiss stays red.
-- Reserve the red left edge for critical bugs or critical information. Omit side rails on chat bubbles, Ask AI panels and ordinary forms.
+- Reserve red edges for open critical findings or critical notices. Use orange for 🟠 and light grey for ⚪.
+- Decisions use gold, deferred items slate, information blue and waiting for AI the agent’s purple.
+- Accepted, answered and done — light green overrides severity.
+- Omit side rails on chat bubbles, Ask AI panels and ordinary forms.
 
 ## Scope
 
@@ -50,5 +53,5 @@ Reports: `reports/`
 
 - [x] BT.17a Compare two Astra and two Fable layouts for each form.
 - [x] BT.17b Revise layouts in one light palette. [Review notes and questions](QUESTIONS.md)
-- [x] BT.17c [Rounded tabs](proposal.md) — 51 states across 12 boards, based on the [Q&A playground](../../../../test/fixtures/qa-playground.md). [HTML source](reports/rounded/gallery.html) checked at 390 and 908 px.
+- [x] BT.17c [Rounded tabs](proposal.md) — 53 states across 12 boards, based on the [Q&A playground](../../../../test/fixtures/qa-playground.md). [HTML source](reports/rounded/gallery.html) checked at 390 and 908 px.
 - [x] BT.17d [Message identity](#message-identity) — checked author colors and alignment in Ask AI, replies and suggestions at 390 and 908 px.
