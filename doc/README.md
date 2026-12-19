@@ -14,6 +14,7 @@ For agents — install runbook, writing rules, skills, flows: [agents/](../agent
 - [Syntax — everything mdhouse reads](syntax.md)
 - [Markdown in mdhouse](markdown.md)
 - [Questions and answers in mdhouse](qa.md)
+- [Ask AI and in-page forms — approved design](qa-ask.md)
 
 ## Integrations
 

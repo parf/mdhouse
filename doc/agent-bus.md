@@ -1,5 +1,7 @@
 # Agent Bus — AI agent chat panel
 
+[Approved Ask AI design](qa-ask.md#ask-ai)
+
 **Main idea — AI agent chat about the current page.** History preserved!
 
 Runs on [Agent Bus](https://github.com/parf/ai-agent-bus) — https://github.com/parf/ai-agent-bus

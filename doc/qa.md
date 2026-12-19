@@ -1,5 +1,7 @@
 # Questions and answers in mdhouse
 
+[Approved design for in-page forms](qa-ask.md#in-page-forms)
+
 Plain GFM that reads well on GitHub and in an editor; mdhouse adds the behavior (buttons,
 muting, folding) on render — never markup that only mdhouse understands. Glyph first in the line
 (status, then severity).

@@ -14,7 +14,7 @@ Questions: [proposal](reports/proposal.md#questions) · tasks: [TODO.md](TODO.md
   - tree rows: **⋯ File actions** on every row, touch and keyboard (BTQ7)
   - Q&A form on desktop: **Reply · Done · Dismiss · ⋯ More**, shortcuts per BT-D17 (BTQ8)
   - a row without a question: its first label ("A: …" and "F: …" alternatives drop)
-- 📌 BT-D2 The Q&A form: three actions — 👤parf 📅2026-12-18, on Fable's form design ([BT.17](qa-ask/proposal.md)):
+- 📌 BT-D2 The Q&A form: three actions — 👤parf 📅2026-12-18, on Fable's form design ([BT.17](../../../doc/qa-ask.md)):
   "this form is overloaded / Waiting on AI is AI-only status - user should not set it in any way / for me most
   important ones - Reply = OK=ANSWER (default action); Dismiss; Elaborate / maybe extra actions: Ticket; Defer(?) <<
   never used them so far"
@@ -46,7 +46,7 @@ Questions: [proposal](reports/proposal.md#questions) · tasks: [TODO.md](TODO.md
   should add it to task automatically; and use same button with [CTRL enter]"
   - Send note · Do 🎯 · Resolve · Review go
   - with BTQ12's note: always send; the page URL instead of the word "UPDATED"
-- 📌 BT-D11 Wide text fields — 👤parf on [Astra 2](qa-ask/proposal.md#reply-to-a-question):
+- 📌 BT-D11 Wide text fields — 👤parf on [Astra 2](../../../doc/qa-ask.md#reply-to-a-question):
   "cant have buttons on right of wide textarea". Keep primary actions together at the left edge so
   the pointer travel from the start of the text stays short as the field grows.
 - 📌 BT-D12 [B · Rounded tabs](qa-ask/reports/comparison/reply-rounded.png) — 👤parf "BEST ONE !!" (BTQ20, BTQ16).
@@ -57,7 +57,7 @@ Questions: [proposal](reports/proposal.md#questions) · tasks: [TODO.md](TODO.md
   - Q&A and Ask AI — mic inside the bottom-right corner of the textarea. Reserve room for the last line and caret.
   - Keep `Ctrl+Shift+Enter` (Reply and next) in the Reply tooltip on hover or focus. Keep the shortcut.
     Omit the save destination. Signing lives in Settings, including for quotes.
-- 📌 BT-D13 [Ask AI](qa-ask/proposal.md#ask-ai) — 👤parf "near send button - no extra texts" (BTQ22).
+- 📌 BT-D13 [Ask AI](../../../doc/qa-ask.md#ask-ai) — 👤parf "near send button - no extra texts" (BTQ22).
   - Robot icon only for messages from AI or actions it took on its own. Omit it from system status, titles, links and user controls.
   - Start each AI message with the robot on the first line of text. Keep 💡 on suggestions. Omit the separate author row and visible “AI” label.
   - Recipient once at the top. Show only `Ctrl ↵` on Send. Show 🎯 and the count separately, immediately to its right, only when items are selected.
@@ -65,7 +65,7 @@ Questions: [proposal](reports/proposal.md#questions) · tasks: [TODO.md](TODO.md
     Omit the page name and item IDs. Still send the page URL and optional note.
 - 📌 BT-D14 Keep double-click on the item to toggle 🎯 — 👤parf "right now we can doubleclick on item anywhere - i use it".
   Keep the row button and Alt+9. Show `just doubleclick` on 🎯 hover or focus. Replaces BTQ3.
-- 📌 BT-D15 [Attention scale](qa-ask/proposal.md#findings-and-decisions) — 👤parf 📅2026-12-18
+- 📌 BT-D15 [Attention scale](../../../doc/qa-ask.md#findings-and-decisions) — 👤parf 📅2026-12-18
   - Left edge, highest attention first — 🔴 critical → 🟠 important → ⚪ minor → ✅ solved → 🔵 information only (safe to ignore).
   - Reserve red for open critical items. Light green marks a verified fix. Accepting a suggestion alone leaves the fix pending.
   - Every item awaiting user action gets a colored left edge. Keep its severity color when specified. Otherwise use amber for an open question, suggestion, task or confirmation.
@@ -73,13 +73,13 @@ Questions: [proposal](reports/proposal.md#questions) · tasks: [TODO.md](TODO.md
   - Mark each independent item once. Clear the action edge when answered, checked or handed off. Optional actions alone need no edge.
   - [Glyphs](../../../agents/skills/glyphs.md) — 🟢 means OK. Keep passive callouts, decisions and chat messages free of colored edges.
   - Blue on a message identifies the user. The attention scale applies only to item edges.
-- 📌 BT-D16 [Connection states](qa-ask/proposal.md#connection-states) — 👤parf 📅2026-12-18
+- 📌 BT-D16 [Connection states](../../../doc/qa-ask.md#connection-states) — 👤parf 📅2026-12-18
   - Waiting — grey text. Errors — bright red text and alert triangle. Keep the panel free of side rails.
 
-- 📌 BT-D17 [Form shortcuts](qa-ask/proposal.md#reply-to-a-question) — 👤parf
+- 📌 BT-D17 [Form shortcuts](../../../doc/qa-ask.md#reply-to-a-question) — 👤parf
   - Alt+1 Dismiss · Alt+2 Elaborate · Alt+3 Ticket · Alt+4 Defer. Keep the numbers stable when a form omits actions.
   - Show digits beside the labels. Ticket and Defer stay under More. Ctrl+Enter remains the default.
   - Implementation must remove conflicting Alt+1 Done/Accept bindings before switching to this layout.
-- 📌 BT-D18 [Ticketed findings](qa-ask/proposal.md#findings-and-decisions) — show “Ticketed to” with the person or team and link the ticket ID to the tracker. Use “Ticket pending” only while filing.
-- 📌 BT-D19 [Checklist](qa-ask/proposal.md#add-a-block) — every item supports comments, checked or unchecked. Reveal Reply on hover and keyboard focus. Keep it visible on touch. Commenting leaves the checkbox unchanged.
-- 📌 BT-D20 [Plan dialog](qa-ask/proposal.md#plan-dialog) — show only `Ctrl ↵` for Send answers, with the action name in its tooltip and accessible label. Keep robot icons off user controls.
+- 📌 BT-D18 [Ticketed findings](../../../doc/qa-ask.md#findings-and-decisions) — show “Ticketed to” with the person or team and link the ticket ID to the tracker. Use “Ticket pending” only while filing.
+- 📌 BT-D19 [Checklist](../../../doc/qa-ask.md#add-a-block) — every item supports comments, checked or unchecked. Reveal Reply on hover and keyboard focus. Keep it visible on touch. Commenting leaves the checkbox unchanged.
+- 📌 BT-D20 [Plan dialog](../../../doc/qa-ask.md#plan-dialog) — show only `Ctrl ↵` for Send answers, with the action name in its tooltip and accessible label. Keep robot icons off user controls.

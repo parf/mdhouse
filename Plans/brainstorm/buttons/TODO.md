@@ -2,7 +2,7 @@
 
 Proposal: [reports/proposal.md](reports/proposal.md) · rules: [DECISIONS.md](DECISIONS.md) ([BT-D1](DECISIONS.md#answers)).
 Each step: labels in the code, the docs that name them (`doc/`, `agents/`, README), the browser checks that find them
-by label (`scripts/`, `Plans/*/scripts/`) — in one commit. Alt+1…9 keep their actions.
+by label (`scripts/`, `Plans/*/scripts/`) — in one commit. For form shortcuts follow BT-D17.
 
 ## Wave B1 — Q&A items and the form
 
@@ -60,3 +60,20 @@ by label (`scripts/`, `Plans/*/scripts/`) — in one commit. Alt+1…9 keep thei
   table (Alt+1…9, Ctrl+S, Ctrl+Shift+Space)
 - [ ] BT.18 Refresh README screenshots after B3
 - [ ] BT.19 After B3: remove the git write routes without UI (`/api/git/commit`, `/api/git/commit-file`): authz, tests, docs — CTO, with a security review
+
+## Wave B4 — approved Ask AI and in-page forms
+
+[Approved designs](../../../doc/qa-ask.md) · [BT-D11–20](DECISIONS.md#answers) · [UI/UX Principles](../../../agents/skills/ui-ux.md)
+These take precedence over earlier layouts and shortcut assignments.
+
+- [x] BT.17l Promote the 12 approved boards to docs and link the design from Q&A and Agent Bus.
+- [ ] BT.25 Attention — amber question and disagreement marks, colored edges by action and severity,
+  compact question count first with hover and focus text. Preserve filtering, selection and settled states.
+- [ ] BT.21 In-page forms — apply rounded controls, default and alternate shortcuts, suggestions,
+  choices, author identity, ticket links, drafts and voice. Update help, tests and docs together.
+- [ ] BT.22 Ask AI, plan dialog and flow — match author sides, colors, icons, send/count, errors,
+  waiting, selection defaults and action states. Keep existing permissions and delivery.
+- [ ] BT.23 Checklist — comment on checked and unchecked tasks without changing the checkbox.
+  Hover, focus and touch, safe saves, stale and read-only refusals.
+- [ ] BT.24 Integration — compare all boards with the app on desktop and phone in both themes.
+  Check keyboard and pointer, run tests and types, review the integrated changes before closing.

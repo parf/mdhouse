@@ -4,7 +4,7 @@ Owner 📅2026-12-18: "buttons - create fable/astra research/review for QA forms
 reuse existing materials too (we did a lot but its all combined)
 come with sample images / designs"
 
-Each of Fable and Astra on their own; then one combined proposal with ❓ for the owner.
+Approved 2026-12-18 · [Ask AI and in-page forms](../../../../doc/qa-ask.md).
 
 ## Form design
 
@@ -57,12 +57,12 @@ Reports: `reports/`
 
 - [x] BT.17a Compare two Astra and two Fable layouts for each form.
 - [x] BT.17b Revise layouts in one light palette. [Review notes and questions](QUESTIONS.md)
-- [x] BT.17c [Rounded tabs](proposal.md) — 56 states across 12 boards, based on the [Q&A playground](../../../../test/fixtures/qa-playground.md). [HTML source](reports/rounded/gallery.html) checked at 390 and 908 px.
+- [x] BT.17c [Rounded tabs](../../../../doc/qa-ask.md) — 56 states across 12 boards, based on the [Q&A playground](../../../../test/fixtures/qa-playground.md). [HTML source](reports/rounded/gallery.html) checked at 390 and 908 px.
 - [x] BT.17d [Message identity](#message-identity) — checked author colors and alignment in Ask AI, replies and suggestions at 390 and 908 px.
 - [x] BT.17e Match item edges to [Glyphs](../../../../agents/skills/glyphs.md). Verified all 12 H2 links in the default table of contents at 390 and 1280 px.
-- [x] BT.17f Check [connection states](proposal.md#connection-states) and Ctrl+Enter with and without a selection.
+- [x] BT.17f Check [connection states](../../../../doc/qa-ask.md#connection-states) and Ctrl+Enter with and without a selection.
 - [x] BT.17g Number secondary actions, show 🌟 and ⭐ on the top two choices and use ✓ Ctrl ↵ for both Accept and Confirm picks. Checked at 390 and 908 px.
 - [x] BT.17h Inline robot on AI messages and suggestions. Filed tickets show the assignee and linked ID. FAC-123 is an example.
-- [x] BT.17i [Review filter](proposal.md#review-a-page) — show only ❓ and the count. Reveal “3 waiting on you” on hover or keyboard focus.
+- [x] BT.17i [Review filter](../../../../doc/qa-ask.md#review-a-page) — show only ❓ and the count. Reveal “3 waiting on you” on hover or keyboard focus.
 - [x] BT.17j Show Reply for checked and unchecked tasks and the compact send shortcut in the plan dialog. Verify hover, keyboard, touch and AI icon placement.
 - [x] BT.17k Mark each item awaiting input, preserve finding severity and use amber question marks. Checked all 12 boards at 390 and 908 px, including checklist state changes.
