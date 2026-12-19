@@ -214,30 +214,29 @@ turns so GitHub keeps them apart:
 - the item glyph is the state: `❓` waiting on me · `⏳` waiting on the agent · `✅` settled
 - a `❓` / `⁉️` item is answered, as a quote one is, when its last 💬 is whole (not ⚠️) and from a
   person — a reply from 👾 / 📡 asks me again
-- every editor: 💬 Reply (save), the actions that fit (below), Cancel (Esc; a draft asks first), and `[ ] 👤` at the far right (sign as me — the name in its tooltip) —
+- every editor: 💬 Reply (the default; empty, it answers as it is), Dismiss, Elaborate, ⋯ More (Ticket, Defer, ✎ and `[ ] 👤` — sign as me, the name in its tooltip), Cancel (Esc; a draft asks first) —
   set, the reply starts with my badge
   (`💬 👤parf …`); remembered per browser. The name: this browser's own (Settings → Your name; a cookie, attribution only — it gives no
   access), else `"me"` in prefs.json settings; default from git — the local part of `user.email` (a badge name is one word), else `user.name`
   without spaces
-- ⚠️ Partial = my `💬 ⚠️` while the glyph stays `❓`
+- a partial answer = my `💬 ⚠️` while the glyph stays `❓` (Alt+5 in the form)
 
-  Each action has one number, the same in every form; **Alt+number** presses it. A form without the
-  action skips its number — the others never move.
+  Each action has one number, the same in every form; **Alt+number** presses it — a key with no button
+  too. A form without the action skips its number — the others never move. No key or button sets ⏳.
 
   | # | Action | Question | Finding | 💡 suggestion | 👉 request | Option comment |
   |---|---|---|---|---|---|---|
-  | 1 | ✅ | Done | Done | ✓ Accept | Done | |
+  | 1 | ✅ | key: close ✅ | key: close ✅ | ✓ Accept | Done | |
   | 2 | 🚫 | Dismiss | Dismiss | ✗ Dismiss | Dismiss | |
-  | 3 | ⏸️ | Defer | Defer | | Defer | |
-  | 4 | ⏳ | To agent | To agent | | | |
-  | 5 | ⚠️ | Partial | Partial | | | |
-  | 6 | 🎫 | Ticket — the answer will be there | Ticket | | | |
-  | 7 | 🔍 | Explain | Explain | Explain | Explain | Explain |
+  | 3 | ⏸️ | Defer (⋯) | Defer (⋯) | | Defer | |
+  | 5 | ⚠️ | key: partial | key: partial | | | |
+  | 6 | 🎫 | Ticket (⋯) — the answer will be there | Ticket (⋯) | | | |
+  | 7 | 🔍 | Elaborate | Elaborate | Elaborate | Elaborate | Elaborate |
   | 8 | | | | | | Save comment and select |
 
   A question and a finding carry the same glyphs; only the words differ.
 
-  Every form also has **🔍 Explain** (elaborate): a signed reply `💬 👤parf elaborate — …` (text optional). It is
+  Every form also has **🔍 Elaborate** (elaborate): a signed reply `💬 👤parf elaborate — …` (text optional). It is
   never an answer and never closes the item — like `💬 ⚠️`, it asks for more. (the agent flips it to `⏳` when it starts)
 - GitHub: a list item with a quote under it — readable as a chat
 
@@ -370,7 +369,7 @@ Search falls back to a JS regex when rg is missing.
 ### 🎯 Selecting what to process
 
 After `/find-issues` I pick the few that matter: a click on the **🎯** at the right of a line (it shows on hover)
-selects it at once — no form; a double-click or **9 🎯** in the form do the same. Written first in the line:
+selects it at once — no form; a double-click or **Alt+9** in the form do the same. Written first in the line:
 
 ```markdown
 - 🎯 🔴 `src/cli.ts:536` --fg hands its folders over …

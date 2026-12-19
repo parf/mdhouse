@@ -32,7 +32,7 @@ Not supported: `:smile:`, `==highlight==`, `H~2~O`, `x^2^`, `$math$`, `[[page]]`
 | `- ❓ q` · `> ❓ q` | question — waiting on me |
 | `- ⁉️ …` · `> ⁉️ …` | disagreement — two sources contradict |
 | `> 💬 a` | answer / reply |
-| `> 💬 ⚠️ …` | ⚠️ Partial — the question stays open |
+| `> 💬 ⚠️ …` | a partial answer — the question stays open |
 | `> 💡 …` | suggested answer — ✓ Accept / ✗ Dismiss |
 | `> 💬👾 …` · `> 💬 👤parf …` | reply with its author |
 | `>` (blank) between turns | thread |

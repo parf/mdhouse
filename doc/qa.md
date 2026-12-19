@@ -31,7 +31,7 @@ turns so GitHub keeps them apart:
 - the item glyph is the state: `❓` waiting on me · `⏳` waiting on the agent · `✅` settled
 - a `❓` / `⁉️` item is answered when its last 💬 is whole (not ⚠️) and from a person — a reply
   from 👾 / 📡 asks me again
-- ⚠️ Partial = my `💬 ⚠️` while the glyph stays `❓`
+- a partial answer = my `💬 ⚠️` while the glyph stays `❓` (Alt+5 in the form)
 - GitHub: a list item with a quote under it — readable as a chat
 
 ## A question with a suggested answer
@@ -112,7 +112,7 @@ The markup decides: `( )` / `(x)` — one of (radio), `[ ]` / `[x]` — any of (
 ## 🎯 Selecting what to process
 
 A click on the **🎯** at the right of a line (it shows on hover) selects it at once — no form; a
-double-click or **9 🎯** in the form do the same. Written first in the line:
+double-click or **Alt+9** in the form do the same. Written first in the line:
 
 ```markdown
 - 🎯 🔴 `src/cli.ts:536` --fg hands its folders over …
@@ -177,27 +177,30 @@ In a folder served with `--rw`, in the plain document view (not a diff): a click
 first glyph — or anywhere on an unanswered question or an open finding — opens its form; 💬 at
 the right of a line comments on it; a click on a reply edits it.
 
-Every form: 💬 Reply (save — Ctrl+Enter; Ctrl+Shift+Enter saves and opens the next open question), the
-actions that fit, Cancel (Esc; a draft asks "Discard draft?" first), and `[ ] 👤` at the far right (sign as me — the name in its tooltip). The
+A question's or an issue's form: **💬 Reply** (the default — Ctrl+Enter; Ctrl+Shift+Enter saves and opens the next
+open question) · **🚫 Dismiss** · **🔍 Elaborate** · **⋯ More** (🎫 Ticket · ⏸️ Defer, the form's ✎ and `[ ] 👤` sign as
+me — the name in its tooltip) · **Cancel** (Esc; a draft asks "Discard draft?" first). An empty Reply answers as
+it is: a 💡 accepted, else the question ✅; an issue without a 💡 needs a reply or Dismiss. A 💡's form: **✓ Accept**
+(the default) · **✗ Dismiss** · **🔍 Elaborate**. Every action takes the note when one is typed. The
 microphone or Ctrl+Shift+Space starts voice input; press it again to accept, or Esc to cancel and
 restore the draft. The name: this browser's own (Settings → Your name; a cookie, attribution only — it gives no
 access), else `"me"` in prefs.json settings; default from git — the local part of `user.email`,
 else `user.name` without spaces. The form's ✎ (or Alt+E) opens the file at the
 item in your editor.
 
-Each action has one number, the same in every form; **Alt+number** presses it.
+Each action has one number, the same in every form; **Alt+number** presses it — a key with no button too. Nothing
+in the form sets ⏳: that is the AI's state.
 
 | # | Action | Question | Finding | 💡 suggestion | Option comment |
 |---|---|---|---|---|---|
-| 1 | ✅ | Done | Done | ✓ Accept | |
+| 1 | ✅ | key: close ✅ | key: close ✅ | ✓ Accept | |
 | 2 | 🚫 | Dismiss | Dismiss | ✗ Dismiss | |
-| 3 | ⏸️ | Defer | Defer | | |
-| 4 | ⏳ | To agent | To agent | | |
-| 5 | ⚠️ | Partial | Partial | | |
-| 6 | 🎫 | Ticket | Ticket | | |
-| 7 | 🔍 | Explain | Explain | Explain | Explain |
+| 3 | ⏸️ | Defer (⋯) | Defer (⋯) | | |
+| 5 | ⚠️ | key: partial `💬 ⚠️` | key: partial | | |
+| 6 | 🎫 | Ticket (⋯) | Ticket (⋯) | | |
+| 7 | 🔍 | Elaborate | Elaborate | Elaborate | Elaborate |
 | 8 | | | | | Save comment and select |
-| 9 | 🎯 | Target | Target | | |
+| 9 | 🎯 | key: select | key: select | | |
 
 Each change touches only its item's lines. If the file changed since the page was loaded, the
 save is refused or the form says so, and the text you typed is kept; leaving the page keeps it

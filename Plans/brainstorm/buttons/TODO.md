@@ -11,7 +11,7 @@ by label (`scripts/`, `Plans/*/scripts/`) — in one commit. Alt+1…9 keep thei
   - also: ✓ Confirm picks · 🔍 Elaborate · Cancel (Esc a key hint; a non-empty draft asks) · Save comment and select
     (a plain comment never changes the pick)
   - [BT-D2](DECISIONS.md#answers): no ⏳ button (the AI's status only), no Partial, no Done in the form
-- [ ] BT.6 The form, desktop and touch: **Reply** (default; it answers) · **Dismiss** · **Elaborate** · ⋯ More (🎫 Ticket ·
+- [x] BT.6 The form, desktop and touch: **Reply** (default; it answers) · **Dismiss** · **Elaborate** · ⋯ More (🎫 Ticket ·
   ⏸️ Defer); form 🎯 goes ([BT-D2](DECISIONS.md#answers), replaces BTQ8)
   - the 💡 form: **Accept** (default) · **Dismiss** · **Elaborate** — no "with note" labels; every action takes the
     note when typed, none needs it — an empty Reply answers as is ([BT-D3](DECISIONS.md#answers))

@@ -40,7 +40,7 @@ is the **first symbol of the line** — status first, then severity
 |---|---|---|---|
 | 💬 | answer / reply — and nothing else | one 💬 per turn, under the ❓ / ⁉️ / item | green block |
 | 💡 | a suggested answer — proposed, not yet the answer | `💡👾 …` under a ❓; **✓ Accept** → `✅ 💡` + `💬 👤parf agree — …`; **✗ Dismiss** → `🚫 💡` + `💬 👤parf cancel — …`, the question `🚫`; **💬 Reply** just replies — the text optional; on an issue **✓ Accept** (`💬 👤parf accept`) / **✗ Dismiss** (`💬 👤parf ignore`, the issue `🚫`) | blue block, Accept / Dismiss / Reply; decided: muted |
-| 💬 ⚠️ | partial answer — ⚠️ Partial | the line after it says what is missing; the item stays ❓ | amber block |
+| 💬 ⚠️ | partial answer — Alt+5 in the form | the line after it says what is missing; the item stays ❓ | amber block |
 
 <a id="badges--a-glyph-glued-to-a-name"></a>
 
@@ -65,7 +65,7 @@ First in a 💬 it is the author.
 
 | Glyph | Meaning | Use | Renders |
 |---|---|---|---|
-| 🎯 | **new** — selected for the next run: when any item has it, the agent processes those only | first in the line, before the stage: `- 🎯 🔴 …`; a click on a line's 🎯 (right, on hover) — at once, no form; also a double-click or 9 🎯 in the form; the agent removes it once it acted | bold blue bars left and right, dashed blue top and bottom, a big blue ➤ on the left, 🎯 lit; strip filter `🎯 N` |
+| 🎯 | **new** — selected for the next run: when any item has it, the agent processes those only | first in the line, before the stage: `- 🎯 🔴 …`; a click on a line's 🎯 (right, on hover) — at once, no form; also a double-click or Alt+9 in the form; the agent removes it once it acted | bold blue bars left and right, dashed blue top and bottom, a big blue ➤ on the left, 🎯 lit; strip filter `🎯 N` |
 
 ## Options — choosing
 

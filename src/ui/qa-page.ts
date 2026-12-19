@@ -99,6 +99,12 @@ export function nextIndex(lines: number[], from: number | null): number {
 /** The open questions and issues — what waits on me, what Next ❓ steps through and counts. */
 export const openItems = (root: HTMLElement, token: string) => itemsOf(root, token).filter(({ li }) => li.matches('.wait-me, .finding'));
 
+/** The item's open 💡 — the one its own ✓ Accept decides — as the line of that 💡; undefined when it has none. */
+export function openSuggestion(root: HTMLElement, token: string, line: number, hash: string): number | undefined {
+  const own = ofItem(root, token, { line, hash, k: [], sev: '' }, 'button.accept[data-act-reply]').find((b) => !b.closest('.opts'));
+  return actOf(own, token)?.reply;
+}
+
 /** A question's form or an issue's: an issue is an item with a severity that does not ask; a 📌 decision takes a reply. */
 export function formFor(a: Act): QaTarget {
   const ask = a.k[0] === '❓' || a.k[0] === '⁉️';

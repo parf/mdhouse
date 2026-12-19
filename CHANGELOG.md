@@ -28,7 +28,8 @@
 
 ### Changed
 
-- Q&A buttons say one word per verdict: **✓ Accept** · **✗ Dismiss** (closes the item) · **✅ Done** · **💬 Reply**; the form's **⚠️ Partial**, **🔍 Explain**, **⏳ To agent**, **⏸️ Defer**, **🎫 Ticket**; **✓ Confirm picks** on a pick-several question; an option's **Save comment and select**. The file keeps the words it had (`agree`, `cancel`, `accept`, `ignore`, `done`).
+- Q&A buttons say one word per verdict: **✓ Accept** · **✗ Dismiss** (closes the item) · **💬 Reply**; **✓ Confirm picks** on a pick-several question; an option's **Save comment and select**. The file keeps the words it had (`agree`, `cancel`, `accept`, `ignore`, `done`).
+- The Q&A form, desktop and touch: **💬 Reply** (the default; empty, it answers as it is — a 💡 accepted, else the question ✅) · **🚫 Dismiss** · **🔍 Elaborate** · **⋯ More** (🎫 Ticket · ⏸️ Defer, ✎, sign). A 💡's form: **✓ Accept** (the default) · **✗ Dismiss** · **🔍 Elaborate**; every action takes the typed note. No button or key sets ⏳ any more (Alt+4 is gone); Done, Partial and 🎯 stay as Alt+1, Alt+5 and Alt+9.
 - The Q&A form's **Cancel** (Esc) asks "Discard draft?" when the text would be lost.
 - Access tables put grant names in column headers. One click on a radio saves, with separate colours for Read-Only and Read-Write.
 - A project's Access page shows its folder path beside the name; the separate Folder details section is gone.
