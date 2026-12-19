@@ -2349,7 +2349,8 @@ h1:hover .view-add, .crumbs:hover .view-add, .view-add:focus-within { opacity: 1
   .view-chip.views-btn::after { inset: -16px -10px; }
   button.mark.brand-mark::after { content: ''; position: absolute; inset: -16px -11px; }
   .crumbs .crumb::after { content: ''; position: absolute; inset: -16px -10px; }
-  .md :is(.g-btn, .g-answered)::after { content: ''; position: absolute; inset: -15px -14px; }
+  /* Keep the hit area centered and at least 44px wide even for a narrow question mark. */
+  .md :is(.g-btn, .g-answered)::after { content: ''; position: absolute; inset: -15px min(-14px, 50% - 22px); }
   .badge.count { position: relative; }
   .badge.count::after { content: ''; position: absolute; inset: -14px -14px; }
   main .icon-btn { min-width: 44px; min-height: 44px; }
