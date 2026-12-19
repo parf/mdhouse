@@ -18,6 +18,7 @@ Owner 📅2026-12-18:
   owner makes
 - [x] BT.4 Plan the changes once the owner answers — [TODO.md](TODO.md), owner picked every 🌟
   ([BT-D1](DECISIONS.md#answers))
+- [ ] BT.17 Q&A forms and Ask AI buttons: research, review and designs by Fable and Astra — [qa-ask](qa-ask/README.md)
 
 Reports: [inventory](reports/inventory.md) · [Astra](reports/astra.md) · [Fable](reports/fable.md) ·
 [proposal with BTQ1–BTQ8](reports/proposal.md)
