@@ -457,7 +457,7 @@ interface FavEntry {
 function Favorites(props: SidebarProps & { sizes: Sizes; favorites: FavEntry[] }) {
   if (!props.tree) return <p class="empty">Loading…</p>;
   if (!props.favorites.length) {
-    return <p class="empty">No favorites yet. Hover a file in the tree and press the star.</p>;
+    return <p class="empty">No favorites yet. Open a file's ⋯ in the tree and pick Favorite.</p>;
   }
 
   return (
