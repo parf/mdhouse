@@ -31,6 +31,7 @@
 
 ### Changed
 
+- Q&A uses amber `?` and `!?` for open questions and disagreements. The question count comes first. Selecting an item keeps its severity visible on the left.
 - README and the Agent Bus page: new screenshots of the current buttons (the Q&A form's tabs, ✎ · ＋ Add, Ask AI's one Send).
 - Git: the server no longer offers `POST /api/git/commit` (`git commit -a`) or `/api/git/commit-file`; every commit goes through the Changes tab (`/api/git/commit-files`), which commits only the files it listed and you ticked.
 - Settings: per project an **Allow editing** switch (was `[RW]` / `[RO]`) and **Save project** (was `[unsaved]`). Automation: **Approve this version** · **Revoke approval** (were Approve this file · Revoke). About: the shortcut table adds `Alt+1…9`, `Ctrl+Shift+Space` and the editor's `Ctrl+S`.

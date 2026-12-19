@@ -127,14 +127,13 @@ same. Written first in the line:
 
 ## Summary strip — filters by level
 
-At the top of a page with items: `6` │ `❓ 3 waiting on you` `🔴 2` `🟠 3` `⚪ 4` `✅ 2` │ `🎯 1`. The first button is just
-the total (a click shows all); after the `│`, the filters on it — thresholds, not glyphs: each
-level includes the ones before it.
+The strip starts with `? 3` and `All 6`. Hover over the question count or focus it to see
+“3 waiting on you”. Severity filters include higher levels.
 
 | Button | Shows |
 |---|---|
-| **N** (the total) | everything; resets the filter |
-| **❓ n waiting on you** | the open ❓ ⁉️ |
+| **? n** | open questions and disagreements |
+| **All N** | everything, resets the filter |
 | **🔴** | high only |
 | **🟠** | medium and up, plus ❓ ⁉️ with no severity of their own |
 | **⚪** | every open line, any severity |
@@ -143,9 +142,9 @@ level includes the ones before it.
 | **📌** | decisions |
 | **🎯** | selected for the next run |
 
-In a writable folder the strip ends with **Next ❓ (n)**: n open questions and issues; a click opens the next one
+In a writable folder the strip ends with **Next ? (n)**: n open questions and issues; a click opens the next one
 below the item you last opened or answered, after the last one the first. After each save, a line under the item:
-`Saved to <file> · not sent to the AI` · **Next ❓ (n)** · **Send** (Ask AI, when on) — until the next action.
+`Saved to <file> · not sent to the AI` · **Next ? (n)** · **Send** (Ask AI, when on) — until the next action.
 
 A level with 0 is not shown.
 

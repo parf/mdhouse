@@ -72,7 +72,7 @@ if (mode === 'ro') {
   const tip = await ev(`document.querySelector('.md .s-act button.reject')?.dataset.tip`);
   report(/^Closes the item/.test(tip), '✗ Dismiss tooltip: closes the item', tip);
   // BT.8 count in the strip
-  report((await ev(`${stripNext}?.textContent`)) === 'Next ❓ (6)', 'strip: Next ❓ (6) — 4 open questions + 2 untriaged issues', await ev(`${stripNext}?.textContent`));
+  report((await ev(`${stripNext}?.textContent`)) === 'Next ? (6)', 'strip: Next ? (6) — 4 open questions + 2 untriaged issues', await ev(`${stripNext}?.textContent`));
   await shot('strip-light-1280');
   // Next from nothing opened: the first
   await ev(`${stripNext}.click()`);
@@ -115,7 +115,7 @@ if (mode === 'ro') {
   report(await until(`!document.querySelector('.qa-edit') && !!document.querySelector('.md button.qa-next')`, 8000), 'after a save: Next ❓ under the saved item');
   const under = await ev(`document.querySelector('.md button.qa-next')?.closest('li.item')?.querySelector('.iid')?.textContent`);
   report(under === 'Q4', 'it stands under Q4', under);
-  report((await ev(`document.querySelector('.md button.qa-next').textContent`)) === 'Next ❓ (5)' && (await ev(`${stripNext}.textContent`)) === 'Next ❓ (5)', 'both say 5 — Q4 is answered', [await ev(`document.querySelector('.md button.qa-next')?.textContent`), await ev(`${stripNext}?.textContent`)]);
+  report((await ev(`document.querySelector('.md button.qa-next').textContent`)) === 'Next ? (5)' && (await ev(`${stripNext}.textContent`)) === 'Next ? (5)', 'both say 5 — Q4 is answered', [await ev(`document.querySelector('.md button.qa-next')?.textContent`), await ev(`${stripNext}?.textContent`)]);
   await shot('after-save-light-1280');
   const b1 = await opens(`document.querySelector('.md button.qa-next').click()`);
   report(b1 === 'B1', 'Next under Q4 → B1', b1);

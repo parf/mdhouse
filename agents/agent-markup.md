@@ -379,18 +379,18 @@ selects it at once — no form; a double-click on the item's row — any item, a
 
 - when any item carries `🎯`, `/fix-issues` and `/resolve-questions` act on those only
 - the agent removes the `🎯` from each item it acted on
-- a selected item: bold blue bars (6px) left and right, 1px dashed blue top and
-  bottom, a big blue ➤ in the left margin, its 🎯 lit; the strip has a `🎯 N` filter
+- a selected item: a blue right edge, dashed top and bottom, a lit 🎯 and a `🎯 N` filter.
+  The left edge keeps its meaning. A wide screen also shows ➤ in the margin.
 
 ### Summary strip — filters by level
 
-At the top of a page with items: `6` │ `🔴 2` `🟠 3` `⚪ 4` `✅ 2`. The first button is just the total
-(a click shows all); after the `│`, the filters on it — thresholds, not glyphs: each level
-includes the ones before it.
+The strip starts with `? 3` and `All 6`. Hover over the question count or focus it to see
+“3 waiting on you”. Severity filters include higher levels.
 
 | Button | Shows | Example |
 |---|---|---|
-| **N** (the total) | everything; resets the filter | all 6 |
+| **? n** | open questions and disagreements | ❓ ⁉️ |
+| **All N** | everything, resets the filter | All 6 |
 | **🔴** | high only | 🔴 |
 | **🟠** | medium and up, plus ❓ ⁉️ with no severity of their own | 🔴 + 🟠 + ❓ + ⁉️ |
 | **⚪** | every open line, any severity | 🔴 🟠 ⚪ ⏳ ❓ ⁉️ |
@@ -416,11 +416,10 @@ Edge cases:
 ### Visual rules, from the markup alone
 
 - [ ] severity 🔴 🟠 and `❓` (waiting on me) — strong colour, never folded
-- [ ] questions are not bold — they can be long; the tinted background is the highlight
+- [ ] each item awaiting user action has a colored left edge. Use severity when present, otherwise amber.
 - [ ] a click anywhere on an unanswered question opens its form (links, options and replies keep their own clicks)
-- [ ] an unanswered question's ❓ / ⁉️ always shows a light button frame (full on hover)
-- [ ] an open finding works the same: its first glyph always framed (in its severity's colour), a click
-  anywhere on it opens its form
+- [ ] render ❓ / ⁉️ as amber `?` / `!?`. Keep the original glyphs in Markdown.
+- [ ] a click on an open finding opens its form
 - [ ] the first glyph of a line is its button (framed on hover) — ❓ / ⁉️ answer, 🔴 🟠 ⚪ 🔵 ⏳ ⏸️ ✅ 🚫 reply + set the stage; no separate chips
 - [ ] an answered `❓` (a 💬 under it) shows as a green **?** — HTML only, no such glyph: the file keeps `❓`; status only — **Change answer** at the row end opens the form, the pick kept
 - [ ] `⏳` — normal; `⏸️` — muted
