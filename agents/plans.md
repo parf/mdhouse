@@ -56,7 +56,7 @@ and personal data out of committed reports and archives.
 | `RESOLVED.md` | Resolved questions and decision history |
 | `TESTING.md` | Test accounts, flows, pipelines, commands and manual or automated checks |
 | `FUTURE.md` | Post-project follow-up and work needing its own decision or ticket |
-| `CONSTITUTION.md` | Project-wide rules for building and reviewing work |
+| `CONSTITUTION.md` | Foundational project rules that work must not break |
 | `done/` | Finished tasks |
 | `tmp/` | Gitignored scratch |
 | `scripts/` | Plan scripts |
