@@ -37,3 +37,5 @@ Questions: [proposal](reports/proposal.md#questions) · tasks: [TODO.md](TODO.md
 - 📌 BT-D7 Every form's send button is one shape: icon + key hint, no text — 👤parf 📅2026-12-18, extends BT-D5: "with
   [💬 Reply Ctrl ↵] button - be consistent - make it alwways like this [icon [CTRL]] instad of many forms"
   - Fable's forms: Reply · Reply and next ❓ · Comment · Save changes
+- 📌 BT-D8 Cancel is one `Esc` button: the button and its key hint at once — 👤parf 📅2026-12-18, on Fable's
+  "Cancel `Esc`": "just [ESC] button and help at the same time"

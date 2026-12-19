@@ -8,7 +8,8 @@ by label (`scripts/`, `Plans/*/scripts/`) — in one commit. Alt+1…9 keep thei
 
 - [x] BT.5 Verdict words: ✓ Accept · ✗ Dismiss (tooltip: closes the item) · ✅ Done · 💬 Reply; the file keeps today's
   words (BTQ1, BTQ2)
-  - also: ✓ Confirm picks · 🔍 Elaborate · Cancel (Esc a key hint; a non-empty draft asks) · Save comment and select
+  - also: ✓ Confirm picks · 🔍 Elaborate · `Esc` — the Cancel button is the key itself, no "Cancel" text
+    ([BT-D8](DECISIONS.md#answers); a non-empty draft asks) · Save comment and select
     (a plain comment never changes the pick)
   - [BT-D2](DECISIONS.md#answers): no ⏳ button (the AI's status only), no Partial, no Done in the form
 - [x] BT.6 The form, desktop and touch: **Reply** (default; it answers) · **Dismiss** · **Elaborate** · ⋯ More (🎫 Ticket ·
