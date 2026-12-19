@@ -199,7 +199,7 @@ in the form sets ⏳: that is the AI's state.
 | 5 | ⚠️ | key: partial `💬 ⚠️` | key: partial | | |
 | 6 | 🎫 | Ticket (⋯) | Ticket (⋯) | | |
 | 7 | 🔍 | Elaborate | Elaborate | Elaborate | Elaborate |
-| 8 | | | | | Save comment and select |
+| 8 | | | | | key: 💬 Reply — comment and select |
 | 9 | 🎯 | key: select | key: select | | |
 
 Each change touches only its item's lines. If the file changed since the page was loaded, the

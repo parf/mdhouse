@@ -232,7 +232,7 @@ turns so GitHub keeps them apart:
   | 5 | ⚠️ | key: partial | key: partial | | | |
   | 6 | 🎫 | Ticket (⋯) — the answer will be there | Ticket (⋯) | | | |
   | 7 | 🔍 | Elaborate | Elaborate | Elaborate | Elaborate | Elaborate |
-  | 8 | | | | | | Save comment and select |
+  | 8 | | | | | | key: 💬 Reply — comment and select |
 
   A question and a finding carry the same glyphs; only the words differ.
 

@@ -36,7 +36,7 @@ await shot(out, 'd7-reply-light-1280');
 await close();
 await form('comment on a line', `${item('Q1')}.querySelector('button.c-btn')?.click() ?? ${item('Q3')}.querySelector('button.c-btn').click()`, 'Comment');
 await close();
-await form('option comment', `${item('Q2')}.querySelector('.opts button.c-btn, li button.c-btn:not(:first-child)')?.click() ?? [...${item('Q2')}.querySelectorAll('button.c-btn')].at(-1).click()`, 'Comment');
+await form('option comment', `${item('Q2')}.querySelector('.opts button.c-btn, li button.c-btn:not(:first-child)')?.click() ?? [...${item('Q2')}.querySelectorAll('button.c-btn')].at(-1).click()`, 'Reply');
 await close();
 await ev(`(()=>{const d=${item('Q4')}.querySelector('details'); if (d) d.open = true})()`);
 await form('edit a reply', `${item('Q4')}.querySelector('div.reply').click()`, 'Save changes');

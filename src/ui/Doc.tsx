@@ -764,7 +764,7 @@ export function Doc({
           : editing.kind === 'proposal' && (action === 'yes' || action === 'no')
             ? { op: 'verdict', sug: editing.at ?? 0, yes: action === 'yes', text }
             : editing.kind === 'option' && action !== 'elaborate'
-              ? { op: 'say', text, sign, under: editing.at ?? 0, ...(action === 'pick' ? { action: 'pick' as const } : {}) }
+              ? { op: 'say', text, sign, under: editing.at ?? 0, action: 'pick' }
               : { op: 'say', text, sign, ...(action ? { action: action as QaAction } : {}) };
       try {
         await api.qa({ p: `${doc.root}/${doc.rel}`, line: editing.line, hash: editing.hash, ...change });

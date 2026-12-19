@@ -30,6 +30,7 @@
 
 ### Changed
 
+- An option's comment form: **💬 Reply** only — with text it writes the comment and selects the option; Alt+8 does the same. "Save comment and select" goes.
 - A heading: **＋ Add ▾** (after heading · at end) replaces ↓ ⇊. `#` copies the section's link on every device and says **Copied**; the touch-only 🔗 Copy link goes. Add as: ¶ text · ❓ question · 💡 tip · ❝ quote with a 👤 sign box (my quote is ❝ + 👤, still the first default) · new **🔴 🟠 ⚪ issue** (`- 🔴 …`); ⁉️ disagreement and 💬 answer behind ⋯.
 - A page's title: **★ ▾** — a plain ★ click favorites the document; ▾ puts the page (and a document's folder) in view 1 or 2 and shows the views that hold it. The V1 / V2 chips on the title and the breadcrumbs go. One About logo, in the sidebar head (the top strip when the sidebar is off). A missing favorite's button says **Unfavorite**.
 - Document toolbar: **✎ Edit** first, with its word · **↗ Open in editor** (was a second pencil) · **Ask AI** with its word · one **Changes** toggle, patch | marked beside it when on · Copy link · **⋯** with Width and Mute. The title's ★ is the only star on a desktop.
