@@ -433,5 +433,16 @@ describe('a render without controls (the editor Preview)', () => {
     expect(inert.html).not.toContain('data-act');
     expect(inert.html).toContain('task-checkbox');
     expect(inert.html).toContain('data-qa="item"');
+    expect(inert.html).not.toContain('t-reply');
+  });
+
+  test('a task, checked or not, ends with its own 💬 marked with the box\'s line and fingerprint', async () => {
+    const { html, actToken } = await render('- [ ] open\n- [x] done\n', ctx);
+    for (const [line, raw] of [[1, '- [ ] open'], [2, '- [x] done']] as const) {
+      expect(html).toContain(
+        `<button class="c-btn t-reply" type="button" aria-label="Reply" data-tip="Reply — the box stays as it is" data-act="${actToken}" data-act-line="${line}" data-act-hash="${lineHash(raw)}">💬</button>`,
+      );
+    }
+    expect((await render('> - [ ] quoted\n', ctx)).html).not.toContain('t-reply');
   });
 });

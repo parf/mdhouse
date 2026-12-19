@@ -5,6 +5,7 @@ import { mkdir, mkdtemp, realpath, rm, symlink, writeFile } from 'node:fs/promis
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Prefs } from '../src/lib/prefs';
+import { lineHash } from '../src/lib/qa';
 import { Registry, RootScopeError, withRootScope, type Root } from '../src/lib/roots';
 import { TeamAccess, type TeamState } from '../src/lib/team-access';
 import { activationBlockers, GUEST_ROUTES, hasTeamRoute, isGuestRoot, TEAM_ROUTES, teamRoute } from '../src/lib/team-runtime';
@@ -573,6 +574,16 @@ describe('Team in a running server', () => {
     expect((await task(bob, w.a.id, Number(line), tick, 'http://evil.example')).status).toBe(403);
     expect((await task(bob, w.a.id, Number(line), tick)).status).toBe(200);
     expect(readFileSync(join(w.base, 'a', 'note.md'), 'utf8')).toContain('- [x] task a');
+    // A reply under the task: RO refused; RW signs with its GitHub name, whatever the author cookie says.
+    const comment = (cookie: string, rootId: string, origin = w.origin) =>
+      w.api(cookie, '/api/task', { method: 'POST', headers: { 'content-type': 'application/json', origin }, body: JSON.stringify({ p: `${rootId}/note.md`, line: Number(line), hash: lineHash('- [x] task a'), op: 'comment', text: 'why so?', sign: true }) });
+    expect((await comment(alice, w.a.id)).status).toBe(403);
+    expect((await comment(bob, w.b.id)).status).toBe(404);
+    expect((await comment(bob, w.a.id, 'http://evil.example')).status).toBe(403);
+    expect((await comment(bob + '; mdhouse-author-' + w.port + '=Mallory', w.a.id)).status).toBe(200);
+    const said = readFileSync(join(w.base, 'a', 'note.md'), 'utf8');
+    expect(said).toContain('- [x] task a\n  > 💬 👤bob why so?');
+    expect(said).not.toContain('Mallory');
     const source = await (await w.api(bob, `/api/source?p=${w.a.id}/other.md`)).json();
     const save = (cookie: string, rootId: string) =>
       w.api(cookie, '/api/source', { method: 'POST', headers: { 'content-type': 'application/json', origin: w.origin }, body: JSON.stringify({ p: `${rootId}/other.md`, hash: source.hash, text: '# edited\n' }) });

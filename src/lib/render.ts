@@ -421,13 +421,24 @@ function taskListPlugin(md: MarkdownIt, counts: { done: number; total: number })
       }
 
       const raw = (source[line - 1] ?? '').replace(/\r$/, '');
+      const act = (state.env as ActEnv).act ? lineAct((state.env as ActEnv).act!, line, lineHash(raw)) : '';
       const box = own(new state.Token('html_inline', '', 0));
       box.content =
         `<input class="task-checkbox" type="checkbox" disabled` +
-        `${done ? ' checked' : ''} data-line="${line}" data-hash="${lineHash(raw)}"` +
-        `${(state.env as ActEnv).act ? lineAct((state.env as ActEnv).act!, line, lineHash(raw)) : ''}>`;
+        `${done ? ' checked' : ''} data-line="${line}" data-hash="${lineHash(raw)}"${act}>`;
       inline.children?.unshift(box);
+      if (act && !/^\s*>/.test(raw)) inline.meta = { ...inline.meta, taskReply: act };
       i += 2;
+    }
+  });
+  // 💬 at the end of the task's text, once inline parsing has filled it in: a reply under it, the box left as it is.
+  md.core.ruler.after('inline', 'mdhouse_task_reply', (state) => {
+    for (const t of state.tokens) {
+      const act = t.type === 'inline' ? (t.meta?.taskReply as string | undefined) : undefined;
+      if (!act) continue;
+      const reply = own(new state.Token('html_inline', '', 0));
+      reply.content = `<button class="c-btn t-reply" type="button" aria-label="Reply" data-tip="Reply — the box stays as it is"${act}>💬</button>`;
+      t.children?.push(reply);
     }
   });
 }

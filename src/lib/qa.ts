@@ -647,6 +647,39 @@ function pick(e: Edit, item: QaNode, opt: QaNode, on: boolean): void {
   mark(opt, on);
 }
 
+/**
+ * A reply under a task (`- [ ]` / `- [x]`, not inside a quote), checked or not: `💬 [👤me ]text` quoted at the end of the task, into its
+ * thread when it ends with one. The box and every other line stay byte for byte. Refused as `stale` when the task's
+ * first line no longer matches `hash` — the fingerprint its checkbox rendered with, as `toggleTask` reads it.
+ */
+export function commentTask(
+  src: string,
+  offset: number,
+  line: number,
+  hash: string,
+  text: string,
+  me: string | null,
+): { src: string } | { error: 'stale' | 'not-a-task' | 'empty' } {
+  if (!text.trim()) return { error: 'empty' };
+  const body = src.split('\n').slice(offset).join('\n');
+  const lines = body.split('\n').map((l) => l.replace(/\r$/, ''));
+  if (line < 1 || line > lines.length || lineHash(lines[line - 1]!) !== hash) return { error: 'stale' };
+  const tokens = blockMd.parse(body, {});
+  const at = tokens.findIndex((t) => t.type === 'list_item_open' && t.map?.[0] === line - 1);
+  const node = at < 0 ? null : listNode(tokens, at, lines);
+  // a task inside a quote: its reply would fall outside that quote
+  if (node?.option !== 'check' || /^\s*>/.test(lines[line - 1]!)) return { error: 'not-a-task' };
+  const e = new Edit(src, offset);
+  const said = turn(node.prefix, text, me);
+  // Under the task's own text: before a nested list, so it never reads as a sub-task's reply.
+  const open = tokens[at]!;
+  const sub = tokens.slice(at + 1, closeOf(tokens, at)).find((t) => t.level === open.level + 1 && (t.type === 'bullet_list_open' || t.type === 'ordered_list_open'));
+  const before = sub?.map?.[0];
+  if (before === undefined) append(e, node, said);
+  else e.insert(before, node.replies.some((r) => r.end === before) ? [node.prefix.trimEnd(), ...said] : said);
+  return { src: e.src };
+}
+
 /** A request body as `applyQa` takes it, or null when it is not one: each op with its own fields. */
 export function qaRequestOf(body: unknown): (QaRequest & { p: string }) | null {
   if (!body || typeof body !== 'object') return null;

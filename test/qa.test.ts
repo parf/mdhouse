@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { ITEM_ID, applyQa, badgeName, parseQa, stateOf, type QaChange, type QaRequest } from '../src/lib/qa';
+import { ITEM_ID, applyQa, badgeName, commentTask, lineHash, parseQa, stateOf, type QaChange, type QaRequest } from '../src/lib/qa';
 
 const itemAt = (src: string, line: number, offset = 0) => {
   const it = parseQa(src, offset).items.find((i) => i.start === line - 1);
@@ -187,5 +187,37 @@ describe('items: writing', () => {
     expect(badgeName('', { email: 'parf2@realmo.com', name: 'Serg Parf' }, 'u')).toBe('parf2');
     expect(badgeName('', { name: 'Serg Parf' }, 'u')).toBe('SergParf');
     expect(badgeName('', null, 'u')).toBe('u');
+  });
+});
+
+describe('commentTask — a reply under a task', () => {
+  const at = (src: string, line: number, text: string, me: string | null = 'ann', offset = 0) =>
+    commentTask(src, offset, line, lineHash(src.split('\n')[offset + line - 1]!.replace(/\r$/, '')), text, me);
+
+  test('quotes a signed 💬 under a checked or unchecked task; the box and every other line stay', () => {
+    expect(at('# T\n\n- [ ] one\n- [x] two\n', 3, 'why not yet?')).toEqual({ src: '# T\n\n- [ ] one\n  > 💬 👤ann why not yet?\n- [x] two\n' });
+    expect(at('- [ ] one\n- [x] two\n', 2, 'done\nsecond line', null)).toEqual({ src: '- [ ] one\n- [x] two\n  > 💬 done\n  > second line\n' });
+  });
+
+  test('joins a thread that ends the task; goes above sub-tasks; keeps CRLF and the body offset', () => {
+    expect(at('- [ ] one\n  > 💬 👤bob hi\n- [ ] two\n', 1, 'again')).toEqual({ src: '- [ ] one\n  > 💬 👤bob hi\n  >\n  > 💬 👤ann again\n- [ ] two\n' });
+    expect(at('- [ ] one\n  - [ ] sub\n', 1, 'top')).toEqual({ src: '- [ ] one\n  > 💬 👤ann top\n  - [ ] sub\n' });
+    expect(at('- [ ] one\n  > 💬 👤bob hi\n  - [ ] sub\n', 1, 'top')).toEqual({ src: '- [ ] one\n  > 💬 👤bob hi\n  >\n  > 💬 👤ann top\n  - [ ] sub\n' });
+    expect(at('1. [ ] num\r\n2. [ ] b\r\n', 1, 'crlf')).toEqual({ src: '1. [ ] num\r\n   > 💬 👤ann crlf\r\n2. [ ] b\r\n' });
+    expect(at('---\nt: 1\n---\n- [ ] fm\n', 1, 'x', 'ann', 3)).toEqual({ src: '---\nt: 1\n---\n- [ ] fm\n  > 💬 👤ann x\n' });
+  });
+
+  test('refuses a stale fingerprint, a line that is not a task, and empty text', () => {
+    expect(commentTask('- [ ] one\n', 0, 1, lineHash('- [x] one'), 'x', null)).toEqual({ error: 'stale' });
+    expect(commentTask('- [ ] one\n', 0, 9, lineHash('- [ ] one'), 'x', null)).toEqual({ error: 'stale' });
+    expect(at('- plain\n', 1, 'x')).toEqual({ error: 'not-a-task' });
+    expect(at('> - [ ] quoted\n', 1, 'x')).toEqual({ error: 'not-a-task' });
+    expect(at('- [ ] one\n', 1, '  \n ')).toEqual({ error: 'empty' });
+  });
+
+  test('a typed line that would open a turn or a question is escaped like any reply', () => {
+    const r = at('- [ ] one\n', 1, 'first\n💬 not a turn', null);
+    expect('src' in r && parseQa(r.src, 0).items.length).toBe(0);
+    expect('src' in r && r.src.split('\n').filter((l) => /^\s*> 💬/u.test(l)).length).toBe(1);
   });
 });

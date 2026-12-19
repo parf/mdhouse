@@ -1116,6 +1116,10 @@ a.icon-btn { text-decoration: none; }
 /* A checkbox item hangs: the box sits in the left padding, so a wrapped line and a nested
    list start under the item's text — the 💬 button is part of the text. */
 .md li.task-item { list-style: none; position: relative; margin-left: -1.5em; padding-left: 1.5em; }
+/* An unchecked task waits on its owner: the amber edge, as on any item that waits — left of the box, clear of it. */
+.md li.task-item:has(> .task-checkbox:not(:checked), > p:first-child > .task-checkbox:not(:checked))::before {
+  content: ''; position: absolute; left: -8px; top: 0; bottom: 0; width: 3px; background: var(--qa-action);
+}
 .md li.task-item > .task-checkbox, .md li.task-item > p:first-child > .task-checkbox {
   position: absolute; left: 0.1em; top: 0.45em; margin: 0;
 }
@@ -1340,6 +1344,10 @@ a.icon-btn { text-decoration: none; }
 .md.qa-rw .c-btn { display: inline-block; visibility: hidden; flex: none; border: 1px solid var(--border); background: var(--bg-raised);
   border-radius: 10px; font-size: 12px; padding: 0 6px; cursor: pointer; position: relative; }
 .md.qa-rw .c-row:hover > .c-btn, .md.qa-rw .c-btn:focus { visibility: visible; }
+/* A task's 💬: in the tab order while hidden, shown on its own row's hover or keyboard focus — not a nested task's. */
+.md.qa-rw .t-reply { visibility: visible; opacity: 0; margin-left: 6px; vertical-align: 1px; }
+.md.qa-rw li.task-item:is(:hover, :focus-within):not(:has(li.task-item:is(:hover, :focus-within))) > :is(.t-reply, p > .t-reply),
+.md.qa-rw .t-reply:focus-visible { opacity: 1; }
 .md.qa-rw .c-done { display: inline-block; font-size: 12px; padding: 1px 10px; border-radius: 10px; border: 1px solid var(--qa-answer);
   background: var(--bg-raised); color: var(--qa-answer); cursor: pointer; align-self: center; position: relative; }
 .md.qa-rw .c-done:hover { background: var(--qa-answer); color: #fff; }
@@ -1794,6 +1802,7 @@ kbd {
   .md .header-anchor { display: inline-block; min-width: 44px; min-height: 44px; line-height: 44px; text-align: center; vertical-align: middle; }
   .md.qa-rw .tgt { opacity: 0.55; min-width: 44px; min-height: 44px; right: 0; top: 0; font-size: 18px; }
   .md.qa-rw .c-btn { visibility: visible; min-height: 44px; min-width: 44px; font-size: 16px; }
+  .md.qa-rw .t-reply { opacity: 1; vertical-align: middle; margin-block: -12px; }
   .md.qa-rw :is(.c-done, .s-act button, .r-btn, .ch-ans) { min-height: 44px; }
   .md.qa-rw :is(.r-btn, .ch-ans) { margin-right: 0; }
   .md.qa-rw .e-btn { min-width: 44px; min-height: 44px; font-size: 16px; vertical-align: middle; }

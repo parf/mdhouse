@@ -86,6 +86,17 @@ export function itemsOf(root: HTMLElement, token: string): Array<{ li: HTMLEleme
   return [...out].map(([li, act]) => ({ li, act }));
 }
 
+/** The page's tasks, each with the identity its own checkbox carries. */
+export function tasksOf(root: HTMLElement, token: string): Array<{ li: HTMLElement; act: Act }> {
+  const out: Array<{ li: HTMLElement; act: Act }> = [];
+  for (const box of root.querySelectorAll<HTMLElement>('input.task-checkbox')) {
+    const act = actOf(box, token);
+    const li = box.closest<HTMLElement>('li.task-item');
+    if (act && li) out.push({ li, act });
+  }
+  return out;
+}
+
 /**
  * Next ❓: of the open items' lines, in page order, the index of the first one below `from`;
  * past the last it wraps to the first. -1 when nothing is open. With no `from`, the first.
@@ -142,6 +153,11 @@ export function wireQa(el: HTMLElement, h: QaHandlers, token: string): () => voi
       e.preventDefault();
       if (node.matches('.accept, .reject')) return h.act(line, hash, { op: 'verdict', sug: a.reply, yes: node.matches('.accept') });
       return h.open({ line, hash, kind: 'proposal', at: a.reply, first: 'reply', issue: formFor(a).kind === 'finding' });
+    }
+    // 💬 at the end of a task: a reply under it
+    if (exact && node.matches('button.t-reply')) {
+      e.preventDefault();
+      return h.open({ line, hash, kind: 'task' });
     }
     // 💬 at the end of a line: a comment on an option, or on the question
     if (exact && node.matches('button.c-btn')) {

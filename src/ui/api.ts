@@ -539,6 +539,17 @@ export const api = {
     return { checked: body?.checked === true };
   },
 
+  /** A reply under a task, checked or not; its box stays as it is. 409 when the page is older than the file. */
+  async taskComment(p: string, line: number, hash: string, text: string, sign: boolean): Promise<void> {
+    const res = await fetch('/api/task', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ p, line, hash, op: 'comment', text, sign }),
+    });
+    const body = (await res.json().catch(() => null)) as { error?: string; reason?: string } | null;
+    if (!res.ok) throw Object.assign(new Error(refusedText(res, body)), { status: res.status });
+  },
+
   /** This browser's author name: the one that signs, where it comes from, and its own cookie. */
   author: () => get<AuthorInfo>('/api/author'),
 
