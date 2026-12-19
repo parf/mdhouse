@@ -88,8 +88,9 @@ label input{margin:0;accent-color:#2362dc;width:14px;height:14px;flex-shrink:0}
 .ok{color:var(--ink);font-weight:bold}
 .borderline{border-top:1px solid var(--line);padding-top:8px;margin-top:9px}
 .filter{gap:6px;font-size:12px}
-.filter span{display:inline-flex;align-items:center;min-height:23px;padding:1px 7px;border:1px solid var(--line);border-radius:5px}
-.filter .chosen{color:#154eae;background:#edf3ff;border-color:#8cb2f7}
+.filter span,.filter button{display:inline-flex;align-items:center;min-height:23px;padding:1px 7px;border:1px solid var(--line);border-radius:5px}
+.filter .chosen{position:relative;font:inherit;cursor:pointer;color:#154eae;background:#edf3ff;border-color:#8cb2f7}
+.filter .chosen:is(:hover,:focus-visible)::after{content:attr(aria-label);position:absolute;top:calc(100% + 5px);left:0;z-index:1;white-space:nowrap;background:#25313f;color:white;padding:4px 9px;border-radius:5px}
 .box{padding:8px 10px;min-height:0;margin-top:7px}
 .box .line{margin-top:0}
 .note{color:var(--sub);font-size:13px;margin:6px 0}
@@ -215,7 +216,7 @@ board('insert','Add a block','Section actions',
  row(choice('👤 Sign quote',true),'extra'))+
  card(title('Checklist')+opts(choice('Is it a meeting if everyone is on mute?')+choice('Did turning it off and on again work?',true)),'plain'));
 board('review','Review a page','Filter and select',
- card(row('<span class="chosen">❓ 3 waiting on you</span><span>All 12</span><span>🔴 1</span><span>🟠 1</span><span>⚪ 1</span><span>✅ 3</span><span>🚫 1</span><span>📌 2</span><span>🎯 2</span>'+side('Next ❓ (3)'),'filter'),'plain')+
+ card(row('<button type="button" class="chosen" aria-pressed="true" aria-label="3 waiting on you">❓ 3</button><span>All 12</span><span>🔴 1</span><span>🟠 1</span><span>⚪ 1</span><span>✅ 3</span><span>🚫 1</span><span>📌 2</span><span>🎯 2</span>'+side('Next ❓ (3)'),'filter'),'plain')+
  card(title('❓ Is it a bug or a feature if nobody filed a ticket?'+side('💬 Reply')+target)+row(sub('Double-click to select')),'plain')+
  card(title('❓ Is it a bug or a feature if nobody filed a ticket?'+side('🎯'))+
  suggestion('A feature, until a customer finds it.')+bar(confirmAction('Accept')+red('✕ Dismiss')+button('💬 Reply')))+

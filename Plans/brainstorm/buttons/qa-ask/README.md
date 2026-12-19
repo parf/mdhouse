@@ -61,3 +61,4 @@ Reports: `reports/`
 - [x] BT.17f Check [connection states](proposal.md#connection-states) and Ctrl+Enter with and without a selection.
 - [x] BT.17g Number secondary actions, show 🌟 and ⭐ on the two choices and use ✓ Ctrl ↵ for both Accept and Confirm picks. Checked at 390 and 908 px.
 - [x] BT.17h Inline robot on AI messages and suggestions. Filed tickets show the assignee and linked ID. FAC-123 is an example.
+- [x] BT.17i [Review filter](proposal.md#review-a-page) — show only ❓ and the count. Reveal “3 waiting on you” on hover or keyboard focus.
