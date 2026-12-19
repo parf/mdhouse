@@ -1,5 +1,8 @@
 # UX Golden Set
 
+Background reading. [UI/UX Principles](../agents/skills/ui-ux.md) govern every new element
+and take precedence over the examples below.
+
 ## Core laws
 
 | Law | Rule | Apply as |

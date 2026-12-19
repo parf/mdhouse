@@ -16,6 +16,7 @@ Before work, read these canonical repository documents, including when resuming 
   [Markdown](../doc/markdown.md) — supported forms, planning flow and file presentation.
 - For questions/answers: [ask-questions](../agents/skills/ask-questions/SKILL.md) and
   [resolve-questions](../agents/skills/resolve-questions/SKILL.md).
+- For every new UI element, apply [UI/UX Principles](../agents/skills/ui-ux.md) and verify the approval checks in review.
 - For reviews: [review checklist](../agents/skills/review-checklist.md).
 
 Use these forms in plans, questions, decisions, reports and templates. Preserve IDs, wording,

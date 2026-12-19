@@ -7,6 +7,7 @@ Bun + Preact Markdown workspace for every `.md` under a folder. npm package `mdh
 - Open items `TODO.md` · choices `DECISIONS.md` · engineering record `DONE.md` (same folder)
 - User-facing history: `CHANGELOG.md`
 - Read the [agent guide](agents/README.md) before writing plans, questions, issues, decisions or reports.
+- **Every new UI element** must follow [UI/UX Principles](agents/skills/ui-ux.md) from design through review.
 - Read the applicable skills in `.claude/skills/` before work.
 - Team initialization: [shared rules](.ai-team/common.md#planning-and-document-syntax).
 

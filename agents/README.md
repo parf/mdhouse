@@ -1,7 +1,7 @@
 # mdhouse for agents
 
-Read the writing rules below before writing plans, questions, issues or decisions. mdhouse reads
-plain Markdown. Then choose the skill for your task.
+Read the writing rules before writing plans, questions, issues or decisions.
+Apply [UI/UX Principles](skills/ui-ux.md) to every new UI element, from design through review.
 
 When a user request arrives through Agent Bus, always send the answer through Agent Bus. Use the
 request's full return route, including its topic and tag.

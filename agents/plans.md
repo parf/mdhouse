@@ -82,6 +82,7 @@ the feature spec, planning, implementing and reviewing. Check applicable rules i
 - **Identity.** Purpose, domain and scope.
 - **Principles.** Stable IDs. `MUST` requires. `MUST NOT` forbids. `SHOULD` permits a justified
   exception. `MAY` is optional.
+- **Interface.** For projects with a UI, include [UI/UX Principles](skills/ui-ux.md) by reference.
 - **Technology.** Adopted languages, frameworks and tools.
 - **Quality gates.** Required tests, test-first policy, coverage and review.
 - **Hard constraints.** Requirements that apply across features.
