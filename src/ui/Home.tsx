@@ -163,7 +163,7 @@ export function Home(props: Props) {
       })()}
       {git && view !== 'changes' && <RemoteBar p={p} info={git} onState={setRemote} />}
       {/* The project's current access from the live root list: a mode change shows here without a reload. */}
-      {git && view !== 'changes' && rootWritable(props.roots, props.rootId) && <GitActions p={p} info={git} remote={remote} onDone={() => setGitTick((n) => n + 1)} />}
+      {git && view !== 'changes' && rootWritable(props.roots, props.rootId) && <GitActions p={p} info={git} remote={remote} onDone={() => setGitTick((n) => n + 1)} changesUrl={props.dirUrl + viewQuery('changes')} go={props.go} />}
       {git && view !== 'changes' && <SyncLists info={git} onOpen={props.onOpen} fileUrl={props.fileUrl} commits={view === 'commits'} />}
 
       {view === 'changes' && git && (

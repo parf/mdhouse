@@ -9,7 +9,7 @@ describe('markdown rendering', () => {
     const { html } = await render('- 📌 Q-R1 keep the 301\n  The name page filters.\n  - 🚫 410 — moves the weight\n', ctx);
     expect(html).toContain('class="item decision"');
     expect(html).toContain('id="Q-R1"');
-    expect(html).toContain('<span class="d-title"><a class="iid" href="#Q-R1">Q-R1</a> keep the 301</span><div class="d-body">The name page filters.</div>');
+    expect(html).toMatch(/<span class="d-title" data-act="[0-9a-f]{32}"[^>]*><a class="iid" href="#Q-R1">Q-R1<\/a> keep the 301<\/span><div class="d-body">The name page filters.<\/div>/);
     expect(html).toMatch(/<li class="rejected" data-line="3"><span class="g">🚫<\/span><span class="t">410 — moves the weight<\/span>/);
   });
 
@@ -319,6 +319,31 @@ describe('Q&A items', () => {
     expect(html).toContain('<a class="iid" href="#D1">D1</a>');
     expect(html).toContain('<span class="meta">Evidence: ran it</span>');
     expect(html).toMatch(/<div class="reply" data-line="4" data-act="[0-9a-f]{32}"[^>]*><span class="who" data-kind="agent">👾<\/span>/);
+  });
+
+  test('item rows: 💬 Reply on open items, Change answer on answered ones, plain tags, ✎ on replies but not on records', async () => {
+    const src = '- ❓ Q1 open\n  - ( ) a\n  - ( ) b\n\n- ❓ Q2 asked\n  > 💬 👤a yes\n\n- ⏳ 🟠 B1 sent\n  > 💬👾 → `abc1234` fixed\n\n- 🎫 🟠 B2 ticket\n';
+    const { html } = await render(src, ctx);
+    /** The item's own markup, from its id to the next item. */
+    const li = (id: string) => {
+      const i = html.indexOf(`id="${id}"`);
+      const j = html.indexOf('<li class="item', i);
+      return html.slice(i, j < 0 ? undefined : j);
+    };
+    // one 💬 on Q1's row — Reply; the options keep their own 💬
+    const row = li('Q1').slice(0, li('Q1').indexOf('</div>'));
+    expect(row).toContain('class="r-btn"');
+    expect(row).not.toContain('class="c-btn"');
+    expect(li('Q2')).toContain('class="ch-ans"');
+    expect(li('Q2')).not.toContain('class="r-btn"');
+    expect(li('Q2')).toMatch(/<span class="g g-answered" title="Answered"[^>]*>\?<\/span>/);
+    expect(li('Q2')).toContain('class="e-btn"');
+    expect(html).toContain('<span class="tag">waiting on agent</span>');
+    expect(html).toContain('<span class="tag">ticket pending</span>');
+    // the agent's record (`→ <sha>`) is read-only: no ✎
+    expect(li('B1')).toContain('abc1234');
+    expect(li('B1')).not.toContain('class="e-btn"');
+    expect(html).toContain('data-tip="just doubleclick"');
   });
 
   test('settled and answered items fold; 🔵 a note is closed', async () => {

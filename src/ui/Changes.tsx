@@ -185,7 +185,7 @@ export function Changes(props: {
         <div class="changes-push">
           {hasRemote ? (
             <button type="button" class="git-btn" disabled={!!busy || ahead === 0} onClick={() => void push()} title={ahead === 0 ? 'Nothing to push' : undefined}>
-              {busy === 'push' ? 'Pushing…' : ahead > 0 ? `Push ${ahead} commit${ahead === 1 ? '' : 's'}` : 'Nothing to push'}
+              {busy === 'push' ? 'Pushing…' : ahead > 0 ? `Push ${ahead}` : 'Nothing to push'}
             </button>
           ) : (
             <span class="settings-hint">No remote branch — commits stay on this machine.</span>

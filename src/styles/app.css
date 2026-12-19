@@ -318,7 +318,7 @@ a.icon-btn { text-decoration: none; }
 .settings-option label.settings-scheme-field { gap: 8px; }
 .settings-scheme { font: inherit; font-family: var(--mono); width: 9em; padding: 3px 8px; color: var(--fg); background: var(--bg); border: 1px solid var(--border-strong); border-radius: var(--radius); }
 @media (hover: none), (pointer: coarse) { .settings-scheme { font-size: 16px; min-height: 44px; } }
-.edit-link, .git-link { flex: none; }
+.edit-link { flex: none; }
 
 .brand {
   font-weight: 650;
@@ -1119,7 +1119,7 @@ a.icon-btn { text-decoration: none; }
 
 /* Copy leaves out what mdhouse injects: heading # and ✎ ↓ ⇊, Q&A buttons, chips and "▾ show all", footnote
    back-links, removed-text overlays. Glyphs written in the Markdown are text nodes outside these. */
-.md :is(.header-anchor, .heading-actions, .heading-accept-all, .tgt, .c-btn, .c-done, .s-act, .btn, summary > .more, .footnote-backref, .chg-del) {
+.md :is(.header-anchor, .heading-actions, .heading-accept-all, .tgt, .c-btn, .r-btn, .ch-ans, .e-btn, .c-done, .s-act, .tag, summary > .more, .footnote-backref, .chg-del) {
   -webkit-user-select: none;
   user-select: none;
 }
@@ -1172,7 +1172,7 @@ a.icon-btn { text-decoration: none; }
 .md .c-wrap > .answer-host .qa-edit { margin-left: 34px; }
 .md .qa-edit textarea {
   display: block; width: 100%; min-height: 3.2em; resize: vertical; box-sizing: border-box;
-  font: inherit; line-height: 1.5; padding: 6px 44px 6px 8px; color: var(--fg); background: var(--bg-raised);
+  font: inherit; line-height: 1.5; padding: 6px 54px 6px 8px; color: var(--fg); background: var(--bg-raised);
   border: 1px solid var(--qa-answer); border-radius: var(--radius);
 }
 .md .qa-edit textarea:focus { outline: none; box-shadow: 0 0 0 2px color-mix(in srgb, var(--qa-answer) 25%, transparent); }
@@ -1185,16 +1185,35 @@ a.icon-btn { text-decoration: none; }
 .md .qa-edit .bar button:disabled { opacity: 0.45; cursor: default; }
 .md .qa-edit .bar .n { font: 600 10px/1 var(--mono); color: var(--fg-muted); border: 1px solid var(--border); border-radius: 3px; padding: 1px 3px; margin-right: 1px; }
 .md .qa-edit .bar .default .n { color: inherit; border-color: currentColor; }
-.md .qa-edit .bar span.xtra { display: contents; }
-.md .qa-edit .bar:not(.more-open) :is(.xtra, span.xtra) { display: none; }
-.md .qa-edit .bar.more-open .sign { margin-left: 0; }
+.md .qa-edit .bar button.dismiss { color: var(--danger); }
+/* The mic clears the resize handle in the corner; the text keeps clear of the mic (padding-right). */
+.md .qa-edit .voice-trigger { right: 16px; }
+/* Esc at the row's right end, flush with the field; on a wrapped row it stays right. */
+.md .qa-edit .bar:not(.more-row) > .cancel { margin-left: auto; }
+/* BT-D12 rounded tabs: the action row hangs from the field's bottom edge — straight sides, rounded lower corners,
+   no top border, 3px gaps, 12px labels; the field's lower corners square while the tabs show */
+.md .qa-edit > .bar.qa-tabs { margin-top: -4px; gap: 3px; align-items: flex-start; }
+.md .qa-edit .voice-entry:has(+ .bar.qa-tabs:not([hidden])) textarea { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.md .qa-edit .bar.qa-tabs > button { border-top: 0; border-radius: 0 0 7px 7px; padding: 2px 11px 3px; font-size: 12px; line-height: 1.5;
+  border-color: color-mix(in srgb, var(--qa-answer) 35%, var(--border));
+  background: linear-gradient(var(--bg-raised), color-mix(in srgb, var(--fg) 5%, var(--bg-raised))); }
+.md .qa-edit .bar.qa-tabs > button.default { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.md .qa-edit .bar.qa-tabs > button:is(:hover, :focus-visible):not(:disabled) { filter: brightness(0.93); }
+.md .qa-edit .bar.qa-tabs .kb { font: inherit; font-weight: 600; border: 0; background: none; padding: 0; color: inherit; }
+/* narrow: one row still — tighter tabs, ⋯ alone for More, 💬 without its key hint (the tooltip names it) */
+@media (max-width: 480px) {
+  .md .qa-edit > .bar.qa-tabs { gap: 2px; }
+  .md .qa-edit .bar.qa-tabs > button { padding-inline: 6px; }
+  .md .qa-edit .bar.qa-tabs :is(.more-toggle .lbl, .save .kb) { display: none; }
+}
+.md .qa-edit .bar .save[data-tip]:focus-visible::after { content: attr(data-tip); position: absolute; left: 0; top: calc(100% + 4px); z-index: 10; white-space: nowrap;
+  font: 12px/1.4 var(--sans); font-weight: 400; color: var(--bg); background: var(--fg); padding: 2px 7px; border-radius: 4px; pointer-events: none; }
+.md .qa-edit .bar .save { position: relative; }
 :is(.md .qa-edit .bar, .md .add-kind, .md .answer-cancel) .kb { font: 600 10px/1 var(--mono); color: var(--fg-muted); border: 1px solid var(--border); border-radius: 3px; padding: 1px 3px; margin-left: 2px; }
 .md .qa-edit .bar button.default .kb { color: inherit; background: transparent; border-color: color-mix(in srgb, currentColor 55%, transparent); }
 .md .qa-edit .discard { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; color: var(--fg); }
 .md .qa-edit .discard button { font: inherit; font-size: 12px; padding: 1px 8px; border-radius: 4px; border: 1px solid var(--border);
   background: var(--bg-raised); color: var(--fg); cursor: pointer; }
-.md .qa-edit .bar .sign { margin-left: auto; font-size: 12px; color: var(--fg-muted); display: inline-flex; gap: 4px; align-items: center; cursor: pointer; position: relative; }
-.md .qa-edit .bar .sign[data-tip]:hover::after { left: auto; right: 0; }
 .md .answer-cancel { color: var(--fg-muted); background: transparent; border: 1px solid var(--border-strong); }
 .md .answer-note { margin: 6px 0 0; font-size: 12.5px; color: var(--warn); }
 .md .form-edit { display: inline-flex; align-items: center; padding: 0 4px; color: var(--fg-muted); }
@@ -1217,8 +1236,7 @@ a.icon-btn { text-decoration: none; }
 .md li.item > .head { display: grid; grid-template-columns: 1.6em minmax(0, 1fr) auto auto; column-gap: 4px; align-items: start; padding-right: 22px; }
 .md li.item .g { text-align: center; white-space: nowrap; }
 .md li.item.sev-h > .head .h-t { font-weight: 600; }
-.md li.item .btn { font-size: 11px; border: 1px solid var(--border); border-radius: 10px; padding: 0 7px; color: var(--fg-muted);
-  background: var(--bg-raised); white-space: nowrap; align-self: center; }
+.md li.item .tag { font-size: 11px; color: var(--fg-muted); white-space: nowrap; align-self: center; }
 /* the first glyph is the item's button: framed on hover */
 .md .g-btn { border: 1px solid transparent; border-radius: 4px; padding: 0 1px; }
 .md.qa-rw .g-btn { cursor: pointer; }
@@ -1264,8 +1282,6 @@ a.icon-btn { text-decoration: none; }
 /* an answered ❓ — a green ? in its place; the file keeps ❓ */
 .md .g-answered { color: var(--qa-answer); font-weight: 800; font-size: 1.15em; line-height: 1.3; width: 1.1em; display: inline-block;
   text-align: center; border: 1px solid transparent; border-radius: 4px; }
-.md.qa-rw .g-answered { cursor: pointer; }
-.md.qa-rw .g-answered:hover { border-color: var(--qa-answer); background: var(--qa-answer-bg); }
 /* the claim's Evidence / Impact lines, its cases, an issue id */
 .md li.item .i-body { display: block; margin-top: 2px; }
 .md li.item .meta { display: block; font-size: 0.87em; font-weight: 400; color: var(--fg-muted); margin-top: 2px; }
@@ -1328,7 +1344,17 @@ a.icon-btn { text-decoration: none; }
 .md .suggest { font-size: 12px; }
 .md .c-row { display: flex; align-items: center; gap: 6px; }
 .md .opt-thread { margin-left: 34px; }
-.md .c-btn, .md .c-done, .md .tgt { display: none; }
+.md .c-btn, .md .r-btn, .md .ch-ans, .md .e-btn, .md .c-done, .md .tgt { display: none; }
+/* ✎ Edit reply at the end of a plain reply */
+.md.qa-rw .e-btn { display: inline-block; margin-left: 6px; border: 0; background: none; padding: 0 3px; font-size: 13px; line-height: 1;
+  color: var(--fg-muted); opacity: 0.6; cursor: pointer; position: relative; vertical-align: baseline; }
+.md.qa-rw .e-btn:hover, .md.qa-rw .e-btn:focus-visible { opacity: 1; color: var(--accent); }
+/* 💬 Reply on every open item and Change answer on an answered one: visible, at the row end */
+.md.qa-rw :is(.r-btn, .ch-ans) { display: inline-block; flex: none; align-self: center; font: inherit; font-size: 12px; padding: 1px 10px;
+  border-radius: 10px; border: 1px solid var(--qa-pick); background: var(--bg-raised); color: var(--qa-pick); cursor: pointer;
+  white-space: nowrap; position: relative; margin-right: 22px; }
+.md.qa-rw :is(.r-btn, .ch-ans):hover { background: var(--qa-pick); color: #fff; }
+.md.qa-rw summary > .ch-ans { margin-left: auto; }
 .md.qa-rw .c-btn { display: inline-block; visibility: hidden; flex: none; border: 1px solid var(--border); background: var(--bg-raised);
   border-radius: 10px; font-size: 12px; padding: 0 6px; cursor: pointer; position: relative; }
 .md.qa-rw .c-row:hover > .c-btn, .md.qa-rw .c-btn:focus { visibility: visible; }
@@ -1337,7 +1363,7 @@ a.icon-btn { text-decoration: none; }
 .md.qa-rw .c-done:hover { background: var(--qa-answer); color: #fff; }
 /* 🎯 on every line: a click selects it at once */
 .md.qa-rw .tgt { display: block; position: absolute; right: 6px; top: 3px; border: 0; background: none; padding: 0 2px; font-size: 14px;
-  cursor: pointer; opacity: 0; filter: grayscale(1); }
+  cursor: pointer; opacity: 0.4; filter: grayscale(1); }
 .md.qa-rw li.item:hover > :is(.head, details > summary) .tgt, .md.qa-rw .tgt:focus { opacity: 0.55; }
 .md li.item[data-k~="🎯"] .tgt { display: block; position: absolute; right: 6px; top: 3px; border: 0; background: none; opacity: 1; filter: none; }
 /* 🎯 selected for the next run: blue bars left and right, dashed top and bottom, an arrow in the margin */
@@ -1361,13 +1387,20 @@ a.icon-btn { text-decoration: none; }
 .qa-strip .sep { color: var(--border-strong); font-size: 18px; line-height: 1; margin: 0 2px; }
 .qa-strip .qa-next-chip { margin-left: auto; border-color: var(--qa-question); color: var(--qa-question); }
 .qa-strip .qa-next-chip[data-tip]:hover::after { left: auto; right: 0; }
-.md button.qa-next { display: block; margin: 4px 0 6px calc(1.6em + 4px); font: inherit; font-size: 13px; padding: 1px 10px; border-radius: 10px;
-  border: 1px solid var(--qa-question); background: var(--bg-raised); color: var(--qa-question); cursor: pointer; user-select: none; }
-.md button.qa-next:hover { background: var(--qa-question); color: #fff; }
+/* After a save: the saved line under the item — what happened, Next ❓ and Send */
+.md .qa-saved { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 4px 0 6px calc(1.6em + 4px); font-size: 13px;
+  color: var(--fg-muted); user-select: none; }
+.md .qa-saved button { font: inherit; padding: 1px 10px; border-radius: 10px; background: var(--bg-raised); cursor: pointer; }
+.md .qa-saved button.qa-next { border: 1px solid var(--qa-question); color: var(--qa-question); }
+.md .qa-saved button.qa-next:hover { background: var(--qa-question); color: #fff; }
+.md .qa-saved button.qa-send { border: 1px solid var(--qa-pick); color: var(--qa-pick); }
+.md .qa-saved button.qa-send:hover { background: var(--qa-pick); color: #fff; }
 .md.qa-filtered li.item.qa-hide { display: none; }
 @media (max-width: 720px) {
   .md li.item[data-k~="🎯"]::before { display: none; }
   .md li.item > .head { grid-template-columns: 1.6em minmax(0, 1fr) auto; }
+  /* a narrow row keeps 💬 Reply beside the title; ✓ Confirm picks and a tag go under it */
+  .md li.item > .head > :is(.c-done, .tag) { grid-row: 2; grid-column: 2; justify-self: start; }
   .md :is(.thread, .opts) { margin-left: 0.6em; }
 }
 
@@ -1775,7 +1808,9 @@ kbd {
   .md .header-anchor { display: inline-block; min-width: 44px; min-height: 44px; line-height: 44px; text-align: center; vertical-align: middle; }
   .md.qa-rw .tgt { opacity: 0.55; min-width: 44px; min-height: 44px; right: 0; top: 0; font-size: 18px; }
   .md.qa-rw .c-btn { visibility: visible; min-height: 44px; min-width: 44px; font-size: 16px; }
-  .md.qa-rw :is(.c-done, .s-act button) { min-height: 44px; }
+  .md.qa-rw :is(.c-done, .s-act button, .r-btn, .ch-ans) { min-height: 44px; }
+  .md.qa-rw :is(.r-btn, .ch-ans) { margin-right: 0; }
+  .md.qa-rw .e-btn { min-width: 44px; min-height: 44px; font-size: 16px; vertical-align: middle; }
   .md.qa-rw :is(.head, summary):has(> .tgt) { padding-right: 44px; }
 }
 /* A tap leaves :hover on: the data-tip bubble would stick and run off the screen. */
@@ -1820,22 +1855,16 @@ kbd {
 .git-btn:disabled { opacity: 0.5; cursor: default; }
 .git-btn.primary { color: var(--accent-fg); background: var(--accent); border-color: var(--accent); }
 .git-btn.quiet { color: var(--fg-muted); background: transparent; }
+a.git-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .git-actions { margin: 0 7px 18px; font-size: 12.5px; }
 .git-buttons { display: flex; gap: 6px; }
-.git-confirm, .git-commit {
+.git-confirm {
   margin-top: 8px; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius);
   background: var(--bg-panel); display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
 }
 .git-confirm b { color: var(--warn); flex-basis: 100%; }
-:is(.git-confirm, .git-commit) ul { flex-basis: 100%; margin: 0; padding-left: 0; list-style: none; font-size: 12px; }
-:is(.git-confirm, .git-commit) li code { display: inline-block; min-width: 1.6em; color: var(--fg-muted); }
-.git-commit li.non-md { color: var(--warn); }
-.git-commit-head { margin: 0; flex-basis: 100%; color: var(--fg-muted); }
-.git-nonmd { flex-basis: 100%; color: var(--warn); }
-.git-message {
-  flex: 1 1 300px; font: inherit; padding: 4px 8px; color: var(--fg); background: var(--bg);
-  border: 1px solid var(--border-strong); border-radius: var(--radius);
-}
+.git-confirm ul { flex-basis: 100%; margin: 0; padding-left: 0; list-style: none; font-size: 12px; }
+.git-confirm li code { display: inline-block; min-width: 1.6em; color: var(--fg-muted); }
 .git-note { margin: 8px 0 0; padding: 6px 10px; font-size: 11.5px; white-space: pre-wrap; color: var(--danger); background: var(--bg-panel); border-radius: var(--radius); }
 .git-note.ok { color: var(--fg-muted); }
 .git-commits { font-size: 13px; }
@@ -1937,7 +1966,8 @@ button.sync-chip { cursor: pointer; }
 .ab-to { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 7px 12px; border-bottom: 1px solid var(--border); font-size: 12px; }
 .ab-to-label { color: var(--fg-faint); margin-right: 2px; }
 .ab-chip { font-family: var(--mono); font-size: 11.5px; padding: 1px 7px 1px 6px; border-radius: 10px; border: 1px solid var(--border);
-  background: var(--bg-raised); color: var(--fg-muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  background: var(--bg-raised); color: var(--fg-muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.ab-chip:hover { border-color: var(--border-strong); }
 .ab-chip::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 5px; vertical-align: 1px;
   background: var(--fg-faint); }
 .ab-chip.alive::before { background: var(--qa-answer); box-shadow: 0 0 0 2px color-mix(in srgb, var(--qa-answer) 25%, transparent); }
@@ -2019,21 +2049,18 @@ button.sync-chip { cursor: pointer; }
 .voice-actions { display: flex; gap: 7px; }
 .voice-btn.cancel:hover { color: var(--danger); }
 .voice-btn.accept:hover { color: var(--ok); }
-.ab-bar { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; margin-top: 8px; }
+/* One Send at the left, the 🎯 count right after it */
+.ab-bar { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
 .ab-bar[hidden] { display: none; }
-.ab-bar button { grid-column: span 2; font: inherit; font-size: 12px; padding: 5px 6px; border-radius: 8px; border: 1px solid var(--border);
-  background: var(--bg-panel); color: var(--fg); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+.ab-bar button { font: inherit; font-size: 12px; padding: 5px 14px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--bg-panel); color: var(--fg); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   white-space: nowrap; }
-/* row 1: the default (wide) and the note; row 2: the three asks */
-.ab-bar button:nth-child(1) { grid-column: span 4; }
-.ab-bar button:not(.default):hover:not(:disabled) { border-color: var(--border-strong); background: var(--bg-raised); }
+.ab-bar .kb { font: 600 10.5px/1 var(--mono); opacity: 0.85; }
+.ab-tgt { font-size: 12.5px; font-weight: 600; color: var(--fg); white-space: nowrap; }
 .ab-bar button.default:hover:not(:disabled) { filter: brightness(1.08) saturate(1.1); box-shadow: 0 2px 8px color-mix(in srgb, var(--qa-answer) 35%, transparent); }
 .ab-bar button.default { background: linear-gradient(135deg, var(--qa-answer), color-mix(in srgb, var(--qa-answer) 70%, var(--accent)));
   color: #fff; border-color: transparent; font-weight: 600; text-shadow: 0 1px 1px rgb(0 0 0 / 0.35); }
 .ab-bar button:disabled { opacity: 0.45; cursor: default; }
-/* `[1]`: the brackets frame the number — no box around it. */
-.ab-bar .n { font: 600 11px/1 var(--mono); color: var(--fg-muted); }
-.ab-bar .default .n { color: inherit; }
 .ab-error { color: var(--danger); font-size: 12.5px; margin: 6px 0 0; padding: 0 12px; }
 .ab-compose .ab-error { padding: 0; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
@@ -2057,11 +2084,6 @@ button.sync-chip { cursor: pointer; }
 
 /* Commit this one file, beside that mark. The message row wraps onto its own line, and the
    note stays after the mark has gone — a push can still be reporting. */
-.doc-commit { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.doc-commit .git-btn { font-size: 11.5px; padding: 1px 8px; }
-.doc-commit .git-message { flex: 0 1 240px; font-size: 12px; padding: 2px 7px; }
-.doc-commit .git-note { margin: 0; padding: 2px 8px; display: inline-flex; align-items: center; gap: 8px; max-width: 60ch; }
-.doc-commit .git-note .text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ── views V1 / V2: the switch under the root select, the chips on a page's title ── */
 
@@ -2178,6 +2200,13 @@ h1:hover .view-add, .crumbs:hover .view-add, .view-add:focus-within { opacity: 1
 .settings-scheme.project-name { width: min(24em, 100%); font-family: inherit; }
 .icon-btn.project-remove { width: 24px; height: 24px; padding: 0; color: var(--danger); }
 :is(.project-save, .project-mode) { font-family: inherit; cursor: pointer; }
+.project-save { font-size: 12px; padding: 2px 10px; color: var(--accent-fg); background: var(--accent); border: 1px solid var(--accent); border-radius: var(--radius); }
+.project-mode { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 2px 8px 2px 4px; color: var(--fg); background: none; border: 1px solid transparent; border-radius: var(--radius); }
+.project-mode:hover:not(:disabled) { background: var(--bg-hover); }
+.project-mode .knob { position: relative; flex: none; width: 26px; height: 14px; border-radius: 7px; background: var(--border-strong); transition: background .15s; }
+.project-mode .knob::after { content: ''; position: absolute; top: 2px; left: 2px; width: 10px; height: 10px; border-radius: 50%; background: var(--bg); transition: transform .15s; }
+.project-mode[aria-checked='true'] .knob { background: var(--accent); }
+.project-mode[aria-checked='true'] .knob::after { transform: translateX(12px); }
 .project-ab-value { font-size: 12px; color: var(--accent); overflow-wrap: anywhere; }
 .project-ab-editor { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius); }
 .project-ab-editor .settings-scheme-field { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -2317,7 +2346,7 @@ h1:hover .view-add, .crumbs:hover .view-add, .view-add:focus-within { opacity: 1
 /* Finger-sized controls. */
 @media (pointer: coarse) {
   :is(.admin-logout, .project-add-btn, .project-ab-save, .project-ab-clear, .ab-check, .rag-act, .mode-btn, .project-pick, .project-save, .project-mode, .ab-filter-save, .ab-select) { min-height: 44px; padding-block: 6px; }
-  .tag.project-mode { padding-inline: 12px; }
+  .project-mode { padding-inline: 8px 12px; }
   .settings-option label, .project-add-mode, .rag-src { min-height: 44px; display: inline-flex; align-items: center; }
   .settings input[type="checkbox"] { width: 22px; height: 22px; }
   .head-gear .icon-btn, .topstrip .icon-btn, .icon-btn.project-remove { width: 44px; height: 44px; }
@@ -2368,7 +2397,7 @@ h1:hover .view-add, .crumbs:hover .view-add, .view-add:focus-within { opacity: 1
   .md input.task-checkbox:focus-visible::before { outline: 2px solid var(--accent); outline-offset: 2px; }
   /* The icons grew to 44px: the title row wraps instead of running into the Edit button. */
   :is(.doc-title, .doc-title-row) { flex-wrap: wrap; }
-  :is(.git-link, .edit-link) { margin-left: 4px; }
+  .edit-link { margin-left: 4px; }
   .badge.count::after { inset: -15px -15px; }
   .md .opt { min-height: 44px; align-items: center; }
   .md .opt input { width: 22px; height: 22px; }
@@ -2390,12 +2419,11 @@ h1:hover .view-add, .crumbs:hover .view-add, .view-add:focus-within { opacity: 1
 /* Fields are 16px so a phone does not zoom in on focus; every button of a form is a full touch target. */
 @media (pointer: coarse) {
   :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, select) { font-size: 16px; }
-  .git-message, .doc-commit .git-message { min-height: 44px; font-size: 16px; padding: 4px 10px; }
-  .md .qa-edit .bar { gap: 8px; }
-  :is(.md .qa-edit .bar button, .md button.qa-next, .qa-strip .qa-next-chip, .md .add-kind, .md .answer-cancel, .editor-actions button, .editor-note button, .ab-bar button, .ab-pick, .diff-reset, .git-list h2 .fold, button.sync-chip) { min-height: 44px; min-width: 44px; padding: 4px 12px; font-size: 14px; }
-  .md .qa-edit .bar .sign { min-height: 44px; padding-inline: 6px; }
+  .md .qa-edit .bar:not(.qa-tabs) { gap: 8px; }
+  :is(.md .qa-edit .bar button, .md .qa-saved button, .qa-strip .qa-next-chip, .md .add-kind, .md .answer-cancel, .editor-actions button, .editor-note button, .ab-bar button, .ab-pick, .ab-to .ab-chip, .diff-reset, .git-list h2 .fold, button.sync-chip) { min-height: 44px; min-width: 44px; padding: 4px 12px; font-size: 14px; }
   .md .form-edit { min-width: 44px; min-height: 44px; justify-content: center; }
-  .md .qa-edit textarea, .ab-input { padding-right: 56px; }
+  .ab-input { padding-right: 56px; }
+  .md .qa-edit textarea { padding-right: 66px; }
   .voice-btn { width: 44px; height: 44px; }
   .ab-agent { min-height: 44px; display: flex; align-items: center; }
   .ab-agent input { width: 22px; height: 22px; }

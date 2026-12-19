@@ -53,7 +53,7 @@ export function dialogState(src: string): DialogState {
 }
 
 /**
- * The AI steps the bar offers: none once finished; **Send to AI** until then; **Generate plan** until a plan exists —
+ * The AI steps the bar offers: none once finished; **Send answers** until then; **Generate plan** until a plan exists —
  * later plan changes come as 💡; **Ask more questions** once a plan or round exists, until the AI ends the rounds;
  * **Finish brainstorm** once there is a plan to carry the answers into.
  */

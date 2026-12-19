@@ -214,7 +214,7 @@ turns so GitHub keeps them apart:
 - the item glyph is the state: `❓` waiting on me · `⏳` waiting on the agent · `✅` settled
 - a `❓` / `⁉️` item is answered, as a quote one is, when its last 💬 is whole (not ⚠️) and from a
   person — a reply from 👾 / 📡 asks me again
-- every editor: 💬 `Ctrl ↵` (Reply, the default; empty, it answers as it is), Dismiss, Elaborate, ⋯ More (Ticket, Defer, ✎ and `[ ] 👤` — sign as me, the name in its tooltip), `Esc` (Cancel; a draft asks first) —
+- every editor: 💬 `Ctrl ↵` (Reply, the default; empty, it answers as it is), Dismiss, Elaborate, ⋯ More (a second row: Ticket, Defer, ✎), `Esc` at the right edge (Cancel; a draft asks first); signing is Settings → Sign my replies —
   set, the reply starts with my badge
   (`💬 👤parf …`); remembered per browser. The name: this browser's own (Settings → Your name; a cookie, attribution only — it gives no
   access), else `"me"` in prefs.json settings; default from git — the local part of `user.email` (a badge name is one word), else `user.name`
@@ -369,7 +369,7 @@ Search falls back to a JS regex when rg is missing.
 ### 🎯 Selecting what to process
 
 After `/find-issues` I pick the few that matter: a click on the **🎯** at the right of a line (it shows on hover)
-selects it at once — no form; a double-click or **Alt+9** in the form do the same. Written first in the line:
+selects it at once — no form; a double-click on the item's row — any item, a 📌 decision too — or **Alt+9** in the form do the same. Written first in the line:
 
 ```markdown
 - 🎯 🔴 `src/cli.ts:536` --fg hands its folders over …
@@ -422,7 +422,7 @@ Edge cases:
 - [ ] an open finding works the same: its first glyph always framed (in its severity's colour), a click
   anywhere on it opens its form
 - [ ] the first glyph of a line is its button (framed on hover) — ❓ / ⁉️ answer, 🔴 🟠 ⚪ 🔵 ⏳ ⏸️ ✅ 🚫 reply + set the stage; no separate chips
-- [ ] an answered `❓` (a 💬 under it) shows as a green **?** — HTML only, no such glyph: the file keeps `❓`; on hover it is a button [?] — a click edits the answer
+- [ ] an answered `❓` (a 💬 under it) shows as a green **?** — HTML only, no such glyph: the file keeps `❓`; status only — **Change answer** at the row end opens the form, the pick kept
 - [ ] `⏳` — normal; `⏸️` — muted
 - [ ] `✅` `🚫` items and their threads — muted, folded: the question, and under it the answer on
   its own line (never merged into one line) — the question a quiet grey, the answer green; a click opens them

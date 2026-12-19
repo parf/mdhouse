@@ -7,29 +7,28 @@ import { VoiceInputControls, useVoiceInput } from './VoiceInput';
 /** A phone shows the panel as a bottom sheet and keeps the connection's address behind a toggle. */
 const SHEET = '(pointer: coarse) and (max-width: 720px)';
 
-/** The buttons, numbered for Alt+1…5, in two rows; the first is the default — Ctrl+Enter. */
-const ACTIONS: Array<[AbAction, string, string]> = [
-  ['updated', 'Send', 'The page changed: read it and reply'],
-  ['note', 'Send note', 'The note alone'],
-  ['target', 'Do 🎯', 'Do the 🎯 items, then reply'],
-  ['resolve', 'Resolve', 'Carry the answered questions over, then reply'],
-  ['review', 'Review', 'Review the page in the agent markup, then reply'],
-];
+/** What a sent request was, for the conversation: one Send — the 🎯 go with it — and the older kinds still listed. */
+const LABEL: Record<AbAction, string> = {
+  updated: 'Send',
+  target: 'Do 🎯',
+  note: 'Send note',
+  resolve: 'Resolve',
+  review: 'Review',
+  dialog: 'Plan dialog',
+  flow: 'Run Flow',
+};
 /**
- * Why an action cannot be sent now, or null: the bus not checked yet, off or unreachable, nobody chosen, a chosen agent
- * not running, a note action without a note. The buttons are off for it and say it; `send` refuses it.
+ * Why Send cannot go now, or null: the bus not checked yet, off or unreachable, nobody chosen, a chosen agent not
+ * running. The button is off for it and says it; `send` refuses it.
  */
-export function sendBlock(action: AbAction, s: { targets: number; enabled: boolean | null; connected: boolean; unavailable: string[]; note: string }): string | null {
+export function sendBlock(s: { targets: number; enabled: boolean | null; connected: boolean; unavailable: string[] }): string | null {
   if (s.enabled === null) return 'Checking the Agent Bus…';
   if (!s.enabled) return 'The Agent Bus is off — nothing can be sent';
   if (!s.connected) return 'The Agent Bus is not reachable — nothing can be sent';
   if (!s.targets) return 'Nobody to ask — pick an agent';
   if (s.unavailable.length) return `Not running: ${s.unavailable.join(', ')} — untick it or start it`;
-  if (action === 'note' && !s.note.trim()) return 'Write a note first';
   return null;
 }
-
-const LABEL = Object.fromEntries(ACTIONS.map(([a, l]) => [a, l])) as Record<AbAction, string>;
 
 /** Where the page's requests stand, for its button: nothing sent, waiting, or an answer in. */
 export type AbState = 'idle' | 'waiting' | 'answered';
@@ -114,6 +113,8 @@ interface Props {
   root: string;
   /** The agents the document names (`<!-- AB: … -->`). */
   named: string[];
+  /** The page's 🎯 items: they go with Send by themselves. */
+  targets: number;
   onState: (s: AbState) => void;
 }
 
@@ -121,7 +122,7 @@ interface Props {
  * The Agent Bus panel, on the right: the conversation about this document — what the reader
  * sent, each agent's progress and its answers — then whom to ask, a note and the buttons.
  */
-export function AgentBusPanel({ open, onClose, p, root, named, onState }: Props) {
+export function AgentBusPanel({ open, onClose, p, root, named, targets: selected, onState }: Props) {
   const [info, setInfo] = useState<AbRootInfo | null>(null);
   const [infoError, setInfoError] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
@@ -129,7 +130,6 @@ export function AgentBusPanel({ open, onClose, p, root, named, onState }: Props)
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [chat, setChat] = useState<Chat>(() => chats.get(p) ?? loadChat(p));
-  const bar = useRef<HTMLDivElement>(null);
   const area = useRef<HTMLTextAreaElement>(null);
   const voice = useVoiceInput(note, setNote, area);
   const log = useRef<HTMLDivElement>(null);
@@ -233,12 +233,13 @@ export function AgentBusPanel({ open, onClose, p, root, named, onState }: Props)
       return { ...c, picked: [...next] };
     });
 
-  const blockOf = (action: AbAction) =>
-    sendBlock(action, { targets: chosen.size, enabled: info ? info.enabled : null, connected: !!info?.enabled && info.connected, unavailable: unavailable.map(short), note });
-  const send = async (action: AbAction) => {
+  const block = sendBlock({ targets: chosen.size, enabled: info ? info.enabled : null, connected: !!info?.enabled && info.connected, unavailable: unavailable.map(short) });
+  /** One Send: the page URL and the note; the server adds the 🎯 items when the file has any. */
+  const send = async () => {
+    const action: AbAction = 'updated';
     if (sending) return;
     const targets = [...chosen];
-    const why = blockOf(action);
+    const why = block;
     if (why) {
       if (!targets.length || unavailable.length) setPicking(true);
       return setError(why);
@@ -247,7 +248,7 @@ export function AgentBusPanel({ open, onClose, p, root, named, onState }: Props)
     setError(null);
     try {
       const got = await api.abSend({ p, targets, action, note });
-      setChat((c) => ({ ...c, sent: [...c.sent, { job: got.job, action, note, targets, at: Date.now() }] }));
+      setChat((c) => ({ ...c, sent: [...c.sent, { job: got.job, action: selected ? 'target' : action, note, targets, at: Date.now() }] }));
       setNote('');
     } catch (err) {
       setError((err as Error).message);
@@ -275,7 +276,8 @@ export function AgentBusPanel({ open, onClose, p, root, named, onState }: Props)
 
   const agentRow = (name: string, descr = '') => (
     <label class={`ab-agent${aliveOf(name) ? '' : ' dead'}`} key={name}>
-      <input type="checkbox" checked={chosen.has(name)} onChange={() => toggle(name)} />
+      {/* an agent not running cannot be chosen; one already chosen can still be unticked */}
+      <input type="checkbox" checked={chosen.has(name)} disabled={!aliveOf(name) && !chosen.has(name)} onChange={() => toggle(name)} />
       <span>
         <span class="ab-name">{name}</span>
         {!aliveOf(name) && info?.enabled && <span class="ab-dead">{known(name) ? 'dead — not running' : 'not on the bus'}</span>}
@@ -299,14 +301,7 @@ export function AgentBusPanel({ open, onClose, p, root, named, onState }: Props)
           else onClose();
         } else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
           e.preventDefault();
-          void send('updated');
-        } else {
-          // Alt+1…5: the button with that number (the key's code, so any layout works)
-          const n = e.altKey && !e.ctrlKey && !e.metaKey && /^Digit([1-9])$/.exec(e.code);
-          if (n) {
-            e.preventDefault();
-            bar.current?.querySelector<HTMLButtonElement>(`[data-n="${n[1]}"]`)?.click();
-          }
+          void send();
         }
       }}
     >
@@ -320,17 +315,31 @@ export function AgentBusPanel({ open, onClose, p, root, named, onState }: Props)
         </button>
       </header>
 
+      {/* The recipient, once, at the top: a chip opens the picker */}
       <div class="ab-to">
         <span class="ab-to-label">to</span>
         {[...chosen].map((n) => (
-          <span class={`ab-chip${aliveOf(n) ? ' alive' : info?.enabled ? ' unavailable' : ''}`} key={n} title={info?.enabled && !aliveOf(n) ? `${n} — not running` : n}>
+          <button
+            type="button"
+            class={`ab-chip${aliveOf(n) ? ' alive' : info?.enabled ? ' unavailable' : ''}`}
+            key={n}
+            aria-expanded={picking}
+            title={`${info?.enabled && !aliveOf(n) ? `${n} — not running` : n} — whom to ask`}
+            onClick={() => setPicking((v) => !v)}
+          >
             {short(n)}
-          </span>
+          </button>
         ))}
-        {!chosen.size && <span class="ab-chip none">nobody yet</span>}
-        <button class="ab-pick" aria-expanded={picking} onClick={() => setPicking((v) => !v)} title="Whom to ask">
-          {picking ? 'done' : 'change'}
-        </button>
+        {!chosen.size && (
+          <button type="button" class="ab-chip none" aria-expanded={picking} title="Whom to ask" onClick={() => setPicking((v) => !v)}>
+            nobody yet — pick
+          </button>
+        )}
+        {picking && (
+          <button class="ab-pick" onClick={() => setPicking(false)}>
+            done
+          </button>
+        )}
       </div>
       {picking && (
         <div class="ab-agents">
@@ -357,7 +366,7 @@ export function AgentBusPanel({ open, onClose, p, root, named, onState }: Props)
             <IconBus size={28} />
             <p>Tell an agent this page changed, or ask it to work on it.</p>
             <p class="ab-keys">
-              <kbd>Ctrl+Enter</kbd> [1] Send · <kbd>Alt+1…5</kbd> a button · <kbd>Esc</kbd> close
+              <kbd>Ctrl+Enter</kbd> Send · <kbd>Esc</kbd> close
             </p>
           </div>
         )}
@@ -411,20 +420,22 @@ export function AgentBusPanel({ open, onClose, p, root, named, onState }: Props)
         </div>
         {error && <p class="ab-error">{error}</p>}
         {voice.error && <p class="ab-error">{voice.error}</p>}
-        <div class="ab-bar" ref={bar} hidden={voice.listening}>
-          {ACTIONS.map(([a, label, tip], i) => (
-            <button
-              type="button"
-              key={a}
-              class={i === 0 ? 'default' : ''}
-              disabled={sending || !!blockOf(a)}
-              data-n={i + 1}
-              title={blockOf(a) ?? `${tip} — ${i === 0 ? 'Ctrl+Enter · ' : ''}Alt+${i + 1}`}
-              onClick={() => void send(a)}
-            >
-              <span class="n">[{i + 1}]</span> {label}
-            </button>
-          ))}
+        {/* One Send (BT-D10): the page URL, the note, and the 🎯 items when any — their count beside it, nothing at 0 */}
+        <div class="ab-bar" hidden={voice.listening}>
+          <button
+            type="button"
+            class="default"
+            disabled={sending || !!block}
+            title={block ?? `Send the page${selected ? ` and its ${selected} 🎯` : ''} — Ctrl+Enter`}
+            onClick={() => void send()}
+          >
+            Send <kbd class="kb">Ctrl ↵</kbd>
+          </button>
+          {selected > 0 && (
+            <span class="ab-tgt" title={`${selected} selected — they go with Send`}>
+              🎯 {selected}
+            </span>
+          )}
         </div>
       </footer>
     </aside>

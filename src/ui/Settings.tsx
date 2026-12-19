@@ -9,6 +9,7 @@ import { automationUrl } from './automation-model';
 import { follow } from './PageHead';
 import { SettingsNav, settingsUrl, usersUrl } from './SettingsNav';
 import { StoredRwTag } from './viewer';
+import { loadSign, saveSign } from './sign';
 
 /** Where to start when nothing handles the edit link's URLs yet. */
 const EDIT_HELP = `https://www.google.com/search?q=${encodeURIComponent(
@@ -92,6 +93,7 @@ const ENTRY_NOTE: Partial<Record<AdminEntry, string>> = {
  * folder. Nothing completes or lists paths here — `mdhouse <dir>` in a terminal can.
  */
 export function Settings({ roots, onChanged, gear, options, onOptions, rootUrl, go, entry, admin, refreshAdmin, search = '', rootId, addProjectRequest }: Props) {
+  const [signOn, setSignOn] = useState(loadSign);
   const params = new URLSearchParams(search);
   const tab = params.get('tab') === 'instance' ? 'instance' : 'projects';
   const [busy, setBusy] = useState<string | null>(null);
@@ -444,6 +446,25 @@ export function Settings({ roots, onChanged, gear, options, onOptions, rootUrl, 
             {authorError && <span class="settings-error">{authorError}</span>}
           </div>
         )}
+        {author && !viewer && (
+          <div class="settings-option">
+            <label>
+              <input
+                type="checkbox"
+                checked={signOn}
+                onChange={(e) => {
+                  const on = (e.target as HTMLInputElement).checked;
+                  setSignOn(on);
+                  saveSign(on);
+                }}
+              />{' '}
+              Sign my replies
+            </label>{' '}
+            <Info label="About signing">
+              A reply, comment or verdict note starts with <code>👤{author.name}</code>. Kept in this browser only.
+            </Info>
+          </div>
+        )}
     </>
   );
 
@@ -487,7 +508,7 @@ export function Settings({ roots, onChanged, gear, options, onOptions, rootUrl, 
     </div>
   );
 
-  // File access in one line: the [RW]/[RO] switch, then where that comes from — said once.
+  // File access in one line: the Allow editing switch, then where that comes from — said once.
   const accessCell = (p: RootInfo) =>
     p.kind === 'reference' ? (
       <span class="tag">read-only</span>
@@ -495,8 +516,8 @@ export function Settings({ roots, onChanged, gear, options, onOptions, rootUrl, 
       <StoredRwTag root={p} tag />
     ) : viewer ? (
       <span class="project-access">
-        <button type="button" class="tag project-mode stored" disabled={busy !== null || !modeTarget(p, true)} onClick={() => void setMode(p)} title={storedTitle(p)}>
-          {accessMode(p) === 'rw' ? '[RW]' : '[RO]'}
+        <button type="button" role="switch" aria-checked={accessMode(p) === 'rw'} class="project-mode stored" disabled={busy !== null || !modeTarget(p, true)} onClick={() => void setMode(p)} title={storedTitle(p)}>
+          <span class="knob" aria-hidden="true" /> Allow editing
         </button>{' '}
         stored — takes effect in Workspace
       </span>
@@ -504,12 +525,14 @@ export function Settings({ roots, onChanged, gear, options, onOptions, rootUrl, 
       <span class="project-access">
         <button
           type="button"
-          class={`tag project-mode${p.writable ? '' : ' ro'}`}
+          role="switch"
+          aria-checked={p.writable}
+          class="project-mode"
           disabled={!isAdmin || busy !== null || !modeTarget(p)}
           onClick={() => void setMode(p)}
           title={!isAdmin ? NEEDS_ADMIN : !modeTarget(p) ? 'Cannot be changed here' : p.writable ? 'Make it read-only' : 'Make it read and write'}
         >
-          {p.writable ? '[RW]' : '[RO]'}
+          <span class="knob" aria-hidden="true" /> Allow editing
         </button>{' '}
         {accessSource(p)}
       </span>
@@ -582,7 +605,7 @@ export function Settings({ roots, onChanged, gear, options, onOptions, rootUrl, 
                   <dt>
                     File access{' '}
                     <Info label="About file access">
-                      <b>RW</b>: pages can be edited and saved. <b>RO</b>: view only. Click <code>[RW]</code> / <code>[RO]</code> to switch.
+                      <b>Allow editing</b> on: pages can be edited and saved. Off: view only.
                       {!project.saved && ' Unsaved project: the choice lasts until mdhouse stops.'} From a terminal: <code>mdhouse &lt;dir&gt; -p --rw</code>{' '}
                       adds a project kept on every start, with write access.
                     </Info>
@@ -593,7 +616,7 @@ export function Settings({ roots, onChanged, gear, options, onOptions, rootUrl, 
               <dt>
                 Startup{' '}
                 <Info label="About startup">
-                  Saved: served on every start. <code>[unsaved]</code>: served until mdhouse stops — click it to keep it.
+                  Saved: served on every start. Unsaved: served until mdhouse stops — <b>Save project</b> keeps it.
                 </Info>
               </dt>
               <dd>
@@ -607,14 +630,14 @@ export function Settings({ roots, onChanged, gear, options, onOptions, rootUrl, 
                   <span class="project-kept">
                     <button
                       type="button"
-                      class="tag unsaved project-save"
+                      class="project-save"
                       disabled={!isAdmin || nameDirty || busy !== null || typeof project.saveRev !== 'string'}
                       onClick={() => void save(project)}
                       title={!isAdmin ? NEEDS_ADMIN : nameDirty ? 'Finish editing the name first' : 'Save it: serve it on every start'}
                     >
-                      [unsaved]
+                      Save project
                     </button>{' '}
-                    served until mdhouse stops
+                    unsaved — served until mdhouse stops
                   </span>
                 )}
               </dd>
@@ -755,8 +778,8 @@ export function Settings({ roots, onChanged, gear, options, onOptions, rootUrl, 
             <span>
               Folder path{' '}
               <Info label="About adding a project">
-                Enter an existing folder's full path, like <code>/home/me/notes</code>. It is served for this session; use <code>[unsaved]</code> in
-                the project to keep it across restarts.
+                Enter an existing folder's full path, like <code>/home/me/notes</code>. It is served for this session; <b>Save project</b> in
+                the project keeps it across restarts.
               </Info>
             </span>
             <input

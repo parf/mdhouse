@@ -3,8 +3,8 @@ import { click, ev, finish, key, open, report, root, shot, tabTo, until } from '
 const [out = '.'] = process.argv.slice(2);
 const FILE = `${root}/bt.md`;
 const ORIGINAL = await Bun.file(FILE).text();
-// Q4 with a reply of its own, for the edit form
-await Bun.write(FILE, ORIGINAL.replace('the build takes forty.\n', 'the build takes forty.\n  > 💬 👤me forty is right\n'));
+// Q4 with a reply of its own, for the edit form; a 📌 decision, whose form is Comment
+await Bun.write(FILE, ORIGINAL.replace('the build takes forty.\n', 'the build takes forty.\n  > 💬 👤me forty is right\n- 📌 D1 Keep port 7790\n'));
 const ready = `!!document.querySelector('.md li.item')`;
 const item = (id: string) => `[...document.querySelectorAll('.md li.item')].find(l=>l.querySelector('.iid')?.textContent===${JSON.stringify(id)})`;
 const send = `document.querySelector('.qa-edit .bar .save')`;
@@ -34,7 +34,7 @@ await until(`!!${item('Q4')}?.querySelector('div.reply')`, 5000);
 await form('question', `${item('Q2')}.querySelector('span.g-btn').click()`, 'Reply');
 await shot(out, 'd7-reply-light-1280');
 await close();
-await form('comment on a line', `${item('Q1')}.querySelector('button.c-btn')?.click() ?? ${item('Q3')}.querySelector('button.c-btn').click()`, 'Comment');
+await form('comment on a decision', `${item('D1')}.querySelector('span.g-btn').click()`, 'Comment');
 await close();
 await form('option comment', `${item('Q2')}.querySelector('.opts button.c-btn, li button.c-btn:not(:first-child)')?.click() ?? [...${item('Q2')}.querySelectorAll('button.c-btn')].at(-1).click()`, 'Reply');
 await close();

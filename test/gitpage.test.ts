@@ -53,8 +53,18 @@ describe('a real repo', () => {
     await g('checkout', '--', 'docs/a.md');
   });
 
+  test('remoteState: noOrigin only when no remote named origin; an unreachable origin is not it', async () => {
+    const lone = join(base, 'lone');
+    await run(base, ['init', '-q', '-b', 'main', lone]);
+    expect(await remoteState(lone, 'main')).toEqual({ state: 'none', message: 'no remote named origin', noOrigin: true });
+    await run(lone, ['remote', 'add', 'origin', join(base, 'missing.git')]);
+    const gone = await remoteState(lone, 'main');
+    expect(gone.state).toBe('none');
+    expect(gone.noOrigin).toBeUndefined();
+  });
+
   test('remoteState: none, ahead, same, new — by ls-remote, without fetching', async () => {
-    expect((await remoteState(repo, 'main')).state).toBe('none'); // origin has no main yet
+    expect(await remoteState(repo, 'main')).toEqual({ state: 'none', message: 'origin has no branch main' }); // origin has no main yet, still a remote
     await g('push', '-q', 'origin', 'main~1:refs/heads/main');
     expect(await remoteState(repo, 'main')).toMatchObject({ state: 'ahead', ahead: 1, behind: 0 });
     await g('push', '-q', 'origin', 'main');

@@ -1,4 +1,4 @@
-/** The phone's four destinations — Files · Changes · Search · Ask — and the rules that decide which show and which is current. */
+/** The phone's four destinations — Files · Changes · Search · Ask AI — and the rules that decide which show and which is current. */
 
 export type NavId = 'files' | 'changes' | 'search' | 'ask';
 
@@ -6,7 +6,7 @@ export const NAV: ReadonlyArray<{ id: NavId; label: string; title: string }> = [
   { id: 'files', label: 'Files', title: "The project's files" },
   { id: 'changes', label: 'Changes', title: 'What changed in this project' },
   { id: 'search', label: 'Search', title: 'Search the files, or the index' },
-  { id: 'ask', label: 'Ask', title: 'Ask an agent about this page' },
+  { id: 'ask', label: 'Ask AI', title: 'Ask an agent about this page' },
 ];
 
 /** The Changes destination of a project; `file` scopes it to one file. (`?git=changes` is the project's Changes view in the git family of addresses.) */

@@ -156,6 +156,8 @@ export interface RemoteState {
   ahead?: number;
   behind?: number;
   message?: string;
+  /** The repo has no remote named origin — set only then, never when origin did not answer. */
+  noOrigin?: true;
 }
 
 /**
@@ -163,6 +165,7 @@ export interface RemoteState {
  * behind is known only for commits this checkout already has.
  */
 export async function remoteState(repo: string, branch: string): Promise<RemoteState> {
+  if ((await run(repo, ['remote', 'get-url', 'origin'])).code !== 0) return { state: 'none', message: 'no remote named origin', noOrigin: true };
   const r = await run(repo, ['ls-remote', 'origin', `refs/heads/${branch}`], 20_000);
   if (r.code !== 0) return { state: 'none', message: r.err.trim().split('\n')[0] || 'no origin' };
   const sha = r.out.split('\t')[0]?.trim();

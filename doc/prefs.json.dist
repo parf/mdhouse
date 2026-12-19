@@ -11,7 +11,7 @@
 
   // Served on every start: `mdhouse <dir> -p`; forget with `mdhouse --rm <dir>`
   "saved": ["/home/you/notes", "/home/you/src/project"],
-  // The saved ones mdhouse may write to: `mdhouse -p --rw <dir>`, or [RW] on the settings page
+  // The saved ones mdhouse may write to: `mdhouse -p --rw <dir>`, or Allow editing on the settings page
   "writable": ["/home/you/notes"],
   // The saved ones set read-only on the settings page — auto-rw never makes one writable
   "readonly": ["/home/you/src/project"],

@@ -123,7 +123,7 @@ if (want('head')) {
   await tap('.doc-sheet .icon-btn', 0);
   await tap('.doc-context > summary', 0);
   await audit('doc-context');
-  say('  context: ' + await ev(`document.querySelector('.doc-context').open + ' commit btn visible: ' + !!document.querySelector('.doc-context .doc-commit .git-btn')`));
+  say('  context: ' + await ev(`document.querySelector('.doc-context').open`));
 }
 if (want('doc')) {
   await go('/repo/README.md');
@@ -144,9 +144,9 @@ if (want('qa')) {
   await tap('.md .g-btn:not(.dis)', 0);
   await audit('qa-form');
   say('  qa form buttons: ' + await ev(`[...document.querySelectorAll('.qa-edit .bar button, .qa-edit .bar label')].filter(e=>e.getBoundingClientRect().height>0).map(e=>e.textContent.trim()).join(' | ')`));
-  await tap('.qa-edit .bar .more', 0);
+  await tap('.qa-edit .bar .more-toggle', 0);
   await audit('qa-form-more');
-  await tap('.qa-edit .bar .more', 0);
+  await tap('.qa-edit .bar .more-toggle', 0);
   await tap('.qa-edit textarea', 0);
   await type('Answered from the touch walk.');
   await audit('qa-form-typed');
@@ -206,7 +206,7 @@ if (want('ab')) {
   if (await ev("!!document.querySelector('.doc-more')")) { await tap('.doc-more', 0); await tap('.doc-sheet .ab-btn', 0); } else await tap('.ab-btn', 0);
   await sleep(900);
   await audit('ab-panel');
-  await tap('.ab-pick', 0);
+  await tap('.ab-to .ab-chip', 0);
   await audit('ab-pick');
   await tap('.ab-pick', 0);
   await tap('.ab-panel textarea', 0);

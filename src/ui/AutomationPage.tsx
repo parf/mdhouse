@@ -201,7 +201,7 @@ function Registration({ reg, state, asking, busy, onAsk, onApprove, onRevoke }: 
           )}
           {canRevokeReg(state, reg) && (
             <button type="button" class="rag-act" disabled={busy} onClick={onRevoke}>
-              Revoke
+              Revoke approval
             </button>
           )}
         </div>
@@ -218,7 +218,7 @@ function Registration({ reg, state, asking, busy, onAsk, onApprove, onRevoke }: 
           </ul>
           <div class="auto-actions">
             <button type="button" class="rag-act primary" disabled={busy} onClick={onApprove}>
-              {busy ? '…' : 'Approve this file'}
+              {busy ? '…' : 'Approve this version'}
             </button>
             <button type="button" class="rag-act" disabled={busy} onClick={onAsk}>
               Cancel

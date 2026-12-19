@@ -22,7 +22,7 @@ import { CONFIG_DIR, Prefs, MARKS, marksOf, publicSpaceAb, SPACE_DEFAULT_MAX, ty
 import { gitStateIn, parseReveal, Store } from './lib/store';
 import { isExplicitlyDenied } from './lib/ignore';
 import { highlightFile, markupHunks, render, splitFrontmatter, toggleTask, type RenderContext } from './lib/render';
-import { applyQa, badgeSource, lineHash, qaRequestOf, replyText, type QaError } from './lib/qa';
+import { applyQa, badgeSource, hasTargets, lineHash, qaRequestOf, replyText, type QaError } from './lib/qa';
 import { authorCookieName, authorSetCookie, normalizeAuthorName, readAuthorCookie, type AuthorIdentity } from './lib/author';
 import { searchContent } from './lib/search';
 import { commitDiff, commitInfo, currentUser, fileHistory, gitDirs, literal, newFileDiff, workingDiff, type FileDiff } from './lib/git';
@@ -1982,7 +1982,9 @@ export async function serve(opts: ServeOptions) {
           try {
             const own = registry.ownReference();
             const protocol = own ? join(own.path, 'plan-dialog.md') : undefined;
-            const job = await bus.ask([...new Set(targets as string[])], requestText(body.action as AbAction, loc.abs, url, note, protocol), where.ep);
+            // One Send (BT-D10): with any 🎯 item in the file, the request is to do those
+            const action = body.action === 'updated' && hasTargets(await readDoc(loc.abs)) ? 'target' : (body.action as AbAction);
+            const job = await bus.ask([...new Set(targets as string[])], requestText(action, loc.abs, url, note, protocol), where.ep);
             return json({ job });
           } catch (err) {
             return fail(503, safeError(err));
