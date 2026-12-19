@@ -38,7 +38,8 @@ Keep actions usable by mouse and touch. Omit repeated context and separate short
 
 Reports: `reports/`
 
-## Comparing layouts
+## Mockups
 
-- [x] BT.17a [Original forms and alternatives](proposal.md#reply-to-a-question) — two Astra and two Fable layouts per form. Checked image zoom, anchors and four choices per question at 1280 and 390 px.
-- [x] BT.17b [Revised layouts](proposal.md#reply-to-a-question) — compare the original and both teams’ variants in one light palette. Show the Reply and 🎯 tooltips and Ask AI with zero and two selections.
+- [x] BT.17a Compare two Astra and two Fable layouts for each form.
+- [x] BT.17b Revise layouts in one light palette. [Review notes and questions](QUESTIONS.md)
+- [x] BT.17c [Rounded tabs](proposal.md) — 51 states across 12 boards, based on the [Q&A playground](../../../../test/fixtures/qa-playground.md). [HTML source](reports/rounded/gallery.html) checked at 390 and 908 px.
