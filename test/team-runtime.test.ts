@@ -700,6 +700,10 @@ describe('Team in a running server', () => {
     expect(live.messages.slice(n).filter((m) => m.root === w.a.id)).toEqual([]);
     expect((await w.api(bob, `/api/doc?p=${w.a.id}/note.md`)).status).toBeGreaterThanOrEqual(400);
     expect((await grant(w, w.a, 'user', bobId, 'rw')).status).toBe(200);
+    // The HTTP response can beat the socket notification for the restored root.
+    const deadline = Date.now() + 1000;
+    while (live.messages.length === n && Date.now() < deadline) await settle(10);
+    expect(live.messages.slice(n)).toEqual([{ t: 'roots', roots: [w.a.id] }]);
     // the same root at another level is an authorization change too: the page is told, with no roots message
     const level = live.messages.length;
     expect((await grant(w, w.a, 'user', bobId, 'ro')).status).toBe(200);
