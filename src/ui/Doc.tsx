@@ -119,7 +119,7 @@ export function Doc({
   const safeBody = useMemo(() => (doc ? safeHtml(doc.html) : ''), [doc?.html]);
   /** The file line the page landed on (`#L<n>`) — the ✎ link opens the file there. */
   const [atLine, setAtLine] = useState<number | null>(null);
-  const [zoom, setZoom] = useState<{ src: string; alt: string } | null>(null);
+  const [zoom, setZoom] = useState<HTMLImageElement | null>(null);
   /** An HTML file: its source instead of the page it renders. */
   const [source, setSource] = useState(false);
   useEffect(() => setSource(false), [doc?.url]);
@@ -287,7 +287,7 @@ export function Doc({
       const link = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href]');
       if (!link) {
         const img = e.target instanceof HTMLImageElement ? e.target : null;
-        if (img && scaledDown(img)) setZoom({ src: img.currentSrc || img.src, alt: img.alt });
+        if (img && scaledDown(img)) setZoom(img);
         return;
       }
 
@@ -1590,7 +1590,7 @@ export function Doc({
         hidden={view === 'patch' || (view === 'marked' && diff?.current === false) || (!md && (!byLines || !!doc.tooBig))}
         dangerouslySetInnerHTML={{ __html: safeBody }}
       />
-      {zoom && <ImageZoom src={zoom.src} alt={zoom.alt} onClose={() => setZoom(null)} />}
+      {zoom && <ImageZoom img={zoom} onClose={() => setZoom(null)} />}
     </article>
   );
 }
