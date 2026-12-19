@@ -47,11 +47,12 @@ Questions: [proposal](reports/proposal.md#questions) · tasks: [TODO.md](TODO.md
   - Send note · Do 🎯 · Resolve · Review go
   - with BTQ12's note: always send; the page URL instead of the word "UPDATED"
 - 📌 BT-D11 Wide text fields — 👤parf on [Astra 2](qa-ask/proposal.md#reply-to-a-question):
-  "cant have buttons on right of wide textarea". Keep form actions together at the left edge so
+  "cant have buttons on right of wide textarea". Keep primary actions together at the left edge so
   the pointer travel from the start of the text stays short as the field grows.
 - 📌 BT-D12 [Fable 2](qa-ask/proposal.md#reply-to-a-question) — 👤parf, BTQ20 and BTQ16.
-  - 👤parf "or if u wan to keep it - move it below". Keep one left-aligned row below the text while typing.
-    💬 `Ctrl ↵` · mic · red ✕ Dismiss · 🔍 Elaborate · ⋯ More · Esc. Wrap on narrow screens.
+  - 👤parf "or if u wan to keep it - move it below". Keep the action row below the field.
+    Left — 💬 `Ctrl ↵` · red ✕ Dismiss · 🔍 Elaborate · ⋯ More. Keep Esc at the far right, even after wrapping.
+  - Q&A and Ask AI — mic inside the bottom-right corner of the textarea. Reserve room for the last line and caret.
   - Keep `Ctrl+Shift+Enter` (Reply and next) in the Reply tooltip on hover or focus. Keep the shortcut.
     Omit the save destination. Signing lives in Settings.
 - 📌 BT-D13 [Ask AI](qa-ask/proposal.md#ask-ai) — 👤parf "near send button - no extra texts" (BTQ22).

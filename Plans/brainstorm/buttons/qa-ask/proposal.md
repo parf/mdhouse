@@ -8,7 +8,7 @@ On wide forms, [keep actions near the start of the text](../DECISIONS.md#answers
 
 ### Reply to a question
 
-**Revised Fable 2** — the field holds only text. Actions stay below it while typing. Double-click the item to toggle 🎯.
+**Revised Fable 2** — mic inside the bottom-right corner. Reply below on the left, Esc at the far right. Double-click the item to toggle 🎯.
 
 ![Reply below the focused field, shortcut tooltip and just doubleclick on the target](reports/comparison/reply.png)
 
@@ -53,7 +53,7 @@ More: F [model](reports/fable-designs/model-1280-light.png) · [today's shots](r
 | Control | Change | Task |
 |---|---|---|
 | Q&A form | Compact field. Signing in Settings. Red ✕ Dismiss · Elaborate · More · Esc below. | BT.6a |
-| Form save `💬` | 💬 `Ctrl ↵` and mic below the field at left. Reply tooltip includes `Ctrl+Shift+Enter` for Reply and next. | BT.6a |
+| Form save `💬` | 💬 `Ctrl ↵` below at left, Esc at far right. Mic inside at bottom right. Reply tooltip includes `Ctrl+Shift+Enter` for Reply and next. | BT.6a |
 | 💡 form | Keep Accept and Dismiss visible when Reply opens the field. Each action includes the optional note. | BT.6 |
 | Row | a visible **Reply** on every open item; **✎ Edit reply** on your own reply | BT.7 |
 | Strip | **❓ n waiting on you** first · **Next ❓ (n)**, also after each save | BT.7, BT.8 |

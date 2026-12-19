@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Q&A and Ask AI — layout comparison</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.4 "DejaVu Sans",sans-serif;color:#172331;background:#f2f4f6}
+article{max-width:908px;margin:auto;padding:20px 22px;--primary:#2f6feb;--level:#ef7171}
+#suggestion{--primary:#2f855a;--level:#4286e7}
+#ask{--primary:#6b21a8;--level:#d5dce3}
+header,h3,nav,button,.target-row,.panel,.original{display:flex;align-items:center;gap:7px}
+header{justify-content:space-between;font-size:21px;font-weight:bold;letter-spacing:-.5px}
+header small{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#596675}
+h3{font-size:15px;letter-spacing:-.2px;margin:16px 0 7px;gap:11px}
+h3 span{font-size:13px;color:#596675;padding-left:8px;border-left:3px solid #4286e7}
+h3.fable span{border-color:#e29251}
+p{color:#596675;font-size:13px;margin:15px 0 7px}
+.original,section{background:#fff;padding:11px 14px 9px;border:1px solid #d5dce3;border-radius:9px;border-left:3px solid var(--level)}
+.original{justify-content:center;overflow:hidden;background:#fbfbfa;margin:11px 0 21px;border-left-width:1px;border-left-color:#d5dce3;padding:5px}
+.crop{position:relative;overflow:hidden;flex:none;width:852px;height:149px}
+.crop img{position:absolute;left:-349px;top:-851px}
+#suggestion .crop{height:216px}
+#suggestion img{top:-348px}
+b{font-weight:600;letter-spacing:-.18px}
+.field{border-radius:7px;border:1px solid #aab9cd;margin:8px 0 4px}
+.field:has(textarea:focus){border-color:#6198ff;box-shadow:0 0 0 3px #2f6feb24}
+.entry{position:relative}
+textarea{display:block;width:100%;resize:vertical;min-height:56px;font:inherit;line-height:1.5;border:none;outline:none;border-radius:7px;padding:5px 48px 5px 8px;color:inherit}
+button{position:relative;justify-content:center;background:none;border:1px solid transparent;color:inherit;padding:2px 6px;border-radius:6px;min-height:32px;font:inherit;font-size:13px}
+.mic{display:grid;place-items:center;position:absolute;bottom:7px;right:7px;width:32px;height:32px;padding:0;color:#6b6b64;background:white;border:1px solid #e0e0dc;border-radius:9px}
+nav{flex-wrap:wrap}
+.primary{background:var(--primary);color:#fff;font-size:15px;font-weight:bold;padding:4px 11px}
+kbd{font:inherit;font-size:12px;border:1px solid #ffffff77;border-radius:5px;padding:1px 5px;background:#ffffff1f}
+button:hover,button:focus-visible{box-shadow:0 0 0 2px #c9d9f7}
+.red{color:#c0392b}
+.esc{margin-inline-start:auto;background:#f6f8fa;border-color:#d5dce3;color:#596675;padding:2px 8px}
+.tip{position:absolute;display:none;padding:6px 10px;font-size:12px;white-space:nowrap;color:white;font-weight:400;background:#25313f;left:0;bottom:calc(100% + 6px);border-radius:5px;z-index:2}
+.tip:after{content:'';border:5px solid transparent;border-top-color:#25313f;position:absolute;left:40px;top:100%}
+button:is(:hover,:focus-visible) .tip,.preview .tip{display:block}
+.target-row{justify-content:space-between;padding:6px 14px}
+.tgt{padding:3px;font-size:16px}
+.tgt span:first-child{opacity:.4;filter:grayscale(1)}
+.tgt .tip{right:calc(100% + 7px);left:auto;bottom:50%;transform:translateY(50%)}
+.tgt .tip:after{top:calc(50% - 5px);left:100%;border-left-color:#25313f;border-top-color:transparent}
+.field nav{background:#f6f8fa;padding:5px 6px;border-radius:0 0 7px 7px;border-top:1px solid #d5dce3}
+.v3 nav{margin-top:8px}
+.v3 nav button:not(.primary),#suggestion .v4 nav button:not(.primary){border-color:#d5dce3;padding:4px 11px}
+.v4 .field nav{background:transparent;border:0;padding-top:0}
+#suggestion .v4 nav{margin-top:9px}
+#ask .grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}
+#ask section{border-left-width:1px;padding:0}
+.panel{padding:10px 12px;font-weight:bold;background:#f6f8fa;border-radius:9px 9px 0 0;border-bottom:1px solid #d5dce3}
+.panel b{margin-right:auto}
+.panel button{padding:0;color:var(--primary);font-weight:bold;min-height:23px}
+.panel small{font-size:17px}
+#ask .inner{padding:12px}
+#ask .field{margin:0;border-color:#b38cd4}
+#ask .v2 nav{background:#faf7ff;border-color:#e6dcf2}
+#ask .count{border-radius:5px;font-weight:600;font-size:13px;padding:3px 7px;background:#f5efff;color:var(--primary)}
+#ask .v3 .panel{background:white}
+#ask .v3 .field{border-color:#d5dce3}
+#ask .v3 nav{border-top:1px solid #d5dce3;padding-top:7px}
+#ask .v1 nav{margin-top:6px}
+#ask .original{padding:0;margin:0;background:white}
+#ask .crop{height:178px;width:383px}
+#ask img{left:-897px;top:-722px}
+#ask .wide{margin-top:13px;border-top:1px solid #d5dce3;padding-top:4px}
+#ask .primary span{filter:brightness(0) invert(1)}
+@media(max-width:720px){
+ article{padding:10px}section{padding:10px}nav{gap:4px}
+ button,.mic{min-width:44px;min-height:44px}textarea{padding-right:58px;min-height:60px}
+ .tip{white-space:normal;width:215px}.tgt .tip{width:auto;white-space:nowrap}
+ header small{display:none}#ask .grid{grid-template-columns:minmax(0,1fr)}.original{justify-content:start;overflow-x:auto}
+}
+</style>
+<article id="reply"><header>Reply to a question <small>Actions below the field</small></header></article>
+<article id="question"><header>Reply to a question <small>Original form ↓</small></header></article>
+<article id="suggestion"><header>Comment on a suggestion <small>Original form ↓</small></header></article>
+<article id="ask"><header>Ask AI <small>One Send button</small></header><div class="grid"></div><div class="grid wide"></div></article>
+<script>
+const promptText='❓ Who keeps eating the yoghurt labelled “DO NOT TOUCH”?';
+const mic='<button class="mic" aria-label="Dictate"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 18 18"><rect x="6.5" y="1.5" width="5" height="9" rx="2.5"/><path d="M3.5 8a5.5 5.5 0 0 0 11 0M9 13.5v3m-3 0h6"/></svg></button>';
+const field=(text,footer='')=>'<div class="field"><div class="entry"><textarea rows="2" aria-label="Note">'+text+'</textarea>'+mic+'</div>'+footer+'</div>';
+const row=s=>'<nav>'+s+'</nav>';
+const old=src=>'<div class="original"><div class="crop"><img src="'+src+'" alt="Original form"></div></div>';
+const title=(v,label)=>'<h3 class="'+(v>2?'fable':'')+'"><span>'+(v>2?'Fable '+(v-2):'Astra '+v)+'</span>'+label+'</h3>';
+function qa(question,v,preview=false){
+ const prompt=question?promptText:'💡 Exit 1 when the port is taken, so systemd retries.';
+ const text=question?'Not me — ask the intern.':'Yes, and log the port.';
+ const primary='<button class="primary" aria-label="'+(question?'Reply':'Accept')+'">'+(question?'💬':'✓')+' <kbd>Ctrl ↵</kbd>'+(question?'<span class="tip">Reply · Ctrl+Enter　 Reply and next · Ctrl+Shift+Enter</span>':'')+'</button>';
+ const secondary='<button class="red">✕ Dismiss</button><button>🔍 Elaborate</button>'+(question?'<button>⋯ More</button>':'')+'<button class="esc">Esc</button>';
+ const bar=row(primary+secondary);
+ const layouts=[field(text)+bar,field(text,bar),field(text)+bar,question?field(text,row(primary))+row(secondary):bar+field(text)];
+ return '<section class="v'+v+(preview?' preview':'')+'"><b>'+prompt+'</b>'+layouts[v-1]+'</section>';
+}
+document.querySelector('#reply').insertAdjacentHTML('beforeend','<p>Typing</p>'+qa(true,1)+'<p>Hover over Reply</p>'+qa(true,1,true)+'<p>Hover over the target</p><section class="target-row preview"><span>'+promptText+'</span><button class="tgt"><span>🎯</span><span class="tip">just doubleclick</span></button></section>');
+for(const id of ['question','suggestion']){
+ const q=id==='question',article=document.getElementById(id);
+ article.insertAdjacentHTML('beforeend',old(q?'../fable-shots/form-question-1280-light.png':'suggestion-original-1280-light.png'));
+ ['Separate footer','Compact inset row','One action bar',q?'Reply inside the field':'Buttons stay in place'].forEach((label,i)=>article.insertAdjacentHTML('beforeend',title(i+1,label)+qa(q,i+1)));
+}
+const ask=document.querySelector('#ask');
+ask.querySelector('.grid').innerHTML='<div><h3>Original form</h3>'+old('../fable-shots/ask-panel-1280-light.png')+'</div>';
+['No selection','Below the note','Inset toolbar','Separate action bar','Inside the field'].forEach((label,i)=>{
+ const v=i||4;
+ const head='<div class="panel"><b>👾 Ask AI</b><button>To #md/cto ▾</button><small>×</small></div>';
+ const bar=row('<button class="primary" aria-label="Send"><span>👾</span> <kbd>Ctrl ↵</kbd></button>'+(i?'<span class="count">🎯 2</span>':''));
+ const text=i?'Check these issues.':'Review this page.';
+ const body=v%2?field(text)+bar:field(text,bar);
+ ask.querySelector(i?'.wide':'.grid').insertAdjacentHTML('beforeend','<div>'+(i?title(v,label):'<h3>'+label+'</h3>')+'<section class="v'+v+'">'+head+'<div class="inner">'+body+'</div></section></div>');
+});
+document.querySelector('textarea').focus({preventScroll:true});
+</script>
+</html>
