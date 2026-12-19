@@ -9,7 +9,7 @@ describe('markdown rendering', () => {
     const { html } = await render('- 📌 Q-R1 keep the 301\n  The name page filters.\n  - 🚫 410 — moves the weight\n', ctx);
     expect(html).toContain('class="item decision"');
     expect(html).toContain('id="Q-R1"');
-    expect(html).toContain('<span class="d-title"><a class="iid" href="#Q-R1">Q-R1</a> keep the 301</span><div class="d-body">The name page filters.</div>');
+    expect(html).toMatch(/<span class="d-title" data-act="[0-9a-f]{32}"[^>]*><a class="iid" href="#Q-R1">Q-R1<\/a> keep the 301<\/span><div class="d-body">The name page filters.<\/div>/);
     expect(html).toMatch(/<li class="rejected" data-line="3"><span class="g">🚫<\/span><span class="t">410 — moves the weight<\/span>/);
   });
 

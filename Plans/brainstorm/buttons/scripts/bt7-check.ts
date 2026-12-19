@@ -46,7 +46,9 @@ await shot(out, 'bt7-rows-light-1280');
 
 // a double-click toggles 🎯 once: on the row's text, on the glyph, on the row
 for (const [what, expr] of [
+  ['the text', `${item('Q1')}.querySelector('.h-t')`],
   ['the glyph', `${item('Q4')}.querySelector('.g-btn')`],
+  ['the row', head('B2')],
 ] as const) {
   const id = what === 'the text' ? 'Q1' : what === 'the glyph' ? 'Q4' : 'B2';
   const n0 = await fileTargets();

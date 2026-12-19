@@ -153,8 +153,8 @@ export function qaHtml(r: QaRender) {
     const context = item.context.map((c) => `<blockquote class="context">${r.block(c)}</blockquote>`).join('');
     const kids = nested.map((n) => (n.glyphs[0] === '🚫' ? rejectedHtml(n) : itemHtml(n, token)));
     return (
-      `<li class="item decision"${attrs}><div class="head c-row"><span class="g">${glyphButton(DECISION, 'Reply', a)}</span>` +
-      `<span class="h-t"><span class="d-title">${titleHtml}</span>${bodyHtml}${casesHtml}${context}</span>${tgt(a)}</div>` +
+      `<li class="item decision"${attrs}><div class="head c-row"${actAttrs(a)}><span class="g">${glyphButton(DECISION, 'Reply', a)}</span>` +
+      `<span class="h-t"${actAttrs(a)}><span class="d-title"${actAttrs(a)}>${titleHtml}</span>${bodyHtml}${casesHtml}${context}</span>${tgt(a)}</div>` +
       `${opts}${threadHtml(item.replies, 'thread q-thread', a)}${kids.length ? `<ul class="items alts">${kids.join('')}</ul>` : ''}</li>`
     );
   }
@@ -199,15 +199,15 @@ export function qaHtml(r: QaRender) {
         .filter((o) => o.picked)
         .map((o) => `${o.option === 'radio' ? '◉' : '☑'} ${labels(inline(o.head))}`)
         .join(' · ');
-      const answer = options.length ? (pick ? `<span class="t-a">${pick}</span>` : '') : last ? `<span class="t-a">💬 ${firstLine(last)}</span>` : '';
+      const answer = options.length ? (pick ? `<span class="t-a"${actAttrs(a)}>${pick}</span>` : '') : last ? `<span class="t-a"${actAttrs(a)}>💬 ${firstLine(last)}</span>` : '';
       // an answered question: the green ? is its status (marked for a double-click only); Change answer opens the form, the pick kept
       const mark = st.answered
         ? `<span class="g g-answered" title="Answered"${actAttrs(a)}>${status === '⁉️' ? '!?' : '?'}</span>`
         : `<span class="g">${glyphButton(st.ignored ? '🚫' : status, tip, a)}</span>`;
       const change = st.answered ? `<button class="ch-ans" type="button" data-tip="Open the form — the pick stays"${actAttrs(a)}>Change answer</button>` : '';
       return (
-        `<li class="item settled${status === '🔵' ? ' qa-info' : ''}"${attrs}><details class="settled"><summary>${mark}` +
-        `<span class="t"><span class="t-q">${html}</span>${answer}</span>${change}${tgt(a)}</summary>` +
+        `<li class="item settled${status === '🔵' ? ' qa-info' : ''}"${attrs}><details class="settled"><summary${actAttrs(a)}>${mark}` +
+        `<span class="t"${actAttrs(a)}><span class="t-q"${actAttrs(a)}>${html}</span>${answer}</span>${change}${tgt(a)}</summary>` +
         `${opts}${threadHtml(item.replies, 'thread', a, CLOSED.includes(status) || status === '🔵')}${settledKids}</details></li>`
       );
     }
@@ -225,16 +225,18 @@ export function qaHtml(r: QaRender) {
       ? `<button class="c-done" type="button" data-tip="Answers the question with the ticked options"${actAttrs(a)}>✓ Confirm picks</button>`
       : '';
     const chip = status === '🎫' ? '<span class="tag">ticket pending</span>' : status === '⏳' || st.triaged ? '<span class="tag">waiting on agent</span>' : doneBtn;
-    // an open question or finding opens its form when its body is clicked, and ends with a visible 💬 Reply
+    // an open question or finding opens its form when its body is clicked (`opens`), and ends with a visible 💬 Reply;
+    // the row and its text carry the item's own marking, so a double-click on them selects it
     const waits = st.waitMe || st.finding;
     const open = waits ? actAttrs(a) : '';
+    const row = waits ? ' opens' : '';
     const reply = waits
       ? `<button class="r-btn" type="button" data-tip="Reply"${actAttrs(a)}>💬 Reply</button>`
       : options.length
         ? `<button class="c-btn" type="button" data-tip="Comment on the question"${actAttrs(a)}>💬</button>`
         : '';
     return (
-      `<li class="${cls}"${attrs}${open}><div class="head c-row"><span class="g">${glyphButton(status || '🎯', tip, a)}</span><span class="h-t">${html}</span>${chip}` +
+      `<li class="${cls}"${attrs}${open}><div class="head c-row${row}"${actAttrs(a)}><span class="g">${glyphButton(status || '🎯', tip, a)}</span><span class="h-t${row}"${actAttrs(a)}>${html}</span>${chip}` +
       `${reply}${tgt(a)}</div>` +
       `${opts}${threadHtml(item.replies, 'thread q-thread', a, false, isIssue(item))}${nestedHtml}</li>`
     );

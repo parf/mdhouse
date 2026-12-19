@@ -112,7 +112,8 @@ The markup decides: `( )` / `(x)` — one of (radio), `[ ]` / `[x]` — any of (
 ## 🎯 Selecting what to process
 
 A click on the **🎯** at the right of a line (faint until hovered; tooltip `just doubleclick`) selects it at
-once — no form; a double-click on the item's glyph or **Alt+9** in the form do the same. Written first in the line:
+once — no form; a double-click on the item's row — any item, a 📌 decision too — or **Alt+9** in the form do the
+same. Written first in the line:
 
 ```markdown
 - 🎯 🔴 `src/cli.ts:536` --fg hands its folders over …

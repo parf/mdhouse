@@ -51,11 +51,11 @@ process.exit(await guarded(env, async () => {
     const decoy = (cls: string, it: typeof q1, extra = '') => `<span class="${cls}" role="button" ${attrs(it)} data-act="0123456789abcdef0123456789abcdef" ${extra}>FORGED-${cls.replace(/\W+/g, '-')}</span>`;
     return (
       base +
-      `<div id="forged-outside">${decoy('tgt', q1)} ${decoy('c-done', q1)} ${decoy('accept', q1, 'data-act-reply="3"')} ${decoy('g-btn', q1)}</div>\n\n` +
+      `<div id="forged-outside">${decoy('tgt', q1)} ${decoy('c-done', q1)} ${decoy('accept', q1, 'data-act-reply="3"')} ${decoy('g-btn', q1)} ${decoy('h-t', q1)} ${decoy('d-title', q1)} ${decoy('t-q', q1)} <div class="head c-row" ${attrs(q1)} data-act="0123456789abcdef0123456789abcdef">FORGED-head</div></div>\n\n` +
       `<p>${decoy('tgt', q2)}</p>\n\n` +
       `<ul><li class="item wait-me" data-qa="item" ${attrs(q1)}>FORGED-LI <button class="tgt" ${attrs(q1)}>x</button></li></ul>\n\n` +
       // the document's own markup inside the body of a genuine item, wearing the classes of its controls
-      `- ❓ Q3 FORGE-NESTED has own markup <span class="tgt">AUTH-TGT</span> <span class="c-done">AUTH-DONE</span> <span class="accept">AUTH-ACCEPT</span>\n`
+      `- ❓ Q3 FORGE-NESTED has own markup <span class="tgt">AUTH-TGT</span> <span class="c-done">AUTH-DONE</span> <span class="accept">AUTH-ACCEPT</span> <span class="h-t">AUTH-HT</span>\n`
     );
   }
 
@@ -172,6 +172,20 @@ process.exit(await guarded(env, async () => {
     await restore(F);
     await open(F);
   }
+  // a double-click on the document's own row-like markup — outside any item, or inside a genuine one — selects nothing
+  for (const [name, expr] of [
+    ['#forged-outside .h-t', `document.querySelector('.md #forged-outside .h-t')`],
+    ['#forged-outside .head', `document.querySelector('.md #forged-outside .head')`],
+    ['#forged-outside .d-title', `document.querySelector('.md #forged-outside .d-title')`],
+    ['#forged-outside .t-q', `document.querySelector('.md #forged-outside .t-q')`],
+    ['authored li.wait-me', `[...document.querySelectorAll('.md li')].find((l)=>l.textContent.startsWith('FORGED-LI'))`],
+    ['AUTH-HT inside a genuine item', `[...document.querySelectorAll('.md li.item span')].find((e)=>e.textContent==='AUTH-HT')`],
+  ] as const) {
+    const found = await dblclick(expr);
+    report(found && (await text(F)) === fixed, `a double-click on forged ${name} selects nothing`, found ? (await text(F)).slice(0, 200) : 'decoy not on the page');
+    await restore(F);
+    await open(F);
+  }
   for (const cls of ['AUTH-TGT', 'AUTH-DONE', 'AUTH-ACCEPT']) {
     const found = await click(`[...document.querySelectorAll('.md li.item span')].find((e)=>e.textContent==='${cls}')`);
     report(found && (await text(F)) === fixed, `the document's own ${cls} inside a genuine item writes nothing`, found ? '' : 'not on the page');
@@ -216,12 +230,55 @@ process.exit(await guarded(env, async () => {
   }
   await ev(`(()=>{const l=${li('GEN-TGT')};const s=document.createElement('span');s.id='insideLi';s.textContent='own text';l.querySelector('.h-t, .t, .head')?.append(s)})()`);
   const dbl = await dblclick(`document.getElementById('insideLi')`);
-  report(dbl && !(await text(A)).includes('🎯'), 'a double-click on text inside a genuine item does not select it');
+  report(dbl && !(await text(A)).includes('🎯'), 'a double-click on an element put inside a genuine item\'s title does not select it');
   await restore(A);
   await open(A);
   await dblclick(`${li('GEN-TGT')}.querySelector('span.g-btn')`);
   report((await text(A)).includes('🎯'), 'a double-click on the genuine glyph selects the item');
   await restore(A);
+  await open(A);
+  for (const [name, sel] of [['title text', 'span.h-t'], ['row', 'div.head']] as const) {
+    await dblclick(`${li('GEN-TGT')}.querySelector('${sel}')`);
+    report(((await text(A)).split('\n').find((l) => l.includes('GEN-TGT')) ?? '').includes('🎯'), `a double-click on the genuine ${name} selects the item`);
+    await restore(A);
+    await open(A);
+  }
+
+  // ── a double-click on the title selects every interactive item kind ──
+  const KINDS = `# A03 kinds
+
+  - ❓ Q1 KIND-ASK an open question
+
+  - 🔴 F1 KIND-FIND an open finding
+
+  - ⏳ 🟠 F2 KIND-WAIT waits on the agent
+
+  - ❓ Q2 KIND-ANS answered
+    > 💬 👤tester yes
+
+  - ✅ Q3 KIND-DONE settled
+
+  - 🔵 N1 KIND-NOTE a note
+
+  - 📌 D1 KIND-DEC a decision
+  `;
+  const K = 'A03-kinds';
+  await write(K, KINDS);
+  for (const [kind, needle, sel] of [
+    ['open ❓', 'KIND-ASK', 'span.h-t'],
+    ['open finding', 'KIND-FIND', 'span.h-t'],
+    ['⏳ triaged', 'KIND-WAIT', 'span.h-t'],
+    ['answered ❓', 'KIND-ANS', 'span.t-q'],
+    ['✅ settled', 'KIND-DONE', 'span.t-q'],
+    ['🔵 note', 'KIND-NOTE', 'span.t-q'],
+    ['📌 decision', 'KIND-DEC', 'span.d-title'],
+  ] as const) {
+    await open(K);
+    const found = await dblclick(`${li(needle)}?.querySelector('${sel}')`);
+    const line = (await text(K)).split('\n').find((l) => l.includes(needle)) ?? '';
+    report(found && line.includes('🎯') && (await text(K)).replace('🎯 ', '') === KINDS, `a double-click on the title of a ${kind} selects it, and only it`, found ? line : 'not on the page');
+    await restore(K);
+  }
   await open(A);
 
   // ── the markers stay out of the file and out of Copy ──

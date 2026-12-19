@@ -29,8 +29,8 @@ by label (`scripts/`, `Plans/*/scripts/`) — in one commit. Alt+1…9 keep thei
   Change answer (BTQ4) · keep item double-click · row 🎯 tooltip `just doubleclick`, 0.4 on pointer ·
   "waiting on agent" / "ticket pending" plain tags · ❓ n waiting on you, first strip filter
   - [BT-D14](DECISIONS.md#answers) Check item double-click, 🎯 click and Alt+9 each toggle once.
-  - one 💬 on a question's row: Reply replaces the row's comment 💬 (options keep theirs); BTQ10 saved line
-    `Saved to <file> · not sent to the AI` + Next ❓ + Send
+  - one 💬 on a question's row: Reply replaces the row's comment 💬 (options keep theirs); double-click on every
+    interactive item kind, 📌 too; BTQ10 saved line `Saved to <file> · not sent to the AI` + Next ❓ + Send
 - [x] BT.8 Next ❓ (n) in the strip and after each save
 
 ## Wave B2 — document page, top bar, sidebar

@@ -174,8 +174,8 @@ export function wireQa(el: HTMLElement, h: QaHandlers, token: string): () => voi
       if (!t.closest('a')) h.open({ line, hash, kind: 'edit', at: a.reply });
       return;
     }
-    // anywhere else on an open question or issue: its form, as its glyph does
-    if (node.matches('li.item.wait-me, li.item.finding') && !t.closest('a, input, label, button, .reply, .opts, summary')) h.open(formFor(a));
+    // anywhere else on an open question or issue — the item, its row or the row's text: its form, as its glyph does
+    if (node.matches('li.item.wait-me, li.item.finding, .head.opens, .h-t.opens') && !t.closest('a, input, label, button, .reply, .opts, summary')) h.open(formFor(a));
   };
 
   // options: a radio pick answers a one-of question; a checkbox ticks
@@ -188,9 +188,11 @@ export function wireQa(el: HTMLElement, h: QaHandlers, token: string): () => voi
     h.act(line, hash, input.type === 'radio' ? { op: 'pick', opt, on: true } : { op: 'tick', opt });
   };
 
-  // a double-click on a glyph or on the item's own row selects for the next run — the first click of the two
-  // opened the form; a double-click on text inside the item does not (the text may be the document's own)
-  const ROW = 'li.item, span.g-btn, span.g-answered';
+  // a double-click on an item's generated row selects it for the next run — every item kind: open, triaged, settled,
+  // answered, 🔵, 📌 decision. The row: the glyph, the row itself, its title and answer text, the item's own padding;
+  // the first click of the two opened the form. The node clicked must carry this render's marking itself: an
+  // authored element inside the title (em, code, a link) does not count, nor does its ancestor.
+  const ROW = 'li.item, span.g-btn, span.g-answered, div.head, span.h-t, span.d-title, summary, span.t, span.t-q, span.t-a';
   const onDblClick = (e: MouseEvent) => {
     const t = e.target as HTMLElement;
     if (t.closest('textarea, input, button, a, .qa-edit')) return;

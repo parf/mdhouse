@@ -340,17 +340,17 @@ describe('a control carries its own provenance and target', () => {
     expect(got.filter(([l]) => l === 'input.task-checkbox')).toEqual([['input.task-checkbox', '3', ''], ['input.task-checkbox', '24', '']]);
     const q1 = got.filter(([, line]) => line === '5');
     expect(q1).toEqual([
-      ['li.item', '5', ''], ['span.g-btn', '5', ''], ['button.c-done', '5', ''], ['button.r-btn', '5', ''], ['button.tgt', '5', ''],
+      ['li.item', '5', ''], ['div.head', '5', ''], ['span.g-btn', '5', ''], ['span.h-t', '5', ''], ['button.c-done', '5', ''], ['button.r-btn', '5', ''], ['button.tgt', '5', ''],
       ['input.', '5', '6'], ['button.c-btn', '5', '6'], ['input.', '5', '7'], ['button.c-btn', '5', '7'], ['div.reply', '5', '8'], ['button.e-btn', '5', '8'],
       ['div.reply', '5', '9'], ['button.e-btn', '5', '9'], ['button.accept', '5', '10'], ['button.reject', '5', '10'], ['button.s-reply', '5', '10'],
     ]);
     expect(got.filter(([, line]) => line === '12').map(([l, , t]) => `${l}${t}`)).toEqual([
-      'li.item', 'span.g-btn', 'button.r-btn', 'button.tgt', 'input.13', 'button.c-btn13', 'input.14', 'button.c-btn14',
+      'li.item', 'div.head', 'span.g-btn', 'span.h-t', 'button.r-btn', 'button.tgt', 'input.13', 'button.c-btn13', 'input.14', 'button.c-btn14',
     ]);
     // the nested item's controls name the nested item, not the finding around it
-    expect(got.filter(([, line]) => line === '16').map(([l]) => l)).toEqual(['li.item', 'span.g-btn', 'button.r-btn', 'button.tgt']);
-    expect(got.filter(([, line]) => line === '17').map(([l]) => l)).toEqual(['li.item', 'span.g-btn', 'button.r-btn', 'button.tgt']);
-    expect(got.filter(([, line]) => line === '19').map(([l, , t]) => `${l}${t}`)).toEqual(['span.g', 'button.ch-ans', 'button.tgt', 'div.reply20', 'button.e-btn20']); // span.g.g-answered: status, marked for a double-click
+    expect(got.filter(([, line]) => line === '16').map(([l]) => l)).toEqual(['li.item', 'div.head', 'span.g-btn', 'span.h-t', 'button.r-btn', 'button.tgt']);
+    expect(got.filter(([, line]) => line === '17').map(([l]) => l)).toEqual(['li.item', 'div.head', 'span.g-btn', 'span.h-t', 'button.r-btn', 'button.tgt']);
+    expect(got.filter(([, line]) => line === '19').map(([l, , t]) => `${l}${t}`)).toEqual(['summary.', 'span.g', 'span.t', 'span.t-q', 'span.t-a', 'button.ch-ans', 'button.tgt', 'div.reply20', 'button.e-btn20']); // span.g.g-answered: status, marked for a double-click
     // each control's item context is the item's own
     for (const e of marked(html, actToken).filter((e) => e.attribs!['data-act-qa'])) {
       const item = elements(html).find((i) => i.name === 'li' && i.attribs?.['data-qa'] && i.attribs['data-line'] === e.attribs!['data-act-line'])!;
@@ -375,8 +375,8 @@ describe('a control carries its own provenance and target', () => {
       const { html, actToken } = await render(src, ctx);
       const got = controls(html, actToken);
       // no control acts on another item or option than the one it was made for
-      expect([h, got.filter(([, line]) => line === '1').map(([l, , t]) => `${l}${t}`)]).toEqual([h, ['li.item', 'span.g-btn', 'button.c-done', 'button.r-btn', 'button.tgt', 'input.2', 'button.c-btn2']]);
-      expect([h, got.filter(([, line]) => line === '4').map(([l, , t]) => `${l}${t}`)]).toEqual([h, ['li.item', 'span.g-btn', 'button.r-btn', 'button.tgt', 'div.reply5', 'button.e-btn5']]);
+      expect([h, got.filter(([, line]) => line === '1').map(([l, , t]) => `${l}${t}`)]).toEqual([h, ['li.item', 'div.head', 'span.g-btn', 'span.h-t', 'button.c-done', 'button.r-btn', 'button.tgt', 'input.2', 'button.c-btn2']]);
+      expect([h, got.filter(([, line]) => line === '4').map(([l, , t]) => `${l}${t}`)]).toEqual([h, ['li.item', 'div.head', 'span.g-btn', 'span.h-t', 'button.r-btn', 'button.tgt', 'div.reply5', 'button.e-btn5']]);
       expect(got.every(([, line]) => line === '1' || line === '4')).toBe(true);
     }
   });

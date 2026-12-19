@@ -369,7 +369,7 @@ Search falls back to a JS regex when rg is missing.
 ### 🎯 Selecting what to process
 
 After `/find-issues` I pick the few that matter: a click on the **🎯** at the right of a line (it shows on hover)
-selects it at once — no form; a double-click or **Alt+9** in the form do the same. Written first in the line:
+selects it at once — no form; a double-click on the item's row — any item, a 📌 decision too — or **Alt+9** in the form do the same. Written first in the line:
 
 ```markdown
 - 🎯 🔴 `src/cli.ts:536` --fg hands its folders over …
