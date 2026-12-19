@@ -23,7 +23,7 @@ a table `| Letter | Path prefix | Subsystem | Check |`, one row per subsystem; t
 `Plans/subsystems.md` is a live example.
 
 - **Missing** → build it before the first review: from the tree (top-level folders, the second level
-  under `src/`), the README and CLAUDE.md; a handful of rows, not one per file.
+  under `src/`), the README and project instructions (`AGENTS.md`). Group related files.
 - **Every run**: list the scope's files — `git log --no-merges --name-only --pretty=format: <scope>`
   (`--author="$(git config user.name)"` with `mine`) — and map each. A file that matches no row →
   add a row (a new subsystem, or a wider prefix for an existing one) and say so in the report. A

@@ -273,7 +273,7 @@ auto-ignores the issue: `🚫 💡` + `💬 👤parf ignore`, the issue `🚫`.
   > 💬👾 needs a design — later
 - ✅ 🟠 `test/control.test.ts:8` sockets in the real config dir
   > 💬👾 `112b307` — temp config via preload
-- 🚫 ⚪ `CLAUDE.md:119` socket wait
+- 🚫 ⚪ `AGENTS.md:119` socket wait
   > 💬👾 moot — the reload polls HTTP now
 ```
 

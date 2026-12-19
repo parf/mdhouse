@@ -112,7 +112,7 @@ Where a choice is the next step, the `💡` or the options go **under** that rep
    reply with the evidence, set `❓` (the user decides).
 2. **Already done?** — the premise no longer reproduces and a commit names the claim (not only the line)
    → record the commit, `✅`.
-3. **Side-effect gate** — the change removes a deliberate design (a comment says why), breaks a CLAUDE.md
+3. **Side-effect gate** — the change removes a deliberate design (a comment says why), breaks a project
    invariant (the write-route order, the error contract), changes what another caller or a test expects,
    or changes more than the item names and the user sees (an exit code, a URL, a prefs key) → reply with
    what it touches, set `❓`. The user's yes covers the item, not its side effects.

@@ -1,6 +1,6 @@
 # mdhouse AI team — shared instructions
 
-Read the repository's `AGENTS.md`, `CLAUDE.md`, `lessons.local.md` when present, and
+Read the [project instructions](../AGENTS.md), `lessons.local.md` when present, and
 [team roles](README.md). Follow project rules and the owner's latest decisions. The common Agent Bus
 tag is `mdhouse`; your identity is `AGENT_BUS_NAME`.
 

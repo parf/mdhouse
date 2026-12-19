@@ -33,7 +33,7 @@ Each agent starts in its own directory: [ceo/](ceo/AGENTS.md), [cto/](cto/AGENTS
 [w1/](w1/AGENTS.md), [w2/](w2/AGENTS.md), [w3/](w3/AGENTS.md),
 [review/](review/AGENTS.md). These are persistent context/memory homes, not implementation
 worktrees. Different non-overlapping tasks may share a checkout; worktrees provide isolation when
-paths overlap, bases differ or work is long-lived. Claude workers also have a `CLAUDE.md` entry point.
+paths overlap, bases differ or work is long-lived. All roles use the shared [project instructions](../AGENTS.md) and their own role instructions.
 
 - Simple tasks need not pass through every role: CEO or CTO can do them directly within the
   authorized scope and project rules.
