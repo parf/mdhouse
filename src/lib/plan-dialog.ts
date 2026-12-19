@@ -66,6 +66,18 @@ export function barSteps(s: DialogState): DialogStep[] {
   return steps;
 }
 
+/**
+ * The one filled step: **Send answers** while questions wait for an answer; then **Generate plan** until a plan
+ * exists; then **Finish brainstorm**. Null once finished.
+ */
+export function primaryStep(s: DialogState, progress: { answered: number; total: number }): DialogStep | null {
+  const steps = barSteps(s);
+  if (!steps.length) return null;
+  if (progress.answered < progress.total) return 'send';
+  if (steps.includes('generate')) return 'generate';
+  return steps.includes('finish') ? 'finish' : 'send';
+}
+
 /** The project's brainstorms, `Plans/<name>/BRAINSTORM.md`, newest first, at most `max`. */
 export function brainstormFiles(files: Array<{ rel: string; mtime: number }>, max = 5): string[] {
   const re = new RegExp(`^${PLANS_DIR}/[^/]+/${BRAINSTORM_FILE.replace('.', '\\.')}$`);

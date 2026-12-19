@@ -7,6 +7,8 @@ const FINAL = new Set(['answer', 'done', 'timeout', 'error', 'lost']);
 export interface Turn {
   job: string;
   targets: string[];
+  /** What was asked, for the waiting line: a plan dialog step. */
+  step?: string;
 }
 
 function loadTurn(key: string): Turn | null {
@@ -32,7 +34,7 @@ function saveTurn(key: string, turn: Turn | null): void {
  * answered, timed out or failed; `failed` when one ended without an answer. Events come over the live socket,
  * and from `/api/ab/job` after a reconnect.
  */
-export function useAiTurn(key: string): { working: boolean; failed: boolean; start: (turn: Turn) => void } {
+export function useAiTurn(key: string): { turn: Turn | null; working: boolean; failed: boolean; start: (turn: Turn) => void } {
   const [turn, setTurn] = useState<Turn | null>(() => loadTurn(key));
   const [events, setEvents] = useState<AbEvent[]>([]);
   useEffect(() => {
@@ -73,5 +75,5 @@ export function useAiTurn(key: string): { working: boolean; failed: boolean; sta
     setTurn(next);
     saveTurn(key, next);
   };
-  return { working, failed, start };
+  return { turn, working, failed, start };
 }

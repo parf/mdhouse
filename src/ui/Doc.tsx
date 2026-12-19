@@ -1564,6 +1564,7 @@ export function Doc({
           named={doc.ab ?? []}
           targets={targetCount}
           onState={setAbState}
+          onNavigate={onNavigate}
         />
       )}
 

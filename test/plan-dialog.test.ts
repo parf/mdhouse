@@ -4,7 +4,7 @@ import { mkdir, mkdtemp, readdir, realpath, rm, symlink, writeFile } from 'node:
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { requestText } from '../src/lib/agent-bus';
-import { barSteps, dialogState, fillTemplate, hideable, isPlanDialog, planFolder, planTitle, templateId, templateTitle } from '../src/lib/plan-dialog';
+import { barSteps, dialogState, primaryStep, fillTemplate, hideable, isPlanDialog, planFolder, planTitle, templateId, templateTitle } from '../src/lib/plan-dialog';
 import { Prefs } from '../src/lib/prefs';
 import { ExistsError, ReadOnlyError, Registry } from '../src/lib/roots';
 import { serve } from '../src/server';
@@ -85,6 +85,17 @@ describe('plan dialog helpers', () => {
     expect(s(1, true)).toEqual(['send', 'more', 'finish']);
     expect(s(3, true, true)).toEqual(['send', 'finish']);
     expect(s(3, true, true, true)).toEqual([]);
+  });
+
+  test('the filled step: Send while questions wait, then Generate plan, then Finish; none once finished', () => {
+    const st = (rounds: number, plan: boolean, ended = false, finished = false) => ({ rounds, plan, ended, finished });
+    const n = (answered: number, total: number) => ({ answered, total });
+    expect(primaryStep(st(1, false), n(4, 6))).toBe('send');
+    expect(primaryStep(st(1, false), n(6, 6))).toBe('generate');
+    expect(primaryStep(st(0, false), n(0, 0))).toBe('generate');
+    expect(primaryStep(st(1, true), n(6, 6))).toBe('finish');
+    expect(primaryStep(st(2, true), n(5, 7))).toBe('send');
+    expect(primaryStep(st(1, true, false, true), n(6, 6))).toBeNull();
   });
 
   test('hide: open Grill-Me questions nobody touched — never template ones, answered or "don\'t know"', () => {

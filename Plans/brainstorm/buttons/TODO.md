@@ -75,8 +75,9 @@ These take precedence over earlier layouts and shortcut assignments.
   compact question count first with hover and focus text. Preserve filtering, selection and settled states.
 - [ ] BT.21 In-page forms — apply rounded controls, default and alternate shortcuts, suggestions,
   choices, author identity, ticket links, drafts and voice. Update help, tests and docs together.
-- [ ] BT.22 Ask AI, plan dialog and flow — match author sides, colors, icons, send/count, errors,
+- [x] BT.22 Ask AI, plan dialog and flow — match author sides, colors, icons, send/count, errors,
   waiting, selection defaults and action states. Keep existing permissions and delivery.
+  - check: `scripts/bt22-check.ts` (Ask AI and the run bar, faked bus), `Plans/project-flow/scripts/dialog-check.ts`
 - [ ] BT.23 Checklist — comment on checked and unchecked tasks without changing the checkbox.
   Hover, focus and touch, safe saves, stale and read-only refusals.
 - [ ] BT.24 Integration — compare all boards with the app on desktop and phone in both themes.

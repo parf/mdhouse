@@ -32,6 +32,9 @@
 
 ### Changed
 
+- Ask AI matches the approved design: **To #agent ▾** once at the top (Choose agent when nobody is picked; an offline agent listed greyed), Send is `Ctrl ↵` hanging under the note with `🎯 n` beside it. Your messages sit on the right in blue with the time and 👤, agent replies on the left in purple starting with the robot. Waiting is grey text; errors are red with an alert triangle and a way on — Connection settings, Choose another agent, Copy link — and the note is kept.
+- Brainstorm bar: a card with the step's title (Answer the questions · Draft the plan · Plan ready), "N of M answered · Round N", and tabs under it — **Ctrl ↵** sends the answers (Ctrl+Enter on the page too), Generate plan, Ask more questions, Finish brainstorm; the next step is the filled one. While the agent works its name says what it does. An amber left edge while it waits on you.
+- Flow run bar: the step and its state in words; a required item still missing or unanswered gets an amber left edge, with Mark supplied / Mark answered as links. ✓ Done · ⛔ Blocked · ✕ Failed hang under the note, Cancel run at the far right; it then asks "Cancel this run?" with Confirm cancel and Esc. A finished run shows ✓ Done and the step.
 - Q&A uses amber `?` and `!?` for open questions and disagreements. The question count comes first. Selecting an item keeps its severity visible on the left.
 - README and the Agent Bus page: new screenshots of the current buttons (the Q&A form's tabs, ✎ · ＋ Add, Ask AI's one Send).
 - Git: the server no longer offers `POST /api/git/commit` (`git commit -a`) or `/api/git/commit-file`; every commit goes through the Changes tab (`/api/git/commit-files`), which commits only the files it listed and you ticked.

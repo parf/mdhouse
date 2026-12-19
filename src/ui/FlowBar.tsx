@@ -1,11 +1,23 @@
 import { useRef, useState } from 'preact/hooks';
 import { FlowApiError, flowApi } from './flow-api';
 import { ApiError } from './api';
-import { actionIds, assertionError, barOutcomes, flowReasonText, isTerminal, refusedNote, outcomeError, showsBar, type DocFlow, type FlowAction, type FlowOutcome } from './flow-model';
+import { actionIds, assertionError, barOutcomes, flowReasonText, isTerminal, refusedNote, outcomeError, showsBar, type DocFlow, type FlowAction, type FlowOutcome, type FlowRunStatus } from './flow-model';
+import { IconAlert } from './icons';
 import { useViewer } from './viewer';
 
 const api = flowApi();
-const OUTCOME_LABEL: Record<FlowOutcome, string> = { complete: '✅ Done', blocked: '⛔ Blocked', failed: '❌ Failed' };
+const OUTCOME_LABEL: Record<FlowOutcome, string> = { complete: '✓ Done', blocked: '⛔ Blocked', failed: '✕ Failed' };
+/** Where the run stands, in words; a finished run leads with its glyph. */
+const STATUS_WORD: Record<FlowRunStatus, string> = {
+  running: 'In progress',
+  held: 'Held',
+  complete: '✓ Done',
+  blocked: '⛔ Blocked',
+  failed: '✕ Failed',
+  cancelled: 'Cancelled',
+  partial: 'Partial',
+  unsupported: 'Unsupported',
+};
 
 interface Props {
   flow: DocFlow;
@@ -16,7 +28,9 @@ interface Props {
 }
 
 /**
- * On a run document: where the run is, and the few things a person asserts to move it on. Everything shown
+ * On a run document: where the run is, and the few things a person asserts to move it on. A required item still
+ * waiting on a person carries the 3px action edge; the outcomes hang from the note as tabs, Cancel run at the far
+ * right, and cancelling asks again with the note as its reason. Everything shown
  * comes from the server's reading of the run's own state (`doc.flow`), never from the document's markup.
  * A Viewer, or a run nobody can act on, has no bar.
  */
@@ -33,7 +47,10 @@ export function FlowBar({ flow, root, path, onChanged }: Props) {
   if (refused)
     return (
       <section class="flow-bar refused" aria-label="Flow run">
-        <p class="flow-error">{refused}</p>
+        <p class="flow-error">
+          <IconAlert size={15} />
+          {refused}
+        </p>
       </section>
     );
   if (!showsBar(flow)) return null;
@@ -78,10 +95,29 @@ export function FlowBar({ flow, root, path, onChanged }: Props) {
   };
 
   return (
-    <section class="flow-bar" aria-label="Flow run">
+    <section
+      class={`flow-bar${cancelling ? ' wait-me' : ''}`}
+      aria-label="Flow run"
+      onKeyDown={(e) => {
+        if (e.key === 'Escape' && cancelling) {
+          e.preventDefault();
+          e.stopPropagation();
+          setCancelling(false);
+        }
+      }}
+    >
       <div class="flow-bar-head">
-        <span class={`flow-status s-${flow.status}`}>{flow.status}</span>
-        <span class="flow-node">{flow.node.title}</span>
+        {open ? (
+          <>
+            <h2 class="flow-node">{flow.node.title}</h2>
+            <span class={`flow-status s-${flow.status}`}>{STATUS_WORD[flow.status]}</span>
+          </>
+        ) : (
+          <>
+            <span class={`flow-status s-${flow.status}`}>{STATUS_WORD[flow.status]}</span>
+            <h2 class="flow-node">{flow.node.title}</h2>
+          </>
+        )}
       </div>
       {flow.holds.length > 0 && (
         <ul class="flow-holds">
@@ -92,63 +128,82 @@ export function FlowBar({ flow, root, path, onChanged }: Props) {
       )}
       {open && (
         <>
-          {(flow.evidence.length > 0 || flow.questions.length > 0) && (
+          {!cancelling && flow.evidence.length > 0 && (
             <ul class="flow-items">
               {flow.evidence.map((ev) => (
-                <li key={`e:${ev.label}`}>
+                <li key={`e:${ev.label}`} class={ev.required && ev.status === 'missing' ? 'wait-me' : ''}>
                   <span class="flow-label">
-                    {ev.label}
-                    {ev.required ? ' *' : ''} — {ev.status}
+                    {ev.label} <span class="flow-state">{ev.status === 'supplied' ? 'Supplied' : ev.required ? 'Missing' : 'Missing · optional'}</span>
                   </span>
-                  <button type="button" class="flow-mini" disabled={busy} onClick={() => assert('evidence', { type: 'evidence', label: ev.label, status: ev.status === 'supplied' ? 'missing' : 'supplied', note: text.trim() })}>
+                  <button type="button" class="link-btn flow-mini" disabled={busy} onClick={() => assert('evidence', { type: 'evidence', label: ev.label, status: ev.status === 'supplied' ? 'missing' : 'supplied', note: text.trim() })}>
                     {ev.status === 'supplied' ? 'Mark missing' : 'Mark supplied'}
                   </button>
                 </li>
               ))}
+            </ul>
+          )}
+          {!cancelling && flow.questions.length > 0 && (
+            <ul class="flow-items">
               {flow.questions.map((q) => (
-                <li key={`q:${q.id}`}>
+                <li key={`q:${q.id}`} class={q.required && q.status === 'unanswered' ? 'wait-me' : ''}>
                   <span class="flow-label">
-                    ❓ {q.title}
-                    {q.required ? ' *' : ''} — {q.status}
+                    <span class={`flow-q ${q.status}`} aria-hidden="true">
+                      ?
+                    </span>{' '}
+                    {q.title}
+                    <span class="sr-only">
+                      {' '}
+                      — {q.status}
+                      {q.required ? ', required' : ''}
+                    </span>
                   </span>
-                  <button type="button" class="flow-mini" disabled={busy} onClick={() => assert('question', { type: 'question', questionId: q.id, status: q.status === 'answered' ? 'unanswered' : 'answered', turn: text.trim() })}>
+                  <button type="button" class="link-btn flow-mini" disabled={busy} onClick={() => assert('question', { type: 'question', questionId: q.id, status: q.status === 'answered' ? 'unanswered' : 'answered', turn: text.trim() })}>
                     {q.status === 'answered' ? 'Reopen' : 'Mark answered'}
                   </button>
                 </li>
               ))}
             </ul>
           )}
+          {cancelling && <h3 class="flow-confirm">Cancel this run?</h3>}
           <textarea
             class="flow-text"
-            rows={2}
-            placeholder="A note for the action you press — required for every outcome, evidence and answer"
+            rows={3}
+            placeholder={cancelling ? 'Why — the reason goes into the run' : 'A note for the action you press — required for every outcome, evidence and answer'}
             value={text}
             onInput={(e) => {
               setText((e.target as HTMLTextAreaElement).value);
               setError(null);
             }}
-            aria-label="Note for the next action"
+            aria-label={cancelling ? 'Reason for cancelling' : 'Note for the next action'}
           />
-          <div class="flow-bar-actions">
-            {outcomes.map((o) => (
-              <button type="button" key={o} class={`flow-go${o === 'complete' ? ' primary' : ''}`} disabled={busy} onClick={() => outcome(o)}>
-                {OUTCOME_LABEL[o]}
-              </button>
-            ))}
+          <div class="flow-bar-actions field-tabs">
             {!cancelling ? (
-              <button type="button" class="flow-go quiet" disabled={busy} onClick={() => setCancelling(true)}>
-                Cancel run
-              </button>
+              <>
+                {outcomes.map((o) => (
+                  <button type="button" key={o} class={o === 'complete' ? 'primary' : o === 'failed' ? 'danger' : ''} disabled={busy} onClick={() => outcome(o)}>
+                    {OUTCOME_LABEL[o]}
+                  </button>
+                ))}
+                <button type="button" class="end" disabled={busy} onClick={() => setCancelling(true)}>
+                  Cancel run
+                </button>
+              </>
             ) : (
-              <button type="button" class="flow-go danger" disabled={busy} onClick={() => void send({ type: 'cancel', reason: text.trim() || 'cancelled from the page' })} title="Uses the note above as the reason">
-                Confirm cancel
-              </button>
+              <>
+                <button type="button" class="danger" disabled={busy} onClick={() => void send({ type: 'cancel', reason: text.trim() || 'cancelled from the page' })} title="Cancels the run with the note above as its reason">
+                  Confirm cancel
+                </button>
+                <button type="button" class="end" disabled={busy} onClick={() => setCancelling(false)} title="Keep the run — Esc">
+                  <kbd class="kb">Esc</kbd>
+                </button>
+              </>
             )}
           </div>
         </>
       )}
       {error && (
         <p class="flow-error" role="alert">
+          <IconAlert size={15} />
           {error}
         </p>
       )}
