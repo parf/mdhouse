@@ -27,3 +27,5 @@ Questions: [proposal](reports/proposal.md#questions) · tasks: [TODO.md](TODO.md
   with note when entered) = default; Dismiss; Elaborate - all actions support note when entered"
   - the 💡 form: **Accept** (the default) · **Dismiss** · **Elaborate**; no "with note" in any label
   - every action takes the typed note when there is one; none needs it — an empty **Reply** answers as is (BTQ19)
+- 📌 BT-D4 UX rule: settled is dimmed, unsettled is highlighted by its level — 👤parf 📅2026-12-18: "UX ideology -
+  settled items - dimmed / unsettled (one that needed attention) - highlighed according to level"
