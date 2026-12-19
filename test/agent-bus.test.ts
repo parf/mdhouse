@@ -391,7 +391,7 @@ describe('agent bus — Run Flow steps (PF.21)', () => {
       expect(await sent).toContain(`step "detect" in the project ${rw}. Write ${join(rw, dayFile(ISSUES_DIR, new Date()))}.`);
       let sent2 = next();
       expect((await flow(`${a!.id}/`, 'report')).status).toBe(200);
-      expect(await sent2).toContain(join(rw, dayFile(REPORTS_DIR, new Date())));
+      expect(await sent2).toContain(`step "report" in the project ${rw}. Write ${join(rw, dayFile(REPORTS_DIR, new Date()))} and ${join(rw, dayFile(ISSUES_DIR, new Date()))}.`);
       sent2 = next();
       expect((await flow(`${a!.id}/`, 'delivery')).status).toBe(200);
       expect(await sent2).toContain(`step "delivery" in the project ${rw}. Write ${join(rw, dayFile(DELIVERY_DIR, new Date()))}.`);

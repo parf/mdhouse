@@ -24,12 +24,15 @@ export function dayFile(dir: string, date: Date): string {
   return `${dir}/${month}/${month}-${pad(date.getDate())}.md`;
 }
 
-/** The file a step writes, relative to the project; null when it edits docs in place or acts on a file it is given. */
-export function flowOutput(step: FlowStep, date: Date): string | null {
-  if (step === 'detect') return dayFile(ISSUES_DIR, date);
-  if (step === 'report' || step === 'report-week') return dayFile(REPORTS_DIR, date);
-  if (step === 'delivery') return dayFile(DELIVERY_DIR, date);
-  return null;
+/**
+ * The files a step writes, relative to the project; none when it edits docs in place or acts on a file it is given.
+ * The code review writes its report and its errors into the day's issues file, beside **detect**'s runs.
+ */
+export function flowOutput(step: FlowStep, date: Date): string[] {
+  if (step === 'detect') return [dayFile(ISSUES_DIR, date)];
+  if (step === 'report' || step === 'report-week') return [dayFile(REPORTS_DIR, date), dayFile(ISSUES_DIR, date)];
+  if (step === 'delivery') return [dayFile(DELIVERY_DIR, date)];
+  return [];
 }
 
 /** The newest day's issues file among project-relative paths; null when there is none. */

@@ -37,6 +37,8 @@ History: [brainstorm](../brainstorm/project-flow/README.md#questions).
 - 📌 PF-D14 Defaults — 👤parf 📅2026-12-18 picked every 🌟 in [PFQ3–PFQ11](TODO.md#questions):
   - results: one file per run, one writer each — `Plans/issues/YYYY-MM/YYYY-MM-DD.md`,
     `Plans/reports/work/YYYY-MM/YYYY-MM-DD.md`; docs in place as 💡
+    - a day's issues file has two writers, each run under its own `#` heading: **detect** (`# Issues`) and the code
+      review's errors (`# Code review errors`, PF.29) — #md/cto 📅2026-12-18
   - agent: the default Ask AI agent ([PF-D8](#dialog))
   - the runner form stays behind **All flows**
   - **Plan the project**: Project template → brainstorm → `Plans/README.md` + `TODO.md` through the dialog

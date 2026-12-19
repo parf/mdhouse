@@ -50,7 +50,7 @@ review's heading (`Plans/reports/work/*/*.md`), **report-week** at the first com
 ## Overall
 
 - Where the project moved: two to four lines, by feature or plan.
-- Added: <feature> — [plan task](../../../project-flow/TODO.md#PF.20); <feature> — …
+- Added: <feature> — [plan task](../../../TODO.md); <feature> — …
 
 ## Serg Parf
 

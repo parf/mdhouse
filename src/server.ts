@@ -366,11 +366,11 @@ export async function serve(opts: ServeOptions) {
     if (!root.writable) return fail(403, 'the project is read-only');
     const where = busOf(root);
     if ('error' in where) return fail(503, where.error);
-    const output = flowOutput(step, new Date());
+    const outputs = flowOutput(step, new Date()).map((rel) => join(root.path, rel));
     try {
       const own = registry.ownReference();
       const protocol = own ? join(own.path, 'flow-steps.md') : undefined;
-      const text = flowText(step, abs, new URL(url, req.url).href, output && join(root.path, output), protocol);
+      const text = flowText(step, abs, new URL(url, req.url).href, outputs, protocol);
       return json({ job: await bus.ask([...new Set(targets)], text, where.ep) });
     } catch (err) {
       return fail(503, safeError(err));

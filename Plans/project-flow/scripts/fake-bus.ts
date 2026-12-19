@@ -35,7 +35,7 @@ Bun.serve({
       const flow = /Run Flow — step "([\w-]+)"/.exec(m.body)?.[1];
       if (flow) {
         setTimeout(() => {
-          const out = / Write (\/\S+?\.md)\./.exec(m.body)?.[1];
+          const out = / Write (\/\S+?\.md)[. ]/.exec(m.body)?.[1];
           const on = / on (\/\S+?\.md)\./.exec(m.body)?.[1];
           const write = (f: string, text: string) => {
             mkdirSync(dirname(f), { recursive: true });
