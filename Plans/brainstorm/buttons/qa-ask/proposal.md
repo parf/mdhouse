@@ -50,9 +50,13 @@ More: F [model](reports/fable-designs/model-1280-light.png) · [today's shots](r
 - ❓ BTQ10 After a save, say that nothing was sent?
   - ( ) a saved line under the item: `Saved to issues.md · not sent to the AI` + Next ❓ + Send — until the next action — F+A 🌟
   - ( ) the form header only
-- ❓ BTQ11 "⏳ To agent" (BT.5) — it only writes a mark?
+- ✅ BTQ11 "⏳ To agent" (BT.5) — it only writes a mark?
   - ( ) **⏳ Waiting on the AI** — a state; "sends nothing" in its tooltip — F 🌟
   - ( ) keep **⏳ To agent**, under More with "Recorded in this file" — A
+  > 💬👾 → [BT-D2](../DECISIONS.md#answers): 👤parf "Waiting on AI is AI-only status - user should not set it in any way" — no button
+- ❓ BTQ19 **Reply = OK = answer**: Reply with an empty field — does it answer the item as is (✓ the 💡, close the ❓)?
+  - ( ) yes: empty Reply = OK — accepts the 💡 / closes the question as answered; with text it answers with the text 🌟
+  - ( ) no: Reply needs text; ✓ on the 💡 stays the way to accept
 - ❓ BTQ12 The Ask AI panel's main button?
   - ( ) by state: **Send n to the AI** (answers + accepted 💡 + 🎯) · **Send page** at 0 · off "Nothing new to send" — F 🌟
   - ( ) always **Send page**, with the hint "Ctrl+Enter sends the page and note" — A
@@ -62,7 +66,7 @@ More: F [model](reports/fable-designs/model-1280-light.png) · [today's shots](r
 - ❓ BTQ14 After accepting a fix on an issues page?
   - ( ) **Resolve n issues** on that page, when it is the file the run takes — A 🌟
   - ( ) a link to Flows
-- ❓ BTQ15 ⋯ More in the form?
+- ❓ BTQ15 ⋯ More in the form (now Ticket · Defer only, [BT-D2](../DECISIONS.md#answers))?
   - ( ) opens a second row in place, desktop and touch — F 🌟
   - ( ) a popover on desktop, a row on touch
 - ❓ BTQ16 Sign?

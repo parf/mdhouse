@@ -14,3 +14,11 @@ Questions: [proposal](reports/proposal.md#questions) · tasks: [TODO.md](TODO.md
   - tree rows: **⋯ File actions** on every row, touch and keyboard (BTQ7)
   - Q&A form on desktop: **Reply · Done · Dismiss · ⋯ More**, Alt+1…9 unchanged (BTQ8)
   - a row without a question: its first label ("A: …" and "F: …" alternatives drop)
+- 📌 BT-D2 The Q&A form: three actions — 👤parf 📅2026-12-18, on Fable's form design ([BT.17](qa-ask/proposal.md)):
+  "this form is overloaded / Waiting on AI is AI-only status - user should not set it in any way / for me most
+  important ones - Reply = OK=ANSWER (default action); Dismiss; Elaborate / maybe extra actions: Ticket; Defer(?) <<
+  never used them so far"
+  - the form: **Reply** (the default; it answers) · **Dismiss** · **Elaborate**; **⋯ More**: Ticket · Defer
+  - ⏳ is the AI's status only: no button sets it
+  - no separate Done; no Partial
+  - replaces BT-D1's form layout (BTQ8: Reply · Done · Dismiss · ⋯ More)
