@@ -112,7 +112,7 @@ await key('a', 'KeyA', 0, 65, 'a');
 await until(`!!document.querySelector('.ab-panel textarea')`, 4000);
 await click(`document.querySelector('.ab-panel textarea')`);
 await type('Fill in the changelog for 2.0');
-await until(`!document.querySelector('.ab-bar button.default').disabled`, 4000);
+await until(`!document.querySelector('.ab-tabs button.primary').disabled`, 4000);
 await key('Enter', 'Enter', 2, 13);
 report(await until(`document.querySelector('.ab-panel').innerText.includes('Done: the 2.0 entries')`, 8000), 'Ask AI: the answer shows');
 await hideCaret();

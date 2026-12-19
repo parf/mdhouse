@@ -207,13 +207,13 @@ if (want('ab')) {
   if (await ev("!!document.querySelector('.doc-more')")) { await tap('.doc-more', 0); await tap('.doc-sheet .ab-btn', 0); } else await tap('.ab-btn', 0);
   await sleep(900);
   await audit('ab-panel');
-  await tap('.ab-to .ab-chip', 0);
+  await tap('.ab-to', 0);
   await audit('ab-pick');
-  await tap('.ab-pick', 0);
+  await tap('.ab-to', 0);
   await tap('.ab-panel textarea', 0);
   await type('please review');
   await audit('ab-typed');
-  await tap('.ab-panel button.default', 0);
+  await tap('.ab-panel .ab-tabs button.primary', 0);
   await sleep(1800);
   say('  ab reply shown: ' + await ev(`document.querySelector('.ab-log')?.innerText.includes('I read the page')`));
   await audit('ab-sent');
@@ -300,7 +300,7 @@ if (only.includes('flow')) {
     say('  step: ' + await ev("document.querySelector('.flow-node')?.textContent + ' / ' + document.querySelector('.flow-status')?.textContent"));
     await tap('.flow-text', 0);
     await type('Reviewed the range; no findings.');
-    await tap('.flow-bar-actions .flow-go.primary', 0);
+    await tap('.flow-bar-actions button.primary', 0);
     await sleep(1500);
   }
   say('  bar after the last step: ' + await ev("!!document.querySelector('.flow-bar')"));
@@ -330,12 +330,12 @@ if (only.includes('flowbar')) {
   await tap('.flow-items .flow-mini', 1);
   await audit('flowbar-asserted');
   say('  bar after assertions: ' + await ev("document.querySelector('.flow-bar')?.innerText.replace(/\\n/g,' | ')"));
-  await tap('.flow-bar-actions .flow-go', 1);
+  await tap('.flow-bar-actions button', 1);
   say('  blocked without a note: ' + await ev("document.querySelector('.flow-error')?.textContent"));
   await tap('.flow-text', 0);
   await type('Reviewed all of it.');
   await audit('flowbar-typed');
-  await tap('.flow-bar-actions .flow-go.primary', 0);
+  await tap('.flow-bar-actions button.primary', 0);
   await sleep(700);
   say('  after Complete: bar shown ' + await ev("!!document.querySelector('.flow-bar')") + '; events sent: ' + JSON.stringify(bar.events.map((e: any) => e.action.type + (e.action.outcome ? ':' + e.action.outcome : ''))));
 }

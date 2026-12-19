@@ -15,7 +15,10 @@ const file = join(root, 'Plans', 'search-filters', 'BRAINSTORM.md');
 const until = (cond: string) =>
   `(async () => { for (let i = 0; i < 150; i++) { if (${cond}) return 'ok'; await new Promise((r) => setTimeout(r, 100)); } throw new Error('timeout: ' + ${JSON.stringify(cond)}); })()`;
 const bar = `(document.querySelector('.dialog-bar')?.textContent ?? '')`;
-const button = (label: string) => `[...document.querySelectorAll('.dialog-bar button')].find((b) => b.textContent.includes(${JSON.stringify(label)}))`;
+/** A bar button by its accessible name or its text. */
+const button = (label: string) => `[...document.querySelectorAll('.dialog-bar button')].find((b) => (b.getAttribute('aria-label') ?? b.textContent).includes(${JSON.stringify(label)}))`;
+const working = `!!document.querySelector('.dialog-bar.working')`;
+const ctrlEnter = `document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, bubbles: true })), true`;
 
 async function page(name: string, target: string, size: string, scheme: string, ...steps: string[]) {
   const p = Bun.spawn(['bun', 'scripts/cdp.ts', target, `${out}-${name}`, size, scheme, ...steps], { stdout: 'pipe', stderr: 'inherit' });
@@ -38,22 +41,23 @@ const text = await Bun.file(file).text();
 await Bun.write(file, text.replace(/(- ❓ Q1 [^\n]*\n)/, '$1  > 💬 👤tester People filter by date.\n'));
 await page('answer', doc, '1280,900', 'light', until(`${bar}.includes('1 of 13 answered')`));
 
-// A default agent: Send to AI → "AI is writing" → the agent's round lands → idle again
+// A default agent: Ctrl+Enter sends the answers → the agent works, its name says so → its round lands → idle again
 await page('send', doc, '1280,900', 'light',
   `fetch('/api/ab/default', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ names: ['#claude/fake@h'] }) }).then((r) => r.ok)`,
   'location.reload(), true',
-  until(`${button('Send to AI')} && !${button('Send to AI')}.disabled`),
-  `${button('Send to AI')}.click(), true`,
-  until(`${bar}.includes('AI is writing') && ${button('Generate plan')}.disabled`),
-  until(`${bar}.includes('1 of 14 answered') && !${bar}.includes('AI is writing') && !${button('Send to AI')}.disabled`));
+  until(`${button('Send answers')} && !${button('Send answers')}.disabled`),
+  until(`${button('Send answers')}.textContent.trim() === 'Ctrl ↵' && ${button('Send answers')}.classList.contains('primary') && !!document.querySelector('.dialog-bar.wait-me')`),
+  ctrlEnter,
+  until(`${working} && ${button('Generate plan')}.disabled`),
+  until(`${bar}.includes('1 of 14 answered') && !${working} && !${button('Send answers')}.disabled`));
 
 // PF.7: Ask more questions → a second round; the button waits while the AI writes
 const shown = (id: string) => `(document.getElementById(${JSON.stringify(id)})?.offsetParent != null)`;
 await page('more', doc, '1280,900', 'light',
   until(`${button('Ask more questions')} && !${button('Ask more questions')}.disabled`),
   `${button('Ask more questions')}.click(), true`,
-  until(`${bar}.includes('AI is writing') && ${button('Ask more questions')}.disabled && ${button('Send to AI')}.disabled`),
-  until(`${bar}.includes('1 of 16 answered') && !${bar}.includes('AI is writing') && ${shown('G2.2')} && !${button('Ask more questions')}.disabled`));
+  until(`${working} && ${button('Ask more questions')}.disabled && ${button('Send answers')}.disabled`),
+  until(`${bar}.includes('1 of 16 answered') && !${working} && ${shown('G2.2')} && !${button('Ask more questions')}.disabled`));
 
 // PF.8: a "don't know" stays open and on the page; Hide folds only the untouched Grill-Me questions, and keeps it after a reload
 const answered = (await Bun.file(file).text()).replace(/(- ❓ G2\.1 [^\n]*\n)/, "$1  > 💬 ⚠️ 👤tester don't know\n");
@@ -71,16 +75,16 @@ await page('hide-dark', doc, '390,844', 'dark', until(`${bar}.includes('Show 2 h
 await page('end', doc, '1280,900', 'light',
   until(`${button('Ask more questions')} && !${button('Ask more questions')}.disabled`),
   `${button('Ask more questions')}.click(), true`,
-  until(`${bar}.includes('No more questions') && !${button('Ask more questions')} && !${bar}.includes('AI is writing')`),
+  until(`${bar}.includes('No more questions') && !${button('Ask more questions')} && !${working}`),
   `${button('Show 2 hidden')}.click(), true`,
   until(`${bar}.includes('Hide 2 unanswered') && ${shown('G2.2')}`));
 
-// Generate plan: the plan line lands; Generate goes, Finish comes, Send to AI now proposes plan changes
+// Generate plan: the plan line lands; Generate goes, Finish comes, Send answers now proposes plan changes
 await page('generate', doc, '1280,900', 'light',
   until(`${button('Generate plan')} && !${button('Generate plan')}.disabled`),
   `${button('Generate plan')}.click(), true`,
   until(`!${button('Generate plan')} && ${button('Finish brainstorm')} && !${button('Finish brainstorm')}.disabled && ${bar}.includes('No more questions')`),
-  until(`${button('Send to AI')}.title.includes('plan changes')`));
+  until(`${button('Send answers')}.title.includes('plan changes')`));
 
 // PF.9: Accept all on the plan's Suggestions — a stale answer stops the run and says how far it got
 const plan = `${url}/repo/Plans/search-filters/README.md`;
@@ -104,8 +108,8 @@ if ((await Bun.file(planFile).text()).match(/✅ 💡👾/g)?.length !== 3) thro
 await page('finish', doc, '1280,900', 'light',
   until(`${button('Finish brainstorm')} && !${button('Finish brainstorm')}.disabled`),
   `${button('Finish brainstorm')}.click(), true`,
-  until(`${bar}.includes('AI is writing') && ${button('Finish brainstorm')}.disabled`),
-  until(`${bar}.includes('Finished — the answers are in the plan') && !document.querySelector('.dialog-bar .flow-go') && !${bar}.includes('AI is writing')`));
+  until(`${working} && ${button('Finish brainstorm')}.disabled`),
+  until(`${bar}.includes('Finished — the answers are in the plan') && !document.querySelector('.dialog-bar .field-tabs') && !${working}`));
 
 // Narrow and dark: the bar stays on screen while the page scrolls
 await page('narrow', doc, '390,844', 'dark',

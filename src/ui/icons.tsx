@@ -301,3 +301,38 @@ export const IconCode = (p: Props) =>
     </>,
     p,
   );
+
+/** An AI reply or an action the AI took itself — never on a user control or a system notice. */
+export const IconRobot = (p: Props) =>
+  svg(
+    <>
+      <rect x="2.75" y="5" width="10.5" height="8.25" rx="2.25" fill="currentColor" stroke="none" />
+      <path d="M8 5V2.75" />
+      <circle cx="8" cy="2.25" r="1" fill="currentColor" stroke="none" />
+      <circle cx="5.9" cy="8.75" r="1.05" fill="var(--bg, #fff)" stroke="none" />
+      <circle cx="10.1" cy="8.75" r="1.05" fill="var(--bg, #fff)" stroke="none" />
+      <path d="M1.25 8v2.5M14.75 8v2.5" />
+    </>,
+    p,
+  );
+
+/** An error: a filled alert triangle, always with its text beside it. */
+export const IconAlert = (p: Props) =>
+  svg(
+    <>
+      <path d="M8 1.75 15 14H1z" fill="currentColor" stroke="none" />
+      <path d="M8 6v3.75" stroke="var(--bg, #fff)" stroke-width="1.7" />
+      <circle cx="8" cy="11.9" r="0.95" fill="var(--bg, #fff)" stroke="none" />
+    </>,
+    p,
+  );
+
+/** A person: the reader's own messages. */
+export const IconPerson = (p: Props) =>
+  svg(
+    <>
+      <circle cx="8" cy="4.75" r="3" fill="currentColor" stroke="none" />
+      <path d="M2.25 15c0-3.3 2.6-5.25 5.75-5.25s5.75 1.95 5.75 5.25z" fill="currentColor" stroke="none" />
+    </>,
+    p,
+  );

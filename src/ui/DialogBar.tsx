@@ -3,9 +3,11 @@ import { useEffect, useState } from 'preact/hooks';
 import { api, type AbRootInfo } from './api';
 import { useAiTurn } from './ai-turn';
 import { resolveTargets, type Targets } from './ab-targets';
+import { CopyLink } from './CopyLink';
+import { IconAlert } from './icons';
 import { follow } from './PageHead';
 import { settingsUrl } from './SettingsNav';
-import { barSteps, hideable, NO_MORE, type DialogRow, type DialogState, type DialogStep } from '../lib/plan-dialog';
+import { barSteps, hideable, NO_MORE, primaryStep, type DialogRow, type DialogState, type DialogStep } from '../lib/plan-dialog';
 
 /** Each step's button — which ones show is `barSteps`. */
 const LABELS: Record<DialogStep, [label: string, tip: string]> = {
@@ -36,17 +38,37 @@ function saveHide(p: string, on: boolean): void {
   }
 }
 
+/** Why the bar cannot send: its kind picks the words and the way on; `unreachable` and `offline` are errors. */
+export interface BarBlock {
+  kind: 'off' | 'unreachable' | 'none' | 'offline';
+  text: string;
+}
+
 /**
- * Why the bar cannot send, or null when it can: Ask AI off, the bus off or unreachable, `'none'` for no
- * agent to ask (the bar then links to Settings), or the named agents that are not running.
+ * Why the bar cannot send, or null when it can: Ask AI off, the bus off or unreachable, no agent to ask (the bar
+ * then links to Settings), or the agents that would be asked not running.
  */
-export function barBlock(canSend: boolean, info: AbRootInfo | null, targets: Targets | null): string | null {
-  if (!canSend || (info && !info.enabled)) return 'Ask AI is off — answer here and hand the file over by link';
-  if (info?.enabled && info.connected === false) return 'The Agent Bus is not reachable — answer here and hand the file over by link';
-  if (targets && !targets.targets.length) return 'none';
-  if (targets?.unavailable.length) return `Not running: ${targets.unavailable.join(', ')}`;
+export function barBlock(canSend: boolean, info: AbRootInfo | null, targets: Targets | null): BarBlock | null {
+  if (!canSend || (info && !info.enabled)) return { kind: 'off', text: 'Ask AI is off — answer here and hand the file over by link.' };
+  if (info?.enabled && info.connected === false) return { kind: 'unreachable', text: 'Agent Bus is unreachable.' };
+  if (targets && !targets.targets.length) return { kind: 'none', text: 'No default agent.' };
+  if (targets?.unavailable.length) {
+    const names = targets.unavailable.map(who);
+    return { kind: 'offline', text: `${names.join(', ')} ${names.length > 1 ? 'are' : 'is'} offline.` };
+  }
   return null;
 }
+
+/** `#md/cto@host` → `#md/cto`. */
+const who = (name: string) => name.replace(/@.*$/, '');
+
+/** What the agent is doing, after its name, while a step runs. */
+const DOING: Record<DialogStep, string> = {
+  send: 'is reading your answers',
+  generate: 'is drafting the plan',
+  more: 'is writing more questions',
+  finish: 'is finishing the brainstorm',
+};
 
 /** A question row as `hideable` reads it: a person's reply or a picked option under the row itself, not a nested item. */
 function rowOf(r: HTMLElement): DialogRow {
@@ -62,8 +84,9 @@ export function progressOf(keys: string[][]): { answered: number; total: number 
 }
 
 /**
- * The bar over a plan dialog page: progress, the AI's state, and the buttons that start an AI turn. The AI acts
- * only on a button; while it works the buttons wait and "…" shows; its edits reach the page by the file watcher.
+ * The bar over a plan dialog page: where the answers stand, the AI's state, and the tabs that start an AI turn. The
+ * AI acts only on a tab — or Ctrl+Enter, which sends the answers; while it works the tabs wait and its name says
+ * what it does; its edits reach the page by the file watcher. A 3px amber edge while it waits on the reader.
  */
 export function DialogBar({ p, root, named, body, html, state, canSend, onNavigate }: {
   p: string;
@@ -78,7 +101,7 @@ export function DialogBar({ p, root, named, body, html, state, canSend, onNaviga
   onNavigate: (url: string) => void;
 }) {
   const [info, setInfo] = useState<AbRootInfo | null>(null);
-  const { working, failed, start } = useAiTurn(storeKey(p));
+  const { turn, working, failed, start } = useAiTurn(storeKey(p));
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [progress, setProgress] = useState({ answered: 0, total: 0 });
@@ -116,6 +139,8 @@ export function DialogBar({ p, root, named, body, html, state, canSend, onNaviga
   const blocked = barBlock(canSend, info, targets);
 
   const steps = barSteps(state);
+  const primary = primaryStep(state, progress);
+  const ready = !!info && !blocked && !sending && !working;
 
   const ask = async (step: DialogStep) => {
     if (sending || working || !targets?.targets.length || targets.unavailable.length) return;
@@ -123,7 +148,7 @@ export function DialogBar({ p, root, named, body, html, state, canSend, onNaviga
     setError(null);
     try {
       const got = await api.abSend({ p, targets: targets.targets, action: 'dialog', note: step });
-      start({ job: got.job, targets: targets.targets });
+      start({ job: got.job, targets: targets.targets, step });
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -131,56 +156,109 @@ export function DialogBar({ p, root, named, body, html, state, canSend, onNaviga
     }
   };
 
+  // Ctrl+Enter sends the answers from anywhere on the page but a field: a field's own Ctrl+Enter comes first
+  useEffect(() => {
+    if (!ready || state.finished) return;
+    const key = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.key !== 'Enter' || !(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey) return;
+      const t = e.target as HTMLElement | null;
+      if (t?.closest('input, textarea, select, [contenteditable], .ab-panel, .modal-backdrop')) return;
+      e.preventDefault();
+      void ask('send');
+    };
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, [ready, state.finished, targets?.targets.join(' ')]);
+
+  const settings = (label: string) => (
+    <a href={instance} onClick={(e) => follow(e, () => onNavigate(instance))}>
+      {label}
+    </a>
+  );
+  const asking = turn?.step && turn.step in DOING ? DOING[turn.step as DialogStep] : DOING.send;
+  const waitsOnYou = !state.finished && !working && (!blocked || blocked.kind === 'none');
+  const title = working ? (
+    <>
+      <span class="dialog-agent">{(turn?.targets ?? []).map(who).join(', ')}</span> {asking}
+    </>
+  ) : state.finished ? (
+    'Finished — the answers are in the plan'
+  ) : state.plan ? (
+    'Plan ready'
+  ) : progress.total > 0 && progress.answered === progress.total ? (
+    'Draft the plan'
+  ) : (
+    'Answer the questions'
+  );
+
   return (
-    <div class="dialog-bar" role="region" aria-label="Plan dialog">
-      <span class="dialog-progress">
-        {progress.answered} of {progress.total} answered
-      </span>
-      {working ? (
-        <span class="dialog-state" aria-live="polite">
-          AI is writing<span class="ab-dots" aria-hidden="true" />
-        </span>
+    <section class={`dialog-bar${waitsOnYou ? ' wait-me' : ''}${working ? ' working' : ''}`} aria-label="Plan dialog">
+      <div class="dialog-head">
+        <h2 class="dialog-title" aria-live="polite">
+          {title}
+        </h2>
+        {unanswered > 0 && (
+          <button type="button" class="link-btn" aria-pressed={hide} onClick={toggleHide} title={hide ? 'Show the Grill-Me questions you skipped' : 'Fold the Grill-Me questions you skipped — on this page only, the file stays as it is'}>
+            {hide ? `Show ${unanswered} hidden` : `Hide ${unanswered} unanswered`}
+          </button>
+        )}
+      </div>
+      {!(state.finished && !working) && (
+        <div class="dialog-field">
+          {working ? (
+            'Keep answering while the agent writes.'
+          ) : (
+            <>
+              {progress.answered} of {progress.total} answered
+              {state.rounds > 0 && <span class="dialog-dim"> · Round {state.rounds}</span>}
+              {state.ended && <span class="dialog-dim"> · {NO_MORE}</span>}
+            </>
+          )}
+        </div>
+      )}
+      {state.finished && !working ? null : blocked ? (
+        <div class={`dialog-note${blocked.kind === 'unreachable' || blocked.kind === 'offline' ? ' error' : ''}`} role={blocked.kind === 'unreachable' || blocked.kind === 'offline' ? 'alert' : undefined}>
+          <span class="dialog-note-text">
+            {(blocked.kind === 'unreachable' || blocked.kind === 'offline') && <IconAlert size={15} />}
+            {blocked.text}
+            {blocked.kind === 'none' || blocked.kind === 'offline' ? <> {settings('Choose an agent in Settings')}</> : blocked.kind === 'unreachable' ? <> {settings('Connection settings')}</> : null}
+          </span>
+          <CopyLink />
+        </div>
       ) : (
-        <span class="dialog-state" aria-live="polite">
-          {failed
-            ? 'No answer from the AI — it may still be writing; the page updates when it does'
-            : state.finished
-              ? 'Finished — the answers are in the plan'
-              : 'Waiting for you'}
-        </span>
+        /* the next step is the one filled tab; Send answers is its key only (BT-D20) */
+        <div class="field-tabs">
+          {steps.map((step) => {
+            const tip = step === 'send' && state.plan ? SEND_PLANNED : LABELS[step][1];
+            return (
+              <button
+                type="button"
+                key={step}
+                data-step={step}
+                class={step === primary && !working ? 'primary' : ''}
+                aria-label={step === 'send' ? LABELS.send[0] : undefined}
+                title={step === 'send' ? `${LABELS.send[0]} — ${tip} — Ctrl+Enter` : tip}
+                disabled={!ready}
+                onClick={() => void ask(step)}
+              >
+                {step === 'send' ? <kbd class="kb">Ctrl ↵</kbd> : LABELS[step][0]}
+              </button>
+            );
+          })}
+        </div>
       )}
-      {unanswered > 0 && (
-        <button type="button" class="dialog-fold" aria-pressed={hide} onClick={toggleHide} title={hide ? 'Show the Grill-Me questions you skipped' : 'Fold the Grill-Me questions you skipped — on this page only, the file stays as it is'}>
-          {hide ? `Show ${unanswered} hidden` : `Hide ${unanswered} unanswered`}
-        </button>
+      {failed && !working && (
+        <p class="dialog-error" role="alert">
+          <IconAlert size={15} />
+          No answer from the agent — it may still be writing; the page updates when it does.
+        </p>
       )}
-      {state.finished && !working ? null : blocked === 'none' ? (
-        <span class="dialog-note">
-          No default agent —{' '}
-          <a href={instance} onClick={(e) => follow(e, () => onNavigate(instance))}>
-            set one up in Settings
-          </a>
-        </span>
-      ) : blocked ? (
-        <span class="dialog-note">{blocked}</span>
-      ) : (
-        <span class="dialog-actions">
-          {state.ended && <span class="dialog-ended">{NO_MORE}</span>}
-          {/* the next step is the one filled button */}
-          {steps.map((step, i) => (
-            <button
-              type="button"
-              class={`flow-go${i === 0 ? ' primary' : ''}`}
-              title={step === 'send' && state.plan ? SEND_PLANNED : LABELS[step][1]}
-              disabled={!info || sending || working}
-              onClick={() => void ask(step)}
-            >
-              {LABELS[step][0]}
-            </button>
-          ))}
-        </span>
+      {error && (
+        <p class="dialog-error" role="alert">
+          <IconAlert size={15} />
+          {error}
+        </p>
       )}
-      {error && <span class="dialog-error">{error}</span>}
-    </div>
+    </section>
   );
 }
