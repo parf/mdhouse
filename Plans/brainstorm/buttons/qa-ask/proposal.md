@@ -58,9 +58,10 @@ More: F [model](reports/fable-designs/model-1280-light.png) · [today's shots](r
   - ( ) yes: empty Reply = OK — accepts the 💡 / closes the question as answered; with text it answers with the text 🌟
   - ( ) no: Reply needs text; ✓ on the 💡 stays the way to accept
   > 💬👾 → [BT-D3](../DECISIONS.md#answers): 👤parf "all actions support note when entered" — the note is optional on every action; on a 💡 the default is **Accept**
-- ❓ BTQ12 The Ask AI panel's main button?
+- ✅ BTQ12 The Ask AI panel's main button?
   - ( ) by state: **Send n to the AI** (answers + accepted 💡 + 🎯) · **Send page** at 0 · off "Nothing new to send" — F 🌟
   - ( ) always **Send page**, with the hint "Ctrl+Enter sends the page and note" — A
+  > 💬👾 → [BT-D10](../DECISIONS.md#answers): 👤parf "IMO we need only one button; when 🎯 present - u should add it to task automatically; and use same button with [CTRL enter]"
 - ❓ BTQ13 ✓ Accept all n?
   - ( ) one click when every item is visible; names the ids first when the filter hides some — A 🌟
   - ( ) always two steps: names the items, then writes — F
