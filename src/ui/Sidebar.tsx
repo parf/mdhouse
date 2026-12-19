@@ -37,9 +37,9 @@ export type Tab = 'files' | 'favorites' | 'recent' | 'mine' | ViewId;
 const TABS: Array<{ id: Tab; label: string; title: string; Icon: (p: { size?: number }) => preact.JSX.Element }> = [
   { id: 'files', label: 'Files', title: 'All files', Icon: IconDoc },
   { id: 'recent', label: 'Recent', title: 'Uncommitted, then recently committed', Icon: IconClock },
-  { id: 'mine', label: 'My', title: 'My uncommitted work and my recent commits', Icon: IconUser },
-  // Favs sits beside the views 1 and 2 after it: all three are the reader's own picks.
-  { id: 'favorites', label: 'Favs', title: 'Favorites', Icon: (p) => <IconStar {...p} filled /> },
+  { id: 'mine', label: 'Mine', title: 'My uncommitted work and my recent commits', Icon: IconUser },
+  // Favorites sits beside the views 1 and 2 after it: all three are the reader's own picks.
+  { id: 'favorites', label: 'Favorites', title: 'Favorites', Icon: (p) => <IconStar {...p} filled /> },
 ];
 
 /** Which halves of a search are shown: matching file names, matching file contents, or both. */
@@ -89,6 +89,8 @@ export interface SidebarProps {
   onToggleIgnored: () => void;
   onToggleDir: (path: string) => void;
   onOpenDirPage: (path: string) => void;
+  /** A folder page's address, for the tree's count links. */
+  dirUrl: (path: string) => string;
   onOpen: (path: string, line?: number) => void;
   /** A document's URL, for the links in the lists. */
   fileUrl: (path: string) => string;
@@ -96,11 +98,13 @@ export interface SidebarProps {
   /** Leave the open document and show the root's front page. */
   onHome: () => void;
   onAbout?: () => void;
-  /** Active Team access: who this browser is signed in as (`api.teamMe`), or the sign-in address; and how to log out. */
+  /** Active Team access: who this browser is signed in as (`api.teamMe`), or the sign-in address; and how to sign out. */
   teamMe?: TeamMe | null;
   onLogout?: () => void;
-  /** A project action from the chooser: add an existing folder, or create a new project. */
-  onProjectAction?: (action: 'add' | 'create') => void;
+  /** The chooser's Add project…: add an existing folder. */
+  onAddProject?: () => void;
+  /** Compact's Search: the sidebar wide and its search field focused. */
+  onOpenSearch: () => void;
   /** Changes when only other files than Markdown change: an ALL tree lists them again. */
   filesRev: number;
   /** The root's views: their tabs show the tree narrowed to them. */
@@ -115,10 +119,7 @@ const NEXT_LABEL: Record<SidebarState, string> = {
   open: 'Hide sidebar',
 };
 
-const PROJECT_ACTIONS = [
-  { id: 'add', label: '＋ Add new Project…' },
-  { id: 'create', label: '✦ Create new Project…' },
-];
+const PROJECT_ACTIONS = [{ id: 'add', label: '＋ Add project…' }];
 
 export function Sidebar(props: SidebarProps) {
   const { state, tree, query } = props;
@@ -128,15 +129,14 @@ export function Sidebar(props: SidebarProps) {
   const guest = useGuest();
   const viewer = useViewer() && !guest;
   const team = useTeam();
-  // Active Team access: RAG is refused, so a remembered RAG Search scope searches Files.
+  // Active Team access: RAG is refused, so a remembered Index scope searches Files.
   const searchTarget = team ? 'files' : props.searchTarget;
 
   // a view's tab: the tree narrowed to its folders and files, muted ones left out
   const entries = props.tab === 'V1' || props.tab === 'V2' ? props.views[props.tab] : null;
-  // MD or ALL: the Files tab's tree lists the Markdown, or every file of the project (a view's tab stays Markdown).
+  // .md | All: the Files tab's tree lists the Markdown, or every file of the project (a view's tab stays Markdown).
   const [kind, setKind] = useState<TreeKind>(loadTreeKind);
-  const flipKind = () => {
-    const next = kind === 'md' ? 'all' : 'md';
+  const pickKind = (next: TreeKind) => {
     setKind(next);
     saveTreeKind(next);
   };
@@ -207,9 +207,9 @@ export function Sidebar(props: SidebarProps) {
         </button>
         <span class="brand">
           <button class="mark brand-mark" onClick={props.onAbout} title="About mdhouse" aria-label="About mdhouse" />
-          <button class="home-link" onClick={props.onHome} title="What changed here lately">
+          <a class="home-link" href="/" onClick={(e) => follow(e, () => props.onHome())} title="What changed here lately">
             {(tree && (props.roots.find((r) => r.id === tree.root.id)?.name ?? tree.root.name)) || 'mdhouse'}
-          </button>
+          </a>
           {/* Read and write is the default and says nothing; read-only does. */}
           {/* A Viewer's badge has its own line below: beside the name there is no room for its words. */}
           {!viewer && tree && accessBadge(props.roots.find((r) => r.id === tree.root.id)) && (
@@ -220,17 +220,17 @@ export function Sidebar(props: SidebarProps) {
           {viewer && tree && <StoredRwTag root={props.roots.find((r) => r.id === tree.root.id)} />}
         </span>
         {props.tab === 'files' && (
-          <button
-            class="icon-btn kind-btn"
-            onClick={flipKind}
-            title={kind === 'md' ? 'Markdown files — show all files' : 'All files — show Markdown only'}
-            aria-label={kind === 'md' ? 'Showing Markdown files; show all files' : 'Showing all files; show Markdown only'}
-          >
-            {kind === 'md' ? 'MD' : 'ALL'}
-          </button>
+          <div class="kind-flip side-kind" role="group" aria-label="Which files">
+            <button aria-pressed={kind === 'md'} onClick={() => pickKind('md')} title="Markdown only">
+              .md
+            </button>
+            <button aria-pressed={kind === 'all'} onClick={() => pickKind('all')} title="Every file of the project">
+              All
+            </button>
+          </div>
         )}
         {!wide && (
-          <button class="icon-btn" title="Search (/)" onClick={props.onCycleState}>
+          <button class="icon-btn" title="Search (/)" aria-label="Search" onClick={props.onOpenSearch}>
             <IconSearch />
           </button>
         )}
@@ -252,8 +252,8 @@ export function Sidebar(props: SidebarProps) {
             onPick={props.onPickRoot}
             above={wide ? 2 : 1}
             max={wide ? 44 : 28}
-            actions={props.onProjectAction ? PROJECT_ACTIONS : undefined}
-            onAction={(id) => props.onProjectAction?.(id as 'add' | 'create')}
+            actions={props.onAddProject ? PROJECT_ACTIONS : undefined}
+            onAction={() => props.onAddProject?.()}
           />
         </div>
       )}
@@ -311,7 +311,7 @@ export function Sidebar(props: SidebarProps) {
                 key={id}
                 role="tab"
                 class="view-tab"
-                title={n ? `View ${id}: ${n} folder${n === 1 ? '' : 's'} / file${n === 1 ? '' : 's'} — the tree narrowed to them` : `View ${id} — empty: add folders and files with +${id} on a page's title or its breadcrumbs`}
+                title={n ? `View ${id}: ${n} folder${n === 1 ? '' : 's'} / file${n === 1 ? '' : 's'} — the tree narrowed to them` : `View ${id} — empty: add folders and files with ▾ on a page's title`}
                 aria-selected={!query && props.tab === id}
                 onClick={() => props.onTab(id)}
               >
@@ -386,7 +386,7 @@ export function Sidebar(props: SidebarProps) {
           {listing && 'error' in listing && <p class="empty" role="status">⚠️ Could not list every file ({listing.error}) — showing Markdown.</p>}
           {listing && 'capped' in listing && listing.capped && <p class="empty" role="status">⚠️ Too many files: only the first 5000 are listed.</p>}
           {entries && !nodes.length ? (
-            <p class="empty">View {props.tab} is empty — add folders and files with +{props.tab} on a page's title or its breadcrumbs.</p>
+            <p class="empty">View {props.tab} is empty — add folders and files with ▾ on a page's title.</p>
           ) : tree ? (
             <Tree
               nodes={nodes}
@@ -395,6 +395,7 @@ export function Sidebar(props: SidebarProps) {
               compact={!wide}
               onToggleDir={props.onToggleDir}
               onOpenDirPage={props.onOpenDirPage}
+              dirUrl={props.dirUrl}
               onOpen={props.onOpen}
               fileUrl={props.fileUrl}
               onMark={props.onMark}
@@ -422,7 +423,7 @@ export function Sidebar(props: SidebarProps) {
           <span class="team-me">
             <span aria-hidden="true">👤</span> <b title={props.teamMe.user.name ?? undefined}>{props.teamMe.user.login}</b>{' '}
             <button type="button" class="linklike" onClick={props.onLogout}>
-              Log out
+              Sign out
             </button>
           </span>
         )}

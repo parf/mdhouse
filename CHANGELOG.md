@@ -30,6 +30,7 @@
 
 ### Changed
 
+- Sidebar and search: tabs **Mine** · **Favorites**; a **.md | All** switch (sidebar and folder page) replaces MD / ALL; search scope **Files | Index**; compact's Search opens the sidebar with the field focused; the project chooser keeps **＋ Add project…** (Create new Project… goes until the page exists); **Sign out**. The tree's folder count, the sidebar's project name, a folder page's subfolder and the ⚙ gear are real links (new tab, middle click); the gear's Close returns to the page before Settings (`/` when Settings was the first page).
 - An option's comment form: **💬 Reply** only — with text it writes the comment and selects the option; Alt+8 does the same. "Save comment and select" goes.
 - A heading: **＋ Add ▾** (after heading · at end) replaces ↓ ⇊. `#` copies the section's link on every device and says **Copied**; the touch-only 🔗 Copy link goes. Add as: ¶ text · ❓ question · 💡 tip · ❝ quote with a 👤 sign box (my quote is ❝ + 👤, still the first default) · new **🔴 🟠 ⚪ issue** (`- 🔴 …`); ⁉️ disagreement and 💬 answer behind ⋯.
 - A page's title: **★ ▾** — a plain ★ click favorites the document; ▾ puts the page (and a document's folder) in view 1 or 2 and shows the views that hold it. The V1 / V2 chips on the title and the breadcrumbs go. One About logo, in the sidebar head (the top strip when the sidebar is off). A missing favorite's button says **Unfavorite**.

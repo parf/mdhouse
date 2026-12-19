@@ -35,7 +35,7 @@ by label (`scripts/`, `Plans/*/scripts/`) — in one commit. Alt+1…9 keep thei
   ↗ Open in editor · Ask AI with the word · one Changes toggle (patch | marked) · Width, Mute behind ⋯ · ＋ Add ▾
   (after heading · at end) · Add kinds ¶ ❓ 💡 ❝, ⁉️ 💬 behind ⋯, 🔴🟠⚪ issue · `#` copies everywhere, says
   "Copied" · Unfavorite
-- [ ] BT.12 Sidebar and search: Mine · Favorites · compact Search opens the sidebar and focuses the field · .md | All
+- [x] BT.12 Sidebar and search: Mine · Favorites · compact Search opens the sidebar and focuses the field · .md | All
   switch · Files | Index · "Create new Project…" goes · Add project… · Sign out · navigating buttons → `<a href>` ·
   gear Close returns to the previous page
 

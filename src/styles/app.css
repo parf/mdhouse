@@ -291,7 +291,8 @@ main {
   flex: none;
 }
 .icon-btn:hover { background: var(--bg-hover); color: var(--fg); }
-.icon-btn[aria-pressed="true"] { background: var(--bg-active); color: var(--accent); }
+.icon-btn:is([aria-pressed="true"], [aria-current="page"]) { background: var(--bg-active); color: var(--accent); }
+a.icon-btn { text-decoration: none; }
 
 
 /* ── settings ───────────────────────────────────────────────────────────── */
@@ -452,7 +453,7 @@ main {
 .row .label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
 .row .twist { width: 12px; flex: none; color: var(--fg-faint); display: flex; justify-content: center; }
 .row .ico { flex: none; color: var(--fg-faint); display: flex; }
-.row.dir > .label { color: var(--dir); }
+.row.dir .label { color: var(--dir); }
 .row.dir.on-path > .label { font-weight: 700; }
 /* The way down to where the reader is, tinted faintly so it reads as one path. */
 .row.dir.on-path:not([aria-current="true"]) { background: color-mix(in srgb, var(--dir) 8%, transparent); }
@@ -460,6 +461,9 @@ main {
 .row.dir > .badge { color: var(--dir); font-weight: 700; }
 /* The count opens the folder's page; the rest of the row only toggles it. */
 .row.dir > .badge.count { cursor: pointer; border-radius: 3px; }
+.row.dir { cursor: pointer; }
+.row.dir > .dir-toggle { display: flex; align-items: center; gap: 5px; flex: 1; min-width: 0; padding: 0; font: inherit; color: inherit; text-align: left; background: none; border: 0; cursor: pointer; }
+.row.dir > .dir-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 3px; }
 .row.dir > .badge.count:hover { background: color-mix(in srgb, var(--dir) 14%, transparent); text-decoration: underline; }
 .row.dir > .badge.count:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .row.muted { opacity: 0.45; }
@@ -708,9 +712,9 @@ main {
 }
 .dir-table .sort-flip:hover { color: var(--fg); border-color: var(--accent); }
 /* ALL | MD over the size column */
-.dir-table .kind-flip { display: inline-flex; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
-.dir-table .kind-flip button { font: inherit; font-size: 11px; padding: 1px 6px; border: 0; background: none; color: var(--fg-muted); cursor: pointer; }
-.dir-table .kind-flip button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.kind-flip { display: inline-flex; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
+.kind-flip button { font: inherit; font-size: 11px; padding: 1px 6px; border: 0; background: none; color: var(--fg-muted); cursor: pointer; }
+.kind-flip button[aria-pressed="true"] { background: var(--accent); color: #fff; }
 .dir-table .col-filter {
   width: 100%; font: inherit; font-size: 12px; padding: 3px 7px;
   color: var(--fg); background: var(--bg-raised);
@@ -2262,7 +2266,7 @@ h1:hover .view-add, .crumbs:hover .view-add, .view-add:focus-within { opacity: 1
 
 /* MD | ALL: what the sidebar's Files tree lists — one button, its word the current mode; the 4px top
    padding sets its smaller word on the brand name's baseline */
-.kind-btn { width: auto; min-width: 30px; padding: 4px 5px 0; margin-left: 4px; font-size: 11px; font-weight: 700; letter-spacing: 0.03em; }
+.side-kind { flex: none; margin-left: 4px; align-self: center; }
 
 /* ── RAG search ─────────────────────────────────────────────────────────── */
 
@@ -2343,6 +2347,8 @@ h1:hover .view-add, .crumbs:hover .view-add, .view-add:focus-within { opacity: 1
   :is(.chip, .git-btn, .doc-edit-btn) { padding-inline: 12px; min-width: 44px; }
   .tabs button { display: inline-flex; align-items: center; justify-content: center; }
   .row { min-height: 44px; }
+  .row.dir { padding-block: 0; }
+  .row.dir > :is(.dir-toggle, .badge.count) { align-self: stretch; min-height: 44px; display: flex; align-items: center; }
   .head-more-btn { min-width: 44px; }
   .row .file-more { opacity: 1; min-width: 44px; min-height: 44px; }
   .pop-menu button { min-height: 44px; }

@@ -108,7 +108,7 @@ if (want('nav')) {
   await audit('doc-closed-drawer');
   await tap('.topstrip .icon-btn[aria-label="Show sidebar"]');
   await audit('drawer-open');
-  await tap('.sidebar button.row.dir', 0);
+  await tap('.sidebar .row.dir .dir-toggle', 0);
   await audit('drawer-folder-open');
   await tap('.sidebar a[href="/repo/notes/plan.md"]', 0);
   say(`  nav: tapped plan.md; location=${await ev('location.pathname')} drawer=${await ev("document.querySelector('.app').dataset.sidebar")}`);
@@ -218,7 +218,7 @@ if (want('ab')) {
   await audit('ab-sent');
 }
 if (want('rag')) {
-  // The way a reader gets there: the bar's Search, the scope switch's RAG Search, a query, Enter.
+  // The way a reader gets there: the bar's Search, the scope switch's Index, a query, Enter.
   await go('/repo/README.md');
   await tap('.phone-nav .nav-dest', 2);
   await tap('.scope-opt', 1);

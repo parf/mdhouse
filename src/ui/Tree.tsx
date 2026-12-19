@@ -16,8 +16,9 @@ interface Props {
   current: string | null;
   compact: boolean;
   onToggleDir: (path: string) => void;
-  /** Open a folder's own page — the count badge on its row. */
+  /** Open a folder's own page — the count badge on its row, a link to `dirUrl`. */
   onOpenDirPage: (path: string) => void;
+  dirUrl: (path: string) => string;
   onOpen: (path: string) => void;
   /** A document's URL, for the row's link. */
   fileUrl: (path: string) => string;
@@ -76,43 +77,33 @@ function Row({ node, depth, ...p }: Props & { node: Node; depth: number }) {
     const onPath = !!p.current?.startsWith(`${dir.path}/`);
     return (
       <>
-        <button
+        {/* The row toggles the folder (its button, or a click anywhere on it); the count is a link to the folder's page. */}
+        <div
           class={`row dir${onPath ? ' on-path' : ''}`}
           style={{ '--indent': `${indent}px` }}
           data-dir={dir.path}
           aria-current={p.current === `${dir.path}/` ? 'true' : undefined}
-          onClick={() => p.onToggleDir(dir.path)}
+          onClick={(e) => !(e.target as HTMLElement).closest('a') && p.onToggleDir(dir.path)}
           title={dir.path}
         >
-          <span class="twist">
-            <IconChevron size={12} open={open} />
-          </span>
-          <span class="ico">
-            <IconFolder size={14} />
-          </span>
-          <span class="label">{dir.name}</span>
-          {/* The name toggles the folder; the count opens its page, every file beneath it. A
-              span, not a link: a row is a button, and a button cannot hold another control. */}
-          <span
+          <button type="button" class="dir-toggle" aria-expanded={open} onClick={(e) => (e.stopPropagation(), p.onToggleDir(dir.path))}>
+            <span class="twist">
+              <IconChevron size={12} open={open} />
+            </span>
+            <span class="ico">
+              <IconFolder size={14} />
+            </span>
+            <span class="label">{dir.name}</span>
+          </button>
+          <a
             class="badge count"
-            role="link"
-            tabIndex={0}
+            href={p.dirUrl(dir.path)}
             title={`Open ${dir.path}/ — all ${dir.count} files`}
-            onClick={(e) => {
-              e.stopPropagation();
-              p.onOpenDirPage(dir.path);
-            }}
-            // Reachable from the keyboard too; the key must not also toggle the row around it.
-            onKeyDown={(e) => {
-              if (e.key !== 'Enter' && e.key !== ' ') return;
-              e.preventDefault();
-              e.stopPropagation();
-              p.onOpenDirPage(dir.path);
-            }}
+            onClick={(e) => follow(e, () => p.onOpenDirPage(dir.path))}
           >
             {dir.count}
-          </span>
-        </button>
+          </a>
+        </div>
         {open && dir.children.map((child) => <Row key={child.path} {...p} node={child} depth={depth + 1} />)}
       </>
     );

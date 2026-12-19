@@ -19,7 +19,7 @@ import type { Mark } from './lib/prefs';
 import { Sidebar, WANTS_RECENTS, type SidebarState, type Tab, type SearchIn, type SearchScope } from './ui/Sidebar';
 import { Doc } from './ui/Doc';
 import { Home } from './ui/Home';
-import { viewOf } from './ui/PageHead';
+import { follow, viewOf } from './ui/PageHead';
 import { AboutModal } from './ui/AboutModal';
 import { Settings } from './ui/Settings';
 import { RagPage } from './ui/RagPage';
@@ -95,7 +95,7 @@ function App({ entry: first }: { entry: AdminEntry }) {
     } catch (error) {
       signingOut.current = false;
       if (error instanceof ApiError && error.status === 401) location.replace('/auth/signed-out');
-      else window.alert('Could not log out. Try again.');
+      else window.alert('Could not sign out. Try again.');
     }
   };
   // Until the saved settings arrive, nothing that depends on them is drawn — otherwise a ✎
@@ -207,6 +207,9 @@ function App({ entry: first }: { entry: AdminEntry }) {
   }, [admin]);
   const canManageProjects = !noWrites && !options.team && admin?.admin === true;
   const onUsers = route.kind === 'users';
+  // Where the gear's Close goes: the last page before Settings / Users, or `/` when they were the first page.
+  const beforeSettings = useRef('/');
+  if (!onSettings && !onUsers) beforeSettings.current = full;
   const accessTitle = onUsers ? accessTitles[accessDirectory(new URLSearchParams(full.slice(path.length)))] : '';
   const onRag = route.kind === 'rag';
   const onAutomation = route.kind === 'dir' && !route.dir && wantsAutomation(full.includes('?') ? full.slice(full.indexOf('?')) : '');
@@ -742,15 +745,16 @@ function App({ entry: first }: { entry: AdminEntry }) {
         Sign in
       </a>
     ) : (
-    <button
+    <a
       class={`icon-btn${extra ? ` ${extra}` : ''}`}
-      aria-pressed={onSettings || onUsers}
-      onClick={() => go(onSettings || onUsers ? '/' : '/settings')}
+      href={onSettings || onUsers ? beforeSettings.current : '/settings'}
+      aria-current={onSettings || onUsers ? 'page' : undefined}
+      onClick={(e) => follow(e, () => go(onSettings || onUsers ? beforeSettings.current : '/settings'))}
       title={onSettings ? 'Close settings' : 'Settings'}
-      aria-label="Settings"
+      aria-label={onSettings || onUsers ? 'Close settings' : 'Settings'}
     >
       <IconGear />
-    </button>
+    </a>
     );
 
   const pageGear = sidebar !== 'off' ? gear() : null;
@@ -841,10 +845,11 @@ function App({ entry: first }: { entry: AdminEntry }) {
           expanded={expanded}
           live={live}
           onCycleState={cycle}
+          onOpenSearch={openSearch}
           onPickRoot={pickRoot}
           teamMe={teamMe}
           onLogout={() => void logout()}
-          onProjectAction={canManageProjects ? (a) => go(a === 'add' ? '/settings#add-project' : `${dirUrl(rootId, '')}?new-project`) : undefined}
+          onAddProject={canManageProjects ? () => go('/settings#add-project') : undefined}
           onTab={(tab) => {
             setQuery('');
             setTab(tab);
@@ -871,6 +876,7 @@ function App({ entry: first }: { entry: AdminEntry }) {
           onToggleIgnored={() => setShowIgnored((v) => !v)}
           onToggleDir={toggleDir}
           onOpenDirPage={openDirPage}
+          dirUrl={dirPageUrl}
           onOpen={openFile}
           fileUrl={fileUrl}
           onMark={setMark}

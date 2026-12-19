@@ -7,7 +7,7 @@ import { IconClock, IconDiff, IconDoc, IconGit, IconGitMark, IconStar, IconUser 
 export type HomeView = 'favorites' | 'recent' | 'mine' | 'changes' | 'commits' | 'files';
 
 export const VIEWS: Array<{ id: HomeView; label: string; param: string; Icon: (p: { size?: number }) => preact.JSX.Element; git?: true }> = [
-  { id: 'favorites', label: 'Favs', param: 'favs', Icon: (p) => <IconStar {...p} filled /> },
+  { id: 'favorites', label: 'Favorites', param: 'favs', Icon: (p) => <IconStar {...p} filled /> },
   { id: 'recent', label: 'Recent', param: '', Icon: IconClock },
   { id: 'mine', label: 'Mine', param: 'mine', Icon: IconUser },
   { id: 'changes', label: 'Changes', param: 'changes', Icon: IconDiff, git: true },

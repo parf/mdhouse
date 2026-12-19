@@ -220,11 +220,11 @@ export function DirPage({ tree, dir, onOpen, fileUrl, dirUrl, go, gear, rootId, 
               </td>
               <td class="size">
                 <div class="kind-flip" role="group" aria-label="Which files">
-                  <button aria-pressed={kind === 'all'} onClick={() => pickKind('all')} title="Every file in this folder">
-                    ALL
-                  </button>
                   <button aria-pressed={kind === 'md'} onClick={() => pickKind('md')} title="Markdown only">
-                    MD
+                    .md
+                  </button>
+                  <button aria-pressed={kind === 'all'} onClick={() => pickKind('all')} title="Every file in this folder">
+                    All
                   </button>
                 </div>
               </td>
@@ -259,16 +259,14 @@ export function DirPage({ tree, dir, onOpen, fileUrl, dirUrl, go, gear, rootId, 
                   {span > 0 && (
                     <td class="dir" rowSpan={span}>
                       {at ? (
-                        <button
+                        <a
                           class="dir-link"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            go(dirUrl(dir ? `${dir}/${at}` : at));
-                          }}
+                          href={dirUrl(dir ? `${dir}/${at}` : at)}
+                          onClick={(e) => follow(e, () => go(dirUrl(dir ? `${dir}/${at}` : at)))}
                           title={`Open ${dir ? `${dir}/${at}` : at}/`}
                         >
                           <Dir dir={at} />
-                        </button>
+                        </a>
                       ) : (
                         <span class="dir-path root">./</span>
                       )}
