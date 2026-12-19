@@ -88,8 +88,8 @@ export function qaHtml(r: QaRender) {
     if (rep.suggest) {
       const acts =
         `<span class="s-act"><button class="accept" type="button" data-tip="${issue ? 'Accept the solution — the agent does it' : 'It is the answer'}"${at}>✓ Accept</button>` +
-        `<button class="reject" type="button" data-tip="Closes the item: the ${issue ? 'issue' : 'question'} becomes 🚫"${at}>✗ Dismiss</button>` +
-        `<button class="s-reply" type="button" data-tip="A form: a reply, or Accept / Dismiss with a note"${at}>💬 Reply</button></span>`;
+        `<button class="reject" type="button" data-tip="Closes the item — the ${issue ? 'issue' : 'question'} becomes 🚫"${at}>✗ Dismiss</button>` +
+        `<button class="s-reply" type="button" data-tip="A form — a reply, or Accept / Dismiss with a note"${at}>💬 Reply</button></span>`;
       return `<div class="reply proposal"${line}>💡 ${who}<span class="txt">${inline(rep.body)}</span>${acts}</div>`;
     }
     const cls = `reply${rep.partial ? ' partial' : ''}${isRecord(rep) ? ' record' : ''}`;

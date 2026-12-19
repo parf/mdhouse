@@ -24,9 +24,11 @@ describe('markdown rendering', () => {
     for (const src of ['- ❓ keep it?\n  > 💡👾 yes\n', '- 🟠 a bug\n  > 💡👾 fix it\n']) {
       const { html } = await render(src, ctx);
       expect(html).toMatch(/<button class="accept"[^>]*>✓ Accept<\/button>/);
-      expect(html).toMatch(/<button class="reject" type="button" data-tip="Closes the item: [^"]*"[^>]*>✗ Dismiss<\/button>/);
+      expect(html).toMatch(/<button class="reject" type="button" data-tip="Closes the item — [^"]*"[^>]*>✗ Dismiss<\/button>/);
       expect(html).toMatch(/<button class="s-reply"[^>]*>💬 Reply<\/button>/);
       expect(html).not.toMatch(/>✓ (agree|accept)<|>✗ (cancel|ignore)<|>💬 reply</);
+      // The page's sanitizer (DOMPurify) drops a value that reads as a URL scheme once its whitespace is gone: `word:`.
+      for (const [, tip] of html.matchAll(/data-tip="([^"]*)"/g)) expect(tip!.replace(/\s/g, '')).not.toMatch(/^[a-z+.\-]+:/i);
     }
     const { html } = await render('- ❓ which?\n  - [ ] a\n  - [ ] b\n', ctx);
     expect(html).toMatch(/<button class="c-done"[^>]*>✓ Confirm picks<\/button>/);
