@@ -21,7 +21,14 @@ for (const theme of ['light', 'dark']) {
   const width = touch ? 390 : 1280;
   await open('/repo/attention.md', '!!document.querySelector("#Q1")', width, 900, theme, touch);
   const toggle = 'document.querySelector(".qa-toggle")';
-  if (touch) await click(toggle);
+  if (touch) {
+    const marks = await ev(`[...document.querySelectorAll('.g-btn.qa-mark')].map(el => {
+      const hit = getComputedStyle(el, '::after');
+      return [parseFloat(hit.width), parseFloat(hit.height)];
+    })`);
+    report(marks.length > 0 && marks.every(([w, h]: number[]) => w >= 44 && h >= 44), theme + ' question hit areas ≥44px', marks);
+    await click(toggle);
+  }
   const first = 'document.querySelector(".qa-strip .chip[aria-label*=waiting]")';
   report(await until(`${first}?.textContent==='? 3'`), theme + ' compact count');
   const glyphs = await ev(`['Q1','Q2','Q3','Q4'].map(id=>document.querySelector('#'+id+' .g').textContent)`);
