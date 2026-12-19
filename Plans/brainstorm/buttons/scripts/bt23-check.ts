@@ -1,12 +1,13 @@
 // BT.23 (BT-D19): a reply under a checklist task, checked or not, leaves its box as it is. 💬 shows on its own row's
 // hover and keyboard focus (not a nested task's), always on touch; an unchecked task has the amber edge; a stale
-// page and a read-only folder keep the typed text and say why (refusals faked at the page's fetch).
+// page and a read-only folder keep the typed text and say why (refusals faked at the page's fetch). In a quote,
+// `> [ ] x` is a task too; a reply turns a one-line `> - [ ] x` into it.
 // Inside safe-smoke --rw with CHROME=…/chrome-mouse.sh or chrome-touch.sh. Usage: bun bt23-check.ts <shots-dir> mouse|touch
 import { click, ev, finish, key, open, report, root, send, shot, until, ws } from './cdp-lib';
 const [out = '.', mode = 'mouse'] = process.argv.slice(2);
 const touch = mode === 'touch';
 const FILE = `${root}/tasks.md`;
-const SRC = '# Tasks\n\n- [ ] open task\n- [x] done task\n- [ ] parent\n  - [ ] child\n';
+const SRC = '# Tasks\n\n- [ ] open task\n- [x] done task\n- [ ] parent\n  - [ ] child\n\n> - [ ] quoted one\n>\n> [x] quoted done\n';
 const read = () => Bun.file(FILE).text();
 
 /** The next task comment is refused with this status, once. */
@@ -55,12 +56,12 @@ for (const theme of touch ? ['light'] : ['light', 'dark']) {
   const tag = `${mode} ${theme}`;
 
   // the amber edge: unchecked rows only
-  const edges = await ev(`['open task','done task','parent','child'].map(t=>getComputedStyle(${task('x').replace('"x"', 't')}, '::before').backgroundColor.includes('233, 173, 32'))`);
-  report(edges.join() === 'true,false,true,true', `${tag}: amber edge on unchecked tasks only`, edges);
+  const edges = await ev(`['open task','done task','parent','child','quoted one','quoted done'].map(t=>getComputedStyle(${task('x').replace('"x"', 't')}, '::before').backgroundColor.includes('233, 173, 32'))`);
+  report(edges.join() === 'true,false,true,true,true,false', `${tag}: amber edge on unchecked tasks only`, edges);
 
   if (touch) {
     const all = await ev(`[...document.querySelectorAll('.t-reply')].map(b=>{const r=b.getBoundingClientRect();return [getComputedStyle(b).opacity, Math.round(r.width), Math.round(r.height)]})`);
-    report(all.length === 4 && all.every(([o, w, h]: [string, number, number]) => o === '1' && w >= 44 && h >= 44), `${tag}: 💬 always shown, ≥44px`, all);
+    report(all.length === 6 && all.every(([o, w, h]: [string, number, number]) => o === '1' && w >= 44 && h >= 44), `${tag}: 💬 always shown, ≥44px`, all);
   } else {
     report(!(await shown('open task')), `${tag}: 💬 hidden at rest`);
     await hover('open task');
@@ -103,6 +104,26 @@ for (const theme of touch ? ['light'] : ['light', 'dark']) {
   await until(`!document.querySelector('.md textarea')`);
   const after3 = await read();
   report(/- \[ \] parent\n  > 💬 (👤\S+ )?split it\n  - \[ \] child\n/.test(after3), `${tag}: a parent's reply goes above its sub-tasks`, after3);
+
+  // in a quote: `> - [ ] quoted one` becomes `> [ ] quoted one`, the reply on the next quote line; its box ticks
+  await until(ready);
+  await click(btn('quoted one'));
+  await type('why quoted?');
+  await ctrlEnter();
+  await until(`!document.querySelector('.md textarea')`);
+  const after4 = await read();
+  report(/\n> \[ \] quoted one\n> 💬 (👤\S+ )?why quoted\?\n>\n> \[x\] quoted done\n$/.test(after4), `${tag}: a quoted task's reply makes it \`> [ ]\``, after4);
+  report(await until(`!!${task('quoted one')}?.querySelector('.thread .reply')`), `${tag}: the page shows the quoted task with its reply`);
+  const box = `${task('quoted one')}?.querySelector('input.task-checkbox')`;
+  report(await until(`${box}?.disabled===false`), `${tag}: a quoted task's box is enabled`, await ev(`${box}?.outerHTML ?? null`));
+  await click(box);
+  let ticked = '';
+  for (let k = 0; k < 30 && !/\n> \[x\] quoted one\n/.test(ticked); k++) {
+    await Bun.sleep(100);
+    ticked = await read();
+  }
+  report(/\n> \[x\] quoted one\n> 💬 /.test(ticked), `${tag}: a quoted task ticks in place`, ticked);
+  await shot(out, `bt23-${mode}-${theme}-quoted`);
 
   // refusals keep the text and say why
   for (const [status, body, says] of [

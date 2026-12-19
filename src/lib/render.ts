@@ -18,7 +18,7 @@ import type Token from 'markdown-it/lib/token.mjs';
 import anchor from 'markdown-it-anchor';
 import footnote from 'markdown-it-footnote';
 import attrs from 'markdown-it-attrs';
-import { lineHash, looseThread, qaItems, type QaItem } from './qa';
+import { inQuote, lineHash, looseThread, qaItems, quotedTasks, type QaItem } from './qa';
 import { qaHtml } from './qa-html';
 
 export { lineHash };
@@ -333,7 +333,17 @@ function qaPlugin(md: MarkdownIt): void {
     for (let i = state.tokens.length - 1; i >= 0; i--) {
       const t = state.tokens[i]!;
       if (t.type !== 'blockquote_open' || !t.map) continue;
-      const replies = looseThread(t, lines);
+      // inside another quote (a reply under `> - [ ] x`, quoted as `>   > 💬 …`): read past the outer quote marks
+      let nested = false;
+      for (let k = i - 1, level = t.level; k >= 0 && !nested; k--) {
+        const o = state.tokens[k]!;
+        if (o.nesting !== 1 || o.level >= level) continue;
+        nested = o.type === 'blockquote_open';
+        level = o.level;
+      }
+      const [from, to] = t.map;
+      const own = nested ? lines.map((l, k) => (k >= from && k < to ? l.replace(/^[\s>]*(?=>)/, '') : l)) : lines;
+      const replies = looseThread(t, own);
       if (!replies?.length) continue;
       let close = i + 1;
       while (!(state.tokens[close]!.type === 'blockquote_close' && state.tokens[close]!.level === t.level)) close++;
@@ -357,8 +367,8 @@ function qaPlugin(md: MarkdownIt): void {
 }
 
 
-/** A task item's marker, through the bracket: `- [ ]`, `1. [x]`, `> * [X]`. */
-const TASK_LINE = /^(\s*(?:>\s*)*(?:[-*+]|\d+[.)])\s+)\[([ xX])\]/;
+/** A task's marker, through the bracket: `- [ ]`, `1. [x]`, `> * [X]`, and in a quote without one, `> [ ]`. */
+const TASK_LINE = /^(\s*(?:(?:>\s*)*(?:[-*+]|\d+[.)])\s+|(?:>\s*)+))\[([ xX])\]/;
 
 /**
  * Tick or untick the task on one line of a file — one of the three edits mdhouse makes to a
@@ -427,8 +437,56 @@ function taskListPlugin(md: MarkdownIt, counts: { done: number; total: number })
         `<input class="task-checkbox" type="checkbox" disabled` +
         `${done ? ' checked' : ''} data-line="${line}" data-hash="${lineHash(raw)}"${act}>`;
       inline.children?.unshift(box);
-      if (act && !/^\s*>/.test(raw)) inline.meta = { ...inline.meta, taskReply: act };
+      if (act) inline.meta = { ...inline.meta, taskReply: act };
       i += 2;
+    }
+  });
+  // `> [ ] a` — a task in a quote, the list marker left out (it is only how the line looks): the list item it means,
+  // its turns as its thread. A quote's paragraph may hold several, and lines before the first.
+  md.core.ruler.before('mdhouse_tasks', 'mdhouse_quoted_tasks', (state) => {
+    const tokens = state.tokens;
+    for (let i = tokens.length - 2; i >= 0; i--) {
+      const p = tokens[i]!;
+      if (p.type !== 'paragraph_open' || !p.map || !inQuote(tokens, i)) continue;
+      const content = tokens[i + 1]!.content.split('\n');
+      const tasks = quotedTasks(content);
+      if (!tasks.length) continue;
+      const at = p.map[0];
+      const block = (type: string, tag: string, nesting: -1 | 0 | 1, level: number, map: [number, number], hidden = false) => {
+        const t = new state.Token(type, tag, nesting);
+        Object.assign(t, { level, map, block: true, hidden, markup: tag === 'ul' || tag === 'li' ? '-' : '' });
+        return t;
+      };
+      const inline = (content: string, level: number, map: [number, number]) => {
+        const t = new state.Token('inline', '', 0);
+        Object.assign(t, { content, level, map, children: [] });
+        return t;
+      };
+      const L = p.level;
+      const out: Token[] = [];
+      const first = tasks[0]!.start;
+      if (first > 0) {
+        const map: [number, number] = [at, at + first];
+        out.push(block('paragraph_open', 'p', 1, L, map), inline(content.slice(0, first).join('\n'), L + 1, map), block('paragraph_close', 'p', -1, L, map));
+      }
+      out.push(block('bullet_list_open', 'ul', 1, L, [at + first, at + content.length]));
+      for (const t of tasks) {
+        const map: [number, number] = [at + t.start, at + t.end];
+        out.push(
+          block('list_item_open', 'li', 1, L + 1, map),
+          block('paragraph_open', 'p', 1, L + 2, map, true),
+          inline(`[${t.done ? 'x' : ' '}] ${t.text}`, L + 3, map),
+          block('paragraph_close', 'p', -1, L + 2, map, true),
+        );
+        if (t.replies.length) {
+          const th = new state.Token('qa_thread', '', 0);
+          Object.assign(th, { block: true, level: L + 2, meta: { replies: t.replies, line: at + t.replies[0]!.start + 1 } });
+          out.push(th);
+        }
+        out.push(block('list_item_close', 'li', -1, L + 1, map));
+      }
+      out.push(block('bullet_list_close', 'ul', -1, L, [at + first, at + content.length]));
+      tokens.splice(i, 3, ...out);
     }
   });
   // 💬 at the end of the task's text, once inline parsing has filled it in: a reply under it, the box left as it is.

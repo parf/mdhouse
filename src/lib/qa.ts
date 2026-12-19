@@ -647,10 +647,51 @@ function pick(e: Edit, item: QaNode, opt: QaNode, on: boolean): void {
   mark(opt, on);
 }
 
+/** The quote marks a line opens with, its indent included: `> `, `> > `, `  > `. */
+const QUOTE_PREFIX = /^[ \t]*(?:>[ \t]?)+/;
+/** A task's bracket opening a line of a quote's paragraph: `[ ] …`, `[x] …` — the list marker left out. */
+export const QUOTED_BOX = /^[ \t]{0,3}\[([ xX])\](?:[ \t]+|$)/;
+
+export interface QuotedTask {
+  /** Lines `[start, end)` of the paragraph: the task, its text, its turns. */
+  start: number;
+  end: number;
+  done: boolean;
+  /** The text after the box, its own lines included. */
+  text: string;
+  replies: Reply[];
+}
+
 /**
- * A reply under a task (`- [ ]` / `- [x]`, not inside a quote), checked or not: `💬 [👤me ]text` quoted at the end of the task, into its
- * thread when it ends with one. The box and every other line stay byte for byte. Refused as `stale` when the task's
- * first line no longer matches `hash` — the fingerprint its checkbox rendered with, as `toggleTask` reads it.
+ * The tasks in a quote's paragraph, from its lines as markdown-it reads them (quote marks off): `[ ] a`, `💬 r`,
+ * `[x] b`. Each `[ ]` line starts a task; the lines after it are its text up to its first turn, then its turns.
+ * Lines before the first task are not a task's.
+ */
+export function quotedTasks(lines: string[]): QuotedTask[] {
+  const starts = lines.flatMap((l, k) => (QUOTED_BOX.test(l) ? [k] : []));
+  return starts.map((start, n) => {
+    const end = starts[n + 1] ?? lines.length;
+    const { replies, context } = parseReplies(lines, start + 1, end);
+    const text = [lines[start]!.replace(QUOTED_BOX, ''), ...lines.slice(start + 1, context)].join('\n');
+    return { start, end, done: QUOTED_BOX.exec(lines[start]!)![1] !== ' ', text, replies };
+  });
+}
+
+/** The block `tokens[i]` stands in: the nearest open token one level up. */
+function parentOf(tokens: Token[], i: number): Token | undefined {
+  const level = tokens[i]!.level - 1;
+  for (let k = i - 1; k >= 0; k--) if (tokens[k]!.nesting === 1 && tokens[k]!.level === level) return tokens[k];
+  return undefined;
+}
+/** Whether `tokens[i]` is directly inside a quote. */
+export const inQuote = (tokens: Token[], i: number) => parentOf(tokens, i)?.type === 'blockquote_open';
+
+/**
+ * A reply under a task (`- [ ]`, `- [x]`, in a quote `> [ ]` or `> - [ ]`), checked or not: `💬 [👤me ]text` quoted at
+ * the end of the task, into its thread, above sub-tasks. Its box stays. In a quote the list marker is only how
+ * the line looks: a one-line `> - [ ] x` becomes `> [ ] x` with the turn on the next quote line (blank `>` lines
+ * keep it from joining the lines around it); a longer one keeps its marker, the turn quoted inside the item.
+ * Refused as `stale` when the task's line no longer matches `hash` — the fingerprint its checkbox rendered with.
  */
 export function commentTask(
   src: string,
@@ -664,19 +705,61 @@ export function commentTask(
   const body = src.split('\n').slice(offset).join('\n');
   const lines = body.split('\n').map((l) => l.replace(/\r$/, ''));
   if (line < 1 || line > lines.length || lineHash(lines[line - 1]!) !== hash) return { error: 'stale' };
+  const raw = lines[line - 1]!;
   const tokens = blockMd.parse(body, {});
-  const at = tokens.findIndex((t) => t.type === 'list_item_open' && t.map?.[0] === line - 1);
-  const node = at < 0 ? null : listNode(tokens, at, lines);
-  // a task inside a quote: its reply would fall outside that quote
-  if (node?.option !== 'check' || /^\s*>/.test(lines[line - 1]!)) return { error: 'not-a-task' };
   const e = new Edit(src, offset);
-  const said = turn(node.prefix, text, me);
-  // Under the task's own text: before a nested list, so it never reads as a sub-task's reply.
-  const open = tokens[at]!;
-  const sub = tokens.slice(at + 1, closeOf(tokens, at)).find((t) => t.level === open.level + 1 && (t.type === 'bullet_list_open' || t.type === 'ordered_list_open'));
-  const before = sub?.map?.[0];
-  if (before === undefined) append(e, node, said);
-  else e.insert(before, node.replies.some((r) => r.end === before) ? [node.prefix.trimEnd(), ...said] : said);
+  // A turn under a quoted task: a line that would open another task is escaped too.
+  const said = (prefix: string) => {
+    const [first = '', ...rest] = textLines(text);
+    const head = `${prefix}${`💬 ${me ? `👤${me} ` : ''}${first}`.trimEnd()}`;
+    return [head, ...quoteLines(rest, prefix, (r) => TURN_START.test(r) || QUOTED_BOX.test(r))];
+  };
+  const quote = QUOTE_PREFIX.exec(raw)?.[0];
+
+  // `> [ ] x`: after the task's own lines in its paragraph
+  const para = tokens.findIndex((t) => t.type === 'paragraph_open' && t.map && t.map[0] <= line - 1 && line - 1 < t.map[1]);
+  if (quote && para >= 0 && inQuote(tokens, para)) {
+    const at = tokens[para]!.map![0];
+    const task = quotedTasks(tokens[para + 1]!.content.split('\n')).find((t) => at + t.start === line - 1);
+    if (!task) return { error: 'not-a-task' };
+    e.insert(at + task.end, said(`${quote.trimEnd()} `));
+    return { src: e.src };
+  }
+
+  const item = tokens.findIndex((t) => t.type === 'list_item_open' && t.map?.[0] === line - 1);
+  if (item < 0) return { error: 'not-a-task' };
+  if (!quote) {
+    const node = listNode(tokens, item, lines);
+    if (node?.option !== 'check') return { error: 'not-a-task' };
+    // Under the task's own text: before a nested list, so it never reads as a sub-task's reply.
+    const open = tokens[item]!;
+    const sub = tokens.slice(item + 1, closeOf(tokens, item)).find((t) => t.level === open.level + 1 && (t.type === 'bullet_list_open' || t.type === 'ordered_list_open'));
+    const before = sub?.map?.[0];
+    const turnLines = turn(node.prefix, text, me);
+    if (before === undefined) append(e, node, turnLines);
+    else e.insert(before, node.replies.some((r) => r.end === before) ? [node.prefix.trimEnd(), ...turnLines] : turnLines);
+    return { src: e.src };
+  }
+
+  // `> - [ ] x`, a task item inside a quote
+  const lead = /^((?:[-*+]|\d{1,9}[.)])[ \t]+)\[[ xX]\]/.exec(raw.slice(quote.length));
+  if (!lead || !inQuote(tokens, tokens.indexOf(parentOf(tokens, item)!))) return { error: 'not-a-task' };
+  const open = tokens[item]!;
+  const end = trimEnd(lines, open.map![0], open.map![1]);
+  const nested = tokens.slice(item + 1, closeOf(tokens, item)).find((t) => t.level > open.level + 1 && t.nesting === 1);
+  const prefix = `${quote.trimEnd()} `;
+  const gap = (l: string | undefined) => l !== undefined && QUOTE_PREFIX.test(l) && l.replace(QUOTE_PREFIX, '').trim() !== '';
+  if (end - open.map![0] === 1 && !nested) {
+    const next = gap(lines[line]) ? [prefix.trimEnd()] : [];
+    e.set(line - 1, `${prefix}${raw.slice(quote.length + lead[1]!.length)}`);
+    e.insert(line, [...said(prefix), ...next]);
+    if (gap(lines[line - 2])) e.insert(line - 1, [prefix.trimEnd()]);
+    return { src: e.src };
+  }
+  // more than one line, or sub-tasks: the marker stays, the turn is quoted inside the item, above its sub-tasks
+  const inner = `${quote}${' '.repeat(lead[1]!.length)}> `;
+  const sub = tokens.slice(item + 1, closeOf(tokens, item)).find((t) => t.level === open.level + 1 && (t.type === 'bullet_list_open' || t.type === 'ordered_list_open'));
+  e.insert(sub?.map?.[0] ?? end, said(inner));
   return { src: e.src };
 }
 

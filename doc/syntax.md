@@ -8,6 +8,7 @@ One page, every form. Details: [Markdown in mdhouse](markdown.md) · [Questions 
 | --- | --- |
 | `\| a \| b \|` + `\| --- \| --- \|` | table |
 | `- [ ]` · `- [x]` | task — tickable with `--rw` |
+| `> [ ]` · `> - [ ]` | task in a quote — the same task |
 | `~~text~~` | ~~text~~ |
 | `https://bun.sh` | a link |
 | `text[^1]` … `[^1]: note` | footnote |

@@ -616,6 +616,13 @@ describe('POST /api/task — ticking a box', () => {
       expect(notTask.status).toBe(409);
       expect(await notTask.json()).toMatchObject({ reason: 'not-a-task' });
       expect(await readFile(join(rw, 'todo.md'), 'utf8')).toBe('# T\n\n- [x] one\n  > 💬 done, but why?\n- [ ] two\n  > 💬 waiting on review\n');
+
+      // in a quote: `> - [ ] q` becomes `> [ ] q`, the reply on the next quote line
+      await Bun.write(join(rw, 'quoted.md'), '> - [ ] q\n');
+      expect((await post({ p: `${rwId}/quoted.md`, line: 1, hash: lineHash('> - [ ] q'), op: 'comment', text: 'and this?' })).status).toBe(200);
+      expect(await readFile(join(rw, 'quoted.md'), 'utf8')).toBe('> [ ] q\n> 💬 and this?\n');
+      expect((await post({ p: `${rwId}/quoted.md`, line: 1, hash: lineHash('> [ ] q') })).status).toBe(200);
+      expect(await readFile(join(rw, 'quoted.md'), 'utf8')).toBe('> [x] q\n> 💬 and this?\n');
     } finally {
       server.stop(true);
       watcher.close();

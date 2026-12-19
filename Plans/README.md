@@ -136,9 +136,12 @@ line); the server re-reads the file, counts front matter back in, and flips the 
 that line still hashes the same and still looks like a task item — else `409`, and the page
 reloads. Writes to one file are queued; `\r\n` and every other byte are kept.
 
-`POST /api/task` with `op: 'comment', text, sign?` replies under a task, checked or not (none inside a quote):
+`POST /api/task` with `op: 'comment', text, sign?` replies under a task, checked or not:
 `commentTask(src, offset, line, hash, text, me)` in `src/lib/qa.ts` quotes `💬 [👤me ]text` at the end of the
-task's own text — into its thread, above sub-tasks — and leaves the box. Same order: `sameOrigin` → 403 · body
+task's own text — into its thread, above sub-tasks — and leaves the box. In a quote the list marker is only how
+the line looks: `> [ ] x` is a task (`quotedTasks`; render `mdhouse_quoted_tasks`, `TASK_LINE`); a reply on a one-line
+`> - [ ] x` makes it `> [ ] x` with `> 💬 …` on the next line (blank `>` around it when needed); a longer item
+keeps its marker and takes `>   > 💬 …` inside it, read as its thread past the outer quote marks. Same order: `sameOrigin` → 403 · body
 shape → 400 (empty text 400, over 100 000 chars 413) · `docAt` → 404 · read-only → 403 · `queueWrite` · re-read,
 `lineHash` of the task line → 409 `stale` / `not-a-task` · `registry.writeFile()`. The signer is `signer(req, loc)`,
 as for `/api/qa`. The 💬 (`.t-reply`) carries the checkbox's render-token act metadata.

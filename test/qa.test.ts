@@ -211,8 +211,30 @@ describe('commentTask — a reply under a task', () => {
     expect(commentTask('- [ ] one\n', 0, 1, lineHash('- [x] one'), 'x', null)).toEqual({ error: 'stale' });
     expect(commentTask('- [ ] one\n', 0, 9, lineHash('- [ ] one'), 'x', null)).toEqual({ error: 'stale' });
     expect(at('- plain\n', 1, 'x')).toEqual({ error: 'not-a-task' });
-    expect(at('> - [ ] quoted\n', 1, 'x')).toEqual({ error: 'not-a-task' });
     expect(at('- [ ] one\n', 1, '  \n ')).toEqual({ error: 'empty' });
+  });
+
+  test('in a quote the marker is only how it looks: `> [ ] x` takes the turn on the next quote line', () => {
+    expect(at('> [ ] a\n', 1, 'r')).toEqual({ src: '> [ ] a\n> 💬 👤ann r\n' });
+    // after the task's own turns, before the next task of the paragraph; a typed `[ ]` line is not a task
+    const four = '> intro\n> [ ] a\n> 💬 x\n> [ ] b\n';
+    expect(at(four, 2, 'r')).toEqual({ src: '> intro\n> [ ] a\n> 💬 x\n> 💬 👤ann r\n> [ ] b\n' });
+    expect(at(four, 4, 'two\n[ ] no')).toEqual({ src: '> intro\n> [ ] a\n> 💬 x\n> [ ] b\n> 💬 👤ann two\n> \\[ ] no\n' });
+    expect(at('> > [x] deep\n', 1, 'r', null)).toEqual({ src: '> > [x] deep\n> > 💬 r\n' });
+    // a link reference definition is not a task
+    expect(at('> [x]: http://x\n> [x] a\n', 1, 'r')).toEqual({ error: 'not-a-task' });
+    expect(at('> [x]: http://x\n> [x] a\n', 2, 'r')).toEqual({ src: '> [x]: http://x\n> [x] a\n> 💬 👤ann r\n' });
+  });
+
+  test('a one-line `> - [ ] x` becomes `> [ ] x`; blank `>` lines keep it apart from its neighbours', () => {
+    expect(at('> - [ ] a\n', 1, 'r')).toEqual({ src: '> [ ] a\n> 💬 👤ann r\n' });
+    expect(at('> - [ ] z\n> - [ ] a\n> 2. [ ] b\n', 2, 'r')).toEqual({ src: '> - [ ] z\n>\n> [ ] a\n> 💬 👤ann r\n>\n> 2. [ ] b\n' });
+    expect(at('- item\n  > - [ ] a\n', 2, 'r')).toEqual({ src: '- item\n  > [ ] a\n  > 💬 👤ann r\n' });
+  });
+
+  test('a longer `> - [ ] x` keeps its marker: the turn is quoted inside the item, above its sub-tasks', () => {
+    expect(at('> - [ ] a\n>   more\n', 1, 'r')).toEqual({ src: '> - [ ] a\n>   more\n>   > 💬 👤ann r\n' });
+    expect(at('> - [ ] a\n>   - [ ] sub\n', 1, 'r')).toEqual({ src: '> - [ ] a\n>   > 💬 👤ann r\n>   - [ ] sub\n' });
   });
 
   test('a typed line that would open a turn or a question is escaped like any reply', () => {

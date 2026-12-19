@@ -10,7 +10,7 @@ AUDIT=$PWD/scripts/touch-audit.js bun scripts/safe-smoke.ts --fixtures Plans/bra
 - `bt6-check.ts <shots> rw` — BT.6 form, keys, empty Reply, touch 44px
 - `fixtures/bt.md` — the items both use
 - `bt22-check.ts <shots>` — BT.22 Ask AI panel states and the flow run bar (bus and run faked); `CHROME` = `chrome-mouse.sh`
-- `bt23-check.ts <shots> mouse|touch` — BT.23 a reply under a checked / unchecked task, reveal, amber edge, 409 / 403 (faked)
+- `bt23-check.ts <shots> mouse|touch` — BT.23 a reply under a checked / unchecked task, quoted tasks, reveal, amber edge, 409 / 403 (faked)
 - `bt25-check.ts <shots> mouse|touch` — BT.25 attention edges, glyphs, filtering and zero-count state.
   Use `--rw` and set `CHROME` to the absolute path of `chrome-mouse.sh` or `chrome-touch.sh` respectively.
 
