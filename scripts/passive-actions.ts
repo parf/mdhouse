@@ -145,6 +145,8 @@ process.exit(await guarded(env, async () => {
   await click(`[...document.querySelectorAll('.md input.task-checkbox')][0]`);
   report(/- \[x\] GEN-TASK/.test(await text(A)), 'genuine task checkbox ticks');
   await restore(A); await open(A);
+  // Without hover (headless Chrome matches `hover: none`) ↓ sits in the heading's ⋯ menu: open it first, as a person does.
+  if (!(await ev(`document.querySelector('.md h2 .heading-add[data-where=below]')?.getBoundingClientRect().width`))) await click(`document.querySelector('.md h2 .heading-more')`);
   await click(`document.querySelector('.md h2 .heading-add[data-where=below]')`);
   report(await formOpen(), 'genuine heading add opens its editor');
 
