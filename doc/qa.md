@@ -33,7 +33,7 @@ turns so GitHub keeps them apart:
 - the item glyph is the state: `❓` waiting on me · `⏳` waiting on the agent · `✅` settled
 - a `❓` / `⁉️` item is answered when its last 💬 is whole (not ⚠️) and from a person — a reply
   from 👾 / 📡 asks me again
-- a partial answer = my `💬 ⚠️` while the glyph stays `❓` (Alt+5 in the form)
+- a partial answer = my `💬 ⚠️` while the glyph stays `❓`
 - GitHub: a list item with a quote under it — readable as a chat
 
 ## A question with a suggested answer
@@ -184,7 +184,7 @@ edits it — the agent's records (`→ <sha>`) are read-only. "waiting on agent"
 
 A question's or an issue's form: the field with the mic inside at its bottom right; rounded tabs on its bottom edge, at the left
 edge — **💬** `Ctrl ↵` (Reply, the default — Ctrl+Enter; Ctrl+Shift+Enter saves and opens the next open question, named in
-its tooltip) · **✕ Dismiss** · **🔍 Elaborate** · **⋯ More** (a second row: 🎫 Ticket · ⏸️ Defer, the form's ✎) — and
+its tooltip) · **✕ Dismiss** · **🔍 Elaborate** · **⋯ More** (a second row: 🎫 Ticket · ⏸️ Defer · ↗ Open in editor) — and
 `Esc` at the right edge (Cancel — the button and its key; a draft asks "Discard draft?" first). Signing: Settings → Sign
 my replies. Every send button is its icon and key: 💬 `Ctrl ↵` is Reply, Comment or Save changes, by the form. An empty Reply answers as
 it is: a 💡 accepted, else the question ✅; an issue without a 💡 needs a reply or Dismiss. A 💡's form: **✓ Accept**
@@ -192,22 +192,22 @@ it is: a 💡 accepted, else the question ✅; an issue without a 💡 needs a r
 microphone or Ctrl+Shift+Space starts voice input; press it again to accept, or Esc to cancel and
 restore the draft. The name: this browser's own (Settings → Your name; a cookie, attribution only — it gives no
 access), else `"me"` in prefs.json settings; default from git — the local part of `user.email`,
-else `user.name` without spaces. The form's ✎ (or Alt+E) opens the file at the
+else `user.name` without spaces. ↗ Open in editor (or Alt+E) opens the file at the
 item in your editor.
 
-Each action has one number, the same in every form; **Alt+number** presses it — a key with no button too. Nothing
-in the form sets ⏳: that is the AI's state.
+Each action has one number, the same in every form, shown beside its label; **Alt+number** presses it — a key with
+no button too. A form without an action leaves its number unused. Nothing in the form sets ⏳: that is the AI's state.
 
 | # | Action | Question | Finding | 💡 suggestion | Option comment |
 |---|---|---|---|---|---|
-| 1 | ✅ | key: close ✅ | key: close ✅ | ✓ Accept | |
-| 2 | 🚫 | Dismiss | Dismiss | ✗ Dismiss | |
-| 3 | ⏸️ | Defer (⋯) | Defer (⋯) | | |
-| 5 | ⚠️ | key: partial `💬 ⚠️` | key: partial | | |
-| 6 | 🎫 | Ticket (⋯) | Ticket (⋯) | | |
-| 7 | 🔍 | Elaborate | Elaborate | Elaborate | Elaborate |
-| 8 | | | | | key: 💬 Reply — comment and select |
+| 1 | 🚫 | Dismiss | Dismiss | ✕ Dismiss | |
+| 2 | 🔍 | Elaborate | Elaborate | Elaborate | Elaborate |
+| 3 | 🎫 | Ticket (⋯) | Ticket (⋯) | | |
+| 4 | ⏸️ | Defer (⋯) | Defer (⋯) | | |
 | 9 | 🎯 | key: select | key: select | | |
+| E | | Open in editor (⋯) | Open in editor (⋯) | | Open in editor (⋯) |
+
+✓ Accept is the 💡 form's Ctrl+Enter.
 
 Each change touches only its item's lines. If the file changed since the page was loaded, the
 save is refused or the form says so, and the text you typed is kept; leaving the page keeps it

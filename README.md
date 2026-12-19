@@ -153,7 +153,7 @@ text is kept
 | `Ctrl+S` / `⌘S` | on the editor page: save |
 | `Ctrl+Shift+Enter` | in an answer form: save, open the next open question |
 | `Ctrl+Shift+Space` | in Agent Bus or a reply form: start or accept voice input |
-| `Alt+1`…`Alt+9` | in an answer form or Agent Bus: the action with that number |
+| `Alt+1`…`Alt+9` | in an answer form: Alt+1 Dismiss · Alt+2 Elaborate · Alt+3 Ticket · Alt+4 Defer · Alt+9 select 🎯; in Agent Bus: the action with that number |
 | `Alt+E` | in a form: open the file at that line in your editor |
 
 ## ▸ Running it

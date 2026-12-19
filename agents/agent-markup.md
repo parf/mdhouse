@@ -219,7 +219,7 @@ turns so GitHub keeps them apart:
   (`💬 👤parf …`); remembered per browser. The name: this browser's own (Settings → Your name; a cookie, attribution only — it gives no
   access), else `"me"` in prefs.json settings; default from git — the local part of `user.email` (a badge name is one word), else `user.name`
   without spaces
-- a partial answer = my `💬 ⚠️` while the glyph stays `❓` (Alt+5 in the form)
+- a partial answer = my `💬 ⚠️` while the glyph stays `❓`
 
   Each action has one number, the same in every form; **Alt+number** presses it — a key with no button
   too. A form without the action skips its number — the others never move. No key or button sets ⏳.

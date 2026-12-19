@@ -75,6 +75,7 @@ These take precedence over earlier layouts and shortcut assignments.
   compact question count first with hover and focus text. Preserve filtering, selection and settled states.
 - [ ] BT.21 In-page forms — apply rounded controls, default and alternate shortcuts, suggestions,
   choices, author identity, ticket links, drafts and voice. Update help, tests and docs together.
+  - [x] BT-D17 keys: Alt+1 Dismiss · 2 Elaborate · 3 Ticket · 4 Defer with digits on the labels; Alt+5 / Alt+8 dropped; ↗ Open in editor `E` under More
 - [x] BT.22 Ask AI, plan dialog and flow — match author sides, colors, icons, send/count, errors,
   waiting, selection defaults and action states. Keep existing permissions and delivery.
   - check: `scripts/bt22-check.ts` (Ask AI and the run bar, faked bus), `Plans/project-flow/scripts/dialog-check.ts`

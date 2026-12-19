@@ -4,11 +4,20 @@ import { IconEdit } from './icons';
 /** Alt+E in a form: by the key, not the character — on a Mac Option+E types an accent. */
 export const isEditKey = (e: KeyboardEvent) => e.altKey && !e.ctrlKey && !e.metaKey && e.code === 'KeyE';
 
-/** The form's ✎: opens the file at the form's line, as Alt+E does. */
-export function EditLink({ href, onOpen }: { href: string; onOpen: () => void }) {
+/**
+ * The form's ✎: opens the file at the form's line, as Alt+E does. `labeled` spells it out with its key — the Q&A
+ * form's ⋯ More row.
+ */
+export function EditLink({ href, onOpen, labeled }: { href: string; onOpen: () => void; labeled?: boolean }) {
   return (
     <a class="form-edit" href={href} onClick={onOpen} title={`Edit ${editTarget(href)} (Alt+E)`} aria-label="Edit in external editor">
-      <IconEdit size={14} />
+      {labeled ? (
+        <>
+          ↗ Open in editor <span class="n">E</span>
+        </>
+      ) : (
+        <IconEdit size={14} />
+      )}
     </a>
   );
 }

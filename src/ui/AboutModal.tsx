@@ -132,7 +132,7 @@ export function AboutModal({ open, onClose }: Props) {
                 <td>
                   <kbd>Alt+1</kbd>…<kbd>Alt+9</kbd>
                 </td>
-                <td>The form's action with that number</td>
+                <td>The form's action with that number: 1 Dismiss · 2 Elaborate · 3 Ticket · 4 Defer · 9 select 🎯</td>
               </tr>
               <tr>
                 <td>

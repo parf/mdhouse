@@ -1176,8 +1176,13 @@ a.icon-btn { text-decoration: none; }
   background: var(--bg-raised); color: var(--fg); cursor: pointer; position: relative; }
 .md .qa-edit .bar button.default { background: var(--qa-answer); color: #fff; border-color: var(--qa-answer); }
 .md .qa-edit .bar button:disabled { opacity: 0.45; cursor: default; }
-.md .qa-edit .bar .n { font: 600 10px/1 var(--mono); color: var(--fg-muted); border: 1px solid var(--border); border-radius: 3px; padding: 1px 3px; margin-right: 1px; }
-.md .qa-edit .bar .default .n { color: inherit; border-color: currentColor; }
+/* BT-D17: an action's Alt digit beside its label; a red Dismiss keeps a red chip */
+.md .qa-edit .bar .n { font: 600 10px/1 var(--mono); color: var(--fg-muted); border: 1px solid var(--border); border-radius: 3px; padding: 1px 3px; margin-left: 5px; }
+.md .qa-edit .bar :is(.default, .dismiss) .n { color: inherit; border-color: currentColor; }
+/* ⋯ More's row: plain labeled actions under the tabs */
+.md .qa-edit .bar.more-row { gap: 14px; margin-top: 6px; }
+.md .qa-edit .bar.more-row > button { border: 0; background: none; padding: 1px 0; font-size: 13px; color: var(--fg-muted); }
+.md .qa-edit .bar.more-row > .form-edit { padding: 1px 0; font-size: 13px; text-decoration: none; }
 .md .qa-edit .bar button.dismiss { color: var(--danger); }
 /* The mic clears the resize handle in the corner; the text keeps clear of the mic (padding-right). */
 .md .qa-edit .voice-trigger { right: 16px; }
@@ -1197,7 +1202,7 @@ a.icon-btn { text-decoration: none; }
 @media (max-width: 480px) {
   .md .qa-edit > .bar.qa-tabs { gap: 2px; }
   .md .qa-edit .bar.qa-tabs > button { padding-inline: 6px; }
-  .md .qa-edit .bar.qa-tabs :is(.more-toggle .lbl, .save .kb) { display: none; }
+  .md .qa-edit .bar.qa-tabs :is(.more-toggle .lbl, .save .kb, .n) { display: none; }
 }
 .qa-strip [data-tip]:focus-visible::after,
 .md .qa-edit .bar .save[data-tip]:focus-visible::after { content: attr(data-tip); position: absolute; left: 0; top: calc(100% + 4px); z-index: 10; white-space: nowrap;
@@ -2436,7 +2441,7 @@ h1:hover .view-add, .crumbs:hover .view-add, .view-add:focus-within { opacity: 1
 
 /* The Q&A form on touch: no key hint; 44px targets. */
 @media (pointer: coarse) {
-  :is(.md .qa-edit .bar .save, .md .add-kind) .kb { display: none; }
+  :is(.md .qa-edit .bar .save, .md .add-kind) .kb, .md .qa-edit .bar .n { display: none; }
   .md .add-sign { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding-inline: 6px; cursor: pointer; }
   :is(.md .qa-edit .bar .cancel, .md .answer-cancel) .kb { font-size: 13px; padding: 2px 5px; }
   .md .qa-edit .discard button { min-height: 44px; min-width: 44px; padding: 4px 12px; font-size: 14px; }

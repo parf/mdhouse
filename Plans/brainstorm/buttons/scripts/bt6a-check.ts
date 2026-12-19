@@ -60,7 +60,7 @@ await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 5, y: 5 });
 await ev(`document.querySelector('.qa-edit .bar .more-toggle').click()`);
 await Bun.sleep(150);
 const rows = await ev(`(()=>{const a=document.querySelector('.qa-edit .bar:not(.more-row)').getBoundingClientRect(),b=document.querySelector('.qa-edit .more-row').getBoundingClientRect();return [b.top>=a.bottom-1, [...document.querySelectorAll('.qa-edit .more-row button')].map(x=>x.textContent.trim()).join(' · ')]})()`);
-report(rows[0] && rows[1] === '🎫 Ticket · ⏸️ Defer', '⋯ More (BTQ15): a second row in place — 🎫 Ticket · ⏸️ Defer', rows);
+report(rows[0] && rows[1] === '🎫 Ticket3 · ⏸️ Defer4', '⋯ More (BTQ15): a second row in place — 🎫 Ticket 3 · ⏸️ Defer 4', rows);
 await shot(out, 'bt6a-more-light-1700');
 // a wrapped row (narrow): Esc stays at the right edge
 await open('/repo/bt.md', ready, 480, 900);

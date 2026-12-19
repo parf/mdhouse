@@ -79,7 +79,7 @@ if (mode === 'ro') {
   await until(`!!document.querySelector('.qa-edit')`);
   report((await ev(formItem)) === 'Q1', 'Next with nothing opened → Q1', await ev(formItem));
   const bar = await ev(`[...document.querySelectorAll('.qa-edit .bar button, .qa-edit .bar label')].map(b=>b.textContent.trim()).join(' | ')`);
-  report(bar === '💬 Ctrl ↵ | ✕ Dismiss | 🔍 Elaborate | ⋯ More | Esc | 🎫 Ticket | ⏸️ Defer', 'question form: BT-D2 / D12 labels in order (the second row after Esc)', bar);
+  report(bar === '💬 Ctrl ↵ | ✕ Dismiss1 | 🔍 Elaborate2 | ⋯ More | Esc | 🎫 Ticket3 | ⏸️ Defer4', 'question form: BT-D2 / D12 labels in order, BT-D17 digits (the second row after Esc)', bar);
   await shot('form-light-1280');
   // Cancel with a draft asks; Esc on the prompt keeps the text
   await typeText('half a thought');
