@@ -50,7 +50,9 @@ Only these items have a colored left edge. A fix turns the edge light green. ðŸŸ
 
 ## Add a block
 
-![Insert a question, quote or checklist under a heading](reports/rounded/boards/insert.png)
+Hover over any checklist item to **Reply**, even after checking it off. On touch screens, Reply stays visible.
+
+![Reply to an unchecked item or comment on a completed task without changing its checkbox](reports/rounded/boards/insert.png)
 
 # Planning and flows
 

@@ -78,3 +78,5 @@ Questions: [proposal](reports/proposal.md#questions) · tasks: [TODO.md](TODO.md
   - Show digits beside the labels. Ticket and Defer stay under More. Ctrl+Enter remains the default.
   - Implementation must remove conflicting Alt+1 Done/Accept bindings before switching to this layout.
 - 📌 BT-D18 [Ticketed findings](qa-ask/proposal.md#findings-and-decisions) — show “Ticketed to” with the person or team and link the ticket ID to the tracker. Use “Ticket pending” only while filing.
+- 📌 BT-D19 [Checklist](qa-ask/proposal.md#add-a-block) — every item supports comments, checked or unchecked. Reveal Reply on hover and keyboard focus. Keep it visible on touch. Commenting leaves the checkbox unchanged.
+- 📌 BT-D20 [Plan dialog](qa-ask/proposal.md#plan-dialog) — show only `Ctrl ↵` for Send answers, with the action name in its tooltip and accessible label. Keep robot icons off user controls.

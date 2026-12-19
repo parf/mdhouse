@@ -84,6 +84,15 @@ kbd{font:500 12px "DejaVu Sans",sans-serif;background:#f6f8fa;border:1px solid #
 .choices{padding:4px 0 3px}
 .choices label{min-height:28px;flex-wrap:nowrap}
 .choices label+label{border-top:1px solid #edf0f3}
+.task+.task{border-top:1px solid #edf0f3}
+.task-row{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.task-row label{flex:1;min-width:0}
+.task-reply{opacity:0;pointer-events:none;flex:none;padding:4px 6px;border:0;background:none;cursor:pointer}
+.task-row:is(:hover,:focus-within) .task-reply{opacity:1;pointer-events:auto}
+.task-reply[aria-expanded=true]{visibility:hidden}
+.task-form{margin:0 0 8px 22px}
+.task-form .entry{margin-top:2px}
+@media (pointer:coarse), (hover:none) and (max-width:720px){.task-reply{opacity:1;pointer-events:auto;min-height:44px}}
 label input{margin:0;accent-color:#2362dc;width:14px;height:14px;flex-shrink:0}
 .ok{color:var(--ink);font-weight:bold}
 .borderline{border-top:1px solid var(--line);padding-top:8px;margin-top:9px}
@@ -207,13 +216,37 @@ board('voice','Voice input','Reply and Ask AI',
  card(title('🎙 Listening…')+box(row([6,9,12,17,30,20,9,14,19,10,7,18,25,31,15,8,10,22,27,12,8,7,23,12,7].map(h=>'<i style="height:'+h+'px"></i>').join('')+sub('　00:04'),'wave')+'Only if your machine ships with the product.')+bar(ok('✓ Ctrl ⇧ Space')+esc))+
  card(title('❓ Does “works on my machine” count as a test environment?')+area('Only if your machine ships with the product.'))+
  card(errorLine('Microphone unavailable. You can keep typing.'),'plain'));
+const task=(id,text,checked=false)=>row(
+ row(choice(text,checked)+'<button class="link task-reply" aria-expanded="false" aria-controls="'+id+'">💬 Reply</button>','task-row')+
+ '<div id="'+id+'" class="task-form" hidden>'+area('',reply+esc,'Add a comment…')+'</div>','task');
 board('insert','Add a block','Section actions',
  card(title('Release checklist '+link('#')+side('✎ Edit section')+link('＋ Add ▾')+link('Copy link'))+
  row('↓ After heading　　⇊ At end','line borderline')+
  area('Who will verify the build?',button('¶ Text')+tab('❓ Ctrl ↵')+button('💡 Tip')+button('❝ Quote')+button('🔴')+button('🟠')+button('⚪')+more+esc,'',false)+
  row('⁉️ Disagreement　　💬 Answer　　↗ Open in editor','extra'))+
  card(title('❝ Quote')+area('If the build is green, try it on a clean machine.',tab('❝ Ctrl ↵')+button('¶ Text')+button('❓ Question')+button('💡 Tip')+more+esc,'',false))+
- card(title('Checklist')+opts(choice('Is it a meeting if everyone is on mute?')+choice('Did turning it off and on again work?',true)),'plain'));
+ card(title('Checklist')+opts(task('mute','Is it a meeting if everyone is on mute?')+task('restart','Did turning it off and on again work?',true)),'plain'));
+for(const trigger of document.querySelectorAll('.task-reply')){
+ const form=document.getElementById(trigger.getAttribute('aria-controls'));
+ const input=form.querySelector('textarea');
+ const close=()=>{form.hidden=true;trigger.setAttribute('aria-expanded','false');trigger.focus()};
+ trigger.onclick=()=>{form.hidden=false;trigger.setAttribute('aria-expanded','true');input.focus()};
+ form.querySelector('.cancel').onclick=close;
+ const save=()=>{
+  if(!input.value.trim())return;
+  const note=document.createElement('div');
+  note.className='msg mine';
+  note.textContent=input.value.trim();
+  form.before(note);
+  input.value='';
+  close();
+ };
+ form.querySelector('.fill').onclick=save;
+ form.onkeydown=e=>{
+  if(e.key==='Escape')close();
+  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();save()}
+ };
+}
 board('review','Review a page','Filter and select',
  card(row('<button type="button" class="chosen" aria-pressed="true" aria-label="3 waiting on you">❓ 3</button><span>All 12</span><span>🔴 1</span><span>🟠 1</span><span>⚪ 1</span><span>✅ 3</span><span>🚫 1</span><span>📌 2</span><span>🎯 2</span>'+side('Next ❓ (3)'),'filter'),'plain')+
  card(title('❓ Is it a bug or a feature if nobody filed a ticket?'+side('💬 Reply')+target)+row(sub('Double-click to select')),'plain')+
@@ -221,13 +254,14 @@ board('review','Review a page','Filter and select',
  suggestion('A feature, until a customer finds it.')+bar(confirmAction('Accept')+red('✕ Dismiss')+button('💬 Reply')))+
  card(title('Release checks'+side('✓ Accept all 2'))+suggestion(link('D1')+'　Print the night before.')+suggestion(link('D4')+'　Test the build on a clean machine.'),'plain')+
  card(title('Accept 2 suggestions?')+box('D1 is visible. D4 is hidden by the current filter.')+bar(ok('✓ Accept both')+button('Show hidden')+esc)));
+const sendAnswers=(style='')=>'<button class="'+style+'" aria-label="Send answers" title="Send answers · Ctrl+Enter"'+(style==='inactive'?' disabled':'')+'>Ctrl ↵</button>';
 board('plan','Plan dialog','Brainstorm on the page',
  card(title('New feature'+side('Hide 2 unanswered'))+box('4 of 6 answered'+sub('　·　First round'))+
- bar(tab('Send answers')+button('Generate plan')+button('Ask more questions')))+
- card(row('<span class="ai-name">#md/cto</span> is reading your answers','title pending')+box('Keep answering while the agent writes.')+bar(off('Send answers')+off('Generate plan')))+
- card(title('Draft the plan')+box('6 of 6 answered')+bar(button('Send answers')+tab('Generate plan')+button('Ask more questions')))+
+ bar(sendAnswers('fill')+button('Generate plan')+button('Ask more questions')))+
+ card(row('<span class="ai-name">#md/cto</span> is reading your answers','title pending')+box('Keep answering while the agent writes.')+bar(sendAnswers('inactive')+off('Generate plan')))+
+ card(title('Draft the plan')+box('6 of 6 answered')+bar(sendAnswers()+tab('Generate plan')+button('Ask more questions')))+
  card(title('Plan ready'+side('Show 2 hidden'))+box('Review '+link('README.md')+' and '+link('TODO.md')+' before finishing.')+
- bar(button('Send answers')+button('Ask more questions')+tab('Finish brainstorm')))+
+ bar(sendAnswers()+button('Ask more questions')+tab('Finish brainstorm')))+
  card(row('No default agent.'+link('Choose an agent in Settings')+side('Copy link')),'plain'));
 board('run','Flow run','Evidence and outcomes',
  card(title('Verify the release '+sub('In progress'))+
