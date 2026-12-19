@@ -10,8 +10,8 @@ type Action = [string, string, string?];
 
 /**
  * The actions each form offers besides 💬 Reply (save) and Cancel, in order; ⋯ More holds the rest
- * (`MORE`). A stage saves the note and moves the item to that stage; `pick` saves and picks the option;
- * `yes` / `no` decide a 💡. Every action takes the note when one is typed; none needs it, but 🎫 needs
+ * (`MORE`). A stage saves the note and moves the item to that stage; `yes` / `no` decide a 💡. On an option,
+ * 💬 Reply saves the comment and selects the option. Every action takes the note when one is typed; none needs it, but 🎫 needs
  * who takes it.
  */
 const ACTIONS: Record<QaKind, Action[]> = {
@@ -28,7 +28,6 @@ const ACTIONS: Record<QaKind, Action[]> = {
     ['⏸️', '⏸️ Defer', 'Deferred — later'],
   ],
   option: [
-    ['pick', 'Save comment and select', 'Save the comment and select this option'],
     ['elaborate', '🔍 Elaborate', "Ask for details: a reply 'elaborate — …'; the item stays open"],
   ],
   proposal: [
@@ -48,14 +47,16 @@ const ISSUE_PROPOSAL: Action[] = [
 /** Behind ⋯ More: rare stages. Every button stays in the page, so Alt+number presses it either way. */
 const MORE = new Set(['🎫', '⏸️']);
 /** One number per action, the same in every form — Alt+number presses it. */
-const NUM: Record<string, number> = { '✅': 1, yes: 1, '🚫': 2, no: 2, '⏸️': 3, partial: 5, '⚠️': 5, '🎫': 6, elaborate: 7, pick: 8, '🎯': 9 };
+const NUM: Record<string, number> = { '✅': 1, yes: 1, '🚫': 2, no: 2, '⏸️': 3, partial: 5, '⚠️': 5, '🎫': 6, elaborate: 7, '🎯': 9 };
 /**
- * Keys with no button in a question's or an issue's form: Alt+1 closes it ✅, Alt+5 saves the note as
- * partial (⚠️), Alt+9 selects it for the next run (the item's own 🎯 is the button). Nothing sets ⏳.
+ * Keys with no button of their own: in a question's or an issue's form Alt+1 closes it ✅, Alt+5 saves the note as
+ * partial (⚠️), Alt+9 selects it for the next run (the item's own 🎯 is the button); on an option Alt+8 is 💬 Reply
+ * (`null`). Nothing sets ⏳.
  */
-const KEYS: Partial<Record<QaKind, Record<string, string>>> = {
+const KEYS: Partial<Record<QaKind, Record<string, string | null>>> = {
   question: { '1': '✅', '5': 'partial', '9': '🎯' },
   finding: { '1': '✅', '5': '⚠️', '9': '🎯' },
+  option: { '8': null },
 };
 
 /** "Sign as me": remembered per browser. */
@@ -81,7 +82,7 @@ interface Props {
   issue?: boolean;
   /**
    * An empty 💬 Reply answers the item as it is (`'answer'`): a question, or an issue with an open 💡.
-   * Otherwise Reply needs text, and `needs` says why in its tooltip.
+   * Otherwise Reply needs text, and `needs` says what in its tooltip.
    */
   answers?: boolean;
   needs?: string;
@@ -162,6 +163,8 @@ export function QaEditor({ kind, issue, answers, needs, initial, me, onText, onA
     }
     onAct(action, sign, next);
   };
+  /** The send button's words — it shows only 💬 and its key; they are its name and tooltip. */
+  const send = kind === 'edit' ? 'Save changes' : kind === 'comment' ? 'Comment' : 'Reply';
   /** The default: Ctrl+Enter, the filled button. A 💡's form has no plain reply — its default is ✓ Accept. */
   const save = kind === 'proposal' ? 'yes' : null;
   /** Cancel: a draft that would be lost — typed, or changed from the reply being edited — asks first. */
@@ -229,7 +232,7 @@ export function QaEditor({ kind, issue, answers, needs, initial, me, onText, onA
             if (n) {
               e.preventDefault();
               const keyed = KEYS[kind]?.[n[1]!];
-              if (keyed) act(keyed);
+              if (keyed !== undefined) act(keyed);
               else bar.current?.querySelector<HTMLButtonElement>(`[data-n="${n[1]}"]`)?.click();
             }
           }
@@ -274,15 +277,20 @@ export function QaEditor({ kind, issue, answers, needs, initial, me, onText, onA
           <button
             type="button"
             class="save default"
+            aria-label={send}
             disabled={saving || (!text.trim() && !answers)}
             onClick={() => act(null)}
             data-tip={
-              !text.trim() && !answers && needs
-                ? needs
-                : `${!text.trim() && answers ? 'Answers it as it is' : 'Save'} — Ctrl+Enter · Ctrl+Shift+Enter: save and open the next open question`
+              !text.trim() && !answers
+                ? `${send} — ${needs ?? 'write it first'}`
+                : `${send} — ${!text.trim() && answers ? 'answers it as it is' : kind === 'option' ? 'saves the comment and selects this option' : 'saves'} · Ctrl+Enter${kind === 'option' ? ' · Alt+8' : ''} · Ctrl+Shift+Enter: save and open the next open question`
             }
           >
-            {saving ? '…' : '💬 Reply'}
+            {saving ? '…' : (
+              <>
+                💬 <kbd class="kb">Ctrl ↵</kbd>
+              </>
+            )}
           </button>
         )}
         {shown.map(button)}
@@ -292,8 +300,8 @@ export function QaEditor({ kind, issue, answers, needs, initial, me, onText, onA
           </button>
         )}
         {extra.map(button)}
-        <button type="button" class="cancel" disabled={saving} onClick={cancel}>
-          Cancel <kbd class="kb">Esc</kbd>
+        <button type="button" class="cancel" aria-label="Cancel" data-tip="Cancel — Esc; a draft asks first" disabled={saving} onClick={cancel}>
+          <kbd class="kb">Esc</kbd>
         </button>
         {editHref && (
           <span class="xtra">

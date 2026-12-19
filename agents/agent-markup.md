@@ -214,7 +214,7 @@ turns so GitHub keeps them apart:
 - the item glyph is the state: `❓` waiting on me · `⏳` waiting on the agent · `✅` settled
 - a `❓` / `⁉️` item is answered, as a quote one is, when its last 💬 is whole (not ⚠️) and from a
   person — a reply from 👾 / 📡 asks me again
-- every editor: 💬 Reply (the default; empty, it answers as it is), Dismiss, Elaborate, ⋯ More (Ticket, Defer, ✎ and `[ ] 👤` — sign as me, the name in its tooltip), Cancel (Esc; a draft asks first) —
+- every editor: 💬 `Ctrl ↵` (Reply, the default; empty, it answers as it is), Dismiss, Elaborate, ⋯ More (Ticket, Defer, ✎ and `[ ] 👤` — sign as me, the name in its tooltip), `Esc` (Cancel; a draft asks first) —
   set, the reply starts with my badge
   (`💬 👤parf …`); remembered per browser. The name: this browser's own (Settings → Your name; a cookie, attribution only — it gives no
   access), else `"me"` in prefs.json settings; default from git — the local part of `user.email` (a badge name is one word), else `user.name`
@@ -232,7 +232,7 @@ turns so GitHub keeps them apart:
   | 5 | ⚠️ | key: partial | key: partial | | | |
   | 6 | 🎫 | Ticket (⋯) — the answer will be there | Ticket (⋯) | | | |
   | 7 | 🔍 | Elaborate | Elaborate | Elaborate | Elaborate | Elaborate |
-  | 8 | | | | | | Save comment and select |
+  | 8 | | | | | | key: 💬 Reply — comment and select |
 
   A question and a finding carry the same glyphs; only the words differ.
 
@@ -360,7 +360,7 @@ Search falls back to a JS regex when rg is missing.
 > 👉 **why:** "falls back" — is the fallback ever hit in practice?
 ```
 
-- verbs: `ask` · `why` · `elaborate` · `rewrite` · `remove` — adding to a section is ↓ ⇊ on its heading already
+- verbs: `ask` · `why` · `elaborate` · `rewrite` · `remove` — adding to a section is ＋ Add ▾ on its heading already
 - a sentence inside a block: quote it in the request (`"falls back"`)
 - the agent answers under it (`> 💬👾 done — …`) or just does it and turns 👉 into ✅:
   `> ✅ 👉 **rewrite:** one pass …`

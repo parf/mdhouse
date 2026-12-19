@@ -6,8 +6,10 @@
 import { blockMd, insertLines, lineHash, QUOTE_START, quoteLines } from './qa';
 
 /** What a block is added as — the buttons under the textarea. */
-export type AddKind = 'text' | 'quote' | 'my-quote' | 'tip' | 'question' | 'disagreement' | 'answer';
-export const ADD_KINDS: readonly AddKind[] = ['text', 'quote', 'my-quote', 'tip', 'question', 'disagreement', 'answer'];
+export type AddKind = 'text' | 'quote' | 'my-quote' | 'tip' | 'question' | 'disagreement' | 'answer' | 'issue-high' | 'issue-medium' | 'issue-low';
+export const ADD_KINDS: readonly AddKind[] = ['text', 'quote', 'my-quote', 'tip', 'question', 'disagreement', 'answer', 'issue-high', 'issue-medium', 'issue-low'];
+/** An issue's severity glyph, first in its list item. */
+const ISSUE: Partial<Record<AddKind, string>> = { 'issue-high': '🔴', 'issue-medium': '🟠', 'issue-low': '⚪' };
 
 /** ↓ right under the heading, or ⇊ at the end of its section. */
 export type AddWhere = 'below' | 'end';
@@ -58,6 +60,11 @@ export function formatBlock(text: string, kind: AddKind, who: string): string[] 
       return quoted('⁉️ ');
     case 'answer':
       return quoted('\u{1F4AC} ');
+    case 'issue-high':
+    case 'issue-medium':
+    case 'issue-low':
+      // A list item, as an issue is: its other lines indented under it.
+      return [`- ${ISSUE[kind]} ${first}`, ...rest.map((l) => (l.trim() ? `  ${l}` : ''))];
   }
 }
 

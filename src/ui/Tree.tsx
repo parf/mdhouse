@@ -5,6 +5,7 @@ import { IconChevron, IconFolder, IconStar, IconMute } from './icons';
 import { docName, fileSize, shortAgo } from './format';
 import { Ago, RecentHeat } from './Ago';
 import { follow } from './PageHead';
+import { PopMenu } from './PopMenu';
 import { gitStateClass, shownStatus } from './git-state';
 import { GitStateBadge } from './GitStateBadge';
 import { MD_EXT } from '../lib/filetypes';
@@ -15,8 +16,9 @@ interface Props {
   current: string | null;
   compact: boolean;
   onToggleDir: (path: string) => void;
-  /** Open a folder's own page — the count badge on its row. */
+  /** Open a folder's own page — the count badge on its row, a link to `dirUrl`. */
   onOpenDirPage: (path: string) => void;
+  dirUrl: (path: string) => string;
   onOpen: (path: string) => void;
   /** A document's URL, for the row's link. */
   fileUrl: (path: string) => string;
@@ -75,43 +77,33 @@ function Row({ node, depth, ...p }: Props & { node: Node; depth: number }) {
     const onPath = !!p.current?.startsWith(`${dir.path}/`);
     return (
       <>
-        <button
+        {/* The row toggles the folder (its button, or a click anywhere on it); the count is a link to the folder's page. */}
+        <div
           class={`row dir${onPath ? ' on-path' : ''}`}
           style={{ '--indent': `${indent}px` }}
           data-dir={dir.path}
           aria-current={p.current === `${dir.path}/` ? 'true' : undefined}
-          onClick={() => p.onToggleDir(dir.path)}
+          onClick={(e) => !(e.target as HTMLElement).closest('a') && p.onToggleDir(dir.path)}
           title={dir.path}
         >
-          <span class="twist">
-            <IconChevron size={12} open={open} />
-          </span>
-          <span class="ico">
-            <IconFolder size={14} />
-          </span>
-          <span class="label">{dir.name}</span>
-          {/* The name toggles the folder; the count opens its page, every file beneath it. A
-              span, not a link: a row is a button, and a button cannot hold another control. */}
-          <span
+          <button type="button" class="dir-toggle" aria-expanded={open} onClick={(e) => (e.stopPropagation(), p.onToggleDir(dir.path))}>
+            <span class="twist">
+              <IconChevron size={12} open={open} />
+            </span>
+            <span class="ico">
+              <IconFolder size={14} />
+            </span>
+            <span class="label">{dir.name}</span>
+          </button>
+          <a
             class="badge count"
-            role="link"
-            tabIndex={0}
+            href={p.dirUrl(dir.path)}
             title={`Open ${dir.path}/ — all ${dir.count} files`}
-            onClick={(e) => {
-              e.stopPropagation();
-              p.onOpenDirPage(dir.path);
-            }}
-            // Reachable from the keyboard too; the key must not also toggle the row around it.
-            onKeyDown={(e) => {
-              if (e.key !== 'Enter' && e.key !== ' ') return;
-              e.preventDefault();
-              e.stopPropagation();
-              p.onOpenDirPage(dir.path);
-            }}
+            onClick={(e) => follow(e, () => p.onOpenDirPage(dir.path))}
           >
             {dir.count}
-          </span>
-        </button>
+          </a>
+        </div>
         {open && dir.children.map((child) => <Row key={child.path} {...p} node={child} depth={depth + 1} />)}
       </>
     );
@@ -166,51 +158,34 @@ function Row({ node, depth, ...p }: Props & { node: Node; depth: number }) {
       )}
       {(!p.compact || small !== 'tiny') && <span class={`badge size${small ? ` ${small}` : ''}`}>{fileSize(size)}</span>}
 
-      {/* The marks are shared settings, which a Viewer does not change: no buttons. */}
+      {/* The marks are shared settings, which a Viewer does not change: no menu. */}
       {/* Marks are a Markdown file's: an ALL tree's other files have none. */}
-      {!p.compact && !viewer && MD_EXT.test(file.path) && (
-        <span class="marks">
-          <MarkButton
-            label={isFav ? 'Unfavorite' : 'Favorite'}
-            on={isFav}
-            onPress={() => p.onMark(file.path, 'favorite', !isFav)}
-          >
-            <IconStar size={12} filled={isFav} />
-          </MarkButton>
-          <MarkButton label={isMuted ? 'Unmute' : 'Mute'} on={isMuted} onPress={() => p.onMark(file.path, 'muted', !isMuted)}>
-            <IconMute size={12} />
-          </MarkButton>
-        </span>
+      {!viewer && MD_EXT.test(file.path) && (
+        <FileActions
+          name={docName(file.name)}
+          fav={isFav}
+          muted={isMuted}
+          onFav={() => p.onMark(file.path, 'favorite', !isFav)}
+          onMute={() => p.onMark(file.path, 'muted', !isMuted)}
+        />
       )}
     </a>
   );
 }
 
-function MarkButton({
-  label,
-  on,
-  onPress,
-  children,
-}: {
-  label: string;
-  on: boolean;
-  onPress: () => void;
-  children: preact.ComponentChildren;
-}) {
+/** ⋯ File actions: ★ Favorite and Mute, on every Markdown row — pointer, touch and keyboard. */
+function FileActions({ name, fav, muted, onFav, onMute }: { name: string; fav: boolean; muted: boolean; onFav: () => void; onMute: () => void }) {
   return (
-    <button
-      title={label}
-      aria-label={label}
-      aria-pressed={on}
-      // Inside the row's link: neither the row's handler nor the link's navigation.
-      onClick={(e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        onPress();
-      }}
-    >
-      {children}
-    </button>
+    <span class="file-actions">
+      <PopMenu label={`File actions: ${name}`} title="File actions" btnClass="file-more" settle={`${fav}${muted}`}>
+        <button type="button" role="menuitemcheckbox" aria-checked={fav} onClick={onFav}>
+          <IconStar size={13} filled={fav} /> {fav ? 'Unfavorite' : 'Favorite'}
+        </button>
+        <button type="button" role="menuitemcheckbox" aria-checked={muted} onClick={onMute}>
+          <IconMute size={13} /> {muted ? 'Unmute' : 'Mute'}
+        </button>
+      </PopMenu>
+    </span>
   );
 }
 

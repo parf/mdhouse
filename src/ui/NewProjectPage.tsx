@@ -2,7 +2,7 @@ import { follow } from './PageHead';
 
 /**
  * Create new Project (`/<root>/?new-project`): not built yet — the owner's TBD page. It says what creating a project will
- * ask and which flows will follow, and points to Add new Project for a folder that exists. It creates nothing.
+ * ask and which flows will follow, and points to Add project for a folder that exists. It creates nothing.
  */
 export function NewProjectPage({ go, backUrl, gear }: { go: (url: string) => void; backUrl: string; gear?: preact.ComponentChildren }) {
   const add = '/settings#add-project';
@@ -23,7 +23,7 @@ export function NewProjectPage({ go, backUrl, gear }: { go: (url: string) => voi
       <p>
         A folder that already exists?{' '}
         <a href={add} onClick={(e) => follow(e, () => go(add))}>
-          Add new Project
+          Add project…
         </a>{' '}
         serves it now.
       </p>

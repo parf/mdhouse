@@ -40,7 +40,6 @@ interface Props {
   /** A folder's page url, root-relative dir. */
   dirUrl: (dir: string) => string;
   go: (url: string) => void;
-  onAbout?: () => void;
   gear?: preact.ComponentChildren;
   rootId: string;
   /** The project's name, from the live root list. */
@@ -67,7 +66,7 @@ const loadSort = (): Sort => {
  * Built from the tree the sidebar already holds, so it costs no request and follows live
  * changes with it.
  */
-export function DirPage({ tree, dir, onOpen, fileUrl, dirUrl, go, onAbout, gear, rootId, rootName, chips }: Props) {
+export function DirPage({ tree, dir, onOpen, fileUrl, dirUrl, go, gear, rootId, rootName, chips }: Props) {
   const [inRepo, setInRepo] = useState(false);
   useEffect(() => {
     let live = true;
@@ -163,7 +162,6 @@ export function DirPage({ tree, dir, onOpen, fileUrl, dirUrl, go, onAbout, gear,
         view={null}
         repo={inRepo}
         go={go}
-        onAbout={onAbout}
         gear={gear}
         chips={chips}
         rootId={rootId}
@@ -222,11 +220,11 @@ export function DirPage({ tree, dir, onOpen, fileUrl, dirUrl, go, onAbout, gear,
               </td>
               <td class="size">
                 <div class="kind-flip" role="group" aria-label="Which files">
-                  <button aria-pressed={kind === 'all'} onClick={() => pickKind('all')} title="Every file in this folder">
-                    ALL
-                  </button>
                   <button aria-pressed={kind === 'md'} onClick={() => pickKind('md')} title="Markdown only">
-                    MD
+                    .md
+                  </button>
+                  <button aria-pressed={kind === 'all'} onClick={() => pickKind('all')} title="Every file in this folder">
+                    All
                   </button>
                 </div>
               </td>
@@ -261,16 +259,14 @@ export function DirPage({ tree, dir, onOpen, fileUrl, dirUrl, go, onAbout, gear,
                   {span > 0 && (
                     <td class="dir" rowSpan={span}>
                       {at ? (
-                        <button
+                        <a
                           class="dir-link"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            go(dirUrl(dir ? `${dir}/${at}` : at));
-                          }}
+                          href={dirUrl(dir ? `${dir}/${at}` : at)}
+                          onClick={(e) => follow(e, () => go(dirUrl(dir ? `${dir}/${at}` : at)))}
                           title={`Open ${dir ? `${dir}/${at}` : at}/`}
                         >
                           <Dir dir={at} />
-                        </button>
+                        </a>
                       ) : (
                         <span class="dir-path root">./</span>
                       )}

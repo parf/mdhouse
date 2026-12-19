@@ -19,7 +19,7 @@ import type { Mark } from './lib/prefs';
 import { Sidebar, WANTS_RECENTS, type SidebarState, type Tab, type SearchIn, type SearchScope } from './ui/Sidebar';
 import { Doc } from './ui/Doc';
 import { Home } from './ui/Home';
-import { viewOf } from './ui/PageHead';
+import { follow, viewOf } from './ui/PageHead';
 import { AboutModal } from './ui/AboutModal';
 import { Settings } from './ui/Settings';
 import { RagPage } from './ui/RagPage';
@@ -95,7 +95,7 @@ function App({ entry: first }: { entry: AdminEntry }) {
     } catch (error) {
       signingOut.current = false;
       if (error instanceof ApiError && error.status === 401) location.replace('/auth/signed-out');
-      else window.alert('Could not log out. Try again.');
+      else window.alert('Could not sign out. Try again.');
     }
   };
   // Until the saved settings arrive, nothing that depends on them is drawn — otherwise a ✎
@@ -149,10 +149,10 @@ function App({ entry: first }: { entry: AdminEntry }) {
     setSearchTargetState(t);
   }, []);
   const phone = usePhone();
-  // How many files are changed, for the bar's Changes: asked of the project's git view, again whenever the tree moves. No git, no badge.
+  // How many files are changed, for the bar's and the document head's Changes: asked of the project's git view, again whenever the tree moves. No git, no count.
   const [changeCount, setChangeCount] = useState(0);
   useEffect(() => {
-    if (!phone || !rootId) return;
+    if (!rootId) return;
     let live = true;
     api.git(rootId).then(
       (g) => live && setChangeCount(changeSummary(g.dirty ?? []).total),
@@ -161,7 +161,7 @@ function App({ entry: first }: { entry: AdminEntry }) {
     return () => {
       live = false;
     };
-  }, [phone, rootId, revision]);
+  }, [rootId, revision]);
   // The page's Agent Bus panel, as its document reports it: the bar's Ask shows when it is open.
   const [askOpen, setAskOpen] = useState(false);
   useEffect(() => {
@@ -207,6 +207,9 @@ function App({ entry: first }: { entry: AdminEntry }) {
   }, [admin]);
   const canManageProjects = !noWrites && !options.team && admin?.admin === true;
   const onUsers = route.kind === 'users';
+  // Where the gear's Close goes: the last page before Settings / Users, or `/` when they were the first page.
+  const beforeSettings = useRef('/');
+  if (!onSettings && !onUsers) beforeSettings.current = full;
   const accessTitle = onUsers ? accessTitles[accessDirectory(new URLSearchParams(full.slice(path.length)))] : '';
   const onRag = route.kind === 'rag';
   const onAutomation = route.kind === 'dir' && !route.dir && wantsAutomation(full.includes('?') ? full.slice(full.indexOf('?')) : '');
@@ -676,8 +679,8 @@ function App({ entry: first }: { entry: AdminEntry }) {
       return { ...all, [root]: { ...mine, [id]: toggle(mine[id], item) } };
     });
   /** The view chips for a page's title: a file `rel`, or a folder `dir/`; none for a root's own page. */
-  const chipsFor = (root: string, item: string) =>
-    root && item && item !== '/' ? <ViewChips item={item} views={views[root] ?? noViews()} onToggle={(id, it) => toggleView(root, id, it)} /> : null;
+  const chipsFor = (root: string, item: string, folder?: string) =>
+    root && item && item !== '/' ? <ViewChips item={item} folder={folder} views={views[root] ?? noViews()} onToggle={(id, it) => toggleView(root, id, it)} /> : null;
 
   // the page shown, remembered for its root
   // — a document by its own address: while the next page loads, the address bar is already its
@@ -742,15 +745,16 @@ function App({ entry: first }: { entry: AdminEntry }) {
         Sign in
       </a>
     ) : (
-    <button
+    <a
       class={`icon-btn${extra ? ` ${extra}` : ''}`}
-      aria-pressed={onSettings || onUsers}
-      onClick={() => go(onSettings || onUsers ? '/' : '/settings')}
+      href={onSettings || onUsers ? beforeSettings.current : '/settings'}
+      aria-current={onSettings || onUsers ? 'page' : undefined}
+      onClick={(e) => follow(e, () => go(onSettings || onUsers ? beforeSettings.current : '/settings'))}
       title={onSettings ? 'Close settings' : 'Settings'}
-      aria-label="Settings"
+      aria-label={onSettings || onUsers ? 'Close settings' : 'Settings'}
     >
       <IconGear />
-    </button>
+    </a>
     );
 
   const pageGear = sidebar !== 'off' ? gear() : null;
@@ -841,10 +845,11 @@ function App({ entry: first }: { entry: AdminEntry }) {
           expanded={expanded}
           live={live}
           onCycleState={cycle}
+          onOpenSearch={openSearch}
           onPickRoot={pickRoot}
           teamMe={teamMe}
           onLogout={() => void logout()}
-          onProjectAction={canManageProjects ? (a) => go(a === 'add' ? '/settings#add-project' : `${dirUrl(rootId, '')}?new-project`) : undefined}
+          onAddProject={canManageProjects ? () => go('/settings#add-project') : undefined}
           onTab={(tab) => {
             setQuery('');
             setTab(tab);
@@ -871,6 +876,7 @@ function App({ entry: first }: { entry: AdminEntry }) {
           onToggleIgnored={() => setShowIgnored((v) => !v)}
           onToggleDir={toggleDir}
           onOpenDirPage={openDirPage}
+          dirUrl={dirPageUrl}
           onOpen={openFile}
           fileUrl={fileUrl}
           onMark={setMark}
@@ -939,7 +945,6 @@ function App({ entry: first }: { entry: AdminEntry }) {
             revision={revision}
             onOpen={openFile}
             fileUrl={fileUrl}
-            onAbout={() => setAboutOpen(true)}
             gear={pageGear}
             dir={dirTarget.dir}
             dirUrl={dirPageUrl(dirTarget.dir, dirTarget.rootId)}
@@ -957,7 +962,6 @@ function App({ entry: first }: { entry: AdminEntry }) {
             fileUrl={fileUrl}
             dirUrl={(d) => dirPageUrl(d, dirTarget.rootId)}
             go={go}
-            onAbout={() => setAboutOpen(true)}
             gear={pageGear}
             rootId={dirTarget.rootId}
             rootName={nameOf(dirTarget.rootId, tree?.root.name ?? '')}
@@ -972,7 +976,6 @@ function App({ entry: first }: { entry: AdminEntry }) {
             fileUrl={fileUrl}
             dirUrl={(d) => dirPageUrl(d, rootId)}
             go={go}
-            onAbout={() => setAboutOpen(true)}
             gear={pageGear}
             rootId={rootId}
             rootName={nameOf(rootId, tree?.root.name ?? '')}
@@ -986,7 +989,6 @@ function App({ entry: first }: { entry: AdminEntry }) {
             revision={revision}
             onOpen={openFile}
             fileUrl={fileUrl}
-            onAbout={() => setAboutOpen(true)}
             gear={pageGear}
             dir=""
             dirUrl={dirPageUrl('')}
@@ -1012,8 +1014,7 @@ function App({ entry: first }: { entry: AdminEntry }) {
           )
         ) : (
         <Doc
-          chips={doc ? chipsFor(doc.root, doc.rel) : null}
-          crumbChips={doc && doc.rel.includes('/') ? chipsFor(doc.root, `${doc.rel.slice(0, doc.rel.lastIndexOf('/'))}/`) : null}
+          chips={doc ? chipsFor(doc.root, doc.rel, doc.rel.includes('/') ? `${doc.rel.slice(0, doc.rel.lastIndexOf('/'))}/` : undefined) : null}
           doc={doc}
           metadataRevision={docMetadataRevision(doc)}
           loading={loadingDoc}
@@ -1028,7 +1029,6 @@ function App({ entry: first }: { entry: AdminEntry }) {
             revealDir(dir);
             openDirPage(dir, doc?.root);
           }}
-          onAbout={() => setAboutOpen(true)}
           gear={pageGear}
           rootName={docRoot?.name}
           editHref={editHref}
@@ -1037,6 +1037,7 @@ function App({ entry: first }: { entry: AdminEntry }) {
           onUnmark={(mark) => missing && void setMark(missing.rel, mark, false, missing.root)}
           dirUrl={(dir) => dirPageUrl(dir, doc?.root)}
           rootDirUrl={dirPageUrl('', doc?.root)}
+          changes={doc?.root === rootId ? changeCount : undefined}
           onOpenRootDir={() => openDirPage('', doc?.root)}
           rootGitUrl={`${dirPageUrl('', doc?.root)}?git`}
           onOpenRootGit={() => go(`${dirPageUrl('', doc?.root)}?git`)}

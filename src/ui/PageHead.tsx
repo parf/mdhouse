@@ -7,12 +7,12 @@ import { IconClock, IconDiff, IconDoc, IconGit, IconGitMark, IconStar, IconUser 
 export type HomeView = 'favorites' | 'recent' | 'mine' | 'changes' | 'commits' | 'files';
 
 export const VIEWS: Array<{ id: HomeView; label: string; param: string; Icon: (p: { size?: number }) => preact.JSX.Element; git?: true }> = [
-  { id: 'favorites', label: 'Favs', param: 'favs', Icon: (p) => <IconStar {...p} filled /> },
+  { id: 'favorites', label: 'Favorites', param: 'favs', Icon: (p) => <IconStar {...p} filled /> },
   { id: 'recent', label: 'Recent', param: '', Icon: IconClock },
   { id: 'mine', label: 'Mine', param: 'mine', Icon: IconUser },
   { id: 'changes', label: 'Changes', param: 'changes', Icon: IconDiff, git: true },
   { id: 'commits', label: 'Commits', param: 'commits', Icon: IconGit, git: true },
-  { id: 'files', label: 'Files', param: 'files', Icon: IconDoc, git: true },
+  { id: 'files', label: 'Tracked', param: 'files', Icon: IconDoc, git: true },
 ];
 
 /** `?git` is Recent, `?git=favs` / `mine` / `changes` / `commits` / `files` the others; `changes` may add `&file=<root-relative path>`. */
@@ -50,73 +50,65 @@ function Link(props: { href: string; go: (url: string) => void; class?: string; 
 }
 
 /**
- * GIT, then the git view's tabs, for the folder at `dirUrl` — the folder page's header, and a document's
- * title row for its project. `view` marks the open tab; null marks none.
+ * The git view's tabs, then Flows, for the folder at `dirUrl`. `view` marks the open tab; null marks none.
+ * A folder page shows them all, after a GIT group mark. A document's title row (`docRow`) shows
+ * Changes n and Flows, the rest behind ⋯.
  */
-export function HeadTabs({ dirUrl, view, repo, go, flowHref, flowOn, fitTitle }: { dirUrl: string; view: HomeView | null; repo: boolean; go: (url: string) => void; flowHref?: string; flowOn?: boolean; fitTitle?: string }) {
-  // Active Team access: every tab here is a Git view or Run Flow, which it refuses — none offered.
+export function HeadTabs({ dirUrl, view, repo, go, flowHref, flowOn, docRow, changes }: { dirUrl: string; view: HomeView | null; repo: boolean; go: (url: string) => void; flowHref?: string; flowOn?: boolean; docRow?: boolean; changes?: number }) {
+  // Active Team access: every tab here is a Git view or Flows, which it refuses — none offered.
   if (useTeam()) return null;
-  const links = (
-    <div class="tabs head-tabs" role="tablist">
-      {repo && (
-        <Link class="git-tab" role="tab" selected={view !== null} href={`${dirUrl}?git`} go={go} title="What changed here, by commit">
-          <IconGitMark size={13} />
-          <span>GIT</span>
-        </Link>
-      )}
-      {/* Favs has no tab: `?git=favs` still opens, the sidebar's Favorites tab is where favorites live. */}
-      {VIEWS.filter((v) => v.id !== 'favorites' && (!v.git || repo)).map(({ id, label, Icon }) => (
-        <Link key={id} role="tab" selected={view === id} href={dirUrl + viewQuery(id)} go={go}>
-          <Icon size={12} />
-          <span>{label}</span>
-        </Link>
-      ))}
-      {/* Always offered: the page says when this project or this reader cannot run one. */}
-      {flowHref && (
-        <Link class="flow-tab" role="tab" selected={!!flowOn} href={flowHref} go={go} title="Run a flow on this page, its folder or the project">
-          <span>Run Flow</span>
-        </Link>
-      )}
+  // Favorites has no tab: `?git=favs` still opens, the sidebar's Favorites tab is where favorites live.
+  const views = VIEWS.filter((v) => v.id !== 'favorites' && (!v.git || repo));
+  const tab = ({ id, label, Icon }: (typeof VIEWS)[number]) => (
+    <Link key={id} role="tab" selected={view === id} href={dirUrl + viewQuery(id)} go={go}>
+      <Icon size={12} />
+      <span>{label}</span>
+      {id === 'changes' && !!changes && <span class="n">{changes}</span>}
+    </Link>
+  );
+  // Always offered: the page says when this project or this reader cannot run one.
+  const flows = flowHref && (
+    <Link class="flow-tab" role="tab" selected={!!flowOn} href={flowHref} go={go} title="Flows: run an AI step on this page, its folder or the project">
+      <span>Flows</span>
+    </Link>
+  );
+  if (!docRow)
+    return (
+      <div class="tabs head-tabs" role="tablist">
+        {repo && (
+          <span class="git-mark" aria-hidden="true">
+            <IconGitMark size={13} />
+            GIT
+          </span>
+        )}
+        {views.map(tab)}
+        {flows}
+      </div>
+    );
+  const changesTab = views.find((v) => v.id === 'changes');
+  return (
+    <div class="tabs head-tabs doc-head-tabs" role="tablist">
+      {changesTab && tab(changesTab)}
+      {flows}
+      <MoreTabs names={views.filter((v) => v.id !== 'changes').map((v) => v.label)}>{views.filter((v) => v.id !== 'changes').map(tab)}</MoreTabs>
     </div>
   );
-  return fitTitle === undefined ? links : <FittedHeadTabs title={fitTitle} repo={repo} flowHref={flowHref}>{links}</FittedHeadTabs>;
 }
 
-/** Keep the title and links on one line when they fit, otherwise give the links a disclosure. */
-function FittedHeadTabs({ title, repo, flowHref, children }: { title: string; repo: boolean; flowHref?: string; children: preact.ComponentChildren }) {
-  const nav = useRef<HTMLDivElement>(null);
+/** ⋯ and the project's other tabs under it: opens on a click or Enter, closes on Esc, a pick or a click outside. */
+function MoreTabs({ names, children }: { names: string[]; children: preact.ComponentChildren }) {
+  const box = useRef<HTMLSpanElement>(null);
   const button = useRef<HTMLButtonElement>(null);
-  const [compact, setCompact] = useState(false);
-  const [open, setOpen] = useState<'hover' | 'click' | false>(false);
-
-  useLayoutEffect(() => {
-    const row = nav.current?.parentElement;
-    if (!row) return;
-    const fit = () => {
-      // Measure the same items at their unwrapped widths, even while the disclosure is closed.
-      row.setAttribute('data-measure-nav', '');
-      const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
-      const width = Array.from(row.children).reduce((sum, item) => sum + item.getBoundingClientRect().width, gap * (row.children.length - 1));
-      row.removeAttribute('data-measure-nav');
-      const overflow = width > row.clientWidth;
-      setCompact(overflow);
-      if (!overflow) setOpen(false);
-    };
-    fit();
-    const observer = new ResizeObserver(fit);
-    observer.observe(row);
-    return () => observer.disconnect();
-  }, [title, repo, flowHref]);
-
+  const [open, setOpen] = useState(false);
   useLayoutEffect(() => {
     if (!open) return;
     const outside = (e: PointerEvent) => {
-      if (!nav.current?.contains(e.target as Node)) setOpen(false);
+      if (!box.current?.contains(e.target as Node)) setOpen(false);
     };
     const escape = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
       setOpen(false);
-      if (nav.current?.contains(document.activeElement)) button.current?.focus();
+      if (box.current?.contains(document.activeElement)) button.current?.focus();
     };
     document.addEventListener('pointerdown', outside);
     document.addEventListener('keydown', escape);
@@ -125,31 +117,23 @@ function FittedHeadTabs({ title, repo, flowHref, children }: { title: string; re
       document.removeEventListener('keydown', escape);
     };
   }, [open]);
-
   return (
-    <div
-      ref={nav}
-      class="doc-project-nav"
-      data-compact={compact ? '' : undefined}
-      onPointerEnter={(e) => {
-        if (compact && e.pointerType === 'mouse') setOpen((v) => v || 'hover');
-      }}
-      onPointerLeave={() => {
-        if (!nav.current?.contains(document.activeElement)) setOpen((v) => v === 'hover' ? false : v);
-      }}
+    <span
+      ref={box}
+      class="head-more"
       onFocusOut={(e) => {
-        if (!nav.current?.contains(e.relatedTarget as Node | null)) setOpen(false);
+        if (!box.current?.contains(e.relatedTarget as Node | null)) setOpen(false);
       }}
     >
-      <button ref={button} type="button" class="doc-project-toggle" hidden={!compact} aria-expanded={!!open} onClick={() => setOpen((v) => v === 'click' ? false : 'click')}>
-        Project <span aria-hidden="true">▾</span>
+      <button ref={button} type="button" class="head-more-btn" aria-haspopup="true" aria-expanded={open} title={names.join(', ')} aria-label={`More: ${names.join(', ')}`} onClick={() => setOpen((v) => !v)}>
+        ⋯
       </button>
-      <div class="doc-project-links" hidden={compact && !open} onClick={(e) => {
-        if (compact && e.defaultPrevented) setOpen(false);
-      }}>
-        {children}
-      </div>
-    </div>
+      {open && (
+        <span class="head-more-menu" onClick={(e) => e.defaultPrevented && setOpen(false)}>
+          {children}
+        </span>
+      )}
+    </span>
   );
 }
 
@@ -166,20 +150,19 @@ interface Props {
   /** The folder is inside a repo: GIT, Commits and Files show. */
   repo: boolean;
   go: (url: string) => void;
-  onAbout?: () => void;
   gear?: preact.ComponentChildren;
   /** The view chips on the title (`ViewChips`). */
   chips?: preact.ComponentChildren;
-  /** The project's id: with it, the tabs end with Run Flow. */
+  /** The project's id: with it, the tabs end with Flows. */
   rootId?: string;
 }
 
 /**
  * The header of a folder's page and of its git view — one layout for both, so switching
  * between them moves nothing. The name leads to the other view; the tabs on the right are
- * GIT, then the git view's own tabs.
+ * the git view's own tabs under a GIT mark, then Flows.
  */
-export function PageHead({ rootName, dir, dirUrl, crumbUrl, view, repo, go, onAbout, gear, chips, rootId }: Props) {
+export function PageHead({ rootName, dir, dirUrl, crumbUrl, view, repo, go, gear, chips, rootId }: Props) {
   const segments = dir ? dir.split('/') : [];
   const name = segments.at(-1) ?? rootName;
   const onGit = view !== null;
@@ -202,7 +185,6 @@ export function PageHead({ rootName, dir, dirUrl, crumbUrl, view, repo, go, onAb
       )}
       <header class="home-head">
         <h1>
-          <button class="mark" onClick={onAbout} title="About mdhouse" aria-label="About mdhouse" />
           {onGit || !repo ? (
             <Link class="head-name" href={dirUrl} go={go} title="Every file in this folder, as a list">
               {name}/

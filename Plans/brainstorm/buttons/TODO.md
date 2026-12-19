@@ -33,13 +33,13 @@ by label (`scripts/`, `Plans/*/scripts/`) — in one commit. Alt+1…9 keep thei
 
 ## Wave B2 — document page, top bar, sidebar
 
-- [ ] BT.9 Head tabs: Changes n · Flows · ⋯; tab Run Flow → Flows (BTQ6) · GIT + Recent → Recent · Files → Tracked
-- [ ] BT.10 Tree rows: ⋯ File actions on every row (★, Mute), touch and keyboard (BTQ7)
-- [ ] BT.11 Document toolbar: one ★ on the title · one ★ ▾ Views menu · one About logo · ✎ Edit with the word, first ·
+- [x] BT.9 Head tabs: Changes n · Flows · ⋯; tab Run Flow → Flows (BTQ6) · GIT + Recent → Recent · Files → Tracked
+- [x] BT.10 Tree rows: ⋯ File actions on every row (★, Mute), touch and keyboard (BTQ7)
+- [x] BT.11 Document toolbar: one ★ on the title · one ★ ▾ Views menu · one About logo · ✎ Edit with the word, first ·
   ↗ Open in editor · Ask AI with the word · one Changes toggle (patch | marked) · Width, Mute behind ⋯ · ＋ Add ▾
   (after heading · at end) · Add kinds ¶ ❓ 💡 ❝, ⁉️ 💬 behind ⋯, 🔴🟠⚪ issue · `#` copies everywhere, says
   "Copied" · Unfavorite
-- [ ] BT.12 Sidebar and search: Mine · Favorites · compact Search opens the sidebar and focuses the field · .md | All
+- [x] BT.12 Sidebar and search: Mine · Favorites · compact Search opens the sidebar and focuses the field · .md | All
   switch · Files | Index · "Create new Project…" goes · Add project… · Sign out · navigating buttons → `<a href>` ·
   gear Close returns to the previous page
 

@@ -784,7 +784,7 @@ export async function render(src: string, ctx: RenderContext, opts: { controls?:
   md.use(footnote);
   md.use(anchor, {
     slugify,
-    permalink: anchor.permalink.linkInsideHeader({ symbol: '#', placement: 'after', class: 'header-anchor' }),
+    permalink: anchor.permalink.linkInsideHeader({ symbol: '#', placement: 'after', class: 'header-anchor', renderAttrs: () => ({ title: 'Copy link' }) }),
     callback(token: Token, info: { title: string; slug: string }) {
       headings.push({
         level: Number(token.tag.slice(1)),

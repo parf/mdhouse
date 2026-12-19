@@ -78,7 +78,7 @@ await reset();
 let got = await opens(`${itemSel('Q2')}.querySelector('span.g-btn').click()`);
 report(got === 'Q2', 'glyph opens Q2', got);
 let bar = await ev(visibleBar);
-report(bar === '💬 Reply | 2 🚫 Dismiss | 7 🔍 Elaborate | ⋯ More | Cancel Esc', 'question form, More closed: Reply · Dismiss · Elaborate · ⋯ More · Cancel', bar);
+report(bar === '💬 Ctrl ↵ | 2 🚫 Dismiss | 7 🔍 Elaborate | ⋯ More | Esc', 'question form, More closed: Reply · Dismiss · Elaborate · ⋯ More · Cancel', bar);
 report((await ev(`document.querySelector('.qa-edit .bar .save').disabled`)) === false, 'empty Reply is on for a question (it answers as is)');
 await shot('bt6-question-light-1280');
 // keyboard: Tab from the textarea reaches every action, More opens in place, the next Tab lands on Ticket
@@ -87,7 +87,7 @@ const mic = await tabTo();
 report((await ev(`document.activeElement?.closest('.voice-entry') !== null`)), 'Tab 1: the microphone', mic);
 const order: string[] = [];
 for (let i = 0; i < 3; i++) order.push(await tabTo());
-report(order.join(' | ') === '💬 Reply | 2 🚫 Dismiss | 7 🔍 Elaborate', 'Tab: Reply → Dismiss → Elaborate', order);
+report(order.join(' | ') === '💬 Ctrl ↵ | 2 🚫 Dismiss | 7 🔍 Elaborate', 'Tab: Reply → Dismiss → Elaborate', order);
 const m = await tabTo();
 report(m === '⋯ More', 'Tab reaches ⋯ More', m);
 await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' });
@@ -97,7 +97,7 @@ report((await ev(`document.querySelector('.qa-edit .bar .more').getAttribute('ar
 const t2 = [await tabTo(), await tabTo()];
 report(t2.join(' | ') === '6 🎫 Ticket | 3 ⏸️ Defer', 'the next Tabs: Ticket, Defer', t2);
 bar = await ev(visibleBar);
-report(/⋯ More \| 6 🎫 Ticket \| 3 ⏸️ Defer \| Cancel Esc/.test(bar) && /👤/.test(bar), 'More open: Ticket · Defer, then Cancel, ✎ and sign', bar);
+report(/⋯ More \| 6 🎫 Ticket \| 3 ⏸️ Defer \| Esc/.test(bar) && /👤/.test(bar), 'More open: Ticket · Defer, then Cancel, ✎ and sign', bar);
 await shot('bt6-more-light-1280');
 // keys: Alt+4 sets nothing; Alt+9 selects; Alt+1 closes ✅; Alt+5 partial
 await ev(`document.querySelector('.qa-edit textarea').focus()`);
@@ -146,7 +146,7 @@ report(/✅ 💡/.test(await after('B1')) && /accept/.test(await after('B1')), '
 await reset();
 await opens(`${itemSel('B2')}.querySelector('span.g-btn').click()`);
 report((await ev(`document.querySelector('.qa-edit .bar .save').disabled`)) === true, 'issue without 💡: empty Reply is off');
-report((await ev(`document.querySelector('.qa-edit .bar .save').dataset.tip`)) === 'Write what was done, or Dismiss', 'its tooltip says why', await ev(`document.querySelector('.qa-edit .bar .save').dataset.tip`));
+report((await ev(`document.querySelector('.qa-edit .bar .save').dataset.tip`)) === 'Reply — write what was done, or Dismiss', 'its tooltip names it and says why', await ev(`document.querySelector('.qa-edit .bar .save').dataset.tip`));
 await typeText('cleaned');
 report((await ev(`document.querySelector('.qa-edit .bar .save').disabled`)) === false, 'with text, Reply is on');
 await key('Escape', 'Escape', 0, 27);
@@ -156,7 +156,7 @@ await ev(`[...document.querySelectorAll('.qa-edit .discard button')].find(b=>b.t
 await reset();
 got = await opens(`${itemSel('Q1')}.querySelector('button.s-reply').click()`);
 bar = await ev(visibleBar);
-report(bar === '1 ✓ Accept | 2 ✗ Dismiss | 7 🔍 Elaborate | ⋯ More | Cancel Esc', '💡 form: Accept · Dismiss · Elaborate · ⋯ More · Cancel', bar);
+report(bar === '1 ✓ Accept | 2 ✗ Dismiss | 7 🔍 Elaborate | ⋯ More | Esc', '💡 form: Accept · Dismiss · Elaborate · ⋯ More · Cancel', bar);
 report(await ev(`document.querySelector('.qa-edit .bar button.default')?.textContent.trim() === '1 ✓ Accept'`), '✓ Accept is the filled default');
 report(!/with note/i.test(bar), 'no "with note" in any label');
 await shot('bt6-proposal-light-1280');
@@ -171,6 +171,22 @@ await ev(`[...document.querySelectorAll('.qa-edit .bar button')].find(b=>b.textC
 await until(`!document.querySelector('.qa-edit')`, 4000);
 await Bun.sleep(500);
 report(/^- 🚫 Q1/.test(await lineOf('Q1')) && /🚫 💡/.test(await after('Q1')), '💡 form Dismiss without a note: Q1 🚫, 💡 🚫', await after('Q1'));
+// BT-D6: the 💡 row's ✓ / ✗ stay beside the open form and take the typed reason
+await reset();
+await opens(`${itemSel('Q1')}.querySelector('button.s-reply').click()`);
+report(await ev(`!!${itemSel('Q1')}.querySelector('.s-act button.accept') && !!${itemSel('Q1')}.querySelector('.s-act button.reject')`), "the row's ✓ Accept · ✗ Dismiss stay while the form is open");
+await typeText('the old ones are in README');
+await ev(`${itemSel('Q1')}.querySelector('.s-act button.accept').click()`);
+await until(`!document.querySelector('.qa-edit')`, 4000);
+await Bun.sleep(500);
+report(/✅ 💡/.test(await after('Q1')) && /agree — the old ones are in README/.test(await after('Q1')), "row ✓ Accept with the form open: the verdict and the typed reason", await after('Q1'));
+await reset();
+await opens(`${itemSel('B1')}.querySelector('button.s-reply').click()`);
+await typeText('not worth it');
+await ev(`${itemSel('B1')}.querySelector('.s-act button.reject').click()`);
+await until(`!document.querySelector('.qa-edit')`, 4000);
+await Bun.sleep(500);
+report(/🚫/.test(await lineOf('B1')) && /not worth it/.test(await after('B1')), "row ✗ Dismiss with the form open: B1 🚫 and the typed reason", await after('B1'));
 // one-click Accept on the row: Next under it
 await reset();
 await ev(`${itemSel('B1')}.querySelector('.s-act button.accept').click()`);
@@ -186,8 +202,12 @@ await reset(390, 844, 'light', true);
 report(await ev(`matchMedia('(pointer: coarse)').matches`), 'touch: pointer: coarse');
 await opens(`${itemSel('Q2')}.querySelector('span.g-btn').click()`);
 bar = await ev(visibleBar);
-report(bar === '💬 Reply | 2 🚫 Dismiss | 7 🔍 Elaborate | ⋯ More | Cancel Esc', 'touch form, More closed', bar);
-report(await ev(`getComputedStyle(document.querySelector('.qa-edit .bar .cancel .kb')).display === 'none'`), 'touch: no Esc key hint');
+report(bar === '💬 Ctrl ↵ | 2 🚫 Dismiss | 7 🔍 Elaborate | ⋯ More | Esc', 'touch form, More closed', bar);
+report(await ev(`getComputedStyle(document.querySelector('.qa-edit .bar .save .kb')).display === 'none'`), 'touch: Reply shows 💬 only (no Ctrl ↵ hint)');
+const rb = (await ev(`(()=>{const r=document.querySelector('.qa-edit .bar .save').getBoundingClientRect();return [Math.round(r.width),Math.round(r.height)]})()`)) as number[];
+report(rb[0]! >= 44 && rb[1]! >= 44, 'touch: 💬 Reply ≥44×44', rb);
+const cb = (await ev(`(()=>{const c=document.querySelector('.qa-edit .bar .cancel');const r=c.getBoundingClientRect();return [c.innerText.trim(),c.getAttribute('aria-label'),Math.round(r.width),Math.round(r.height)]})()`)) as [string, string, number, number];
+report(cb[0] === 'Esc' && cb[1] === 'Cancel' && cb[2] >= 44 && cb[3] >= 44, 'touch: Cancel is the Esc button, named Cancel, ≥44×44', cb);
 await ev(`document.querySelector('.qa-edit .bar .more').click()`);
 await Bun.sleep(300);
 await ev(`document.querySelector('.qa-edit').scrollIntoView({block:'center'})`);

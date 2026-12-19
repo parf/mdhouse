@@ -62,7 +62,7 @@ mdhouse service install      # starts now and at every login, serving the saved 
 - 📁 **All your files in one place** — every folder, every repo, one tree on the left.
 - 🔍 **Find anything** — type a word, jump to the exact line.
 - 🕐 **Recent and Mine** — what changed lately, and what *you* changed.
-- 👁 **Views V1 / V2** — pick the folders and files you work on (`+` on a page's title); its sidebar tab shows only them.
+- 👁 **Views V1 / V2** — pick the folders and files you work on (▾ on a page's title); its sidebar tab shows only them.
 
 ![The Recent tab in the compact sidebar: file, folder and commit subject per row, a diamond on your own files, and the age colored by how fresh it is](doc/recent.png)
 
@@ -79,18 +79,19 @@ Writes need a project served with `--rw`: `mdhouse -p --rw folder(s)`. The marku
 **Edit while reading**
 
 - ☑️ Tick a checkbox — that one line is saved
-- Hover a heading: ↓ add a block right under it · ⇊ at the end of its section — as text, quote,
-  my quote, tip, question, disagreement or answer; Ctrl+Enter — the last one used, my quote at first
+- Hover a heading: ＋ Add ▾ — after the heading · at the end of its section — as text, question, tip,
+  quote (👤 signs it), 🔴 🟠 ⚪ issue; ⁉️ disagreement and 💬 answer behind ⋯; Ctrl+Enter — the last one used, a signed quote at first
+- `#` on a heading copies its link
 - 👤 Settings → Your name — what your replies and quotes are signed with, in this browser only; a name, not a login
 - **Edit** / `e` — the whole source on its own page (`<doc>?edit`): Markdown styled in place, its marks shown on the line you are on; **Preview** shows the unsaved text rendered; **Save** / Ctrl+S keeps you editing
-- ✎ / `x` — open in your external editor; Alt+E in a form opens at that line (`edit:/path:line`; Settings → Scheme changes `edit`, e.g. `mdedit:/path:line` for Typora)
+- ↗ Open in editor / `x` — open in your external editor; Alt+E in a form opens at that line (`edit:/path:line`; Settings → Scheme changes `edit`, e.g. `mdedit:/path:line` for Typora)
 
 <img src="doc/rw-add.png" alt="A heading with its edit, add-below and add-at-end buttons, and the add editor open at the end of its section with its Add as buttons and Cancel" width="560">
 
 **Answer an agent's questions**
 
 - `/ask-questions` writes `- ❓ …` items — with a `💡` proposal or `( )` / `[ ]` options
-- You click the ❓ (or the item), write or use the microphone, **💬 Reply** — Ctrl+Enter; Ctrl+Shift+Enter saves and opens the next one; **Next ❓ (n)** in the strip and after each save does too. An empty Reply answers as it is. On a 💡: ✓ Accept / ✗ Dismiss. A click picks an option. 🚫 Dismiss, 🔍 Elaborate, ⋯ More (Alt+1…9)
+- You click the ❓ (or the item), write or use the microphone, **💬** `Ctrl ↵` (Reply); Ctrl+Shift+Enter saves and opens the next one; **Next ❓ (n)** in the strip and after each save does too. An empty Reply answers as it is. On a 💡: ✓ Accept / ✗ Dismiss. A click picks an option. 🚫 Dismiss, 🔍 Elaborate, ⋯ More (Alt+1…9)
 - `/resolve-questions` carries the answers into `DECISIONS.md` / `TODO.md` and marks them ✅
 
 <img src="doc/rw-answer.png" alt="An answered question folded open, a question with an agent's proposal and its agree, cancel and reply buttons, a question with two options, and a question with its answer form open: the 💬 save button and the numbered actions settled, drop, defer, agent, need more, ticket, more, target, then ESC" width="560">
@@ -105,7 +106,7 @@ Writes need a project served with `--rw`: `mdhouse -p --rw folder(s)`. The marku
 
 **Ask the agent**
 
-- Add your own `- ❓` or `⁉️` (↓ ⇊ → question), select 🎯 — the agent replies `💬👾` / `💡👾`
+- Add your own `- ❓` or `⁉️` (＋ Add ▾ → question), select 🎯 — the agent replies `💬👾` / `💡👾`
 - 🗨 / `a` — Agent Bus (`mdhouse --agent-bus`): tell a running AI session the page changed, see its answer — [Agent Bus integration](doc/agent-bus.md)
 
 **Commit from the page**

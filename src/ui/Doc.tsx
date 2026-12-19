@@ -26,6 +26,7 @@ import { usePhone } from './phone';
 import { ASK_EVENT, ASK_STATE } from './nav';
 import { FlowBar } from './FlowBar';
 import { follow, HeadTabs } from './PageHead';
+import { PopMenu } from './PopMenu';
 import { useTeam } from './team';
 import { flowPageUrl } from './flow-model';
 import { editTarget, isPageHref } from '../lib/urls';
@@ -61,12 +62,13 @@ interface Props {
   onOpenDir: (dir: string) => void;
   /** A breadcrumb folder's page url. */
   dirUrl: (dir: string) => string;
-  onAbout?: () => void;
   /** The settings button, placed on the title's line. */
   gear?: preact.ComponentChildren;
   /** The root, first in the breadcrumb, linking to its folder page. */
   rootName?: string;
   rootDirUrl?: string;
+  /** How many files the root's repo has changed — the head's Changes n; undefined when not known. */
+  changes?: number;
   /** The root's git view; the button shows only when the root is inside a repo. */
   rootGitUrl?: string;
   onOpenRootGit?: () => void;
@@ -80,9 +82,8 @@ interface Props {
   onUnmark?: (mark: Mark) => void;
   /** The Agent Bus panel opened: the left sidebar makes room. */
   onAgentPanel?: () => void;
-  /** The view chips on the title, and on the breadcrumbs (the document's folder). */
+  /** The ▾ Views menu on the title — the document's views and its folder's. */
   chips?: preact.ComponentChildren;
-  crumbChips?: preact.ComponentChildren;
   /** May the document be written now: its project's current access (`liveWritable`), not the copy it was loaded with. */
   writable: boolean;
 }
@@ -97,10 +98,10 @@ export function Doc({
   onMark,
   onOpenDir,
   dirUrl,
-  onAbout,
   gear,
   rootName,
   rootDirUrl,
+  changes,
   rootGitUrl,
   onOpenRootGit,
   onOpenRootDir,
@@ -110,7 +111,6 @@ export function Doc({
   onUnmark,
   onAgentPanel,
   chips,
-  crumbChips,
   writable,
 }: Props) {
   const body = useRef<HTMLDivElement>(null);
@@ -304,6 +304,16 @@ export function Doc({
         const target = el.querySelector(`[id="${CSS.escape(href.slice(1))}"]`);
         target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         history.replaceState(null, '', href);
+        // A heading's `#` also copies its link, and says "Copied".
+        if (link.classList.contains('header-anchor') && doc) {
+          void navigator.clipboard?.writeText(`${location.origin}${doc.url.split('#')[0]}${href}`).catch(() => {});
+          link.dataset.copied = '';
+          link.title = 'Copied';
+          setTimeout(() => {
+            delete link.dataset.copied;
+            link.title = 'Copy link';
+          }, 1500);
+        }
       }
     };
 
@@ -429,14 +439,24 @@ export function Doc({
     setEditing({ ...t, id: ++opened.current, note: null, saving: false });
   };
 
-  /** One change at once — 🎯, a pick, a tick, ✓ Confirm picks — then the page as the file now is. */
+  /**
+   * One change at once — 🎯, a pick, a tick, ✓ Confirm picks, a 💡's ✓ / ✗ — then the page as the file now is.
+   * A 💡's ✓ / ✗ while its own form is open takes the typed text as the reason, and closes the form.
+   */
   const acting = useRef(false);
   const act = async (line: number, hash: string, change: QaChange) => {
     const d = docNow.current;
     if (!d || acting.current) return;
+    const e = editingNow.current;
+    const own = change.op === 'verdict' && e?.kind === 'proposal' && e.line === line && e.at === change.sug;
+    const sent: QaChange = own && change.op === 'verdict' ? { ...change, text: draft.current.trim() ? draft.current : '' } : change;
     acting.current = true;
     try {
-      await api.qa({ p: `${d.root}/${d.rel}`, line, hash, ...change });
+      await api.qa({ p: `${d.root}/${d.rel}`, line, hash, ...sent });
+      if (own) {
+        draft.current = '';
+        setEditing(null);
+      }
       setTaskNote(null);
       // A verdict, a pick, ✓ Confirm picks answer the item: Next ❓ shows under it and steps on from it.
       if (change.op === 'verdict' || change.op === 'done' || (change.op === 'pick' && change.on)) {
@@ -744,7 +764,7 @@ export function Doc({
           : editing.kind === 'proposal' && (action === 'yes' || action === 'no')
             ? { op: 'verdict', sug: editing.at ?? 0, yes: action === 'yes', text }
             : editing.kind === 'option' && action !== 'elaborate'
-              ? { op: 'say', text, sign, under: editing.at ?? 0, ...(action === 'pick' ? { action: 'pick' as const } : {}) }
+              ? { op: 'say', text, sign, under: editing.at ?? 0, action: 'pick' }
               : { op: 'say', text, sign, ...(action ? { action: action as QaAction } : {}) };
       try {
         await api.qa({ p: `${doc.root}/${doc.rel}`, line: editing.line, hash: editing.hash, ...change });
@@ -776,7 +796,7 @@ export function Doc({
         kind={editing.kind}
         issue={editing.issue}
         answers={editing.kind === 'question' || (editing.kind === 'finding' && sug !== undefined)}
-        needs={editing.kind === 'finding' ? 'Write what was done, or Dismiss' : 'Write a reply first'}
+        needs={editing.kind === 'finding' ? 'write what was done, or Dismiss' : undefined}
         initial={draft.current}
         me={me}
         onText={(text) => (draft.current = text)}
@@ -867,7 +887,7 @@ export function Doc({
       if (!own) continue;
       const actions = document.createElement('span');
       actions.className = 'heading-actions';
-      // On touch the three actions sit behind one ⋯ (see .heading-menu); with a pointer they are the row they always were.
+      // On touch the actions sit behind one ⋯ (see .heading-menu); with a pointer: ✎ and ＋ ▾, whose two places open under it.
       const more = document.createElement('button');
       more.type = 'button';
       more.className = 'heading-more';
@@ -897,9 +917,18 @@ export function Doc({
         edit.title = `Edit at line ${line}`;
         menu.append(edit);
       }
+      const addMore = document.createElement('button');
+      addMore.type = 'button';
+      addMore.className = 'heading-act heading-add-more';
+      addMore.textContent = '＋ Add ▾';
+      addMore.title = 'Add a block: after the heading or at the end of the section';
+      addMore.setAttribute('aria-label', 'Add');
+      addMore.setAttribute('aria-haspopup', 'true');
+      addMore.setAttribute('aria-expanded', 'false');
+      menu.append(addMore);
       for (const [where, glyph, text, title] of [
-        ['below', '↓', 'Add below', 'Add a block right under this heading'],
-        ['end', '⇊', 'Add at end', 'Add a block at the end of this section'],
+        ['below', '＋', 'Add after heading', 'Add a block right under this heading'],
+        ['end', '＋', 'Add at end', 'Add a block at the end of this section'],
       ] as const) {
         const b = document.createElement('button');
         b.type = 'button';
@@ -909,14 +938,6 @@ export function Doc({
         label(b, glyph, text);
         b.title = title;
         menu.append(b);
-      }
-      if (h.id) {
-        const copy = document.createElement('button');
-        copy.type = 'button';
-        copy.className = 'heading-act heading-copy';
-        copy.dataset.id = h.id;
-        label(copy, '🔗', 'Copy link');
-        menu.append(copy);
       }
       actions.append(more, menu);
       (h.querySelector('.header-anchor') ?? h.lastChild)?.after(actions);
@@ -932,10 +953,11 @@ export function Doc({
       }
     }
     const closeMenus = (except?: Element | null) => {
-      for (const m of el.querySelectorAll('.heading-actions.open')) {
+      for (const m of el.querySelectorAll('.heading-actions:is(.open, .adding)')) {
         if (m === except) continue;
-        m.classList.remove('open');
+        m.classList.remove('open', 'adding');
         m.querySelector('.heading-more')?.setAttribute('aria-expanded', 'false');
+        m.querySelector('.heading-add-more')?.setAttribute('aria-expanded', 'false');
       }
     };
     const click = (e: Event) => {
@@ -947,13 +969,16 @@ export function Doc({
         toggle.setAttribute('aria-expanded', String(box.classList.toggle('open')));
         return;
       }
-      const copy = target.closest<HTMLElement>('.heading-copy');
-      if (copy?.dataset.id) {
-        void navigator.clipboard?.writeText(`${location.origin}${doc.url.split('#')[0]}#${copy.dataset.id}`);
-        copy.querySelector('.tl')!.textContent = 'Copied';
-        setTimeout(() => copy.isConnected && (copy.querySelector('.tl')!.textContent = 'Copy link'), 1500);
+      const addMore = target.closest<HTMLElement>('.heading-add-more');
+      if (addMore) {
+        const box = addMore.closest('.heading-actions')!;
+        closeMenus(box);
+        const on = box.classList.toggle('adding');
+        addMore.setAttribute('aria-expanded', String(on));
+        if (on) box.querySelector<HTMLElement>('.heading-add')?.focus();
         return;
       }
+
       closeMenus();
       const every = target.closest<HTMLElement>('.heading-accept-all');
       const list = every && acceptsOf.get(every);
@@ -1153,7 +1178,7 @@ export function Doc({
           <p class="dead-marks">
             {deadMarks.includes('favorite') && (
               <button class="git-btn" onClick={() => onUnmark?.('favorite')}>
-                ★ Remove from favorites
+                ★ Unfavorite
               </button>
             )}
             {deadMarks.includes('muted') && (
@@ -1232,16 +1257,75 @@ export function Doc({
     </a>
   );
   const extEditEl = editAt && (
-    <a class="icon-btn edit-link" href={editAt} title={`Edit ${editTarget(editAt)} externally (x)`} aria-label="Edit in an external editor" aria-keyshortcuts="X">
-      <IconEdit />
-      <span class="lbl">Edit in an external editor</span>
+    <a class="icon-btn edit-link" href={editAt} title={`Open ${editTarget(editAt)} in your editor (x)`} aria-label="Open in editor" aria-keyshortcuts="X">
+      <span class="glyph" aria-hidden="true">↗</span>
+      <span class="lbl">Open in editor</span>
     </a>
   );
   const editBtn = canEdit && (
-    <a class="icon-btn doc-src-btn" href={editPage} onClick={(e) => follow(e, () => onNavigate(editPage))} title="Edit the whole source (e)" aria-keyshortcuts="E">
-      <IconCode size={15} />
+    <a class="icon-btn doc-src-btn worded" href={editPage} onClick={(e) => follow(e, () => onNavigate(editPage))} title="Edit the whole source (e)" aria-keyshortcuts="E">
+      <IconEdit size={15} />
       <span class="lbl">Edit</span>
     </a>
+  );
+  const askBtn = abOn && (
+    <button
+      class={`icon-btn ab-btn worded ${abState}`}
+      aria-pressed={abOpen}
+      title={`Ask AI (a)${abState === 'waiting' ? ' — waiting for a reply' : abState === 'answered' ? ' — a reply came' : ''}`}
+      onClick={() => (abOpen ? setAbOpen(false) : openAb())}
+    >
+      <IconBus size={15} />
+      <span class="lbl">Ask AI</span>
+    </button>
+  );
+  /** One Changes toggle: on, it shows the change as a patch or marked on the page — the switch beside it picks which. */
+  const changesToggle = diffButtons && (
+    <span class="diff-switch" role="group" aria-label="Changes">
+      <button
+        class="icon-btn worded"
+        aria-pressed={view !== 'doc'}
+        title={view !== 'doc' ? 'Show the document' : whatDiff(dirty, md ? 'as a patch or marked on the page' : 'as a patch')}
+        onClick={() => (view === 'doc' ? pick(md ? diffView : 'patch') : pick(view as DiffView))}
+      >
+        <IconDiff size={15} />
+        <span class="lbl">Changes</span>
+      </button>
+      {view !== 'doc' && md && (
+        <span class="seg">
+          {(['patch', 'marked'] as const).map((v) => (
+            <button key={v} type="button" aria-pressed={view === v} title={v === 'patch' ? 'As a patch' : 'Marked on the page'} onClick={() => view !== v && pick(v)}>
+              {v}
+            </button>
+          ))}
+        </span>
+      )}
+    </span>
+  );
+  /** Set once and left: Width, and Mute — behind ⋯ on a desktop. */
+  const setOnce = (
+    <PopMenu label="More document actions" title="Width, Mute" btnClass="icon-btn doc-set-more">
+      <button type="button" role="menuitemcheckbox" aria-checked={fullWidth} onClick={() => setFullWidth((w) => !w)}>
+        <IconWide size={14} inward={fullWidth} /> {fullWidth ? 'Reading column' : 'Full width'}
+      </button>
+      {!viewer && (
+        <button type="button" role="menuitemcheckbox" aria-checked={isMuted} onClick={() => onMark(doc.rel, 'muted', !isMuted)}>
+          <IconMute size={14} /> {isMuted ? 'Unmute' : 'Mute'}
+        </button>
+      )}
+    </PopMenu>
+  );
+  const htmlSource = doc.kind === 'html' && (
+    <button class="icon-btn src-toggle" aria-pressed={source} title={source ? 'Show the page' : 'Show the source'} onClick={() => setSource((v) => !v)}>
+      &lt;/&gt;
+      <span class="lbl">{source ? 'Show the page' : 'Show the source'}</span>
+    </button>
+  );
+  const copyLink = (
+    <button class="icon-btn" title="Copy link" onClick={() => void navigator.clipboard?.writeText(location.origin + doc.url)}>
+      <IconLink size={15} />
+      <span class="lbl">Copy link</span>
+    </button>
   );
   /** The file's uncommitted state: one chip that opens Changes scoped to this file, where it is reviewed and committed. */
   const changesUrl = rootInRepo && rootDirUrl ? `${rootDirUrl}?git=changes&file=${encodeURIComponent(doc.rel)}` : null;
@@ -1320,17 +1404,7 @@ export function Doc({
             </button>
           </>
         )}
-        {abOn && (
-          <button
-            class={`icon-btn ab-btn ${abState}`}
-            aria-pressed={abOpen}
-            title={`Ask an agent (a)${abState === 'waiting' ? ' — waiting for a reply' : abState === 'answered' ? ' — a reply came' : ''}`}
-            onClick={() => (abOpen ? setAbOpen(false) : openAb())}
-          >
-            <IconBus size={15} />
-          <span class="lbl">Ask an agent</span>
-          </button>
-        )}
+        {askBtn}
         <button
           class="icon-btn"
           title="Copy link"
@@ -1388,7 +1462,6 @@ export function Doc({
               </span>
             );
           })}
-          {dirs.length > 0 && !phone && crumbChips}
           <NewFile
             key={doc.url}
             enabled={canCreateFile({ writable, viewer })}
@@ -1402,16 +1475,14 @@ export function Doc({
             pinned to the corner floated beside that instead. */}
         <div class="doc-title-row">
           <h1 class="doc-title">
-            {!phone && <button class="mark" onClick={onAbout} title="About mdhouse" aria-label="About mdhouse" />}
             <span class="doc-title-text">{title}</span>
-            {!phone && chips}
-            {/* The file's favorite beside its views: a filled star stays, the outline one shows on hover — the same mark as ★ in the actions. */}
+            {/* ★ ▾: the file's favorite — a plain click toggles it — then its views. */}
             {!phone && !viewer && (
-              <span class={isFav ? 'view-chips fav-chip' : 'view-chips fav-chip view-add'}>
+              <span class="view-chips fav-chip">
                 <button
                   type="button"
                   class={`view-chip fav${isFav ? ' on' : ' add'}`}
-                  title={isFav ? 'Favorite — click to unfavorite' : 'Add to favorites'}
+                  title={isFav ? 'Favorite — click to unfavorite' : 'Favorite'}
                   aria-label={isFav ? 'Unfavorite' : 'Favorite'}
                   aria-pressed={isFav}
                   onClick={() => onMark(doc.rel, 'favorite', !isFav)}
@@ -1420,9 +1491,10 @@ export function Doc({
                 </button>
               </span>
             )}
+            {!phone && chips}
           </h1>
-          {/* The project's places, as its folder page has them: GIT, then Recent … Files. A phone has its bottom bar. */}
-          {!phone && rootDirUrl && <HeadTabs dirUrl={rootDirUrl} view={null} repo={rootInRepo} go={onNavigate} flowHref={flowPageUrl(rootDirUrl, doc.rel)} fitTitle={title} />}
+          {/* The project's places: Changes n and Flows, the rest behind ⋯. A phone has its bottom bar. */}
+          {!phone && rootDirUrl && <HeadTabs dirUrl={rootDirUrl} view={null} repo={rootInRepo} go={onNavigate} flowHref={flowPageUrl(rootDirUrl, doc.rel)} docRow changes={changes} />}
           {phone && editBtn}
           {phone && (
             <button
@@ -1452,13 +1524,17 @@ export function Doc({
             </span>
           )}
 
-          {/* ✎ hands the file to whatever handles `edit:` URLs (Settings turns it off where nothing does).
-              Edit sits right of it, last in the row; on a phone it stays in the title row. */}
+          {/* ✎ Edit first, ↗ hands the file to whatever handles `edit:` URLs (Settings turns it off where nothing does);
+              Width and Mute behind ⋯. On a phone Edit stays in the title row and the rest is the ⋯ sheet. */}
           {!phone && (
             <span class="doc-actions">
-              {actionBtns}
-              {extEditEl}
               {editBtn}
+              {extEditEl}
+              {askBtn}
+              {changesToggle}
+              {htmlSource}
+              {copyLink}
+              {setOnce}
             </span>
           )}
         </div>

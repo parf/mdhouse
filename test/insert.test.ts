@@ -43,6 +43,9 @@ describe('adding a block under a heading', () => {
       ['question', '> ❓ a\n> - b'],
       ['disagreement', '> ⁉️ a\n> - b'],
       ['answer', '> 💬 a\n> - b'],
+      ['issue-high', '- 🔴 a\n  - b'],
+      ['issue-medium', '- 🟠 a\n  - b'],
+      ['issue-low', '- ⚪ a\n  - b'],
     ];
     for (const [kind, block] of cases) expect(add('# H\n', 1, 'below', kind, 'a\n- b')).toBe(`# H\n\n${block}\n`);
     // A plain quote stays plain even if a line opens with a Q&A mark.
