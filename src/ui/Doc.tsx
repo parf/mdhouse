@@ -537,10 +537,12 @@ export function Doc({
   // Active Team access refuses the Agent Bus and Git for now: no ask button, no Git link, chip or history.
   const abOn = !viewer && !team && doc?.kind === 'md' && !!doc.ab && !doc.reference;
   /** The panel takes the right side; the left sidebar closes to make room. */
+  const openAbNow = useRef(() => {});
   const openAb = () => {
     setAbOpen(true);
     onAgentPanel?.();
   };
+  openAbNow.current = openAb;
   useEffect(() => {
     if (!abOn) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -696,7 +698,7 @@ export function Doc({
   /**
    * Next ❓ (n): the open questions and issues — the set Ctrl+Shift+Enter steps through — counted on a
    * writable page; Next opens the one below the item last opened or saved, wrapping to the top. It
-   * shows in the strip and, after a save, under the saved item.
+   * shows in the strip and, after a save, in the saved line under the saved item.
    */
   const [openCount, setOpenCount] = useState(0);
   useEffect(() => {
@@ -723,26 +725,37 @@ export function Doc({
   };
   /** The item a reply was last saved on, while no other form has opened since. */
   const savedAt = useRef<{ url: string; line: number } | null>(null);
+  /** The saved line under the saved item: `Saved to <file> · not sent to the AI`, Next ❓ (n) and, with Ask AI on, Send. */
   useEffect(() => {
     const el = body.current;
     if (!el) return;
-    for (const old of el.querySelectorAll('button.qa-next')) old.remove();
+    for (const old of el.querySelectorAll('div.qa-saved')) old.remove();
     const at = savedAt.current;
-    if (!at || !doc || at.url !== doc.url || !answerable || !openCount || editingNow.current) return;
+    if (!at || !doc || at.url !== doc.url || !answerable || editingNow.current) return;
     const li = itemsOf(el, actToken).find(({ act }) => act.line === at.line)?.li;
     if (!li) return;
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'qa-next';
-    b.textContent = `Next ❓ (${openCount})`;
-    b.title = 'Open the next open question — after the last it starts at the top';
-    b.addEventListener('click', (e) => {
-      e.stopPropagation();
-      goNextNow.current(at.line);
-    });
-    li.append(b);
+    const line = document.createElement('div');
+    line.className = 'qa-saved';
+    const note = document.createElement('span');
+    note.textContent = `Saved to ${doc.rel.split('/').pop()} · not sent to the AI`;
+    line.append(note);
+    const button = (cls: string, text: string, tip: string, go: () => void) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = cls;
+      b.textContent = text;
+      b.title = tip;
+      b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        go();
+      });
+      line.append(b);
+    };
+    if (openCount) button('qa-next', `Next ❓ (${openCount})`, 'Open the next open question — after the last it starts at the top', () => goNextNow.current(at.line));
+    if (abOn) button('qa-send', 'Send', 'Ask AI — send this page to an agent', () => openAbNow.current());
+    li.append(line);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [doc?.html, answerable, openCount, editing]);
+  }, [doc?.html, answerable, openCount, editing, abOn]);
   useEffect(() => {
     const spot = host.current;
     if (!spot || !editing || !doc) return;

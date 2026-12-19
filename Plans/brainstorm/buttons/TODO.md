@@ -25,10 +25,12 @@ by label (`scripts/`, `Plans/*/scripts/`) — in one commit. Alt+1…9 keep thei
 - [x] BT.6a [Fable 2](qa-ask/proposal.md#reply-to-a-question) — compact field, the mic inside at bottom right; the actions in
   the row below: 💬 Reply · red ✕ Dismiss · Elaborate · More, Esc at the right edge. Signing in Settings. Check full width, touch and
   Reply tooltip on hover and focus, including Ctrl+Shift+Enter ([BT-D11 and BT-D12](DECISIONS.md#answers)).
-- [ ] BT.7 Item rows: visible 💬 Reply at the row end of every open item · ✎ Edit reply · green `?` status only +
+- [x] BT.7 Item rows: visible 💬 Reply at the row end of every open item · ✎ Edit reply · green `?` status only +
   Change answer (BTQ4) · keep item double-click · row 🎯 tooltip `just doubleclick`, 0.4 on pointer ·
   "waiting on agent" / "ticket pending" plain tags · ❓ n waiting on you, first strip filter
   - [BT-D14](DECISIONS.md#answers) Check item double-click, 🎯 click and Alt+9 each toggle once.
+  - one 💬 on a question's row: Reply replaces the row's comment 💬 (options keep theirs); BTQ10 saved line
+    `Saved to <file> · not sent to the AI` + Next ❓ + Send
 - [x] BT.8 Next ❓ (n) in the strip and after each save
 
 ## Wave B2 — document page, top bar, sidebar

@@ -105,14 +105,14 @@ The markup decides: `( )` / `(x)` — one of (radio), `[ ]` / `[x]` — any of (
 - Pick-one takes at most one 🌟 and one ⭐. Pick-many takes 🌟 on each recommended option.
 - a click on `( )` writes `(x)` and clears the others — my answer: the question shows answered
   (green ?); `✅` is set by the agent once it carried the pick over
-- a click on that answered mark undoes the pick: `(x)` → `( )` — unanswered again
+- the green ? is status only; **Change answer** at the row end opens the form, the pick kept
 - a click on `[ ]` writes `[x]`; **✓ Confirm picks** (on its line) answers `💬 👤parf done`
 - a comment on one option goes indented under it, as under any item
 
 ## 🎯 Selecting what to process
 
-A click on the **🎯** at the right of a line (it shows on hover) selects it at once — no form; a
-double-click or **Alt+9** in the form do the same. Written first in the line:
+A click on the **🎯** at the right of a line (faint until hovered; tooltip `just doubleclick`) selects it at
+once — no form; a double-click on the item's glyph or **Alt+9** in the form do the same. Written first in the line:
 
 ```markdown
 - 🎯 🔴 `src/cli.ts:536` --fg hands its folders over …
@@ -124,13 +124,14 @@ double-click or **Alt+9** in the form do the same. Written first in the line:
 
 ## Summary strip — filters by level
 
-At the top of a page with items: `6` │ `🔴 2` `🟠 3` `⚪ 4` `✅ 2` │ `🎯 1`. The first button is just
+At the top of a page with items: `6` │ `❓ 3 waiting on you` `🔴 2` `🟠 3` `⚪ 4` `✅ 2` │ `🎯 1`. The first button is just
 the total (a click shows all); after the `│`, the filters on it — thresholds, not glyphs: each
 level includes the ones before it.
 
 | Button | Shows |
 |---|---|
 | **N** (the total) | everything; resets the filter |
+| **❓ n waiting on you** | the open ❓ ⁉️ |
 | **🔴** | high only |
 | **🟠** | medium and up, plus ❓ ⁉️ with no severity of their own |
 | **⚪** | every open line, any severity |
@@ -140,7 +141,8 @@ level includes the ones before it.
 | **🎯** | selected for the next run |
 
 In a writable folder the strip ends with **Next ❓ (n)**: n open questions and issues; a click opens the next one
-below the item you last opened or answered, after the last one the first. It also shows under an item after each save.
+below the item you last opened or answered, after the last one the first. After each save, a line under the item:
+`Saved to <file> · not sent to the AI` · **Next ❓ (n)** · **Send** (Ask AI, when on) — until the next action.
 
 A level with 0 is not shown.
 
@@ -174,8 +176,9 @@ A badge glyph with the name right after it, **no space**, becomes a chip: `👤p
 ## Answering in the browser
 
 In a folder served with `--rw`, in the plain document view (not a diff): a click on an item's
-first glyph — or anywhere on an unanswered question or an open finding — opens its form; 💬 at
-the right of a line comments on it; a click on a reply edits it.
+first glyph, on **💬 Reply** at the end of every open item's row, or anywhere on an unanswered question or an
+open finding opens its form; 💬 beside an option comments on it; **✎** at the end of a reply (or a click on it)
+edits it — the agent's records (`→ <sha>`) are read-only. "waiting on agent" and "ticket pending" are plain tags.
 
 A question's or an issue's form: the field with the mic inside at its bottom right; one row under it, at the left
 edge — **💬** `Ctrl ↵` (Reply, the default — Ctrl+Enter; Ctrl+Shift+Enter saves and opens the next open question, named in

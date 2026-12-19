@@ -63,7 +63,7 @@ function actAttrs(a: Act | null, extra: { opt?: number; reply?: number } = {}): 
   );
 }
 
-const tgt = (a: Act | null) => `<button class="tgt" type="button" data-tip="Select for the next run (double-click works too)"${actAttrs(a)}>🎯</button>`;
+const tgt = (a: Act | null) => `<button class="tgt" type="button" aria-label="Select for the next run" data-tip="just doubleclick"${actAttrs(a)}>🎯</button>`;
 
 function glyphButton(g: string, tip: string, a: Act | null): string {
   const cls = ASK.includes(g) ? (g === '⁉️' ? ' dis' : '') : ' sev';
@@ -94,11 +94,12 @@ export function qaHtml(r: QaRender) {
     }
     const cls = `reply${rep.partial ? ' partial' : ''}${isRecord(rep) ? ' record' : ''}`;
     const lead = `${rep.partial && !/^elaborate\b/i.test(rep.body) ? '⚠️ ' : ''}${who}`;
-    // a plain reply opens its own form when clicked; a record does not
+    // a plain reply opens its own form when clicked, and ends with ✎ Edit reply; a record does neither
     const open = `${line}${isRecord(rep) ? '' : at}`;
+    const pen = isRecord(rep) || !a ? '' : `<button class="e-btn" type="button" aria-label="Edit reply" data-tip="Edit reply"${at}>✎</button>`;
     // a long reply: the author opens its first paragraph rather than standing on a line of its own
-    if (blocky(rep.body)) return `<div class="${cls}"${open}>${badges(r.block(rep.body)).replace(/^<p([^>]*)>/, `<p$1>${lead}`)}</div>`;
-    return `<div class="${cls}"${open}>${lead}<span class="txt">${inline(rep.body)}</span></div>`;
+    if (blocky(rep.body)) return `<div class="${cls}"${open}>${badges(r.block(rep.body)).replace(/^<p([^>]*)>/, `<p$1>${lead}`)}${pen}</div>`;
+    return `<div class="${cls}"${open}>${lead}<span class="txt">${inline(rep.body)}</span>${pen}</div>`;
   }
 
   /** `quiet`: a closed item — no 💡 buttons; an older 💡, superseded by a newer one, is always quiet. */
@@ -199,12 +200,14 @@ export function qaHtml(r: QaRender) {
         .map((o) => `${o.option === 'radio' ? '◉' : '☑'} ${labels(inline(o.head))}`)
         .join(' · ');
       const answer = options.length ? (pick ? `<span class="t-a">${pick}</span>` : '') : last ? `<span class="t-a">💬 ${firstLine(last)}</span>` : '';
+      // an answered question: the green ? is its status (marked for a double-click only); Change answer opens the form, the pick kept
       const mark = st.answered
-        ? `<span class="g g-answered" role="button" data-tip="Answered — click to edit the answer"${actAttrs(a)}>${status === '⁉️' ? '!?' : '?'}</span>`
+        ? `<span class="g g-answered" title="Answered"${actAttrs(a)}>${status === '⁉️' ? '!?' : '?'}</span>`
         : `<span class="g">${glyphButton(st.ignored ? '🚫' : status, tip, a)}</span>`;
+      const change = st.answered ? `<button class="ch-ans" type="button" data-tip="Open the form — the pick stays"${actAttrs(a)}>Change answer</button>` : '';
       return (
         `<li class="item settled${status === '🔵' ? ' qa-info' : ''}"${attrs}><details class="settled"><summary>${mark}` +
-        `<span class="t"><span class="t-q">${html}</span>${answer}</span>${tgt(a)}</summary>` +
+        `<span class="t"><span class="t-q">${html}</span>${answer}</span>${change}${tgt(a)}</summary>` +
         `${opts}${threadHtml(item.replies, 'thread', a, CLOSED.includes(status) || status === '🔵')}${settledKids}</details></li>`
       );
     }
@@ -221,12 +224,18 @@ export function qaHtml(r: QaRender) {
     const doneBtn = options.some((o) => o.option === 'check')
       ? `<button class="c-done" type="button" data-tip="Answers the question with the ticked options"${actAttrs(a)}>✓ Confirm picks</button>`
       : '';
-    const chip = status === '🎫' ? '<span class="btn">ticket pending</span>' : status === '⏳' || st.triaged ? '<span class="btn">waiting on agent</span>' : doneBtn;
-    // an open question or finding opens its form when its body is clicked
-    const open = st.waitMe || st.finding ? actAttrs(a) : '';
+    const chip = status === '🎫' ? '<span class="tag">ticket pending</span>' : status === '⏳' || st.triaged ? '<span class="tag">waiting on agent</span>' : doneBtn;
+    // an open question or finding opens its form when its body is clicked, and ends with a visible 💬 Reply
+    const waits = st.waitMe || st.finding;
+    const open = waits ? actAttrs(a) : '';
+    const reply = waits
+      ? `<button class="r-btn" type="button" data-tip="Reply"${actAttrs(a)}>💬 Reply</button>`
+      : options.length
+        ? `<button class="c-btn" type="button" data-tip="Comment on the question"${actAttrs(a)}>💬</button>`
+        : '';
     return (
       `<li class="${cls}"${attrs}${open}><div class="head c-row"><span class="g">${glyphButton(status || '🎯', tip, a)}</span><span class="h-t">${html}</span>${chip}` +
-      `${options.length ? `<button class="c-btn" type="button" data-tip="Comment on the question"${actAttrs(a)}>💬</button>` : ''}${tgt(a)}</div>` +
+      `${reply}${tgt(a)}</div>` +
       `${opts}${threadHtml(item.replies, 'thread q-thread', a, false, isIssue(item))}${nestedHtml}</li>`
     );
   }

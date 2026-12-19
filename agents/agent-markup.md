@@ -422,7 +422,7 @@ Edge cases:
 - [ ] an open finding works the same: its first glyph always framed (in its severity's colour), a click
   anywhere on it opens its form
 - [ ] the first glyph of a line is its button (framed on hover) — ❓ / ⁉️ answer, 🔴 🟠 ⚪ 🔵 ⏳ ⏸️ ✅ 🚫 reply + set the stage; no separate chips
-- [ ] an answered `❓` (a 💬 under it) shows as a green **?** — HTML only, no such glyph: the file keeps `❓`; on hover it is a button [?] — a click edits the answer
+- [ ] an answered `❓` (a 💬 under it) shows as a green **?** — HTML only, no such glyph: the file keeps `❓`; status only — **Change answer** at the row end opens the form, the pick kept
 - [ ] `⏳` — normal; `⏸️` — muted
 - [ ] `✅` `🚫` items and their threads — muted, folded: the question, and under it the answer on
   its own line (never merged into one line) — the question a quiet grey, the answer green; a click opens them

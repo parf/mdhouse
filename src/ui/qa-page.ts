@@ -148,22 +148,28 @@ export function wireQa(el: HTMLElement, h: QaHandlers, token: string): () => voi
       e.preventDefault();
       return h.open(a.opt !== undefined ? { line, hash, kind: 'option', at: a.opt } : { line, hash, kind: 'comment' });
     }
-    // the green ?: a question answered by a pick is unpicked; else its answer is edited
-    if (exact && node.matches('span.g-answered')) {
+    // Change answer on an answered question: its last answer in the edit form, else the question's form — the pick stays
+    if (exact && node.matches('button.ch-ans')) {
       e.preventDefault();
-      const picked = ofItem(el, token, a, 'input[data-act-opt]').find((i) => (i as HTMLInputElement).type === 'radio' && (i as HTMLInputElement).checked);
-      const pickedOpt = actOf(picked, token)?.opt;
-      if (pickedOpt !== undefined) return h.act(line, hash, { op: 'pick', opt: pickedOpt, on: false });
       const last = ofItem(el, token, a, 'div.reply[data-act-reply]').filter((r) => !r.closest('.opts')).at(-1);
       const at = actOf(last, token)?.reply;
       return h.open(at !== undefined ? { line, hash, kind: 'edit', at } : formFor(a));
+    }
+    // 💬 Reply at the end of an open item's row: its form, as its glyph opens it
+    if (exact && node.matches('button.r-btn')) {
+      e.preventDefault();
+      return h.open(formFor(a));
     }
     // the first glyph of a line is its button: answer, reply, set the stage
     if (exact && node.matches('span.g-btn')) {
       e.preventDefault();
       return h.open(formFor(a));
     }
-    // a click on a reply edits it
+    // ✎ Edit reply, or a click on the reply: its edit form
+    if (exact && node.matches('button.e-btn') && a.reply !== undefined) {
+      e.preventDefault();
+      return h.open({ line, hash, kind: 'edit', at: a.reply });
+    }
     if (node.matches('div.reply') && a.reply !== undefined) {
       if (!t.closest('a')) h.open({ line, hash, kind: 'edit', at: a.reply });
       return;
@@ -184,11 +190,12 @@ export function wireQa(el: HTMLElement, h: QaHandlers, token: string): () => voi
 
   // a double-click on a glyph or on the item's own row selects for the next run — the first click of the two
   // opened the form; a double-click on text inside the item does not (the text may be the document's own)
+  const ROW = 'li.item, span.g-btn, span.g-answered';
   const onDblClick = (e: MouseEvent) => {
     const t = e.target as HTMLElement;
     if (t.closest('textarea, input, button, a, .qa-edit')) return;
     const hit = markedAt(t, token);
-    if (!hit || hit.node !== t || !hit.node.matches('li.item, span.g-btn, span.g-answered')) return;
+    if (!hit || hit.node !== t || !hit.node.matches(ROW)) return;
     e.preventDefault();
     getSelection()?.removeAllRanges();
     h.close();

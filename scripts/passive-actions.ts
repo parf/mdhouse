@@ -137,7 +137,9 @@ process.exit(await guarded(env, async () => {
   report(/✅ 💡/.test(await text(A)), 'genuine ✓ Accept writes ✅ 💡');
   await restore(A); await open(A);
   await click(`${li('GEN-REPLY')}.querySelector('span.g-answered')`);
-  report(await formOpen(), 'genuine answered ? opens the edit form of the last reply');
+  report(!(await formOpen()), 'the genuine answered ? is status only: it opens nothing');
+  await click(`${li('GEN-REPLY')}.querySelector('button.ch-ans')`);
+  report(await formOpen(), 'genuine Change answer opens the edit form of the last reply');
   await open(A);
   await click(`${li('GEN-TGT')}.querySelector('span.g-btn')`);
   report(await formOpen(), 'genuine glyph opens the form');

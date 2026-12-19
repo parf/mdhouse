@@ -1119,7 +1119,7 @@ a.icon-btn { text-decoration: none; }
 
 /* Copy leaves out what mdhouse injects: heading # and ✎ ↓ ⇊, Q&A buttons, chips and "▾ show all", footnote
    back-links, removed-text overlays. Glyphs written in the Markdown are text nodes outside these. */
-.md :is(.header-anchor, .heading-actions, .heading-accept-all, .tgt, .c-btn, .c-done, .s-act, .btn, summary > .more, .footnote-backref, .chg-del) {
+.md :is(.header-anchor, .heading-actions, .heading-accept-all, .tgt, .c-btn, .r-btn, .ch-ans, .e-btn, .c-done, .s-act, .tag, summary > .more, .footnote-backref, .chg-del) {
   -webkit-user-select: none;
   user-select: none;
 }
@@ -1221,8 +1221,7 @@ a.icon-btn { text-decoration: none; }
 .md li.item > .head { display: grid; grid-template-columns: 1.6em minmax(0, 1fr) auto auto; column-gap: 4px; align-items: start; padding-right: 22px; }
 .md li.item .g { text-align: center; white-space: nowrap; }
 .md li.item.sev-h > .head .h-t { font-weight: 600; }
-.md li.item .btn { font-size: 11px; border: 1px solid var(--border); border-radius: 10px; padding: 0 7px; color: var(--fg-muted);
-  background: var(--bg-raised); white-space: nowrap; align-self: center; }
+.md li.item .tag { font-size: 11px; color: var(--fg-muted); white-space: nowrap; align-self: center; }
 /* the first glyph is the item's button: framed on hover */
 .md .g-btn { border: 1px solid transparent; border-radius: 4px; padding: 0 1px; }
 .md.qa-rw .g-btn { cursor: pointer; }
@@ -1268,8 +1267,6 @@ a.icon-btn { text-decoration: none; }
 /* an answered ❓ — a green ? in its place; the file keeps ❓ */
 .md .g-answered { color: var(--qa-answer); font-weight: 800; font-size: 1.15em; line-height: 1.3; width: 1.1em; display: inline-block;
   text-align: center; border: 1px solid transparent; border-radius: 4px; }
-.md.qa-rw .g-answered { cursor: pointer; }
-.md.qa-rw .g-answered:hover { border-color: var(--qa-answer); background: var(--qa-answer-bg); }
 /* the claim's Evidence / Impact lines, its cases, an issue id */
 .md li.item .i-body { display: block; margin-top: 2px; }
 .md li.item .meta { display: block; font-size: 0.87em; font-weight: 400; color: var(--fg-muted); margin-top: 2px; }
@@ -1332,7 +1329,17 @@ a.icon-btn { text-decoration: none; }
 .md .suggest { font-size: 12px; }
 .md .c-row { display: flex; align-items: center; gap: 6px; }
 .md .opt-thread { margin-left: 34px; }
-.md .c-btn, .md .c-done, .md .tgt { display: none; }
+.md .c-btn, .md .r-btn, .md .ch-ans, .md .e-btn, .md .c-done, .md .tgt { display: none; }
+/* ✎ Edit reply at the end of a plain reply */
+.md.qa-rw .e-btn { display: inline-block; margin-left: 6px; border: 0; background: none; padding: 0 3px; font-size: 13px; line-height: 1;
+  color: var(--fg-muted); opacity: 0.6; cursor: pointer; position: relative; vertical-align: baseline; }
+.md.qa-rw .e-btn:hover, .md.qa-rw .e-btn:focus-visible { opacity: 1; color: var(--accent); }
+/* 💬 Reply on every open item and Change answer on an answered one: visible, at the row end */
+.md.qa-rw :is(.r-btn, .ch-ans) { display: inline-block; flex: none; align-self: center; font: inherit; font-size: 12px; padding: 1px 10px;
+  border-radius: 10px; border: 1px solid var(--qa-pick); background: var(--bg-raised); color: var(--qa-pick); cursor: pointer;
+  white-space: nowrap; position: relative; margin-right: 22px; }
+.md.qa-rw :is(.r-btn, .ch-ans):hover { background: var(--qa-pick); color: #fff; }
+.md.qa-rw summary > .ch-ans { margin-left: auto; }
 .md.qa-rw .c-btn { display: inline-block; visibility: hidden; flex: none; border: 1px solid var(--border); background: var(--bg-raised);
   border-radius: 10px; font-size: 12px; padding: 0 6px; cursor: pointer; position: relative; }
 .md.qa-rw .c-row:hover > .c-btn, .md.qa-rw .c-btn:focus { visibility: visible; }
@@ -1341,7 +1348,7 @@ a.icon-btn { text-decoration: none; }
 .md.qa-rw .c-done:hover { background: var(--qa-answer); color: #fff; }
 /* 🎯 on every line: a click selects it at once */
 .md.qa-rw .tgt { display: block; position: absolute; right: 6px; top: 3px; border: 0; background: none; padding: 0 2px; font-size: 14px;
-  cursor: pointer; opacity: 0; filter: grayscale(1); }
+  cursor: pointer; opacity: 0.4; filter: grayscale(1); }
 .md.qa-rw li.item:hover > :is(.head, details > summary) .tgt, .md.qa-rw .tgt:focus { opacity: 0.55; }
 .md li.item[data-k~="🎯"] .tgt { display: block; position: absolute; right: 6px; top: 3px; border: 0; background: none; opacity: 1; filter: none; }
 /* 🎯 selected for the next run: blue bars left and right, dashed top and bottom, an arrow in the margin */
@@ -1365,13 +1372,20 @@ a.icon-btn { text-decoration: none; }
 .qa-strip .sep { color: var(--border-strong); font-size: 18px; line-height: 1; margin: 0 2px; }
 .qa-strip .qa-next-chip { margin-left: auto; border-color: var(--qa-question); color: var(--qa-question); }
 .qa-strip .qa-next-chip[data-tip]:hover::after { left: auto; right: 0; }
-.md button.qa-next { display: block; margin: 4px 0 6px calc(1.6em + 4px); font: inherit; font-size: 13px; padding: 1px 10px; border-radius: 10px;
-  border: 1px solid var(--qa-question); background: var(--bg-raised); color: var(--qa-question); cursor: pointer; user-select: none; }
-.md button.qa-next:hover { background: var(--qa-question); color: #fff; }
+/* After a save: the saved line under the item — what happened, Next ❓ and Send */
+.md .qa-saved { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 4px 0 6px calc(1.6em + 4px); font-size: 13px;
+  color: var(--fg-muted); user-select: none; }
+.md .qa-saved button { font: inherit; padding: 1px 10px; border-radius: 10px; background: var(--bg-raised); cursor: pointer; }
+.md .qa-saved button.qa-next { border: 1px solid var(--qa-question); color: var(--qa-question); }
+.md .qa-saved button.qa-next:hover { background: var(--qa-question); color: #fff; }
+.md .qa-saved button.qa-send { border: 1px solid var(--qa-pick); color: var(--qa-pick); }
+.md .qa-saved button.qa-send:hover { background: var(--qa-pick); color: #fff; }
 .md.qa-filtered li.item.qa-hide { display: none; }
 @media (max-width: 720px) {
   .md li.item[data-k~="🎯"]::before { display: none; }
   .md li.item > .head { grid-template-columns: 1.6em minmax(0, 1fr) auto; }
+  /* a narrow row keeps 💬 Reply beside the title; ✓ Confirm picks and a tag go under it */
+  .md li.item > .head > :is(.c-done, .tag) { grid-row: 2; grid-column: 2; justify-self: start; }
   .md :is(.thread, .opts) { margin-left: 0.6em; }
 }
 
@@ -1779,7 +1793,9 @@ kbd {
   .md .header-anchor { display: inline-block; min-width: 44px; min-height: 44px; line-height: 44px; text-align: center; vertical-align: middle; }
   .md.qa-rw .tgt { opacity: 0.55; min-width: 44px; min-height: 44px; right: 0; top: 0; font-size: 18px; }
   .md.qa-rw .c-btn { visibility: visible; min-height: 44px; min-width: 44px; font-size: 16px; }
-  .md.qa-rw :is(.c-done, .s-act button) { min-height: 44px; }
+  .md.qa-rw :is(.c-done, .s-act button, .r-btn, .ch-ans) { min-height: 44px; }
+  .md.qa-rw :is(.r-btn, .ch-ans) { margin-right: 0; }
+  .md.qa-rw .e-btn { min-width: 44px; min-height: 44px; font-size: 16px; vertical-align: middle; }
   .md.qa-rw :is(.head, summary):has(> .tgt) { padding-right: 44px; }
 }
 /* A tap leaves :hover on: the data-tip bubble would stick and run off the screen. */
@@ -2396,7 +2412,7 @@ h1:hover .view-add, .crumbs:hover .view-add, .view-add:focus-within { opacity: 1
   :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, select) { font-size: 16px; }
   .git-message, .doc-commit .git-message { min-height: 44px; font-size: 16px; padding: 4px 10px; }
   .md .qa-edit .bar { gap: 8px; }
-  :is(.md .qa-edit .bar button, .md button.qa-next, .qa-strip .qa-next-chip, .md .add-kind, .md .answer-cancel, .editor-actions button, .editor-note button, .ab-bar button, .ab-pick, .diff-reset, .git-list h2 .fold, button.sync-chip) { min-height: 44px; min-width: 44px; padding: 4px 12px; font-size: 14px; }
+  :is(.md .qa-edit .bar button, .md .qa-saved button, .qa-strip .qa-next-chip, .md .add-kind, .md .answer-cancel, .editor-actions button, .editor-note button, .ab-bar button, .ab-pick, .diff-reset, .git-list h2 .fold, button.sync-chip) { min-height: 44px; min-width: 44px; padding: 4px 12px; font-size: 14px; }
   .md .form-edit { min-width: 44px; min-height: 44px; justify-content: center; }
   .ab-input { padding-right: 56px; }
   .md .qa-edit textarea { padding-right: 66px; }

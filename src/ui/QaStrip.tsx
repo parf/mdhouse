@@ -25,9 +25,10 @@ const open = (k: string[]) => has(k, 'open');
 /** Settled, but not as ✅: rejected, deferred, a 🔵 note. */
 const notDone = (k: string[]) => !open(k) && ['🚫', '⏸️', '🔵'].includes(k[0] ?? '');
 
-/** The total, then thresholds — 🔴 ⊂ 🟠 ⊂ ⚪ (every open line) — then ✅ and 🚫 (the closed ones), 📌 decisions and 🎯. */
-const LEVELS: Array<{ key: string; test: (k: string[]) => boolean; tip: (n: number) => string }> = [
+/** The total, the open questions waiting on you, thresholds — 🔴 ⊂ 🟠 ⊂ ⚪ (every open line) — then ✅ and 🚫 (the closed ones), 📌 decisions and 🎯. */
+const LEVELS: Array<{ key: string; label?: (n: number) => string; test: (k: string[]) => boolean; tip: (n: number) => string }> = [
   { key: 'all', test: () => true, tip: (n) => `Show all ${n}` },
+  { key: '❓', label: (n) => `❓ ${n} waiting on you`, test: (k) => open(k) && has(k, '❓', '⁉️'), tip: (n) => `Open questions waiting on you — ${n}` },
   { key: '🔴', test: (k) => open(k) && has(k, '🔴'), tip: (n) => `High — ${n}` },
   {
     key: '🟠',
@@ -102,7 +103,7 @@ export function QaStrip({ body, html, url, next }: { body: RefObject<HTMLDivElem
         </span>
       )}
       <button type="button" class="chip" aria-pressed={on === l.key && l.key !== 'all'} data-tip={l.tip(n)} onClick={() => pick(l.key)}>
-        {l.key === 'all' ? n : `${l.key} ${n}`}
+        {l.key === 'all' ? n : l.label ? l.label(n) : `${l.key} ${n}`}
       </button>
     </>
   ));
