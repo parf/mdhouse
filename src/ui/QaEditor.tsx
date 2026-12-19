@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { EditLink, OpenedNotice, isEditKey } from './ExternalEdit';
 import { VoiceInputControls, useVoiceInput } from './VoiceInput';
+import { loadSign } from './sign';
 
 /** What is being written: a question's answer, an issue's reply, a comment on an option, a verdict on a 💡, an edit. */
 export type QaKind = 'question' | 'finding' | 'option' | 'proposal' | 'comment' | 'edit';
@@ -16,13 +17,13 @@ type Action = [string, string, string?];
  */
 const ACTIONS: Record<QaKind, Action[]> = {
   question: [
-    ['🚫', '🚫 Dismiss', 'Closes the item 🚫 — the note says why'],
+    ['🚫', '✕ Dismiss', 'Closes the item 🚫 — the note says why'],
     ['elaborate', '🔍 Elaborate', "Ask for details: a reply 'elaborate — …'; the item stays open"],
     ['🎫', '🎫 Ticket', 'File a ticket — name who takes it: 👤name or 👥team'],
     ['⏸️', '⏸️ Defer', 'Deferred — later'],
   ],
   finding: [
-    ['🚫', '🚫 Dismiss', 'Closes the item 🚫 — the note says why'],
+    ['🚫', '✕ Dismiss', 'Closes the item 🚫 — the note says why'],
     ['elaborate', '🔍 Elaborate', "Ask for details: a reply 'elaborate — …'; the item stays open"],
     ['🎫', '🎫 Ticket', 'File a ticket — name who takes it: 👤name or 👥team'],
     ['⏸️', '⏸️ Defer', 'Deferred — later'],
@@ -32,7 +33,7 @@ const ACTIONS: Record<QaKind, Action[]> = {
   ],
   proposal: [
     ['yes', '✓ Accept', 'It is the answer: 💡 becomes ✅ 💡'],
-    ['no', '✗ Dismiss', 'Closes the item — the question becomes 🚫'],
+    ['no', '✕ Dismiss', 'Closes the item — the question becomes 🚫'],
     ['elaborate', '🔍 Elaborate', "Ask for details: a reply 'elaborate — …'; the item stays open"],
   ],
   comment: [['elaborate', '🔍 Elaborate', "Ask for details: a reply 'elaborate — …'; the item stays open"]],
@@ -41,7 +42,7 @@ const ACTIONS: Record<QaKind, Action[]> = {
 /** An issue's 💡: accepted — the agent does it — or dismissed, which closes the issue. */
 const ISSUE_PROPOSAL: Action[] = [
   ['yes', '✓ Accept', 'Accept the solution — the agent does it'],
-  ['no', '✗ Dismiss', 'Closes the item — the issue becomes 🚫'],
+  ['no', '✕ Dismiss', 'Closes the item — the issue becomes 🚫'],
   ['elaborate', '🔍 Elaborate', "Ask for details: a reply 'elaborate — …'; the item stays open"],
 ];
 /** Behind ⋯ More: rare stages. Every button stays in the page, so Alt+number presses it either way. */
@@ -59,23 +60,6 @@ const KEYS: Partial<Record<QaKind, Record<string, string | null>>> = {
   option: { '8': null },
 };
 
-/** "Sign as me": remembered per browser. */
-const SIGN_KEY = 'mdhouse.qa.sign';
-const loadSign = () => {
-  try {
-    return localStorage.getItem(SIGN_KEY) === '1';
-  } catch {
-    return false;
-  }
-};
-const saveSign = (on: boolean) => {
-  try {
-    localStorage.setItem(SIGN_KEY, on ? '1' : '0');
-  } catch {
-    /* storage unavailable: kept for this page only */
-  }
-};
-
 interface Props {
   kind: QaKind;
   /** A 💡 on an issue: the tooltips speak of the issue rather than the question. */
@@ -88,8 +72,6 @@ interface Props {
   needs?: string;
   /** The draft to start from; from then on the editor keeps the text itself. */
   initial: string;
-  /** Who a signed reply is from. */
-  me: string;
   /** Every change, so the draft outlives this editor (the page re-renders after a reload). */
   onText: (text: string) => void;
   /** Save, with the action pressed (null: a plain 💬; 'answer': an empty Reply); `next` then opens the next open question. */
@@ -103,17 +85,17 @@ interface Props {
 }
 
 /**
- * The form under a Q&A item: a textarea that grows with the text, then the default action — 💬 Reply,
- * or ✓ Accept on a 💡 — the actions that fit, ⋯ More (the rare ones, ✎ and `[ ] 👤` sign as me) and
- * Cancel. Ctrl/⌘+Enter presses the default, with Shift it also opens the next open question; Alt+1…9
+ * The form under a Q&A item: a field that grows with the text, the mic inside it at the bottom right, then one row
+ * at its left edge — 💬 Reply (the default), the actions that fit (✓ Accept first on a 💡), ⋯ More, which opens a
+ * second row (the rare ones and ✎), and Esc. Signing is a Settings choice. Ctrl/⌘+Enter presses the default, with Shift it also opens the next open question; Alt+1…9
  * press an action, buttons or not (`KEYS`); Alt+E opens the file at the item instead; Esc cancels.
  * Cancel and Esc with a draft that would be lost ask first, in the form.
  */
-export function QaEditor({ kind, issue, answers, needs, initial, me, onText, onAct, onCancel, saving, note, editHref }: Props) {
+export function QaEditor({ kind, issue, answers, needs, initial, onText, onAct, onCancel, saving, note, editHref }: Props) {
   const area = useRef<HTMLTextAreaElement>(null);
-  const bar = useRef<HTMLDivElement>(null);
   const [text, setText] = useState(initial);
-  const [sign, setSign] = useState(loadSign);
+  // Signing is a Settings choice, read when the form opens.
+  const [sign] = useState(loadSign);
   const [need, setNeed] = useState(false);
   const [opened, setOpened] = useState(false);
   const [more, setMore] = useState(false);
@@ -184,13 +166,13 @@ export function QaEditor({ kind, issue, answers, needs, initial, me, onText, onA
     <button
       type="button"
       key={a}
-      class={`${a === save ? 'default' : ''}${MORE.has(a) ? ' xtra' : ''}`.trim()}
+      class={`${a === save ? 'default' : ''}${a === '🚫' || a === 'no' ? ' dismiss' : ''}`.trim() || undefined}
       disabled={saving}
       data-n={NUM[a]}
       data-tip={`${tip ? `${tip} — ` : ''}Alt+${NUM[a]}${a === save ? ' · Ctrl+Enter' : ''}`}
       onClick={() => act(a)}
     >
-      <span class="n">{NUM[a]}</span> {label}
+      {label}
     </button>
   );
 
@@ -233,12 +215,13 @@ export function QaEditor({ kind, issue, answers, needs, initial, me, onText, onA
               e.preventDefault();
               const keyed = KEYS[kind]?.[n[1]!];
               if (keyed !== undefined) act(keyed);
-              else bar.current?.querySelector<HTMLButtonElement>(`[data-n="${n[1]}"]`)?.click();
+              else (e.currentTarget as HTMLElement).querySelector<HTMLButtonElement>(`[data-n="${n[1]}"]`)?.click();
             }
           }
         }
       }}
     >
+      {/* The mic sits inside the field at its bottom right; one row under it, at the left edge: 💬, the actions, ⋯ More, Esc. */}
       <div class={`voice-entry${voice.listening ? ' listening' : ''}`}>
         <textarea
           ref={area}
@@ -272,7 +255,7 @@ export function QaEditor({ kind, issue, answers, needs, initial, me, onText, onA
           </button>
         </p>
       )}
-      <div class={`bar${more ? ' more-open' : ''}`} ref={bar} hidden={voice.listening || asking}>
+      <div class="bar" hidden={voice.listening || asking}>
         {kind !== 'proposal' && (
           <button
             type="button"
@@ -283,7 +266,7 @@ export function QaEditor({ kind, issue, answers, needs, initial, me, onText, onA
             data-tip={
               !text.trim() && !answers
                 ? `${send} — ${needs ?? 'write it first'}`
-                : `${send} — ${!text.trim() && answers ? 'answers it as it is' : kind === 'option' ? 'saves the comment and selects this option' : 'saves'} · Ctrl+Enter${kind === 'option' ? ' · Alt+8' : ''} · Ctrl+Shift+Enter: save and open the next open question`
+                : `${send}${!text.trim() && answers ? ' as it is' : kind === 'option' ? ' — comment and select' : ''} · Ctrl+Enter${kind === 'option' ? ' · Alt+8' : ''} · ${send} and next · Ctrl+Shift+Enter`
             }
           >
             {saving ? '…' : (
@@ -293,35 +276,21 @@ export function QaEditor({ kind, issue, answers, needs, initial, me, onText, onA
             )}
           </button>
         )}
+        {kind !== 'proposal' && shown.length > 0 && <span class="sep" aria-hidden="true" />}
         {shown.map(button)}
-        {(extra.length > 0 || editHref || kind !== 'edit') && (
+        {(extra.length > 0 || editHref) && (
           <button type="button" class="more" aria-expanded={more} onClick={() => setMore((v) => !v)}>
             ⋯ More
           </button>
         )}
-        {extra.map(button)}
         <button type="button" class="cancel" aria-label="Cancel" data-tip="Cancel — Esc; a draft asks first" disabled={saving} onClick={cancel}>
           <kbd class="kb">Esc</kbd>
         </button>
-        {editHref && (
-          <span class="xtra">
-            <EditLink href={editHref} onOpen={() => setOpened(true)} />
-          </span>
-        )}
-        {kind !== 'edit' && (
-          <label class="sign xtra" data-tip={`Sign the reply: it starts with 👤${me}`}>
-            <input
-              type="checkbox"
-              checked={sign}
-              onChange={(e) => {
-                const on = (e.target as HTMLInputElement).checked;
-                setSign(on);
-                saveSign(on);
-              }}
-            />{' '}
-            👤
-          </label>
-        )}
+      </div>
+      {/* ⋯ More opens a second row in place; its buttons stay in the page while closed, so Alt+number presses them. */}
+      <div class="bar more-row" hidden={!more || voice.listening || asking}>
+        {extra.map(button)}
+        {editHref && <EditLink href={editHref} onOpen={() => setOpened(true)} />}
       </div>
     </div>
   );

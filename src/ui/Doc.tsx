@@ -798,7 +798,6 @@ export function Doc({
         answers={editing.kind === 'question' || (editing.kind === 'finding' && sug !== undefined)}
         needs={editing.kind === 'finding' ? 'write what was done, or Dismiss' : undefined}
         initial={draft.current}
-        me={me}
         onText={(text) => (draft.current = text)}
         onAct={(action, sign, next) => void save(action, sign, next)}
         onCancel={() => setEditing(null)}

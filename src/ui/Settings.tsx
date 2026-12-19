@@ -9,6 +9,7 @@ import { automationUrl } from './automation-model';
 import { follow } from './PageHead';
 import { SettingsNav, settingsUrl, usersUrl } from './SettingsNav';
 import { StoredRwTag } from './viewer';
+import { loadSign, saveSign } from './sign';
 
 /** Where to start when nothing handles the edit link's URLs yet. */
 const EDIT_HELP = `https://www.google.com/search?q=${encodeURIComponent(
@@ -92,6 +93,7 @@ const ENTRY_NOTE: Partial<Record<AdminEntry, string>> = {
  * folder. Nothing completes or lists paths here — `mdhouse <dir>` in a terminal can.
  */
 export function Settings({ roots, onChanged, gear, options, onOptions, rootUrl, go, entry, admin, refreshAdmin, search = '', rootId, addProjectRequest }: Props) {
+  const [signOn, setSignOn] = useState(loadSign);
   const params = new URLSearchParams(search);
   const tab = params.get('tab') === 'instance' ? 'instance' : 'projects';
   const [busy, setBusy] = useState<string | null>(null);
@@ -442,6 +444,25 @@ export function Settings({ roots, onChanged, gear, options, onOptions, rootUrl, 
               />
             </label>
             {authorError && <span class="settings-error">{authorError}</span>}
+          </div>
+        )}
+        {author && !viewer && (
+          <div class="settings-option">
+            <label>
+              <input
+                type="checkbox"
+                checked={signOn}
+                onChange={(e) => {
+                  const on = (e.target as HTMLInputElement).checked;
+                  setSignOn(on);
+                  saveSign(on);
+                }}
+              />{' '}
+              Sign my replies
+            </label>{' '}
+            <Info label="About signing">
+              A reply, comment or verdict note starts with <code>👤{author.name}</code>. Kept in this browser only.
+            </Info>
           </div>
         )}
     </>

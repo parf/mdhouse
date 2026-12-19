@@ -82,7 +82,7 @@ Writes need a project served with `--rw`: `mdhouse -p --rw folder(s)`. The marku
 - Hover a heading: ＋ Add ▾ — after the heading · at the end of its section — as text, question, tip,
   quote (👤 signs it), 🔴 🟠 ⚪ issue; ⁉️ disagreement and 💬 answer behind ⋯; Ctrl+Enter — the last one used, a signed quote at first
 - `#` on a heading copies its link
-- 👤 Settings → Your name — what your replies and quotes are signed with, in this browser only; a name, not a login
+- 👤 Settings → Your name — what your replies and quotes are signed with, in this browser only; a name, not a login; Sign my replies — on, a reply starts with it
 - **Edit** / `e` — the whole source on its own page (`<doc>?edit`): Markdown styled in place, its marks shown on the line you are on; **Preview** shows the unsaved text rendered; **Save** / Ctrl+S keeps you editing
 - ↗ Open in editor / `x` — open in your external editor; Alt+E in a form opens at that line (`edit:/path:line`; Settings → Scheme changes `edit`, e.g. `mdedit:/path:line` for Typora)
 
@@ -91,7 +91,7 @@ Writes need a project served with `--rw`: `mdhouse -p --rw folder(s)`. The marku
 **Answer an agent's questions**
 
 - `/ask-questions` writes `- ❓ …` items — with a `💡` proposal or `( )` / `[ ]` options
-- You click the ❓ (or the item), write or use the microphone, **💬** `Ctrl ↵` (Reply); Ctrl+Shift+Enter saves and opens the next one; **Next ❓ (n)** in the strip and after each save does too. An empty Reply answers as it is. On a 💡: ✓ Accept / ✗ Dismiss. A click picks an option. 🚫 Dismiss, 🔍 Elaborate, ⋯ More (Alt+1…9)
+- You click the ❓ (or the item), write or use the microphone, **💬** `Ctrl ↵` (Reply); Ctrl+Shift+Enter saves and opens the next one; **Next ❓ (n)** in the strip and after each save does too. An empty Reply answers as it is. On a 💡: ✓ Accept / ✗ Dismiss. A click picks an option. ✕ Dismiss, 🔍 Elaborate, ⋯ More (Alt+1…9)
 - `/resolve-questions` carries the answers into `DECISIONS.md` / `TODO.md` and marks them ✅
 
 <img src="doc/rw-answer.png" alt="An answered question folded open, a question with an agent's proposal and its agree, cancel and reply buttons, a question with two options, and a question with its answer form open: the 💬 save button and the numbered actions settled, drop, defer, agent, need more, ticket, more, target, then ESC" width="560">

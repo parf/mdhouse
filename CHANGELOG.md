@@ -30,6 +30,7 @@
 
 ### Changed
 
+- The Q&A form: the mic stays inside the field at its bottom right; one row under it, at the left edge — 💬 `Ctrl ↵` · red **✕ Dismiss** · 🔍 Elaborate · ⋯ More — and `Esc` at the right edge. ⋯ More opens a second row (🎫 Ticket · ⏸️ Defer, ✎). The Reply tooltip names Ctrl+Shift+Enter (Reply and next), on hover and on focus. The `[ ] 👤` sign box leaves the form: Settings → Sign my replies.
 - Sidebar and search: tabs **Mine** · **Favorites**; a **.md | All** switch (sidebar and folder page) replaces MD / ALL; search scope **Files | Index**; compact's Search opens the sidebar with the field focused; the project chooser keeps **＋ Add project…** (Create new Project… goes until the page exists); **Sign out**. The tree's folder count, the sidebar's project name, a folder page's subfolder and the ⚙ gear are real links (new tab, middle click); the gear's Close returns to the page before Settings (`/` when Settings was the first page).
 - An option's comment form: **💬 Reply** only — with text it writes the comment and selects the option; Alt+8 does the same. "Save comment and select" goes.
 - A heading: **＋ Add ▾** (after heading · at end) replaces ↓ ⇊. `#` copies the section's link on every device and says **Copied**; the touch-only 🔗 Copy link goes. Add as: ¶ text · ❓ question · 💡 tip · ❝ quote with a 👤 sign box (my quote is ❝ + 👤, still the first default) · new **🔴 🟠 ⚪ issue** (`- 🔴 …`); ⁉️ disagreement and 💬 answer behind ⋯.

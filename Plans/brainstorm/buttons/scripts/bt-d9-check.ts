@@ -25,7 +25,7 @@ await Bun.sleep(600);
 report((await Bun.file(FILE).text()) === ORIGINAL, 'empty: Alt+8 writes nothing');
 await send('Input.insertText', { text: 'closest to dev' });
 await until(`!${save}.disabled`);
-report(String(await ev(`${save}.dataset.tip`)).startsWith('Reply — saves the comment and selects this option'), 'tooltip: Reply — saves the comment and selects this option', await ev(`${save}.dataset.tip`));
+report(String(await ev(`${save}.dataset.tip`)).startsWith('Reply — comment and select · Ctrl+Enter · Alt+8 · Reply and next · Ctrl+Shift+Enter'), 'tooltip: Reply — comment and select · Ctrl+Enter · Alt+8 · Reply and next', await ev(`${save}.dataset.tip`));
 await shot(out, 'd9-option-form-light-1280');
 await ev(`${save}.click()`);
 await until(`!document.querySelector('.qa-edit')`, 6000);
