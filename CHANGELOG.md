@@ -32,6 +32,7 @@
 
 ### Changed
 
+- Q&A options show 🌟 and ⭐ alone (Recommended / Runner-up on hover); forms that do not answer say what they do above the field — ✎ Edit reply, 💬 Comment, 💬 Comment and select.
 - A 💡's **✓ Accept** and an any-of question's **✓ Confirm picks** show as ✓ `Ctrl ↵` (the name is in the tooltip); Ctrl+Enter presses them while focus is on that item's buttons or options.
 - A filed ticket (`💬👾 🎫FAC-123 → 👥team`) reads **🎫 Ticketed to 👥team · FAC-123**; the ID is text until a tracker address is configured.
 - Q&A forms: **Discard draft?** shows the draft with **Keep** first; handing the file to your editor shows **External editor · Opened <file>** with Back and Close; a microphone that fails says so in red with an alert triangle and keeps your text; after a save the line reads **✓ Saved** On this page only, with Next ? (n) and **Ask AI** at the right.

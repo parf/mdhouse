@@ -32,9 +32,11 @@ export const badges = (html: string) =>
 /** The author chip: a named badge, or a bare one (`👾` — the agent). */
 const whoChip = (who: string) => (/^(👤|👥|👾|📡)$/u.test(who) ? `<span class="who" data-kind="${BADGES[who]}">${who}</span>` : badges(esc(who)));
 
-/** 🌟 / ⭐ in an option's text become labels. */
+/** 🌟 / ⭐ in an option's text: the glyph alone, its meaning in the tooltip and accessible name. */
 const labels = (html: string) =>
-  html.replace(/\s*🌟/gu, ' <span class="suggest">🌟 suggested</span>').replace(/\s*⭐/gu, ' <span class="suggest">⭐ runner-up</span>');
+  html
+    .replace(/\s*🌟/gu, ' <span class="suggest" role="img" aria-label="recommended" title="Recommended">🌟</span>')
+    .replace(/\s*⭐/gu, ' <span class="suggest" role="img" aria-label="runner-up" title="Runner-up">⭐</span>');
 /** A body with paragraphs or a list is rendered as blocks; a run of lines is one inline paragraph. */
 const blocky = (body: string) => /\n\s*\n|\n\s*[-*+]\s|\n\s*\d+[.)]\s|\n\s*(```|~~~)/.test(body);
 

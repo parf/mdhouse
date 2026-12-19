@@ -148,6 +148,8 @@ export function QaEditor({ kind, issue, answers, needs, initial, onText, onAct, 
     }
     onAct(action, sign, next);
   };
+  /** A form that does not answer says what it does above its field; a question's or a 💡's form stands under it. */
+  const title = kind === 'edit' ? '✎ Edit reply' : kind === 'comment' ? '💬 Comment' : kind === 'option' ? '💬 Comment and select' : null;
   /** The send button's words — it shows only 💬 and its key; they are its name and tooltip. */
   const send = kind === 'edit' ? 'Save changes' : kind === 'comment' ? 'Comment' : 'Reply';
   /** The default: Ctrl+Enter, the filled button. A 💡's form has no plain reply — its default is ✓ Accept. */
@@ -225,6 +227,7 @@ export function QaEditor({ kind, issue, answers, needs, initial, onText, onAct, 
         }
       }}
     >
+      {title && <div class="qa-edit-title">{title}</div>}
       {/* The mic sits inside the field at its bottom right; the actions hang from the field's bottom edge as tabs —
           at the left 💬, the actions, ⋯ More; Esc alone at the right. */}
       <div class={`voice-entry${voice.listening ? ' listening' : ''}`}>

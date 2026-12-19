@@ -1163,6 +1163,7 @@ a.icon-btn { text-decoration: none; }
 /* The Q&A form: a reply being written, under its item — 💬 Reply, the actions that fit, Cancel, 👤. */
 .md .qa-edit { display: grid; gap: 4px; margin: 6px 0 4px calc(1.6em + 4px); font-weight: 400; color: var(--fg); }
 .md .c-wrap > .answer-host .qa-edit { margin-left: 34px; }
+.md .qa-edit-title { font-size: 13px; font-weight: 600; color: var(--fg); }
 .md .qa-edit textarea {
   display: block; width: 100%; min-height: 3.2em; resize: vertical; box-sizing: border-box;
   font: inherit; line-height: 1.5; padding: 6px 54px 6px 8px; color: var(--fg); background: var(--bg-raised);
@@ -1340,7 +1341,7 @@ a.icon-btn { text-decoration: none; }
 .md .opt input { margin: 0; accent-color: var(--qa-pick); }
 .md .opt.picked { background: var(--qa-pick-bg); border-color: var(--qa-pick); font-weight: 600; }
 .md .opts.done .opt:not(.picked) { color: var(--fg-faint); text-decoration: line-through; text-decoration-color: var(--border); }
-.md .suggest { font-size: 12px; }
+.md .suggest { font-size: 1em; }
 .md .c-row { display: flex; align-items: center; gap: 6px; }
 .md .opt-thread { margin-left: 34px; }
 .md .c-btn, .md .r-btn, .md .ch-ans, .md .e-btn, .md .c-done, .md .tgt { display: none; }

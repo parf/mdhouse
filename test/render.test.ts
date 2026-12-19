@@ -389,7 +389,7 @@ describe('Q&A items', () => {
   test('options are radios / checkboxes with their lines, not counted as tasks; a plain [ ] still is', async () => {
     const { html, tasks } = await render('- ❓ Port:\n  - ( ) 7790 🌟\n  - [x] more\n- [ ] plain\n', ctx);
     expect(html).toContain('<div class="c-wrap" data-line="2"><div class="c-row"><label class="opt"><input type="radio"');
-    expect(html).toContain('🌟 suggested');
+    expect(html).toContain('<span class="suggest" role="img" aria-label="recommended" title="Recommended">🌟</span>');
     expect(tasks).toEqual({ done: 0, total: 1 });
   });
 
