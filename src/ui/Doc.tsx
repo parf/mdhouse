@@ -419,6 +419,11 @@ export function Doc({
     try {
       await api.qa({ p: `${d.root}/${d.rel}`, line, hash, ...change });
       setTaskNote(null);
+      // A verdict, a pick, ✓ Confirm picks answer the item: Next ❓ shows under it and steps on from it.
+      if (change.op === 'verdict' || change.op === 'done' || (change.op === 'pick' && change.on)) {
+        nextFrom.current = { url: d.url, line };
+        savedAt.current = { url: d.url, line };
+      }
     } catch (err) {
       setTaskNote(
         (err as { status?: number }).status === 409

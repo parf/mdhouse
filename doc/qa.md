@@ -140,7 +140,7 @@ level includes the ones before it.
 | **🎯** | selected for the next run |
 
 In a writable folder the strip ends with **Next ❓ (n)**: n open questions and issues; a click opens the next one
-below the item you last opened, after the last one the first. It also shows under an item after each save.
+below the item you last opened or answered, after the last one the first. It also shows under an item after each save.
 
 A level with 0 is not shown.
 
