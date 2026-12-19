@@ -9,6 +9,8 @@ AUDIT=$PWD/scripts/touch-audit.js bun scripts/safe-smoke.ts --fixtures Plans/bra
 - `bt-check.ts <shots> rw|ro` — BT.5 labels, BT.8 Next ❓ (ro: without `--rw`)
 - `bt6-check.ts <shots> rw` — BT.6 form, keys, empty Reply, touch 44px
 - `fixtures/bt.md` — the items both use
+- `bt25-check.ts <shots> mouse|touch` — BT.25 attention edges, glyphs, filtering and zero-count state.
+  Use `--rw` and set `CHROME` to the absolute path of `chrome-mouse.sh` or `chrome-touch.sh` respectively.
 
 README pictures (`doc/screenshot|recent|rw-add|rw-answer|agent-bus.png`):
 

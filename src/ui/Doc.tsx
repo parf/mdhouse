@@ -754,7 +754,7 @@ export function Doc({
       });
       line.append(b);
     };
-    if (openCount) button('qa-next', `Next ❓ (${openCount})`, 'Open the next open question — after the last it starts at the top', () => goNextNow.current(at.line));
+    if (openCount) button('qa-next', `Next ? (${openCount})`, 'Open the next open question — after the last it starts at the top', () => goNextNow.current(at.line));
     if (abOn) button('qa-send', 'Send', 'Ask AI — send this page to an agent', () => openAbNow.current());
     li.append(line);
     // eslint-disable-next-line react-hooks/exhaustive-deps

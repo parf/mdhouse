@@ -91,14 +91,16 @@ for (const [what, expr] of [
   await until(`!(${item('Q3')}?.dataset.k ?? '').includes('🎯')`, 3000);
 }
 
-// the strip: ❓ n waiting on you first, after the total
+// The first chip keeps the explanation available on hover and keyboard focus.
 const chips = await ev(`[...document.querySelectorAll('.qa-strip .chip:not(.qa-next-chip)')].map(c=>c.textContent)`);
-report(chips[1] === '❓ 4 waiting on you', 'strip: ❓ 4 waiting on you right after the total', chips);
-await click(`[...document.querySelectorAll('.qa-strip .chip')][1]`);
+report(chips[0] === '? 4' && chips[1] === 'All 7', 'strip: ? 4 first, then All 7', chips);
+report(await ev(`document.querySelector('.qa-strip .chip').dataset.tip === '4 waiting on you'`), 'question count tooltip');
+report(await ev(`document.querySelector('.qa-strip .chip').getAttribute('aria-label') === '4 waiting on you'`), 'accessible count');
+await click(`[...document.querySelectorAll('.qa-strip .chip')][0]`);
 await Bun.sleep(200);
 const shown = await ev(`[...document.querySelectorAll('.md li.item:not(.qa-hide)')].map(l=>l.querySelector('.iid')?.textContent)`);
 report(JSON.stringify(shown) === JSON.stringify(['Q1', 'Q2', 'Q3', 'Q4']), 'the filter shows Q1–Q4 only', shown);
-await click(`[...document.querySelectorAll('.qa-strip .chip')][1]`);
+await click(`[...document.querySelectorAll('.qa-strip .chip')][0]`);
 
 // one Reply form on a question with options: text, no pick — a reply; the options stay unpicked
 await click(`${item('Q2')}.querySelector('.r-btn')`);
@@ -112,7 +114,7 @@ const saved = await Bun.file(FILE).text();
 report(/- ❓ Q2 Which port\?\n {2}- \( \) 7790 🌟\n {2}- \( \) 7791\n {2}> 💬 .*either is fine/.test(saved), 'Q2: a reply without a pick — written, no option picked', saved.split('\n').slice(6, 11));
 // the saved line under Q2
 const line = await ev(`${item('Q2')}.querySelector('.qa-saved')?.textContent ?? null`);
-report(/^Saved to bt\.md · not sent to the AINext ❓ \(\d\)$/.test(line ?? ''), 'after a save: Saved to bt.md · not sent to the AI + Next ❓ (n) under the item', line);
+report(/^Saved to bt\.md · not sent to the AINext \? \(\d\)$/.test(line ?? ''), 'after a save: Saved to bt.md · not sent to the AI + Next ❓ (n) under the item', line);
 report(!(await ev(`!!document.querySelector('.qa-saved .qa-send')`)), 'Ask AI off in the scratch: no Send in the saved line');
 await ev(`${item('Q2')}.scrollIntoView({block:'center'})`);
 await shot(out, 'bt7-saved-light-1280');

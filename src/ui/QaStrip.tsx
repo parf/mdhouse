@@ -16,7 +16,7 @@ const useCompact = (): boolean => {
 
 /** The toggle's words: the whole count when nothing is filtered, else the filtered count out of it. */
 export const toggleLabel = (levelKey: string | null, shown: number, total: number): string =>
-  levelKey === null || levelKey === 'all' ? `Filter · ${total}` : `${levelKey} ${shown} of ${total}`;
+  levelKey === null || levelKey === 'all' ? `Filter · ${total}` : `${levelKey === '❓' ? '?' : levelKey} ${shown} of ${total}`;
 
 /** One item's `data-k`: its glyphs, `open` while not settled, 🎯 when selected. */
 const has = (k: string[], ...g: string[]) => k.some((x) => g.includes(x));
@@ -25,10 +25,10 @@ const open = (k: string[]) => has(k, 'open');
 /** Settled, but not as ✅: rejected, deferred, a 🔵 note. */
 const notDone = (k: string[]) => !open(k) && ['🚫', '⏸️', '🔵'].includes(k[0] ?? '');
 
-/** The total, the open questions waiting on you, thresholds — 🔴 ⊂ 🟠 ⊂ ⚪ (every open line) — then ✅ and 🚫 (the closed ones), 📌 decisions and 🎯. */
-const LEVELS: Array<{ key: string; label?: (n: number) => string; test: (k: string[]) => boolean; tip: (n: number) => string }> = [
+/** Open questions, the total, thresholds — 🔴 ⊂ 🟠 ⊂ ⚪ (every open line) — then ✅ and 🚫 (the closed ones), 📌 decisions and 🎯. */
+const LEVELS: Array<{ key: string; test: (k: string[]) => boolean; tip: (n: number) => string }> = [
+  { key: '❓', test: (k) => open(k) && has(k, '❓', '⁉️'), tip: (n) => `${n} waiting on you` },
   { key: 'all', test: () => true, tip: (n) => `Show all ${n}` },
-  { key: '❓', label: (n) => `❓ ${n} waiting on you`, test: (k) => open(k) && has(k, '❓', '⁉️'), tip: (n) => `Open questions waiting on you — ${n}` },
   { key: '🔴', test: (k) => open(k) && has(k, '🔴'), tip: (n) => `High — ${n}` },
   {
     key: '🟠',
@@ -41,6 +41,8 @@ const LEVELS: Array<{ key: string; label?: (n: number) => string; test: (k: stri
   { key: '📌', test: (k) => k[0] === '📌', tip: (n) => `Decisions — ${n}` },
   { key: '🎯', test: (k) => has(k, '🎯'), tip: (n) => `Selected for the next run — ${n}` },
 ];
+
+const totalIndex = LEVELS.findIndex((l) => l.key === 'all');
 
 /** Asks the strip to drop its filter: Next ❓ is opening an item the filter hides. */
 export const QA_UNFILTER = 'mdhouse:qa-unfilter';
@@ -87,10 +89,11 @@ export function QaStrip({ body, html, url, next }: { body: RefObject<HTMLDivElem
   const [expanded, setExpanded] = useState(false);
   useEffect(() => setExpanded(false), [url]);
 
-  if (!counts[0]) return null;
+  const total = counts[totalIndex];
+  if (!total) return null;
   // A level with nothing in it is left out; a │ stands only between groups that both show.
   const shown = LEVELS.map((l, i) => ({ l, n: counts[i] ?? 0 })).filter(({ l, n }) => l.key === 'all' || n > 0);
-  const group = (key: string) => (key === 'all' ? 0 : key === '🎯' ? 2 : 1);
+  const group = (key: string) => (key === 'all' || key === '❓' ? 0 : key === '🎯' ? 2 : 1);
   const pick = (key: string) => {
     setOn(on === key || key === 'all' ? null : key);
     setExpanded(false);
@@ -102,14 +105,27 @@ export function QaStrip({ body, html, url, next }: { body: RefObject<HTMLDivElem
           │
         </span>
       )}
-      <button type="button" class="chip" aria-pressed={on === l.key && l.key !== 'all'} data-tip={l.tip(n)} onClick={() => pick(l.key)}>
-        {l.key === 'all' ? n : l.label ? l.label(n) : `${l.key} ${n}`}
+      <button
+        type="button"
+        class="chip"
+        aria-pressed={on === l.key && l.key !== 'all'}
+        aria-label={l.key === '❓' ? l.tip(n) : undefined}
+        data-tip={l.tip(n)}
+        onClick={() => pick(l.key)}
+      >
+        {l.key === '❓' ? <span class="qa-mark">?</span> : l.key === 'all' ? 'All' : l.key} {n}
       </button>
     </>
   ));
   const nextBtn = next && (
-    <button type="button" class="chip qa-next-chip" data-tip="Open the next open question — after the last it starts at the top" onClick={next.go}>
-      Next ❓ ({next.n})
+    <button
+      type="button"
+      class="chip qa-next-chip"
+      aria-label={`Next question or issue (${next.n})`}
+      data-tip="Open the next open question — after the last it starts at the top"
+      onClick={next.go}
+    >
+      Next ? ({next.n})
     </button>
   );
   if (!compact) {
@@ -124,7 +140,7 @@ export function QaStrip({ body, html, url, next }: { body: RefObject<HTMLDivElem
   return (
     <div class="qa-strip compact" role="toolbar" aria-label="Filter questions and issues">
       <button type="button" class="chip qa-toggle" aria-expanded={expanded} aria-pressed={on !== null} onClick={() => setExpanded((v) => !v)}>
-        {toggleLabel(on, level < 0 ? 0 : (counts[level] ?? 0), counts[0] ?? 0)} <span aria-hidden="true">{expanded ? '▴' : '▾'}</span>
+        {toggleLabel(on, level < 0 ? 0 : (counts[level] ?? 0), total)} <span aria-hidden="true">{expanded ? '▴' : '▾'}</span>
       </button>
       {nextBtn}
       {expanded && <div class="qa-chips">{chips}</div>}

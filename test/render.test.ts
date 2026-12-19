@@ -5,6 +5,15 @@ import { parseQa } from '../src/lib/qa';
 const ctx = { rootId: 'r', docPath: 'docs/guide.md', docUrl: (rel: string) => `/r/${rel}` };
 
 describe('markdown rendering', () => {
+  test('question marks use text while action keys keep the Markdown glyph and severity', async () => {
+    for (const [glyph, mark] of [['❓', '?'], ['⁉️', '!?']]) {
+      const { html } = await render(`- ${glyph} 🟠 What changed?\n`, ctx);
+      expect(html).toContain(`data-k="${glyph} 🟠 open" data-sev="🟠"`);
+      expect(html).toContain(`data-act-k="${glyph} 🟠 open"`);
+      expect(html).toContain(`>${mark}</span>`);
+    }
+  });
+
   test('📌 a decision: a card, its id the anchor, a 🚫 under it a rejected line', async () => {
     const { html } = await render('- 📌 Q-R1 keep the 301\n  The name page filters.\n  - 🚫 410 — moves the weight\n', ctx);
     expect(html).toContain('class="item decision"');

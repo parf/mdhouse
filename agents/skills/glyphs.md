@@ -17,8 +17,8 @@ is the **first symbol of the line** — status first, then severity
 
 | Glyph | Meaning | Use | Renders |
 |---|---|---|---|
-| ❓ | open question — needs an answer and has none; **waiting on me** | a question; a finding that needs my call (`- ❓ 🟠 …`) | loudest, an answer button; with a 💬 under it — a green **?** (HTML only, no such glyph), muted |
-| ⁉️ | disagreement — two sources contradict | name both sources | loudest, an answer button |
+| ❓ | open question — needs an answer and has none; **waiting on me** | a question; a finding that needs my call (`- ❓ 🟠 …`) | amber `?` until answered, then green `?` (display only) |
+| ⁉️ | disagreement — two sources contradict | name both sources | amber `!?` until answered, then green `!?` (display only) |
 | ⏳ | **new** — in progress: the agent is on it, waiting on the agent | after my answer, until the agent replies | normal |
 
 ## Status — what happened (settled)
@@ -65,7 +65,7 @@ First in a 💬 it is the author.
 
 | Glyph | Meaning | Use | Renders |
 |---|---|---|---|
-| 🎯 | **new** — selected for the next run: when any item has it, the agent processes those only | first in the line, before the stage: `- 🎯 🔴 …`; a click on a line's 🎯 (right, on hover) — at once, no form; also a double-click or Alt+9 in the form; the agent removes it once it acted | bold blue bars left and right, dashed blue top and bottom, a big blue ➤ on the left, 🎯 lit; strip filter `🎯 N` |
+| 🎯 | **new** — selected for the next run: when any item has it, the agent processes those only | first in the line, before the stage: `- 🎯 🔴 …`; a click on a line's 🎯 (right, on hover) — at once, no form; also a double-click or Alt+9 in the form; the agent removes it once it acted | blue right edge, dashed top and bottom, 🎯 lit, ➤ in wide margins. Left edge keeps its severity. Strip filter `🎯 N` |
 
 ## Options — choosing
 

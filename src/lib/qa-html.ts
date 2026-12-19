@@ -66,8 +66,11 @@ function actAttrs(a: Act | null, extra: { opt?: number; reply?: number } = {}): 
 const tgt = (a: Act | null) => `<button class="tgt" type="button" aria-label="Select for the next run" data-tip="just doubleclick"${actAttrs(a)}>🎯</button>`;
 
 function glyphButton(g: string, tip: string, a: Act | null): string {
-  const cls = ASK.includes(g) ? (g === '⁉️' ? ' dis' : '') : ' sev';
-  return `<span class="g-btn${cls}" role="button" data-tip="${esc(tip)}"${actAttrs(a)}>${g}</span>`;
+  // Keep the source glyph in the action key. Use themeable text for the visible mark.
+  const ask = ASK.includes(g);
+  const mark = ask ? (g === '⁉️' ? '!?' : '?') : g;
+  const cls = ask ? ' qa-mark' : ' sev';
+  return `<span class="g-btn${cls}" role="button" data-tip="${esc(tip)}"${actAttrs(a)}>${mark}</span>`;
 }
 
 export function qaHtml(r: QaRender) {
@@ -170,7 +173,11 @@ export function qaHtml(r: QaRender) {
     const st = stateOf(item);
     const [status = '', ...more] = item.glyphs;
     const ask = ASK.includes(status);
-    const { html, id } = text(item, more);
+    // Keep the original severity in the action key. On a closed item it is history.
+    const labelsForHead = st.closed && st.severity
+      ? more.map((g) => g === st.severity ? `<span class="past-severity">${g}</span>` : g)
+      : more;
+    const { html, id } = text(item, labelsForHead);
     const options = item.children.filter((c) => c.option);
     const a: Act | null = token ? { token, qa: item.kind, line: item.start + 1, hash: item.hash, k: st.key, ...(st.severity ? { sev: st.severity } : {}) } : null;
     const radio = options.some((o) => o.option === 'radio');
@@ -215,7 +222,6 @@ export function qaHtml(r: QaRender) {
       'item',
       st.waitMe ? 'wait-me' : '',
       st.finding ? 'finding' : '',
-      status === '⁉️' ? 'dis' : '',
       st.severity === '🔴' ? 'sev-h' : '',
     ]
       .filter(Boolean)
