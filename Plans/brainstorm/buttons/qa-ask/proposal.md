@@ -1,18 +1,36 @@
 # BT.17 Proposal — Q&A forms and Ask AI
 
+## Old form → new layouts
+
+Click an image to compare the original with two Astra and two Fable layouts.
+Replies and verdicts save to the file. Only Ask AI sends a message.
+
+### Reply to a question
+
+![Original question and four reply layouts](reports/comparison/question.png)
+
+[Choose the reply layout](#BTQ20) · [Original screenshot](reports/fable-shots/form-question-1280-light.png)
+
+### Comment on a suggestion
+
+![Original suggestion and four layouts with one set of buttons](reports/comparison/suggestion.png)
+
+[Choose the suggestion layout](#BTQ21) · [Original screenshot](reports/fable-shots/form-suggestion-touch-390-dark.png)
+
+### Ask AI
+
+![Original five actions and four layouts with one Send button](reports/comparison/ask.png)
+
+[Choose the Ask AI layout](#BTQ22) · [Original screenshot](reports/fable-shots/ask-panel-1280-light.png)
+
+## First round
+
+[Fable’s original Q&A board](reports/fable-designs/qa-form-1280-light.png) · [Ask AI](reports/fable-designs/ask-ai-1280-dark.png) ·
+[Astra’s original verdict](reports/astra-designs/issue-light-1200.png) · [Ask AI](reports/astra-designs/ask-dark-390.png)
+
 Sources: [Fable](reports/fable.md) (21 findings, shots of today, 3 mockups) ·
 [Astra](reports/astra-qa-ask.html) (12 interactive scenes + review; images in [astra-designs](reports/astra-designs/)) ·
 round 1 [proposal](../reports/proposal.md), [BT-D1](../DECISIONS.md#answers). F = Fable, A = Astra.
-
-Both arrive at one model: **writing into the file and sending to the AI are two different acts, and the screen says
-which one a button does.**
-
-- **Write** — Reply, Accept, Dismiss, Done, a pick, 🎯: on the item, into the file, nobody is told.
-- **Send** — only in Ask AI: one click that says what leaves and to whom.
-
-| Q&A form (F) | Ask AI (F) | Reply and verdict (A) | Ask AI panel (A) |
-|---|---|---|---|
-| ![](reports/fable-designs/qa-form-1280-light.png) | ![](reports/fable-designs/ask-ai-1280-dark.png) | ![](reports/astra-designs/issue-light-1200.png) | ![](reports/astra-designs/ask-dark-390.png) |
 
 More: F [model](reports/fable-designs/model-1280-light.png) · [today's shots](reports/fable-shots/) · A [plan dialog](reports/astra-designs/plan-light-1200.png) ·
 [Flows](reports/astra-designs/flows-light-1200.png) · [AI is writing](reports/astra-designs/busy-light-1200.png) ·
@@ -25,17 +43,17 @@ More: F [model](reports/fable-designs/model-1280-light.png) · [today's shots](r
 - ⚪ Bus unreachable, nobody chosen: all five panel send buttons stay enabled, Send filled; a click is refused with
   an error, nothing goes out — `src/ui/AgentBusPanel.tsx:409` (F; rated by #md/cto) — 🎫 #md/w1
 
-## Both agree — goes into BT.5–BT.8, BT.11, BT.13, BT.14
+## Form and panel behavior
 
 | Control | Change | Task |
 |---|---|---|
 | Q&A form | a header: `Reply to D3 · saves to issues.md · nothing is sent`; editing: `Editing your reply`; option: `your pick stays` | BT.5 |
-| Form save `💬` | **💬 Reply**, filled, first; **Save changes** when editing | BT.5 |
-| 💡 form | the row's ✓ / ✗ / 💬 hide while its form is open — no buttons twice | BT.6 |
+| Form save `💬` | Icon + shortcut. Reply saves to the file. Esc closes the form. | BT.5 |
+| 💡 form | Keep Accept and Dismiss visible when Reply opens the field. Each action includes the optional note. | BT.6 |
 | Row | a visible **Reply** on every open item; **✎ Edit reply** on your own reply | BT.7 |
 | Strip | **❓ n waiting on you** first · **Next ❓ (n)**, also after each save | BT.7, BT.8 |
 | One name | **Ask AI** everywhere: doc icon with the word, phone nav, panel title; "Agent Bus" = the connection, in Settings | BT.11, BT.13 |
-| Panel actions | each with one line of what it sends; off when empty (Do selected at 0 🎯, Resolve at 0 answers, Send note with no note) | BT.13 |
+| Panel actions | One Send button (`Ctrl ↵`) sends the page URL, optional note and any 🎯 items, even on a return visit. | BT.13 |
 | Recipients | the chips open the picker; offline agents shown, not choosable; no send with nobody chosen | BT.13 |
 | Dialog bar | one filled button — the next step; the rest plain | BT.14 |
 | AI is writing | says who and what, and what to do meanwhile ("keep answering — your text is safe") | BT.14 |
@@ -95,3 +113,21 @@ More: F [model](reports/fable-designs/model-1280-light.png) · [today's shots](r
   not seen — wording "not sent from here" (F).
 - 🟠 Alt+1…9 stay bound while More is closed (BT.6 gate).
 - ⚪ Purple contrast computed 7.9–9.0:1, not checked on a real screen (F).
+
+## Layout choices — 📅2026-12-18
+
+- ❓ BTQ20 Which layout should the [question form](#reply-to-a-question) use?
+  - ( ) Astra 1 — keep the actions inside the editor ⭐
+  - ( ) Astra 2 — stack them beside the answer
+  - ( ) Fable 1 — keep the main actions in one row below the answer 🌟
+  - ( ) Fable 2 — put Reply inside the field and the other actions below
+- ❓ BTQ21 Where should the [suggestion controls](#comment-on-a-suggestion) sit when the comment field opens?
+  - ( ) Astra 1 — in the editor footer
+  - ( ) Astra 2 — beside the comment
+  - ( ) Fable 1 — below the comment ⭐
+  - ( ) Fable 2 — keep the buttons in place and open the field below 🌟
+- ❓ BTQ22 How should [Ask AI](#ask-ai) show what goes to the agent?
+  - ( ) Astra 1 — put the recipient beside Send ⭐
+  - ( ) Astra 2 — show the recipient and page above the note
+  - ( ) Fable 1 — summarize the page, marked items and note in one line
+  - ( ) Fable 2 — link each marked item inside the composer 🌟
