@@ -112,7 +112,7 @@ const button=(text,style='',label='')=>'<button class="'+style+'"'+(label?' aria
 const tab=(t)=>button(t,'fill'), esc=button('Esc','cancel'), more=button('⋯ More','more'), red=t=>button(t,'danger');
 const shortcut=(label,key)=>'<span class="shortcut" title="Alt+'+key+'">'+label+'<kbd>'+key+'</kbd></span>';
 const reply=button('💬 Ctrl ↵','fill','Reply'),dismiss=red(shortcut('✕ Dismiss',1)),detail=button(shortcut('🔍 Elaborate',2));
-const ai=t=>tab(robot+t),ok=tab,off=t=>button(t,'inactive');
+const ok=tab,off=t=>button(t,'inactive');
 const confirmAction=label=>'<button class="fill" aria-label="'+label+'" title="'+label+' · Ctrl+Enter">✓ Ctrl ↵</button>';
 const actions=reply+dismiss+detail+more+esc, comment=reply+detail+more+esc, accept=confirmAction('Accept')+dismiss+detail+esc;
 const target='<span class="target">🎯</span>',edit='<span class="edit">✎ Edit reply</span>';
@@ -134,7 +134,7 @@ const suggestion=text=>bot('💡 '+text);
 const choice=(text,checked=false,type='checkbox',hint='')=>'<label><input type="'+type+'" '+(checked?'checked':'')+'>'+text+hint+'</label>';
 const opts=s=>row(s,'choices');
 const board=(id,heading,context,body)=>document.body.insertAdjacentHTML('beforeend','<article id="'+id+'"><header>'+heading+'<span>'+context+'</span></header>'+body+'</article>');
-const panel=(body,to='#md/cto')=>card(title('<span class="ai-name">'+robot+'Ask AI</span> <span class="ai-name right">'+(to.startsWith('#')?'To ':'')+to+' ▾</span><span class="sub">✕</span>')+row(body,'inside'),'panel');
+const panel=(body,to='#md/cto')=>card(title('Ask AI <span class="ai-name right">'+(to.startsWith('#')?'To ':'')+to+' ▾</span><span class="sub">✕</span>')+row(body,'inside'),'panel');
 const send=(text,n=0,disabled=false)=>area(text,
  button('Ctrl ↵',disabled?'inactive':'fill',n?'Send '+n+' selected items':'Send page')+
  (n?'<span class="selection-count">🎯 '+n+'</span>':''),'Add a note…');
@@ -148,11 +148,11 @@ board('ask','Ask AI','Send a page',
  pair(panel(opts(choice('<span class="ai-name">#md/cto</span>',true)+choice('<span class="ai-name">#md/review</span>')+'<label class="sub"><input type="checkbox" disabled><span class="ai-name">#md/docs</span> '+sub('Offline')+'</label>')+send('Check the fixes.',2),'Choose agent'),
  panel(mine('Does the test cover Friday?','10:34')+bot('It covers weekdays. Friday has a separate test.','10:35')+send('Show me that test.'))));
 board('connection','Ask AI','Waiting and unavailable',
- pair(panel(mine('Check the two marked findings.','10:36')+row('<span class="ai-name">'+robot+'AI</span> Waiting for a reply…','line pending')+send('')),
+ pair(panel(mine('Check the two marked findings.','10:36')+row('Waiting for a reply…','line pending')+send('')),
  panel(row('Select an agent to send this note.')+send('Check the build time.',0,true),'Choose agent'))+
  pair(panel(errorLine('Agent Bus is unreachable.')+row(link('Connection settings')+side('Copy link'))+send('Keep this note.',0,true)),
  panel(errorLine('This agent is offline.')+row(link('Choose another agent')+side('Copy link'))+send('Check the two findings.',2,true),'#md/docs'))+
- card(row('<span class="ai-name">'+robot+'Ask AI</span> Agent Bus is off.'+side('Settings')+link('Copy link')),'plain'));
+ card(row('<strong>Ask AI</strong> Agent Bus is off.'+side('Settings')+link('Copy link')),'plain'));
 board('reply','Reply to a question','Answer and follow up',
  card(title('❓ Who keeps eating the yoghurt labelled “DO NOT TOUCH”?')+area('Not me — ask the intern.'))+
  card(title('⁉️ The README says the build takes two minutes. The build disagrees by forty.')+
@@ -201,7 +201,7 @@ board('thread','Replies and drafts','Thread controls',
  card(title('✎ Edit reply')+area('Who brings the snacks for the on-call?',button('💬 Ctrl ↵','fill','Save changes')+more+esc))+
  pair(card(title('Discard draft?')+box('Who brings the snacks?')+bar(tab('Keep')+red('Discard'))),
  card(title('External editor')+box('Opened qa-playground.md')+bar(tab('Back')+button('Close','cancel'))))+
- card(row('<span class="ok">✓ Saved</span>'+sub('On this page only')+side('Next ❓ (3)')+'<span class="ai-name">'+robot+'Ask AI</span>'),'plain'));
+ card(row('<span class="ok">✓ Saved</span>'+sub('On this page only')+side('Next ❓ (3)')+link('Ask AI')),'plain'));
 board('voice','Voice input','Reply and Ask AI',
  card(title('❓ Does “works on my machine” count as a test environment?')+area('',actions,'Reply…'))+
  card(title('🎙 Listening…')+box(row([6,9,12,17,30,20,9,14,19,10,7,18,25,31,15,8,10,22,27,12,8,7,23,12,7].map(h=>'<i style="height:'+h+'px"></i>').join('')+sub('　00:04'),'wave')+'Only if your machine ships with the product.')+bar(ok('✓ Ctrl ⇧ Space')+esc))+
@@ -224,11 +224,11 @@ board('review','Review a page','Filter and select',
  card(title('Accept 2 suggestions?')+box('D1 is visible. D4 is hidden by the current filter.')+bar(ok('✓ Accept both')+button('Show hidden')+esc)));
 board('plan','Plan dialog','Brainstorm on the page',
  card(title('New feature'+side('Hide 2 unanswered'))+box('4 of 6 answered'+sub('　·　First round'))+
- bar(ai('Send answers')+button('Generate plan')+button('Ask more questions')))+
- card(row('<span class="ai-name">'+robot+'#md/cto</span> is reading your answers','title pending')+box('Keep answering while the agent writes.')+bar(off('Send answers')+off('Generate plan')))+
- card(title('Draft the plan')+box('6 of 6 answered')+bar(button('Send answers')+ai('Generate plan')+button('Ask more questions')))+
+ bar(tab('Send answers')+button('Generate plan')+button('Ask more questions')))+
+ card(row('<span class="ai-name">#md/cto</span> is reading your answers','title pending')+box('Keep answering while the agent writes.')+bar(off('Send answers')+off('Generate plan')))+
+ card(title('Draft the plan')+box('6 of 6 answered')+bar(button('Send answers')+tab('Generate plan')+button('Ask more questions')))+
  card(title('Plan ready'+side('Show 2 hidden'))+box('Review '+link('README.md')+' and '+link('TODO.md')+' before finishing.')+
- bar(button('Send answers')+button('Ask more questions')+ai('Finish brainstorm')))+
+ bar(button('Send answers')+button('Ask more questions')+tab('Finish brainstorm')))+
  card(row('No default agent.'+link('Choose an agent in Settings')+side('Copy link')),'plain'));
 board('run','Flow run','Evidence and outcomes',
  card(title('Verify the release '+sub('In progress'))+

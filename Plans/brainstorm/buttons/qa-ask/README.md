@@ -16,7 +16,7 @@ Keep actions usable by mouse and touch. Omit repeated context and separate short
 
 - You (person icon) — right, blue label, pale blue background.
 - AI (rounded robot icon) — left, purple label, pale purple background.
-- Mirror the bottom corners. Keep the icon and label on every message, including suggestions. Keep the robot in the header. Show only `Ctrl ↵` on Send.
+- Mirror the bottom corners. Keep the icon and label on every message, including suggestions. Show the robot only for AI messages and actions the agent took on its own. Show only `Ctrl ↵` on Send.
 - Use the same blue primary tab in every form. Dismiss stays red.
 
 ### Item edges

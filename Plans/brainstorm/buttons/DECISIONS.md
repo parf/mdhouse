@@ -58,6 +58,7 @@ Questions: [proposal](reports/proposal.md#questions) · tasks: [TODO.md](TODO.md
   - Keep `Ctrl+Shift+Enter` (Reply and next) in the Reply tooltip on hover or focus. Keep the shortcut.
     Omit the save destination. Signing lives in Settings.
 - 📌 BT-D13 [Ask AI](qa-ask/proposal.md#ask-ai) — 👤parf "near send button - no extra texts" (BTQ22).
+  - Robot icon only for messages from AI or actions it took on its own. Omit it from system status, titles, links and user controls.
   - Recipient once at the top. Show only `Ctrl ↵` on Send. Show 🎯 and the count separately, immediately to its right, only when items are selected.
     Ctrl+Enter asks the agent to act on the selected items, or read the page if none are selected.
     Omit the page name and item IDs. Still send the page URL and optional note.
@@ -69,7 +70,7 @@ Questions: [proposal](reports/proposal.md#questions) · tasks: [TODO.md](TODO.md
   - [Glyphs](../../../agents/skills/glyphs.md) — 🟢 means OK. Keep it and other callouts, decisions, forms and chat messages free of colored edges.
   - Blue on a message identifies the user. The attention scale applies only to item edges.
 - 📌 BT-D16 [Connection states](qa-ask/proposal.md#connection-states) — 👤parf 📅2026-12-18
-  - Waiting — grey icon, label and text. Errors — bright red text and alert triangle. Keep the panel free of side rails.
+  - Waiting — grey text. Errors — bright red text and alert triangle. Keep the panel free of side rails.
 
 - 📌 BT-D17 [Form shortcuts](qa-ask/proposal.md#reply-to-a-question) — 👤parf
   - Alt+1 Dismiss · Alt+2 Elaborate · Alt+3 Ticket · Alt+4 Defer. Keep the numbers stable when a form omits actions.
