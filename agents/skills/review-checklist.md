@@ -4,8 +4,10 @@ Every `/find-issues` reviewer checks its subsystem's changes against all of this
 `.claude/skills/review-checklist.md`.
 
 ## Constitution
-- If the project has a constitution, cite the article for each deviation. Block it unless the
-  article explicitly covers this case and links to the approving decision. Verify the link and scope.
+- If the project has a constitution, check code, plans and decisions against it. Flag changes
+  to an article’s meaning disguised as clarifications.
+- Verify each exception in the article against the linked decision and its scope.
+  For every violation, cite the article and block the release.
 
 ## Interface
 - Check every new UI element against [UI/UX Principles](ui-ux.md#before-approval).

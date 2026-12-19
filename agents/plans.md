@@ -76,15 +76,24 @@ Update the affected lines when the approved target changes. A large area may hav
 
 ### `CONSTITUTION.md`
 
+**CONSTITUTION = LAW.**
+
+- Code, plans and decisions must comply with the constitution.
+- Existing code behavior never justifies a violation.
+- An exception takes effect only when the article itself states what is allowed, where and under
+  which conditions, and links to the approved 📌 decision in `DECISIONS.md`.
+- Never change an article’s meaning under the guise of clarification.
+- Every violation blocks the release.
+
+Each team is responsible for enforcing its own constitution.
+
 Link the constitution from `README.md` and the agent entry instructions. Reread it before writing
 the feature spec, planning, implementing and reviewing. Check applicable rules in review.
 
 - **Identity.** Purpose, domain and scope.
 - **Principles.** Stable article IDs. `MUST` requires. `MUST NOT` forbids. `SHOULD` applies by
   default. `MAY` is optional.
-- **Exceptions.** Define who reviews, approves and escalates deviations. An exception takes effect
-  only when the article itself states what is allowed, where and under which conditions, and links
-  to the approving 📌 decision in `DECISIONS.md`. Block unlisted deviations. Move expired or revoked
+- **Exceptions.** Define who reviews, approves and escalates deviations. Move expired or revoked
   exceptions to `RESOLVED.md`.
 - **Interface.** For projects with a UI, include [UI/UX Principles](skills/ui-ux.md) by reference.
 - **Technology.** Adopted languages, frameworks and tools.
