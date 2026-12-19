@@ -8,9 +8,9 @@ On wide forms, [keep actions near the start of the text](../DECISIONS.md#answers
 
 ### Reply to a question
 
-**Fable 2** — compact reply, keyboard shortcuts and the 🎯 tooltip. Double-click the item to toggle selection.
+**Revised Fable 2** — the field holds only text. Actions stay below it while typing. Double-click the item to toggle 🎯.
 
-![Fable 2 at rest, Reply shortcut tooltip and just doubleclick on the target](reports/comparison/reply.png)
+![Reply below the focused field, shortcut tooltip and just doubleclick on the target](reports/comparison/reply.png)
 
 ![Original question and four reply layouts](reports/comparison/question.png)
 
@@ -53,7 +53,7 @@ More: F [model](reports/fable-designs/model-1280-light.png) · [today's shots](r
 | Control | Change | Task |
 |---|---|---|
 | Q&A form | Compact field. Signing in Settings. Red ✕ Dismiss · Elaborate · More · Esc below. | BT.6a |
-| Form save `💬` | 💬 `Ctrl ↵` and mic inside at left. Reply tooltip includes `Ctrl+Shift+Enter` for Reply and next. | BT.6a |
+| Form save `💬` | 💬 `Ctrl ↵` and mic below the field at left. Reply tooltip includes `Ctrl+Shift+Enter` for Reply and next. | BT.6a |
 | 💡 form | Keep Accept and Dismiss visible when Reply opens the field. Each action includes the optional note. | BT.6 |
 | Row | a visible **Reply** on every open item; **✎ Edit reply** on your own reply | BT.7 |
 | Strip | **❓ n waiting on you** first · **Next ❓ (n)**, also after each save | BT.7, BT.8 |
@@ -128,7 +128,7 @@ More: F [model](reports/fable-designs/model-1280-light.png) · [today's shots](r
   - ( ) Astra 2 — compact row inside the field
   - ( ) Fable 1 — keep the main actions in one row below the answer
   - ( ) Fable 2 — put Reply inside the field and the other actions below
-  > 💬👾 → [BT-D12](../DECISIONS.md#answers) — Fable 2 with the revised footer and Reply tooltip.
+  > 💬👾 → [BT-D12](../DECISIONS.md#answers) — 👤parf "or if u wan to keep it - move it below". Keep Reply and Esc below the field.
 - ❓ BTQ21 Where should the [suggestion controls](#comment-on-a-suggestion) sit when the comment field opens?
   - ( ) Astra 1 — separate footer below the comment
   - ( ) Astra 2 — compact row inside the field

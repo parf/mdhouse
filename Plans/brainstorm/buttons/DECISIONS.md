@@ -50,9 +50,10 @@ Questions: [proposal](reports/proposal.md#questions) · tasks: [TODO.md](TODO.md
   "cant have buttons on right of wide textarea". Keep form actions together at the left edge so
   the pointer travel from the start of the text stays short as the field grows.
 - 📌 BT-D12 [Fable 2](qa-ask/proposal.md#reply-to-a-question) — 👤parf, BTQ20 and BTQ16.
-  - Compact field with 💬 `Ctrl ↵` and mic inside, bottom left. Show `Ctrl+Shift+Enter` (Reply and next)
-    only in the Reply tooltip on hover or focus. Keep the shortcut.
-  - Bottom row — red ✕ Dismiss · 🔍 Elaborate · ⋯ More · Esc. Omit the save destination. Signing lives in Settings.
+  - 👤parf "or if u wan to keep it - move it below". Keep one left-aligned row below the text while typing.
+    💬 `Ctrl ↵` · mic · red ✕ Dismiss · 🔍 Elaborate · ⋯ More · Esc. Wrap on narrow screens.
+  - Keep `Ctrl+Shift+Enter` (Reply and next) in the Reply tooltip on hover or focus. Keep the shortcut.
+    Omit the save destination. Signing lives in Settings.
 - 📌 BT-D13 [Ask AI](qa-ask/proposal.md#ask-ai) — 👤parf "near send button - no extra texts" (BTQ22).
   - Recipient once at the top. Show only 🎯 and the count immediately after Send, hidden at zero.
     Omit the page name and item IDs. Still send the page URL, optional note and all marked items.
