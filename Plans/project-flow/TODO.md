@@ -194,23 +194,24 @@ Two reports, the method of the owner's code-review prompts (its review and merge
 
 Automations:
 
-- [ ] PF.26 Scheduled flow step: a registration names a step instead of a package —
+- [x] PF.26 Scheduled flow step: a registration names a step instead of a package —
   `{"id", "step", "when", "maxLate"?, "notify"?}`; steps `detect` · `docs-update` · `report` · `report-week` ·
   `delivery`, never `resolve` or `docs-new` (code and new pages only on a person's button); approval, caps, replay
   and the `schedule` stamp as MW.11; a firing sends the same `flow` message as the button to the project's default
   Ask AI agent and records the output file in the run index (PFQ8)
-  - Gate: independent review (cron target, approval)
+  - [x] Gate: independent review (cron target, approval)
   - Progress: `SCHEDULED_STEPS`; `parseRegistration` `step` (no flow/range); `Automation` → `AutoDeps.sendStep`; `serve()`
     `scheduledStep` → `stepAsk` (shared with the button) to the project's default agents; tests `automation`,
     `automation-routes` (#md/w2, branch `pf-e2-2`)
-- [ ] PF.27 Set up a scheduled flow: **New automation** on the Automation page — pick a step, a clock (weekdays 08:00 ·
+- [x] PF.27 Set up a scheduled flow: **New automation** on the Automation page — pick a step, a clock (weekdays 08:00 ·
   Friday 17:00 · every day at · custom cron) → writes `.mdhouse/automation/<id>.json`, then the existing Approve
   (admin only); each schedulable Run Flow button gets a ⏰ link to it, prefilled
   - Write route in the document write order; exclusive — 409 `exists`; the file passes `parseRegistration`
-  - Gate: independent review (write route)
+  - [x] Gate: independent review (write route)
   - Progress: `POST /api/automation/new` (authz `automation`, Team denied); Automation page **New automation** (`clockCron`:
     local time → UTC); ⏰ on Run Flow steps; tests `automation-routes`, `automation-ui`, `authz`, `team-runtime` (#md/w2,
     branch `pf-e2-2`)
+  - ✅ PF.26 + PF.27: #md/w2 `4b3bd81`, review PASS, merged `a481022`
 - [ ] PF.25 Daily and weekly edition at `/<project>/?edition=day|week`: one page composed from the files the steps
   write, with day and week switchers (PFQ3, PFQ4, [PF-D14](DECISIONS.md#run-flow))
   - Day: **Issues** · **People** (code review) · **Shipped** (feature delivery) · **Docs** · **Plans**; each result as
