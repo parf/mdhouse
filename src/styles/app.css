@@ -318,7 +318,7 @@ a.icon-btn { text-decoration: none; }
 .settings-option label.settings-scheme-field { gap: 8px; }
 .settings-scheme { font: inherit; font-family: var(--mono); width: 9em; padding: 3px 8px; color: var(--fg); background: var(--bg); border: 1px solid var(--border-strong); border-radius: var(--radius); }
 @media (hover: none), (pointer: coarse) { .settings-scheme { font-size: 16px; min-height: 44px; } }
-.edit-link, .git-link { flex: none; }
+.edit-link { flex: none; }
 
 .brand {
   font-weight: 650;
@@ -1855,22 +1855,16 @@ kbd {
 .git-btn:disabled { opacity: 0.5; cursor: default; }
 .git-btn.primary { color: var(--accent-fg); background: var(--accent); border-color: var(--accent); }
 .git-btn.quiet { color: var(--fg-muted); background: transparent; }
+a.git-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .git-actions { margin: 0 7px 18px; font-size: 12.5px; }
 .git-buttons { display: flex; gap: 6px; }
-.git-confirm, .git-commit {
+.git-confirm {
   margin-top: 8px; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius);
   background: var(--bg-panel); display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
 }
 .git-confirm b { color: var(--warn); flex-basis: 100%; }
-:is(.git-confirm, .git-commit) ul { flex-basis: 100%; margin: 0; padding-left: 0; list-style: none; font-size: 12px; }
-:is(.git-confirm, .git-commit) li code { display: inline-block; min-width: 1.6em; color: var(--fg-muted); }
-.git-commit li.non-md { color: var(--warn); }
-.git-commit-head { margin: 0; flex-basis: 100%; color: var(--fg-muted); }
-.git-nonmd { flex-basis: 100%; color: var(--warn); }
-.git-message {
-  flex: 1 1 300px; font: inherit; padding: 4px 8px; color: var(--fg); background: var(--bg);
-  border: 1px solid var(--border-strong); border-radius: var(--radius);
-}
+.git-confirm ul { flex-basis: 100%; margin: 0; padding-left: 0; list-style: none; font-size: 12px; }
+.git-confirm li code { display: inline-block; min-width: 1.6em; color: var(--fg-muted); }
 .git-note { margin: 8px 0 0; padding: 6px 10px; font-size: 11.5px; white-space: pre-wrap; color: var(--danger); background: var(--bg-panel); border-radius: var(--radius); }
 .git-note.ok { color: var(--fg-muted); }
 .git-commits { font-size: 13px; }
@@ -2090,11 +2084,6 @@ button.sync-chip { cursor: pointer; }
 
 /* Commit this one file, beside that mark. The message row wraps onto its own line, and the
    note stays after the mark has gone — a push can still be reporting. */
-.doc-commit { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.doc-commit .git-btn { font-size: 11.5px; padding: 1px 8px; }
-.doc-commit .git-message { flex: 0 1 240px; font-size: 12px; padding: 2px 7px; }
-.doc-commit .git-note { margin: 0; padding: 2px 8px; display: inline-flex; align-items: center; gap: 8px; max-width: 60ch; }
-.doc-commit .git-note .text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ── views V1 / V2: the switch under the root select, the chips on a page's title ── */
 
@@ -2401,7 +2390,7 @@ h1:hover .view-add, .crumbs:hover .view-add, .view-add:focus-within { opacity: 1
   .md input.task-checkbox:focus-visible::before { outline: 2px solid var(--accent); outline-offset: 2px; }
   /* The icons grew to 44px: the title row wraps instead of running into the Edit button. */
   :is(.doc-title, .doc-title-row) { flex-wrap: wrap; }
-  :is(.git-link, .edit-link) { margin-left: 4px; }
+  .edit-link { margin-left: 4px; }
   .badge.count::after { inset: -15px -15px; }
   .md .opt { min-height: 44px; align-items: center; }
   .md .opt input { width: 22px; height: 22px; }
@@ -2423,7 +2412,6 @@ h1:hover .view-add, .crumbs:hover .view-add, .view-add:focus-within { opacity: 1
 /* Fields are 16px so a phone does not zoom in on focus; every button of a form is a full touch target. */
 @media (pointer: coarse) {
   :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, select) { font-size: 16px; }
-  .git-message, .doc-commit .git-message { min-height: 44px; font-size: 16px; padding: 4px 10px; }
   .md .qa-edit .bar:not(.qa-tabs) { gap: 8px; }
   :is(.md .qa-edit .bar button, .md .qa-saved button, .qa-strip .qa-next-chip, .md .add-kind, .md .answer-cancel, .editor-actions button, .editor-note button, .ab-bar button, .ab-pick, .ab-to .ab-chip, .diff-reset, .git-list h2 .fold, button.sync-chip) { min-height: 44px; min-width: 44px; padding: 4px 12px; font-size: 14px; }
   .md .form-edit { min-width: 44px; min-height: 44px; justify-content: center; }

@@ -386,6 +386,8 @@ export interface RemoteState {
   ahead?: number;
   behind?: number;
   message?: string;
+  /** No remote named origin is configured (not: origin did not answer). */
+  noOrigin?: true;
 }
 
 /** A refused git action: the reason, and the files it is about. */
@@ -412,9 +414,7 @@ export const api = {
   gitCommits: (p: string, skip = 0) => get<{ commits: GitCommit[] }>('/api/git/commits', { p, skip }),
   gitFiles: (p: string) => get<{ files: string[]; capped: boolean }>('/api/git/files', { p }),
   gitRemote: (p: string, fresh = false) => get<RemoteState & { cachedAt: number | null }>('/api/git/remote', { p, fresh: fresh ? 1 : undefined }),
-  gitCommit: (p: string, message: string, files: string[], nonMd: boolean) => gitPost('/api/git/commit', { p, message, files, nonMd }),
   /** One file, from its own page — `git commit -- <file>`; `p` is `<rootId>/<rel>`. */
-  gitCommitFile: (p: string, message: string) => gitPost('/api/git/commit-file', { p, message }),
   /** The ticked files of a folder's repo (`p` = `<rootId>/<dir>`), each as the page saw it: repo-relative path and porcelain code. */
   gitCommitFiles: (p: string, message: string, files: Array<{ path: string; code: string }>) => gitPost('/api/git/commit-files', { p, message, files }),
   gitSync: (p: string, action: 'pull' | 'push', confirmed: boolean) => gitPost(`/api/git/${action}`, { p, confirmed }),

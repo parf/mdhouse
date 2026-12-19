@@ -123,7 +123,7 @@ if (want('head')) {
   await tap('.doc-sheet .icon-btn', 0);
   await tap('.doc-context > summary', 0);
   await audit('doc-context');
-  say('  context: ' + await ev(`document.querySelector('.doc-context').open + ' commit btn visible: ' + !!document.querySelector('.doc-context .doc-commit .git-btn')`));
+  say('  context: ' + await ev(`document.querySelector('.doc-context').open`));
 }
 if (want('doc')) {
   await go('/repo/README.md');

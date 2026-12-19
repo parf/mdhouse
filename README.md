@@ -111,8 +111,8 @@ Writes need a project served with `--rw`: `mdhouse -p --rw folder(s)`. The marku
 
 **Commit from the page**
 
-- The git view: Commit (Markdown; any other file only once ticked), Pull, Push
-- A document's uncommitted changes: **Reset file** — back to the last commit, after a confirm
+- The git view: **Commit n files…** → the Changes tab (each file, its diff, a tick), Pull, **Push n**; no origin → both off, with the fix
+- A document's uncommitted changes: **Discard changes to <file>** — back to the last commit, after a confirm
 
 🛡 Each write changes only its own lines; if the file changed meanwhile it is refused and your
 text is kept

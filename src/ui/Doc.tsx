@@ -7,7 +7,7 @@ import { renderMermaid } from './mermaid-render';
 import { loadWide, saveWide } from './wide';
 import { api, type DocPayload, type DocAuthors, type HistoryPayload } from './api';
 import type { Mark } from '../lib/prefs';
-import { IconStar, IconMute, IconLink, IconClock, IconGit, IconGitMark, IconWide, IconDiff, IconDiffDoc, IconEdit, IconCode, IconEye, IconEyeOff, IconBus } from './icons';
+import { IconStar, IconMute, IconLink, IconClock, IconGit, IconWide, IconDiff, IconDiffDoc, IconEdit, IconCode, IconEye, IconEyeOff, IconBus } from './icons';
 import { AgentBusPanel, type AbState } from './AgentBusPanel';
 import { useViewer } from './viewer';
 import { canOpenEditor, editPageUrl } from './edit-page';
@@ -70,8 +70,6 @@ interface Props {
   /** How many files the root's repo has changed — the head's Changes n; undefined when not known. */
   changes?: number;
   /** The root's git view; the button shows only when the root is inside a repo. */
-  rootGitUrl?: string;
-  onOpenRootGit?: () => void;
   onOpenRootDir?: () => void;
   /** `edit:/full/path` for this document, or null when the edit link is turned off. */
   editHref?: string | null;
@@ -102,8 +100,6 @@ export function Doc({
   rootName,
   rootDirUrl,
   changes,
-  rootGitUrl,
-  onOpenRootGit,
   onOpenRootDir,
   editHref,
   onReload,
@@ -1244,37 +1240,21 @@ export function Doc({
       class="diff-reset"
       title="Throw away the uncommitted changes in this file: git checkout HEAD -- file"
       onClick={async () => {
-        if (!confirm(`Reset ${doc.rel} to the last commit? Its uncommitted changes are lost.`)) return;
+        if (!confirm(`Discard the changes to ${doc.rel}? It goes back to the last commit; its uncommitted changes are lost.`)) return;
         try {
           await api.gitReset(`${doc.root}/${doc.rel}`, diff.hash ?? '');
           setView('doc');
           onReload?.();
         } catch (err) {
-          setTaskNote(`Could not reset the file: ${(err as Error).message}`);
+          setTaskNote(`Could not discard the changes: ${(err as Error).message}`);
           onReload?.();
         }
       }}
     >
-      Reset file
+      Discard changes to {doc.rel.split('/').pop()}
     </button>
   );
 
-  const gitLinkEl = rootInRepo && rootGitUrl && !team && (
-    <a
-      class="icon-btn git-link"
-      href={rootGitUrl}
-      title="The git view — what changed, by commit"
-      aria-label="Git view"
-      onClick={(e) => {
-        if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
-        e.preventDefault();
-        onOpenRootGit?.();
-      }}
-    >
-      <IconGitMark />
-      <span class="lbl">Git view</span>
-    </a>
-  );
   const extEditEl = editAt && (
     <a class="icon-btn edit-link" href={editAt} title={`Open ${editTarget(editAt)} in your editor (x)`} aria-label="Open in editor" aria-keyshortcuts="X">
       <span class="glyph" aria-hidden="true">↗</span>
@@ -1569,7 +1549,6 @@ export function Doc({
               </div>
             )}
             {actionBtns}
-            {gitLinkEl}
             {extEditEl}
           </div>
         </>

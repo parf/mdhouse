@@ -53,9 +53,9 @@ by label (`scripts/`, `Plans/*/scripts/`) — in one commit. Alt+1…9 keep thei
   - [BT-D13](DECISIONS.md#answers) Recipient once at top. 🎯 count beside Send only when positive. No page name or IDs.
 - [x] BT.14 Dialog and Run Flow: the next step is the one filled button · Send answers · ⁉️ Write work report (BTQ5) waits on the owner ·
   All flows → Custom run → Preview → Run · target Folder · FlowBar ✅ Done
-- [ ] BT.15 Git: Commit n files… → the Changes tab · Push n, off with "Nothing to push" · no remote → off with the
+- [x] BT.15 Git: Commit n files… → the Changes tab · Push n, off with "Nothing to push" · no remote → off with the
   reason · ↻ Check origin · Discard changes to <file> · `DocCommit` and phone "Git view" go
-  - Gate: independent review (commit and push paths)
+  - [ ] Gate: independent review (commit and push paths)
 - [ ] BT.16 Settings: Allow editing switch · Save project · Approve this version · Revoke approval · About shortcut
   table (Alt+1…9, Ctrl+S, Ctrl+Shift+Space)
 - [ ] BT.18 Refresh README screenshots after B3

@@ -69,7 +69,7 @@ export function RemoteBar({ p, info, onState }: { p: string; info: GitInfo; onSt
         }}
         title="Ask origin again — read-only, nothing is fetched"
       >
-        ↻
+        ↻ Check origin
       </button>
       {remote && remote !== 'checking' && <span class={`git-remote-state ${remote.state}`}>{REMOTE_TEXT[remote.state](remote)}</span>}
       {remote === 'checking' && <span class="git-remote-state">asking origin…</span>}
@@ -78,27 +78,32 @@ export function RemoteBar({ p, info, onState }: { p: string; info: GitInfo; onSt
 }
 
 /**
- * Commit, pull and push, in a writable folder. Commit is `git commit -a`: the files it takes are
- * listed first, and any that is not Markdown has to be ticked. Pull and push with uncommitted
- * files ask first, and only go when those are all Markdown.
+ * Commit, pull and push, in a writable folder. Commit is a link to the Changes tab, where every changed
+ * tracked file starts ticked and each is seen before it goes. Pull and push with uncommitted files ask
+ * first, and only go when those are all Markdown. With no origin both are off and say why.
  */
-export function GitActions({ p, info, onDone, remote }: { p: string; info: GitInfo; onDone: () => void; remote?: RemoteState | null }) {
+export function GitActions({ p, info, onDone, remote, changesUrl, go }: {
+  p: string;
+  info: GitInfo;
+  onDone: () => void;
+  remote?: RemoteState | null;
+  /** The project's Changes tab, and the app's navigation for it. */
+  changesUrl: string;
+  go: (url: string) => void;
+}) {
   const busyGit = info.sync?.busy ?? null;
   // What origin said: nothing new there — Pull is off; something new — Pull stands out.
+  // No remote named origin — both off, with the fix; origin not answering leaves them on.
+  const noOrigin = remote?.noOrigin ? 'No remote named origin — add one in a terminal: git remote add origin <url>' : null;
   // Nothing to push: the branch is on origin and holds no commit origin lacks.
   // Local, so right the moment a push lands — `origin/<branch>` moves with it.
-  const nothingToPush = !!info.sync?.upstream && info.sync.ahead === 0;
+  const ahead = info.sync?.ahead ?? 0;
+  const nothingToPush = !!info.sync?.upstream && ahead === 0;
   const toPull = remote ? (remote.state === 'same' || remote.state === 'ahead' ? 'none' : remote.state === 'none' ? null : 'some') : null;
   const files = info.dirty.filter((f) => f.code !== '??');
-  const [open, setOpen] = useState(false);
-  const [message, setMessage] = useState(info.commitMessage);
-  const [nonMd, setNonMd] = useState(false);
   const [busy, setBusy] = useState('');
   const [note, setNote] = useState<{ text: string; ok?: boolean } | null>(null);
   const [confirm, setConfirm] = useState<{ action: 'pull' | 'push'; files: GitInfo['dirty'] } | null>(null);
-  const hasNonMd = files.some((f) => !f.md);
-
-  useEffect(() => setMessage((m) => m || info.commitMessage), [info.commitMessage]);
 
   const sync = async (action: 'pull' | 'push', confirmed: boolean) => {
     setBusy(action);
@@ -116,47 +121,32 @@ export function GitActions({ p, info, onDone, remote }: { p: string; info: GitIn
     }
   };
 
-  const commit = async () => {
-    setBusy('commit');
-    setNote(null);
-    try {
-      const r = await api.gitCommit(p, message, files.map((f) => f.path), nonMd);
-      setNote({ text: r.output.split('\n')[0] ?? 'committed', ok: true });
-      setOpen(false);
-      setMessage('');
-      setNonMd(false);
-      onDone();
-    } catch (e) {
-      setNote({ text: (e as Error).message });
-      onDone();
-    } finally {
-      setBusy('');
-    }
-  };
-
   return (
     <div class="git-actions">
       <div class="git-buttons">
-        <button class="git-btn" disabled={!files.length || !!busy || !!busyGit} onClick={() => setOpen((o) => !o)} title="git commit -a">
-          Commit{files.length ? ` (${files.length})` : ''}
-        </button>
+        {files.length > 0 && (
+          <a class="git-btn" href={changesUrl} onClick={(e) => follow(e, () => go(changesUrl))} title="The Changes tab: each file, its diff and a tick, then Commit">
+            Commit {files.length} file{files.length === 1 ? '' : 's'}…
+          </a>
+        )}
         <button
           class={`git-btn${toPull === 'some' ? ' bright' : ''}`}
-          disabled={!!busy || !!busyGit || toPull === 'none'}
+          disabled={!!busy || !!busyGit || toPull === 'none' || !!noOrigin}
           onClick={() => void sync('pull', false)}
-          title={toPull === 'none' ? 'Nothing to pull — origin has nothing new' : toPull === 'some' ? 'origin has new commits — git pull --ff-only' : 'git pull --ff-only'}
+          title={noOrigin ?? (toPull === 'none' ? 'Nothing to pull — origin has nothing new' : toPull === 'some' ? 'origin has new commits — git pull --ff-only' : 'git pull --ff-only')}
         >
           {busy === 'pull' ? 'Pulling…' : 'Pull'}
         </button>
         <button
           class="git-btn"
-          disabled={!!busy || !!busyGit || nothingToPush}
+          disabled={!!busy || !!busyGit || nothingToPush || !!noOrigin}
           onClick={() => void sync('push', false)}
-          title={nothingToPush ? 'Nothing to push — origin has every commit' : 'git push'}
+          title={noOrigin ?? (nothingToPush ? 'Nothing to push — origin has every commit' : 'git push')}
         >
-          {busy === 'push' ? 'Pushing…' : 'Push'}
+          {busy === 'push' ? 'Pushing…' : nothingToPush ? 'Nothing to push' : ahead > 0 ? `Push ${ahead}` : 'Push'}
         </button>
         {busyGit && <span class="git-busy">{busyGit} — finish it in a terminal first</span>}
+        {noOrigin && !busyGit && <span class="git-busy">{noOrigin}</span>}
       </div>
 
       {confirm && (
@@ -178,153 +168,8 @@ export function GitActions({ p, info, onDone, remote }: { p: string; info: GitIn
         </div>
       )}
 
-      {open && (
-        <div class="git-commit">
-          <p class="git-commit-head">
-            <code>git commit -a</code> takes:
-          </p>
-          <ul>
-            {files.map((f) => (
-              <li key={f.path} class={f.md ? '' : 'non-md'}>
-                <code>{f.code.trim() || 'M'}</code> {f.path}
-              </li>
-            ))}
-          </ul>
-          {hasNonMd && (
-            <label class="git-nonmd">
-              <input type="checkbox" checked={nonMd} onChange={(e) => setNonMd((e.target as HTMLInputElement).checked)} /> Commit the files that
-              are not Markdown too
-            </label>
-          )}
-          <input
-            class="git-message"
-            value={message}
-            placeholder="Commit message"
-            onInput={(e) => setMessage((e.target as HTMLInputElement).value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && message.trim() && (!hasNonMd || nonMd)) void commit();
-              if (e.key === 'Escape') setOpen(false);
-            }}
-            ref={(el) => el?.focus()}
-          />
-          <button class="git-btn primary" disabled={!message.trim() || (hasNonMd && !nonMd) || !!busy} onClick={() => void commit()}>
-            {busy === 'commit' ? 'Committing…' : 'Commit'}
-          </button>
-        </div>
-      )}
-
       {note && <pre class={note.ok ? 'git-note ok' : 'git-note'}>{note.text}</pre>}
     </div>
-  );
-}
-
-/** git's first line of output — the rest is help text, too much for the line under a title. */
-const firstLine = (text: string) => text.split('\n').find((l) => l.trim()) ?? text;
-
-/**
- * Commit this one file, from its own page: `git commit -- <file>`, so nothing else in the repo
- * goes with it. Either button opens one message row, pre-filled `Update <name>`.
- *
- * Stays mounted after the commit — `dirty` is a prop, not the condition that renders it — so a
- * push that came after has somewhere to report. It hides itself once it has nothing to say.
- */
-export function DocCommit({ p, name, dirty, onDone }: { p: string; name: string; dirty: boolean; onDone: () => void }) {
-  const [want, setWant] = useState<'commit' | 'push' | null>(null);
-  const [message, setMessage] = useState('');
-  const [busy, setBusy] = useState('');
-  // git's own output, of which only the first line is shown — the rest is on the note's title.
-  const [note, setNote] = useState<{ text: string; ok?: boolean; anyway?: boolean } | null>(null);
-  // The folder, for push: the repo routes resolve a folder, never a file.
-  const dir = p.replace(/\/[^/]*$/, '');
-
-  useEffect(() => {
-    if (dirty) return;
-    setWant(null);
-    setMessage('');
-  }, [dirty]);
-
-  if (!dirty && !note && !busy) return null;
-
-  const ask = (w: 'commit' | 'push') => {
-    setNote(null);
-    setWant((cur) => (cur === w ? null : w));
-    setMessage((m) => m || `Update ${name}`);
-  };
-
-  const push = async (confirmed: boolean) => {
-    setBusy('push');
-    try {
-      const r = await api.gitSync(dir, 'push', confirmed);
-      setNote({ text: r.output.trim() || 'pushed', ok: true });
-    } catch (e) {
-      // The commit is in; only the push did not go.
-      setNote({ text: `committed — push refused: ${(e as Error).message}`, anyway: e instanceof GitRefusal && e.confirm });
-    } finally {
-      setBusy('');
-      onDone();
-    }
-  };
-
-  const commit = async () => {
-    const andPush = want === 'push';
-    setBusy('commit');
-    setNote(null);
-    try {
-      const r = await api.gitCommitFile(p, message);
-      setWant(null);
-      setMessage('');
-      setNote({ text: r.output.trim() || 'committed', ok: true });
-      setBusy('');
-      onDone();
-      if (andPush) await push(false);
-    } catch (e) {
-      setNote({ text: (e as Error).message });
-      setBusy('');
-      onDone();
-    }
-  };
-
-  return (
-    <span class="doc-commit">
-      {dirty && (
-        <>
-          <button class="git-btn" disabled={!!busy} aria-expanded={want === 'commit'} onClick={() => ask('commit')} title={`git commit -- ${name}`}>
-            Commit
-          </button>
-          <button class="git-btn" disabled={!!busy} aria-expanded={want === 'push'} onClick={() => ask('push')} title={`git commit -- ${name}, then git push`}>
-            Commit + Push
-          </button>
-        </>
-      )}
-      {want && (
-        <>
-          <input
-            class="git-message"
-            value={message}
-            placeholder="Commit message"
-            onInput={(e) => setMessage((e.target as HTMLInputElement).value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && message.trim() && !busy) void commit();
-              if (e.key === 'Escape') setWant(null);
-            }}
-            ref={(el) => el?.focus()}
-          />
-          <button class="git-btn primary" disabled={!message.trim() || !!busy} onClick={() => void commit()}>
-            {busy === 'commit' ? 'Committing…' : busy === 'push' ? 'Pushing…' : want === 'push' ? 'Commit + Push' : 'Commit'}
-          </button>
-        </>
-      )}
-      {note && (
-        <span class={note.ok ? 'git-note ok' : 'git-note'} title={note.text}>
-          <span class="text">{firstLine(note.text)}</span>
-          {note.anyway && (
-            <button class="git-btn" disabled={!!busy} onClick={() => void push(true)}>
-              Push anyway
-            </button>
-          )}
-        </span>
-      )}
-    </span>
   );
 }
 

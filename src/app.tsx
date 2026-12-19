@@ -1039,8 +1039,6 @@ function App({ entry: first }: { entry: AdminEntry }) {
           rootDirUrl={dirPageUrl('', doc?.root)}
           changes={doc?.root === rootId ? changeCount : undefined}
           onOpenRootDir={() => openDirPage('', doc?.root)}
-          rootGitUrl={`${dirPageUrl('', doc?.root)}?git`}
-          onOpenRootGit={() => go(`${dirPageUrl('', doc?.root)}?git`)}
           onAgentPanel={() => setSidebar('off')}
           writable={liveWritable(doc, docRoot)}
         />
