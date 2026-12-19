@@ -32,9 +32,11 @@ export const badges = (html: string) =>
 /** The author chip: a named badge, or a bare one (`👾` — the agent). */
 const whoChip = (who: string) => (/^(👤|👥|👾|📡)$/u.test(who) ? `<span class="who" data-kind="${BADGES[who]}">${who}</span>` : badges(esc(who)));
 
-/** 🌟 / ⭐ in an option's text become labels. */
+/** 🌟 / ⭐ in an option's text: the glyph alone, its meaning in the tooltip and accessible name. */
 const labels = (html: string) =>
-  html.replace(/\s*🌟/gu, ' <span class="suggest">🌟 suggested</span>').replace(/\s*⭐/gu, ' <span class="suggest">⭐ runner-up</span>');
+  html
+    .replace(/\s*🌟/gu, ' <span class="suggest" role="img" aria-label="recommended" title="Recommended">🌟</span>')
+    .replace(/\s*⭐/gu, ' <span class="suggest" role="img" aria-label="runner-up" title="Runner-up">⭐</span>');
 /** A body with paragraphs or a list is rendered as blocks; a run of lines is one inline paragraph. */
 const blocky = (body: string) => /\n\s*\n|\n\s*[-*+]\s|\n\s*\d+[.)]\s|\n\s*(```|~~~)/.test(body);
 
@@ -79,23 +81,31 @@ export function qaHtml(r: QaRender) {
   /** The whole reply as one run of text — a folded item shows its first lines. */
   const firstLine = (rep: Reply) => `${rep.who ? whoChip(rep.who) : ''}${inline(rep.body.replace(/^\s*[-*+]\s+/gm, '• '))}`;
 
-  /** `issue`: the tooltips name the issue rather than the question; both take ✓ Accept / ✗ Dismiss. */
+  /**
+   * `issue`: the tooltips name the issue rather than the question; both take ✓ Accept / ✗ Dismiss. Each turn says
+   * who wrote it: `by-ai` (👾, or an unsigned 💡) sits on the left, `by-person` (any other author, unsigned too) on
+   * the right; an agent's record (`→ <sha>`) is neither.
+   */
   function replyHtml(rep: Reply, quiet: boolean, issue: boolean, a: Act | null): string {
     const line = ` data-line="${rep.start + 1}"`;
     const at = actAttrs(a, { reply: rep.start + 1 });
     const who = rep.who ? whoChip(rep.who) : '';
+    const by = /^👾/u.test(rep.who ?? '') || (rep.suggest && !rep.who) ? ' by-ai' : ' by-person';
     if (rep.suggest && rep.verdict) {
-      return `<div class="reply proposal decided ${rep.verdict === '✅' ? 'taken' : 'declined'}"${line}>${rep.verdict} 💡 ${who}<span class="txt">${inline(rep.body)}</span></div>`;
+      return `<div class="reply proposal decided ${rep.verdict === '✅' ? 'taken' : 'declined'}${by}"${line}>${rep.verdict} 💡 ${who}<span class="txt">${inline(rep.body)}</span></div>`;
     }
-    if (rep.suggest && quiet) return `<div class="reply proposal decided"${line}>💡 ${who}<span class="txt">${inline(rep.body)}</span></div>`;
+    if (rep.suggest && quiet) return `<div class="reply proposal decided${by}"${line}>💡 ${who}<span class="txt">${inline(rep.body)}</span></div>`;
     if (rep.suggest) {
       const acts =
-        `<span class="s-act"><button class="accept" type="button" data-tip="${issue ? 'Accept the solution — the agent does it' : 'It is the answer'}"${at}>✓ Accept</button>` +
+        `<span class="s-act"><button class="accept" type="button" aria-label="Accept" data-tip="Accept — ${issue ? 'the agent does it' : 'it is the answer'} · Ctrl+Enter"${at}>✓ <kbd class="kb">Ctrl ↵</kbd></button>` +
         `<button class="reject" type="button" data-tip="Closes the item — the ${issue ? 'issue' : 'question'} becomes 🚫"${at}>✗ Dismiss</button>` +
         `<button class="s-reply" type="button" data-tip="A form — a reply, or Accept / Dismiss with a note"${at}>💬 Reply</button></span>`;
-      return `<div class="reply proposal"${line}>💡 ${who}<span class="txt">${inline(rep.body)}</span>${acts}</div>`;
+      return `<div class="reply proposal${by}"${line}>💡 ${who}<span class="txt">${inline(rep.body)}</span>${acts}</div>`;
     }
-    const cls = `reply${rep.partial ? ' partial' : ''}${isRecord(rep) ? ' record' : ''}`;
+    // a filed ticket (`🎫ID → 👥team`): who has it and its ID as text — the tracker URL is not known (BT-D18)
+    const filed = isRecord(rep) ? /^🎫(\S+)\s*→\s*(.+)$/u.exec(rep.body.trim()) : null;
+    if (filed) return `<div class="reply record ticketed"${line}>🎫 Ticketed to ${badges(esc(filed[2]!))} · <span class="tid">${esc(filed[1]!)}</span></div>`;
+    const cls = `reply${rep.partial ? ' partial' : ''}${isRecord(rep) ? ' record' : by}`;
     const lead = `${rep.partial && !/^elaborate\b/i.test(rep.body) ? '⚠️ ' : ''}${who}`;
     // a plain reply opens its own form when clicked, and ends with ✎ Edit reply; a record does neither
     const open = `${line}${isRecord(rep) ? '' : at}`;
@@ -228,7 +238,7 @@ export function qaHtml(r: QaRender) {
       .join(' ');
     // checkboxes (any of): ticking does not settle the question — ✓ done does
     const doneBtn = options.some((o) => o.option === 'check')
-      ? `<button class="c-done" type="button" data-tip="Answers the question with the ticked options"${actAttrs(a)}>✓ Confirm picks</button>`
+      ? `<button class="c-done" type="button" aria-label="Confirm picks" data-tip="Confirm picks — answers the question with the ticked options · Ctrl+Enter"${actAttrs(a)}>✓ <kbd class="kb">Ctrl ↵</kbd></button>`
       : '';
     const chip = status === '🎫' ? '<span class="tag">ticket pending</span>' : status === '⏳' || st.triaged ? '<span class="tag">waiting on agent</span>' : doneBtn;
     // an open question or finding opens its form when its body is clicked (`opens`), and ends with a visible 💬 Reply;

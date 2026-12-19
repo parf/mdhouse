@@ -1,7 +1,7 @@
 // BT.7 (BT-D14, BTQ4, BTQ10): item rows — a visible 💬 Reply on every open item (the only 💬 on a question's row);
 // the green ? is status only, Change answer opens the form with the pick kept; plain tags; 🎯 `just doubleclick`
 // at 0.4; a double-click, a 🎯 click and Alt+9 each toggle 🎯 once; ❓ n waiting on you first in the strip;
-// after a save, the saved line `Saved to bt.md · not sent to the AI` + Next ❓; ✎ Edit reply.
+// after a save, the saved line `✓ Saved On this page only` + Next ?; ✎ Edit reply.
 // Desktop: inside safe-smoke --rw with CHROME=…/chrome-mouse.sh. Usage: bun bt7-check.ts <shots-dir>
 import { click, ev, finish, key, open, report, root, send, shot, until } from './cdp-lib';
 const [out = '.'] = process.argv.slice(2);
@@ -114,7 +114,7 @@ const saved = await Bun.file(FILE).text();
 report(/- ❓ Q2 Which port\?\n {2}- \( \) 7790 🌟\n {2}- \( \) 7791\n {2}> 💬 .*either is fine/.test(saved), 'Q2: a reply without a pick — written, no option picked', saved.split('\n').slice(6, 11));
 // the saved line under Q2
 const line = await ev(`${item('Q2')}.querySelector('.qa-saved')?.textContent ?? null`);
-report(/^Saved to bt\.md · not sent to the AINext \? \(\d\)$/.test(line ?? ''), 'after a save: Saved to bt.md · not sent to the AI + Next ❓ (n) under the item', line);
+report(/^✓ Saved On this page onlyNext \? \(\d\)$/.test(line ?? '') && (await ev(`${item('Q2')}.querySelector('.qa-saved-note').title`)) === 'Saved to bt.md · not sent to the AI', 'after a save: ✓ Saved On this page only (tooltip: Saved to bt.md · not sent to the AI) + Next ? (n) under the item', line);
 report(!(await ev(`!!document.querySelector('.qa-saved .qa-send')`)), 'Ask AI off in the scratch: no Send in the saved line');
 await ev(`${item('Q2')}.scrollIntoView({block:'center'})`);
 await shot(out, 'bt7-saved-light-1280');

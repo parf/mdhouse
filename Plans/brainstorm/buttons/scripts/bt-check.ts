@@ -66,9 +66,10 @@ if (mode === 'ro') {
   await shot('ro-light-1280');
 } else {
   // BT.5 labels on the items
-  const s = await ev(`[...document.querySelectorAll('.md .s-act button')].map(b=>b.textContent).join('|')`);
-  report(s === '✓ Accept|✗ Dismiss|💬 Reply|✓ Accept|✗ Dismiss|💬 Reply', '💡 buttons: ✓ Accept · ✗ Dismiss · 💬 Reply (question and issue)', s);
-  report((await ev(`document.querySelector('.md button.c-done')?.textContent`)) === '✓ Confirm picks', 'any-of: ✓ Confirm picks');
+  const s = await ev(`[...document.querySelectorAll('.md .s-act button')].map(b=>(b.getAttribute('aria-label')??'')+'='+b.textContent).join('|')`);
+  report(s === 'Accept=✓ Ctrl ↵|=✗ Dismiss|=💬 Reply|Accept=✓ Ctrl ↵|=✗ Dismiss|=💬 Reply', '💡 buttons (BT-D7): ✓ Ctrl ↵ named Accept · ✗ Dismiss · 💬 Reply (question and issue)', s);
+  const done = await ev(`(()=>{const b=document.querySelector('.md button.c-done');return b&&[b.textContent,b.getAttribute('aria-label'),b.dataset.tip]})()`);
+  report(done?.[0] === '✓ Ctrl ↵' && done?.[1] === 'Confirm picks' && /^Confirm picks — .* · Ctrl\+Enter$/.test(done?.[2]), 'any-of: ✓ Ctrl ↵ named Confirm picks, the tooltip names it', done);
   const tip = await ev(`document.querySelector('.md .s-act button.reject')?.dataset.tip`);
   report(/^Closes the item/.test(tip), '✗ Dismiss tooltip: closes the item', tip);
   // BT.8 count in the strip
@@ -79,7 +80,7 @@ if (mode === 'ro') {
   await until(`!!document.querySelector('.qa-edit')`);
   report((await ev(formItem)) === 'Q1', 'Next with nothing opened → Q1', await ev(formItem));
   const bar = await ev(`[...document.querySelectorAll('.qa-edit .bar button, .qa-edit .bar label')].map(b=>b.textContent.trim()).join(' | ')`);
-  report(bar === '💬 Ctrl ↵ | ✕ Dismiss | 🔍 Elaborate | ⋯ More | Esc | 🎫 Ticket | ⏸️ Defer', 'question form: BT-D2 / D12 labels in order (the second row after Esc)', bar);
+  report(bar === '💬 Ctrl ↵ | ✕ Dismiss1 | 🔍 Elaborate2 | ⋯ More | Esc | 🎫 Ticket3 | ⏸️ Defer4', 'question form: BT-D2 / D12 labels in order, BT-D17 digits (the second row after Esc)', bar);
   await shot('form-light-1280');
   // Cancel with a draft asks; Esc on the prompt keeps the text
   await typeText('half a thought');

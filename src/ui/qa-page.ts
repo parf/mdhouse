@@ -220,10 +220,31 @@ export function wireQa(el: HTMLElement, h: QaHandlers, token: string): () => voi
     h.act(hit.act.line, hit.act.hash, { op: 'target' });
   };
 
+  // Ctrl/⌘+Enter on a genuine control of an item presses that item's default, as a click on it would: a 💡's ✓ Accept
+  // (the same 💡), else the item's ✓ Confirm picks. Focus must be on the marked control itself — an authored node in a
+  // document never is — and the default is found by its own marking; forms handle their own keys.
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key !== 'Enter' || !(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey) return;
+    const t = e.target as HTMLElement;
+    if (t.closest('.qa-edit')) return;
+    const hit = markedAt(t, token);
+    if (!hit || hit.node !== t) return;
+    const a = hit.act;
+    const own =
+      a.reply !== undefined
+        ? ofItem(el, token, a, 'button.accept[data-act-reply]').find((b) => actOf(b, token)?.reply === a.reply)
+        : ofItem(el, token, a, 'button.c-done')[0];
+    if (!own) return;
+    e.preventDefault();
+    own.click();
+  };
+
   el.addEventListener('click', onClick);
   el.addEventListener('change', onChange);
   el.addEventListener('dblclick', onDblClick);
+  el.addEventListener('keydown', onKey);
   return () => {
+    el.removeEventListener('keydown', onKey);
     el.removeEventListener('click', onClick);
     el.removeEventListener('change', onChange);
     el.removeEventListener('dblclick', onDblClick);

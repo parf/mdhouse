@@ -1163,6 +1163,7 @@ a.icon-btn { text-decoration: none; }
 /* The Q&A form: a reply being written, under its item — 💬 Reply, the actions that fit, Cancel, 👤. */
 .md .qa-edit { display: grid; gap: 4px; margin: 6px 0 4px calc(1.6em + 4px); font-weight: 400; color: var(--fg); }
 .md .c-wrap > .answer-host .qa-edit { margin-left: 34px; }
+.md .qa-edit-title { font-size: 13px; font-weight: 600; color: var(--fg); }
 .md .qa-edit textarea {
   display: block; width: 100%; min-height: 3.2em; resize: vertical; box-sizing: border-box;
   font: inherit; line-height: 1.5; padding: 6px 54px 6px 8px; color: var(--fg); background: var(--bg-raised);
@@ -1170,53 +1171,64 @@ a.icon-btn { text-decoration: none; }
 }
 .md .qa-edit textarea:focus { outline: none; box-shadow: 0 0 0 2px color-mix(in srgb, var(--qa-answer) 25%, transparent); }
 .md .qa-edit.need textarea { border-color: var(--qa-question); box-shadow: 0 0 0 2px color-mix(in srgb, var(--qa-question) 25%, transparent); }
-.md .qa-edit .bar { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
-.md .qa-edit .bar[hidden] { display: none; }
-.md .qa-edit .bar button { font: inherit; font-size: 12px; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--border);
+:is(.md .qa-edit, .md .add-editor) .bar { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+:is(.md .qa-edit, .md .add-editor) .bar[hidden] { display: none; }
+:is(.md .qa-edit, .md .add-editor) .bar button { font: inherit; font-size: 12px; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--border);
   background: var(--bg-raised); color: var(--fg); cursor: pointer; position: relative; }
-.md .qa-edit .bar button.default { background: var(--qa-answer); color: #fff; border-color: var(--qa-answer); }
-.md .qa-edit .bar button:disabled { opacity: 0.45; cursor: default; }
-.md .qa-edit .bar .n { font: 600 10px/1 var(--mono); color: var(--fg-muted); border: 1px solid var(--border); border-radius: 3px; padding: 1px 3px; margin-right: 1px; }
-.md .qa-edit .bar .default .n { color: inherit; border-color: currentColor; }
+:is(.md .qa-edit, .md .add-editor) .bar button.default { background: var(--qa-answer); color: #fff; border-color: var(--qa-answer); }
+:is(.md .qa-edit, .md .add-editor) .bar button:disabled { opacity: 0.45; cursor: default; }
+/* BT-D17: an action's Alt digit beside its label; a red Dismiss keeps a red chip */
+:is(.md .qa-edit, .md .add-editor) .bar .n { font: 600 10px/1 var(--mono); color: var(--fg-muted); border: 1px solid var(--border); border-radius: 3px; padding: 1px 3px; margin-left: 5px; }
+.md .qa-edit .bar :is(.default, .dismiss) .n { color: inherit; border-color: currentColor; }
+/* ⋯ More's row: plain labeled actions under the tabs */
+:is(.md .qa-edit, .md .add-editor) .bar.more-row { gap: 14px; margin-top: 6px; }
+:is(.md .qa-edit, .md .add-editor) .bar.more-row > button { border: 0; background: none; padding: 1px 0; font-size: 13px; color: var(--fg-muted); }
+:is(.md .qa-edit, .md .add-editor) .bar.more-row > .form-edit { padding: 1px 0; font-size: 13px; text-decoration: none; }
 .md .qa-edit .bar button.dismiss { color: var(--danger); }
 /* The mic clears the resize handle in the corner; the text keeps clear of the mic (padding-right). */
 .md .qa-edit .voice-trigger { right: 16px; }
 /* Esc at the row's right end, flush with the field; on a wrapped row it stays right. */
-.md .qa-edit .bar:not(.more-row) > .cancel { margin-left: auto; }
+:is(.md .qa-edit, .md .add-editor) .bar:not(.more-row) > .cancel { margin-left: auto; }
 /* BT-D12 rounded tabs: the action row hangs from the field's bottom edge — straight sides, rounded lower corners,
    no top border, 3px gaps, 12px labels; the field's lower corners square while the tabs show */
 .md .qa-edit > .bar.qa-tabs { margin-top: -4px; gap: 3px; align-items: flex-start; }
 .md .qa-edit .voice-entry:has(+ .bar.qa-tabs:not([hidden])) textarea { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
-.md .qa-edit .bar.qa-tabs > button { border-top: 0; border-radius: 0 0 7px 7px; padding: 2px 11px 3px; font-size: 12px; line-height: 1.5;
+:is(.md .qa-edit, .md .add-editor) .bar.qa-tabs > button { border-top: 0; border-radius: 0 0 7px 7px; padding: 2px 11px 3px; font-size: 12px; line-height: 1.5;
   border-color: color-mix(in srgb, var(--qa-answer) 35%, var(--border));
   background: linear-gradient(var(--bg-raised), color-mix(in srgb, var(--fg) 5%, var(--bg-raised))); }
-.md .qa-edit .bar.qa-tabs > button.default { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
-.md .qa-edit .bar.qa-tabs > button:is(:hover, :focus-visible):not(:disabled) { filter: brightness(0.93); }
-.md .qa-edit .bar.qa-tabs .kb { font: inherit; font-weight: 600; border: 0; background: none; padding: 0; color: inherit; }
+:is(.md .qa-edit, .md .add-editor) .bar.qa-tabs > button.default { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+:is(.md .qa-edit, .md .add-editor) .bar.qa-tabs > button:is(:hover, :focus-visible):not(:disabled) { filter: brightness(0.93); }
+:is(.md .qa-edit, .md .add-editor) .bar.qa-tabs .kb { font: inherit; font-weight: 600; border: 0; background: none; padding: 0; color: inherit; }
 /* narrow: one row still — tighter tabs, ⋯ alone for More, 💬 without its key hint (the tooltip names it) */
 @media (max-width: 480px) {
-  .md .qa-edit > .bar.qa-tabs { gap: 2px; }
-  .md .qa-edit .bar.qa-tabs > button { padding-inline: 6px; }
-  .md .qa-edit .bar.qa-tabs :is(.more-toggle .lbl, .save .kb) { display: none; }
+  :is(.md .qa-edit, .md .add-editor) > .bar.qa-tabs { gap: 2px; }
+  :is(.md .qa-edit, .md .add-editor) .bar.qa-tabs > button { padding-inline: 6px; }
+  :is(.md .qa-edit, .md .add-editor) .bar.qa-tabs :is(.more-toggle .lbl, .save .kb, .n) { display: none; }
 }
 .qa-strip [data-tip]:focus-visible::after,
 .md .qa-edit .bar .save[data-tip]:focus-visible::after { content: attr(data-tip); position: absolute; left: 0; top: calc(100% + 4px); z-index: 10; white-space: nowrap;
   font: 12px/1.4 var(--sans); font-weight: 400; color: var(--bg); background: var(--fg); padding: 2px 7px; border-radius: 4px; pointer-events: none; }
 .md .qa-edit .bar .save { position: relative; }
-:is(.md .qa-edit .bar, .md .add-kind, .md .answer-cancel) .kb { font: 600 10px/1 var(--mono); color: var(--fg-muted); border: 1px solid var(--border); border-radius: 3px; padding: 1px 3px; margin-left: 2px; }
-.md .qa-edit .bar button.default .kb { color: inherit; background: transparent; border-color: color-mix(in srgb, currentColor 55%, transparent); }
-.md .qa-edit .discard { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; color: var(--fg); }
-.md .qa-edit .discard button { font: inherit; font-size: 12px; padding: 1px 8px; border-radius: 4px; border: 1px solid var(--border);
+:is(.md .qa-edit .bar, .md .add-editor .bar, .md .answer-cancel) .kb { font: 600 10px/1 var(--mono); color: var(--fg-muted); border: 1px solid var(--border); border-radius: 3px; padding: 1px 3px; margin-left: 2px; }
+:is(.md .qa-edit, .md .add-editor) .bar button.default .kb { color: inherit; background: transparent; border-color: color-mix(in srgb, currentColor 55%, transparent); }
+.md .qa-edit .discard { display: grid; gap: 4px; padding: 8px 10px; color: var(--fg); background: var(--bg-raised); border: 1px solid var(--border); border-radius: var(--radius); }
+.md .qa-edit .discard-text { color: var(--fg-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.md .qa-edit .discard-acts { display: flex; gap: 6px; }
+.md .qa-edit .discard button { font: inherit; font-size: 12px; padding: 1px 10px; border-radius: 4px; border: 1px solid var(--border);
   background: var(--bg-raised); color: var(--fg); cursor: pointer; }
+.md .qa-edit .discard button.keep { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.md .qa-edit .discard button.drop { color: var(--danger); }
+/* An error at the point of action: bright red, an alert triangle, what to do next (ui-ux #9) */
+.md .form-error { display: flex; gap: 6px; align-items: center; margin: 4px 0 0; font-size: 13px; font-weight: 600; color: var(--danger); }
+.md .form-error svg { flex: none; }
 .md .answer-cancel { color: var(--fg-muted); background: transparent; border: 1px solid var(--border-strong); }
 .md .answer-note { margin: 6px 0 0; font-size: 12.5px; color: var(--warn); }
 .md .form-edit { display: inline-flex; align-items: center; padding: 0 4px; color: var(--fg-muted); }
-/* The add form's row of kinds is full: its ✎ sits in the textarea's corner. */
-.md .add-editor { position: relative; }
-.md .add-editor > .form-edit { position: absolute; top: 14px; right: 22px; }
-.md .add-editor textarea { padding-right: 28px; }
 .md .form-edit:hover { color: var(--accent); }
-.md .form-opened { display: flex; align-items: center; gap: 8px; margin: 8px 0; padding: 8px 12px; font-size: 13px; color: var(--fg-muted); background: var(--bg-panel); border: 1px dashed var(--border-strong); border-radius: var(--radius); }
+.md .form-opened { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 8px 0; padding: 8px 12px; font-size: 13px; color: var(--fg); background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius); }
+.md .form-opened .opened-what { color: var(--fg-muted); }
+.md .form-opened .opened-back { font: inherit; font-weight: 600; padding: 2px 12px; border-radius: var(--radius); border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
+.md .form-opened .answer-cancel { margin-left: auto; }
 .md .form-opened span { margin-right: auto; }
 .md .form-opened button { font: inherit; font-size: 13px; padding: 3px 10px; border-radius: var(--radius); cursor: pointer; }
 
@@ -1289,18 +1301,18 @@ a.icon-btn { text-decoration: none; }
   font-size: 0.93em; color: var(--fg-muted); }
 .md .alts > li.rejected .g { text-align: center; }
 .md .alts > li.rejected > .thread { grid-column: 2; }
-/* a thread: one reply per turn, green; ⚠️ / elaborate yellow; 💡 blue */
+/* a thread: one bubble per turn, no side rail (BT-D15) — a person's on the right in blue, the AI's on the left in
+   purple (BT-D13, ui-ux #10); an agent's record is a neutral line */
 .md .thread { margin: 4px 0 2px calc(1.6em + 4px); display: grid; gap: 4px; }
 .md .thread.loose { margin-left: 0; }
-/* a reply: its tint and its bottom line fade out fast, left to right, as an open question's do */
-.md .reply { background: linear-gradient(90deg, color-mix(in srgb, var(--qa-answer) 60%, transparent), transparent 12em) bottom / 100% 1px no-repeat, linear-gradient(90deg, var(--qa-answer-bg), transparent 12em);
-  border-left: 3px solid var(--qa-answer); border-radius: 4px; padding: 3px 8px;
-  font-weight: 400; color: var(--fg); }
-.md .reply.partial { background: linear-gradient(90deg, color-mix(in srgb, var(--qa-part) 60%, transparent), transparent 12em) bottom / 100% 1px no-repeat, linear-gradient(90deg, var(--qa-part-bg), transparent 12em); border-left-color: var(--qa-part); }
-.md .reply.record { background: var(--bg-panel); border-left-color: var(--border-strong); color: var(--fg-muted); }
+.md .reply { border-radius: 10px; padding: 4px 10px; max-width: min(100%, 46em); width: fit-content; box-sizing: border-box;
+  font-weight: 400; color: var(--fg); background: var(--bg-panel); }
+.md .reply.by-person { justify-self: end; background: color-mix(in srgb, var(--accent) 18%, var(--bg)); }
+.md .reply.by-ai { justify-self: start; background: var(--who-agent-bg); }
+.md .reply.record { justify-self: stretch; max-width: none; width: auto; background: var(--bg-panel); color: var(--fg-muted); }
 .md .reply p { margin: 0 0 4px; } .md .reply p:last-child { margin: 0; } .md .reply ul { margin: 2px 0; padding-left: 20px; }
-.md .reply.proposal { background: linear-gradient(90deg, color-mix(in srgb, var(--qa-pick) 60%, transparent), transparent 12em) bottom / 100% 1px no-repeat, linear-gradient(90deg, var(--qa-pick-bg), transparent 12em); border-left-color: var(--qa-pick); }
 .md .reply.proposal.decided { opacity: 0.75; }
+.md .reply.ticketed .tid { font-family: var(--mono); font-size: 0.92em; }
 .md .reply.proposal.declined .txt { text-decoration: line-through; text-decoration-color: var(--fg-faint); }
 .md .s-act { display: none; gap: 8px; padding: 8px 0 2px; }
 .md.qa-rw .s-act { display: flex; }
@@ -1308,6 +1320,8 @@ a.icon-btn { text-decoration: none; }
   background: var(--bg-raised); color: var(--qa-pick); cursor: pointer; position: relative; }
 .md .s-act button.accept { background: var(--qa-answer); border-color: var(--qa-answer); color: #fff; }
 .md .s-act button.reject { border-color: var(--danger); color: var(--danger); }
+/* the key hint is part of its button: a click on it is a click on the button, which must be the node clicked */
+.md :is(.s-act button, .c-done) .kb { pointer-events: none; font: inherit; font-weight: 600; border: 0; box-shadow: none; background: none; padding: 0; color: inherit; }
 .md.qa-rw .reply:not(.proposal):not(.record) { cursor: text; }
 /* badges: one chip shape, a tint per kind */
 .md .who { display: inline-block; font-size: 11px; font-weight: 600; padding: 0 6px; border-radius: 8px; line-height: 1.6;
@@ -1327,7 +1341,7 @@ a.icon-btn { text-decoration: none; }
 .md .opt input { margin: 0; accent-color: var(--qa-pick); }
 .md .opt.picked { background: var(--qa-pick-bg); border-color: var(--qa-pick); font-weight: 600; }
 .md .opts.done .opt:not(.picked) { color: var(--fg-faint); text-decoration: line-through; text-decoration-color: var(--border); }
-.md .suggest { font-size: 12px; }
+.md .suggest { font-size: 1em; }
 .md .c-row { display: flex; align-items: center; gap: 6px; }
 .md .opt-thread { margin-left: 34px; }
 .md .c-btn, .md .r-btn, .md .ch-ans, .md .e-btn, .md .c-done, .md .tgt { display: none; }
@@ -1381,9 +1395,11 @@ a.icon-btn { text-decoration: none; }
 .qa-strip .sep { color: var(--border-strong); font-size: 18px; line-height: 1; margin: 0 2px; }
 .qa-strip .qa-next-chip { margin-left: auto; border-color: var(--qa-question); color: var(--qa-question); }
 .qa-strip .qa-next-chip[data-tip]:is(:hover, :focus-visible)::after { left: auto; right: 0; }
-/* After a save: the saved line under the item — what happened, Next ❓ and Send */
+/* After a save: the saved line under the item — ✓ Saved, where, then Next ? and Ask AI at the right */
 .md .qa-saved { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 4px 0 6px calc(1.6em + 4px); font-size: 13px;
-  color: var(--fg-muted); user-select: none; }
+  color: var(--fg); user-select: none; }
+.md .qa-saved .qa-saved-where { color: var(--fg-muted); }
+.md .qa-saved .qa-saved-note + button { margin-left: auto; }
 .md .qa-saved button { font: inherit; padding: 1px 10px; border-radius: 10px; background: var(--bg-raised); cursor: pointer; }
 .md .qa-saved button.qa-next { border: 1px solid var(--qa-question); color: var(--qa-question); }
 .md .qa-saved button.qa-next:hover { background: var(--qa-question); color: var(--bg); }
@@ -1820,17 +1836,9 @@ kbd {
   border: 1px solid var(--border-strong); border-radius: var(--radius);
 }
 .md .add-editor textarea:focus { outline: none; border-color: var(--accent); }
-.md .add-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
-.md .add-as { font-size: 13px; color: var(--fg-muted); margin-right: 2px; }
-.md .add-buttons button { font: inherit; font-size: 13px; padding: 3px 10px; border-radius: var(--radius); cursor: pointer; }
-.md .add-kind { color: var(--fg); background: var(--bg); border: 1px solid var(--border-strong); }
-.md .add-kind:hover:not(:disabled) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--bg)); }
-.md .add-kind.add-last { border-color: var(--accent); font-weight: 600; }
-.md .add-kind[data-kind='question'],
-.md .add-kind[data-kind='disagreement'] { border-color: color-mix(in srgb, var(--qa-question) 60%, var(--border-strong)); }
-.md .add-kind[data-kind='answer'] { border-color: color-mix(in srgb, var(--qa-answer) 60%, var(--border-strong)); }
-.md .add-kind:disabled { opacity: 0.45; cursor: default; }
-.md .add-buttons .answer-cancel { margin-left: auto; }
+/* The add form's tabs hang from the field as the Q&A form's do; the field's lower corners square above them. */
+.md .add-editor > textarea { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.md .add-editor > .bar.qa-tabs { gap: 3px; align-items: flex-start; }
 
 /* ---------------------------------------------------------------- the git view of a folder */
 .git-remote { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: -8px 7px 14px; font-size: 12px; color: var(--fg-muted); }
@@ -2410,7 +2418,7 @@ h1:hover .view-add, .crumbs:hover .view-add, .view-add:focus-within { opacity: 1
 @media (pointer: coarse) {
   :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, select) { font-size: 16px; }
   .md .qa-edit .bar:not(.qa-tabs) { gap: 8px; }
-  :is(.md .qa-edit .bar button, .md .qa-saved button, .qa-strip .qa-next-chip, .md .add-kind, .md .answer-cancel, .editor-actions button, .editor-note button, .field-tabs > button, .ab-to, .link-btn, .diff-reset, .git-list h2 .fold, button.sync-chip) { min-height: 44px; min-width: 44px; padding: 4px 12px; font-size: 14px; }
+  :is(:is(.md .qa-edit, .md .add-editor) .bar button, .md .qa-saved button, .qa-strip .qa-next-chip, .md .add-kind, .md .answer-cancel, .md .form-opened .opened-back, .editor-actions button, .editor-note button, .field-tabs > button, .ab-to, .link-btn, .diff-reset, .git-list h2 .fold, button.sync-chip) { min-height: 44px; min-width: 44px; padding: 4px 12px; font-size: 14px; }
   .md .form-edit { min-width: 44px; min-height: 44px; justify-content: center; }
   .ab-input { padding-right: 56px; }
   .md .qa-edit textarea { padding-right: 66px; }
@@ -2436,8 +2444,7 @@ h1:hover .view-add, .crumbs:hover .view-add, .view-add:focus-within { opacity: 1
 
 /* The Q&A form on touch: no key hint; 44px targets. */
 @media (pointer: coarse) {
-  :is(.md .qa-edit .bar .save, .md .add-kind) .kb { display: none; }
-  .md .add-sign { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding-inline: 6px; cursor: pointer; }
+  :is(.md .qa-edit .bar .save, .md .add-kind) .kb, :is(.md .qa-edit, .md .add-editor) .bar .n { display: none; }
   :is(.md .qa-edit .bar .cancel, .md .answer-cancel) .kb { font-size: 13px; padding: 2px 5px; }
   .md .qa-edit .discard button { min-height: 44px; min-width: 44px; padding: 4px 12px; font-size: 14px; }
 }

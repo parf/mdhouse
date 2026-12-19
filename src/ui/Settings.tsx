@@ -458,10 +458,10 @@ export function Settings({ roots, onChanged, gear, options, onOptions, rootUrl, 
                   saveSign(on);
                 }}
               />{' '}
-              Sign my replies
+              Sign my replies and quotes
             </label>{' '}
             <Info label="About signing">
-              A reply, comment or verdict note starts with <code>👤{author.name}</code>. Kept in this browser only.
+              A reply, comment or verdict note starts with <code>👤{author.name}</code>; an added quote is <code>&gt; **{author.name}:** …</code>. Kept in this browser only.
             </Info>
           </div>
         )}

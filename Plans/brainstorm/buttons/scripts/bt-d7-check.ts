@@ -46,9 +46,9 @@ if (!(await ev(`document.querySelector('.md h2 .heading-add[data-where=below]')?
 await click(`document.querySelector('.md h2 .heading-add[data-where=below]')`);
 await until(`!!document.querySelector('.add-editor textarea')`);
 const last = `document.querySelector('.add-editor .add-kind.add-last')`;
-report((await ev(`${last}.textContent.trim()`)) === '❝ Ctrl ↵', 'add editor: the Ctrl+Enter kind shows ❝ Ctrl ↵ (a quote, signed by 👤)', await ev(`${last}.textContent.trim()`));
+report((await ev(`${last}.textContent.trim()`)) === '❝ Ctrl ↵', 'add editor: the Ctrl+Enter kind shows ❝ Ctrl ↵ (a quote)', await ev(`${last}.textContent.trim()`));
 report((await ev(`${last}.getAttribute('aria-label')`)) === 'Add as quote', 'add editor: its name is "Add as quote"');
-report((await ev(`[...document.querySelectorAll('.add-editor .add-kind:not(.add-last, .add-more)')].every(b=>b.dataset.kind.startsWith('issue-') || /^\\S+ [a-z ]+$/.test(b.textContent.trim()))`)), 'add editor: the other kinds keep their word (issues: their glyph)');
+report((await ev(`[...document.querySelectorAll('.add-editor .add-buttons .add-kind:not(.add-last)')].every(b=>b.dataset.kind.startsWith('issue-') || /^\\S+ [A-Z][a-z ]+$/.test(b.textContent.trim()))`)), 'add editor: the other kinds keep their word (issues: their glyph)');
 await shot(out, 'd7-add-light-1280');
 await close();
 // touch: 💬 alone, ≥44

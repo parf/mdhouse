@@ -32,11 +32,18 @@
 
 ### Changed
 
+- Q&A options show 🌟 and ⭐ alone (Recommended / Runner-up on hover); forms that do not answer say what they do above the field — ✎ Edit reply, 💬 Comment, 💬 Comment and select, 💬 Reply under a task.
+- A 💡's **✓ Accept** and an any-of question's **✓ Confirm picks** show as ✓ `Ctrl ↵` (the name is in the tooltip); Ctrl+Enter presses them while focus is on that item's buttons or options.
+- A filed ticket (`💬👾 🎫FAC-123 → 👥team`) reads **🎫 Ticketed to 👥team · FAC-123**; the ID is text until a tracker address is configured.
+- Q&A forms: **Discard draft?** shows the draft with **Keep** first; handing the file to your editor shows **External editor · Opened <file>** with Back and Close; a microphone that fails says so in red with an alert triangle and keeps your text; after a save the line reads **✓ Saved** On this page only, with Next ? (n) and **Ask AI** at the right.
+- Q&A replies are chat bubbles without a colored side rail: a person's (👤, 👥, 📡, or unsigned) on the right in blue, an agent's 👾 and its 💡 on the left in purple; an agent's record (`→ abc1234`) stays a plain grey line.
+- ＋ Add form: rounded tabs under the field like the Q&A form — ¶ Text · ? Question · 💡 Tip · ❝ Quote · 🔴 🟠 ⚪, ⋯ More (!? Disagreement · 💬 Answer · ↗ Open in editor) and Esc. Questions and disagreements show as amber `?` and `!?`; the file still gets ❓ and ⁉️. The 👤 box is gone: a quote is signed when Settings → **Sign my replies and quotes** is on (off by default, so new quotes are unsigned until you turn it on).
 - Checklists: **💬** at the end of a task — checked or not — opens a reply form under it; the reply is saved as a quoted 💬 under the task and the box stays as it is. In a quote, `> [ ] x` is a task too — the same as `> - [ ] x`; a reply turns a one-line `> - [ ] x` into `> [ ] x` with the reply on the next line. It shows on hover and keyboard focus, always on touch. An unchecked task has an amber left edge. A page older than the file says so and keeps your text; a read-only folder refuses.
 - Ask AI matches the approved design: **To #agent ▾** once at the top (Choose agent when nobody is picked; an offline agent listed greyed), Send is `Ctrl ↵` hanging under the note with `🎯 n` beside it. Your messages sit on the right in blue with the time and 👤, agent replies on the left in purple starting with the robot. Waiting is grey text; errors are red with an alert triangle and a way on — Connection settings, Choose another agent, Copy link — and the note is kept.
 - Brainstorm bar: a card with the step's title (Answer the questions · Draft the plan · Plan ready), "N of M answered · Round N", and tabs under it — **Ctrl ↵** sends the answers (Ctrl+Enter on the page too), Generate plan, Ask more questions, Finish brainstorm; the next step is the filled one. While the agent works its name says what it does. An amber left edge while it waits on you.
 - Flow run bar: the step and its state in words; a required item still missing or unanswered gets an amber left edge, with Mark supplied / Mark answered as links. ✓ Done · ⛔ Blocked · ✕ Failed hang under the note, Cancel run at the far right; it then asks "Cancel this run?" with Confirm cancel and Esc. A finished run shows ✓ Done and the step.
 - Q&A uses amber `?` and `!?` for open questions and disagreements. The question count comes first. Selecting an item keeps its severity visible on the left.
+- Q&A form keys: **Alt+1 now dismisses** (it used to close the question ✅ or accept a 💡); Alt+2 Elaborate · Alt+3 Ticket · Alt+4 Defer. Each action shows its digit beside the label, and ⋯ More spells out **↗ Open in editor** `E`. Ctrl+Enter stays the default (Reply, or ✓ Accept on a 💡). Alt+5 (partial answer) and Alt+8 (an option's Reply) are gone; Alt+9 still selects 🎯.
 - README and the Agent Bus page: new screenshots of the current buttons (the Q&A form's tabs, ✎ · ＋ Add, Ask AI's one Send).
 - Git: the server no longer offers `POST /api/git/commit` (`git commit -a`) or `/api/git/commit-file`; every commit goes through the Changes tab (`/api/git/commit-files`), which commits only the files it listed and you ticked.
 - Settings: per project an **Allow editing** switch (was `[RW]` / `[RO]`) and **Save project** (was `[unsaved]`). Automation: **Approve this version** · **Revoke approval** (were Approve this file · Revoke). About: the shortcut table adds `Alt+1…9`, `Ctrl+Shift+Space` and the editor's `Ctrl+S`.
@@ -67,6 +74,7 @@
 
 ### Fixed
 
+- Q&A form: after a refused save (the file changed, or the project is read-only) focus returns to the field, so Esc works without clicking back into it.
 - Phones: a tapped ❓ keeps its full touch area (the hover tooltip took it); the add form's 👤 sign box is 44px tall; hover tooltips show only where hover is real.
 - `mdhouse <dir> --name …` on a fresh start: the launcher and the first page show the name, not the folder's (a slow disk let the daemon answer first).
 - Agents can read project Markdown at the same document URLs that open the app in a browser.

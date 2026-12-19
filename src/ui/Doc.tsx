@@ -728,7 +728,10 @@ export function Doc({
   };
   /** The item a reply was last saved on, while no other form has opened since. */
   const savedAt = useRef<{ url: string; line: number } | null>(null);
-  /** The saved line under the saved item: `Saved to <file> · not sent to the AI`, Next ❓ (n) and, with Ask AI on, Send. */
+  /**
+   * The saved line under the saved item: `✓ Saved` `On this page only` (its tooltip names the file and says the AI was
+   * not told), then at the right Next ? (n) and, with Ask AI on, Ask AI.
+   */
   useEffect(() => {
     const el = body.current;
     if (!el) return;
@@ -740,7 +743,14 @@ export function Doc({
     const line = document.createElement('div');
     line.className = 'qa-saved';
     const note = document.createElement('span');
-    note.textContent = `Saved to ${doc.rel.split('/').pop()} · not sent to the AI`;
+    note.className = 'qa-saved-note';
+    note.title = `Saved to ${doc.rel.split('/').pop()} · not sent to the AI`;
+    const done = document.createElement('strong');
+    done.textContent = '✓ Saved';
+    const where = document.createElement('span');
+    where.className = 'qa-saved-where';
+    where.textContent = 'On this page only';
+    note.append(done, ' ', where);
     line.append(note);
     const button = (cls: string, text: string, tip: string, go: () => void) => {
       const b = document.createElement('button');
@@ -755,7 +765,7 @@ export function Doc({
       line.append(b);
     };
     if (openCount) button('qa-next', `Next ? (${openCount})`, 'Open the next open question — after the last it starts at the top', () => goNextNow.current(at.line));
-    if (abOn) button('qa-send', 'Send', 'Ask AI — send this page to an agent', () => openAbNow.current());
+    if (abOn) button('qa-send', 'Ask AI', 'Ask AI — send this page to an agent', () => openAbNow.current());
     li.append(line);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [doc?.html, answerable, openCount, editing, abOn]);

@@ -1,35 +1,37 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { EditLink, OpenedNotice, isEditKey } from './ExternalEdit';
-import { PopMenu } from './PopMenu';
+import { loadSign } from './sign';
 
 type AddAs = { kind: string; glyph: string; label: string; title: string; more?: true };
-/** What a block can be added as, with the glyph its button shows — in the order shown; `more`: behind ⋯. A signed quote is ❝ with 👤 ticked. */
+/**
+ * What a block can be added as, with the glyph its button shows — in the order shown; `more`: under ⋯ More. A ❓ and
+ * a ⁉️ show as amber `?` and `!?`; the Markdown keeps the emoji.
+ */
 export const ADD_AS: readonly AddAs[] = [
-  { kind: 'text', glyph: '¶', label: 'text', title: 'A plain paragraph — any Markdown' },
-  { kind: 'question', glyph: '❓', label: 'question', title: 'An open question: > ❓ …' },
-  { kind: 'tip', glyph: '💡', label: 'tip', title: 'A tip: > [!TIP]' },
-  { kind: 'quote', glyph: '❝', label: 'quote', title: 'A quote: > … — with 👤 ticked, signed with your name: > **name:** …' },
-  { kind: 'issue-high', glyph: '🔴', label: 'high issue', title: 'A 🔴 issue: - 🔴 …' },
-  { kind: 'issue-medium', glyph: '🟠', label: 'medium issue', title: 'A 🟠 issue: - 🟠 …' },
-  { kind: 'issue-low', glyph: '⚪', label: 'low issue', title: 'A ⚪ issue: - ⚪ …' },
-  { kind: 'disagreement', glyph: '⁉️', label: 'disagreement', title: 'Two sources that disagree: > ⁉️ …', more: true },
-  { kind: 'answer', glyph: '💬', label: 'answer', title: 'An answer: > 💬 …', more: true },
+  { kind: 'text', glyph: '¶', label: 'Text', title: 'A plain paragraph — any Markdown' },
+  { kind: 'question', glyph: '?', label: 'Question', title: 'An open question: > ❓ …' },
+  { kind: 'tip', glyph: '💡', label: 'Tip', title: 'A tip: > [!TIP]' },
+  { kind: 'quote', glyph: '❝', label: 'Quote', title: 'A quote: > … — signed with your name when Settings → Sign my replies is on' },
+  { kind: 'issue-high', glyph: '🔴', label: 'High issue', title: 'A 🔴 issue: - 🔴 …' },
+  { kind: 'issue-medium', glyph: '🟠', label: 'Medium issue', title: 'A 🟠 issue: - 🟠 …' },
+  { kind: 'issue-low', glyph: '⚪', label: 'Low issue', title: 'A ⚪ issue: - ⚪ …' },
+  { kind: 'disagreement', glyph: '!?', label: 'Disagreement', title: 'Two sources that disagree: > ⁉️ …', more: true },
+  { kind: 'answer', glyph: '💬', label: 'Answer', title: 'An answer: > 💬 …', more: true },
 ];
+const MARKS = new Set(['?', '!?']);
 
 const LS_ADD_AS = 'mdhouse.addAs';
-const LS_ADD_SIGN = 'mdhouse.addSign';
 
-/** The kind last added as and whether a quote is signed, kept in this browser; a signed quote until there is one. */
-function lastKind(): { kind: string; sign: boolean } {
+/** The kind last added as, kept in this browser; a quote until there is one. */
+function lastKind(): string {
   try {
     const k = localStorage.getItem(LS_ADD_AS);
-    const sign = localStorage.getItem(LS_ADD_SIGN);
-    if (k === 'my-quote') return { kind: 'quote', sign: true };
-    if (k && ADD_AS.some((a) => a.kind === k)) return { kind: k, sign: sign !== '0' };
+    if (k === 'my-quote') return 'quote';
+    if (k && ADD_AS.some((a) => a.kind === k)) return k;
   } catch {
     /* storage off: the default */
   }
-  return { kind: 'quote', sign: true };
+  return 'quote';
 }
 
 interface Props {
@@ -46,16 +48,19 @@ interface Props {
 }
 
 /**
- * A block being added under a heading: a textarea that grows with the text, and one button per
- * kind of block below it (⁉️ and 💬 behind ⋯); the kind Ctrl+Enter adds as shows its glyph and `Ctrl ↵`. Ctrl/⌘+Enter adds it as the kind last used — kept in this browser, a signed
- * quote until there is one; Esc cancels; Alt+E opens the file at the heading instead. The editor
- * keeps its own text — see QaEditor.
+ * A block being added under a heading: a textarea that grows with the text, and rounded tabs on its bottom edge — one
+ * per kind, ⋯ More (a second row: !? Disagreement · 💬 Answer · ↗ Open in editor) and Esc at the right. The kind
+ * Ctrl/⌘+Enter adds as — the last used, kept in this browser, a quote until there is one — shows its glyph and
+ * `Ctrl ↵`. A quote is signed by Settings → Sign my replies. Esc cancels; Alt+E opens the file at the heading instead.
+ * The editor keeps its own text — see QaEditor.
  */
 export function AddEditor({ initial = '', onText, onAdd, onCancel, saving, note, editHref }: Props) {
   const area = useRef<HTMLTextAreaElement>(null);
   const [text, setText] = useState(initial);
-  const [last, setLast] = useState(() => lastKind().kind);
-  const [sign, setSign] = useState(() => lastKind().sign);
+  const [last, setLast] = useState(lastKind);
+  // Signing is a Settings choice, read when the form opens.
+  const [sign] = useState(loadSign);
+  const [more, setMore] = useState(false);
   const [opened, setOpened] = useState(false);
 
   useEffect(() => {
@@ -76,18 +81,20 @@ export function AddEditor({ initial = '', onText, onAdd, onCancel, saving, note,
     }
     onAdd(kind === 'quote' && sign ? 'my-quote' : kind);
   };
-  /** A kind's button: the one Ctrl+Enter adds as is its glyph and `Ctrl ↵`, as every form's send; the issues are their glyph; the others keep their word. */
+  const glyph = (a: AddAs) => (MARKS.has(a.glyph) ? <span class="qa-mark">{a.glyph}</span> : a.glyph);
+  /** A kind's tab: the one Ctrl+Enter adds as is its glyph and `Ctrl ↵`, as every form's send; the issues are their glyph; the others keep their word. */
   const kindButton = (a: AddAs) => (
     <button
       key={a.kind}
-      class={`add-kind${a.kind === last ? ' add-last' : ''}`}
+      type="button"
+      class={`add-kind${a.kind === last ? ' add-last default' : ''}`}
       data-kind={a.kind}
       disabled={empty || saving}
       onClick={() => add(a.kind)}
-      aria-label={`Add as ${a.label}`}
-      title={a.kind === last ? `Add as ${a.label} — Ctrl+Enter · ${a.title}` : a.title}
+      aria-label={`Add as ${a.label.toLowerCase()}`}
+      title={a.kind === last ? `Add as ${a.label.toLowerCase()} — Ctrl+Enter · ${a.title}` : a.title}
     >
-      <span aria-hidden="true">{a.glyph}</span>
+      <span aria-hidden="true">{glyph(a)}</span>
       {a.kind === last ? (
         <>
           {' '}
@@ -99,7 +106,7 @@ export function AddEditor({ initial = '', onText, onAdd, onCancel, saving, note,
     </button>
   );
 
-  if (opened) return <OpenedNotice onBack={() => setOpened(false)} onClose={onCancel} />;
+  if (opened) return <OpenedNotice onBack={() => setOpened(false)} onClose={onCancel} href={editHref} />;
   return (
     <div class="add-editor" role="group" aria-label="Add a block">
       <textarea
@@ -126,44 +133,24 @@ export function AddEditor({ initial = '', onText, onAdd, onCancel, saving, note,
           }
         }}
       />
-      {editHref && <EditLink href={editHref} onOpen={() => setOpened(true)} />}
-      {note && <p class="answer-note">{note}</p>}
-      <div class="add-buttons">
-        <span class="add-as">Add as:</span>
-        {ADD_AS.filter((a) => !a.more).map((a) => (
-          <>
-            {kindButton(a)}
-            {a.kind === 'quote' && (
-              <label class="add-sign" title="Sign the quote with your name: > **name:** …">
-                <input
-                  type="checkbox"
-                  checked={sign}
-                  onChange={(e) => {
-                    const on = (e.target as HTMLInputElement).checked;
-                    setSign(on);
-                    try {
-                      localStorage.setItem(LS_ADD_SIGN, on ? '1' : '0');
-                    } catch {
-                      /* storage off: this form only */
-                    }
-                  }}
-                />{' '}
-                👤
-              </label>
-            )}
-          </>
-        ))}
-        <PopMenu label="More kinds: disagreement, answer" title="⁉️ disagreement · 💬 answer" btnClass="add-kind add-more">
-          {ADD_AS.filter((a) => a.more).map((a) => (
-            <button key={a.kind} type="button" disabled={empty || saving} onClick={() => add(a.kind)} title={a.title}>
-              {a.glyph} {a.label}
-            </button>
-          ))}
-        </PopMenu>
-        <button class="answer-cancel" disabled={saving} onClick={onCancel} aria-label="Cancel" title="Cancel — Esc">
+      <div class="bar qa-tabs add-buttons">
+        {ADD_AS.filter((a) => !a.more).map(kindButton)}
+        <button type="button" class="more-toggle" aria-label="More" aria-expanded={more} title="⁉️ disagreement · 💬 answer · Open in editor" onClick={() => setMore((v) => !v)}>
+          ⋯ <span class="lbl">More</span>
+        </button>
+        <button type="button" class="cancel" disabled={saving} onClick={onCancel} aria-label="Cancel" title="Cancel — Esc">
           <kbd class="kb">Esc</kbd>
         </button>
       </div>
+      <div class="bar more-row" hidden={!more}>
+        {ADD_AS.filter((a) => a.more).map((a) => (
+          <button key={a.kind} type="button" class="add-kind" data-kind={a.kind} disabled={empty || saving} onClick={() => add(a.kind)} title={a.title}>
+            {glyph(a)} {a.label}
+          </button>
+        ))}
+        {editHref && <EditLink href={editHref} onOpen={() => setOpened(true)} labeled />}
+      </div>
+      {note && <p class="answer-note">{note}</p>}
     </div>
   );
 }

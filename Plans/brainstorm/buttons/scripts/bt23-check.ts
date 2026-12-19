@@ -80,6 +80,7 @@ for (const theme of touch ? ['light'] : ['light', 'dark']) {
   // a reply on a checked task: the box stays checked
   await click(btn('done task'));
   report(await until(`!!${task('done task')}.querySelector('textarea')`), `${tag}: 💬 opens the form under the checked task`);
+  report(await ev(`${task('done task')}.querySelector('.qa-edit-title')?.textContent`) === '💬 Reply', `${tag}: the form is titled 💬 Reply`);
   await type('why so early?');
   await shot(out, `bt23-${mode}-${theme}-form`);
   await ctrlEnter();

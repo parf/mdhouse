@@ -136,6 +136,21 @@ process.exit(await guarded(env, async () => {
   await click(`${li('GEN-AGREE')}.querySelector('button.accept')`);
   report(/✅ 💡/.test(await text(A)), 'genuine ✓ Accept writes ✅ 💡');
   await restore(A); await open(A);
+  // Ctrl+Enter on a genuine control of the item presses the item's default through that default's own marking
+  const ctrlEnter = async (focus: string) => {
+    const on = await ev(`(()=>{const n=${focus};if(!n)return false;n.focus();return document.activeElement===n})()`);
+    await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, modifiers: 2 });
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, modifiers: 2 });
+    await Bun.sleep(900);
+    return !!on;
+  };
+  report((await ctrlEnter(`${li('GEN-AGREE')}.querySelector('button.reject')`)) && /✅ 💡/.test(await text(A)), 'Ctrl+Enter on the genuine 💡 row (focus on ✗ Dismiss) accepts it ✅ 💡');
+  await restore(A); await open(A);
+  report((await ctrlEnter(`${li('GEN-DONE')}.querySelector('.opt input')`)) && (await text(A)) !== before && /done/.test(await text(A)), 'Ctrl+Enter on a genuine option of an any-of question confirms the picks');
+  await restore(A); await open(A);
+  await ev(`(()=>{const b=${li('GEN-AGREE')}.querySelector('button.accept');const s=document.createElement('span');s.id='insideKey';s.tabIndex=0;s.textContent='x';b.after(s)})()`);
+  report((await ctrlEnter(`document.getElementById('insideKey')`)) && (await text(A)) === GENUINE, 'Ctrl+Enter on a node put beside the genuine ✓ Accept writes nothing');
+  await restore(A); await open(A);
   await click(`${li('GEN-REPLY')}.querySelector('span.g-answered')`);
   report(!(await formOpen()), 'the genuine answered ? is status only: it opens nothing');
   await click(`${li('GEN-REPLY')}.querySelector('button.ch-ans')`);
@@ -169,6 +184,20 @@ process.exit(await guarded(env, async () => {
   for (const [name, expr] of decoys) {
     const found = await click(expr);
     report(found && (await text(F)) === fixed && !(await formOpen()), `forged ${name} writes nothing and opens nothing`, found ? (await text(F)).slice(0, 200) : 'decoy not on the page');
+    await restore(F);
+    await open(F);
+  }
+  // Ctrl+Enter with focus on the document's own markup — a forged control outside, or authored text inside a genuine item
+  for (const [name, expr] of [
+    ['#forged-outside .accept', `document.querySelector('.md #forged-outside .accept')`],
+    ['#forged-outside .c-done', `document.querySelector('.md #forged-outside .c-done')`],
+    ['authored .accept inside a genuine item', `[...document.querySelectorAll('.md .accept')].find((n)=>n.textContent==='AUTH-ACCEPT')`],
+  ] as const) {
+    const on = await ev(`(()=>{const n=${expr};if(!n)return false;n.tabIndex=0;n.focus();return document.activeElement===n})()`);
+    await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, modifiers: 2 });
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, modifiers: 2 });
+    await Bun.sleep(900);
+    report(!!on && (await text(F)) === fixed && !(await formOpen()), `Ctrl+Enter on forged ${name} writes nothing`, on ? (await text(F)).slice(0, 200) : 'not focusable on the page');
     await restore(F);
     await open(F);
   }
