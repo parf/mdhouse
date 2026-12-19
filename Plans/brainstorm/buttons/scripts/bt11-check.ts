@@ -1,5 +1,6 @@
 // BT.11 document page. Usage, inside safe-smoke with --rw: bun bt11-check.ts <shots-dir>
-import { click, ev, finish, key, open, report, root, shot, tabTo, until } from './cdp-lib';
+// Desktop (mouse) layout: run inside safe-smoke with CHROME=Plans/brainstorm/buttons/scripts/chrome-mouse.sh
+import { click, ev, finish, key, open, report, root, send, shot, tabTo, until } from './cdp-lib';
 const [out = '.'] = process.argv.slice(2);
 const ready = `!!document.querySelector('.doc-actions')`;
 const bar = () => ev(`[...document.querySelectorAll('.doc-actions > *')].map(e=>e.matches('.diff-switch')?'Changes'+(e.querySelector('.seg')?' [patch|marked]':''):(e.querySelector('.lbl')&&getComputedStyle(e.querySelector('.lbl')).display!=='none'?e.querySelector('.lbl').textContent:(e.getAttribute('aria-label')||e.querySelector('button')?.getAttribute('aria-label')||e.title))).join(' | ')`);
@@ -53,9 +54,47 @@ report((await ev(`document.activeElement?.classList.contains('views-btn')`)) ===
 await shot(out, 'bt11-views-light-1280');
 await open('/repo/', `!!document.querySelector('.home-head')`);
 report((await ev(`[...document.querySelectorAll('button.mark')].filter(b=>b.getBoundingClientRect().width>0).length`)) === 1, 'folder page: one About logo');
+// a heading: ✎ · ＋ ▾ (after heading · at end); `#` copies and says "Copied"
+await open('/repo/bt.md', ready);
+const row = await ev(`[...document.querySelector('.md h2').querySelectorAll('.heading-act')].filter(b=>getComputedStyle(b).display!=='none').map(b=>b.textContent.trim()).join(' | ')`);
+report(row === '✎Edit section | ＋ Add ▾', 'heading: ✎ · ＋ Add ▾ (no ↓ ⇊)', row);
+await click(`document.querySelector('.md h2 .heading-add-more')`);
+const places = await ev(`[...document.querySelector('.md h2').querySelectorAll('.heading-add')].filter(b=>b.getBoundingClientRect().width).map(b=>b.querySelector('.tl').textContent).join(' | ')`);
+report(places === 'Add after heading | Add at end', '＋ ▾ shows: after heading · at end', places);
+report((await ev(`document.activeElement?.dataset.where`)) === 'below', 'focus on the first place');
+await shot(out, 'bt11-add-menu-light-1280');
+await click(`document.querySelector('.md h2 .heading-add[data-where=end]')`);
+await until(`!!document.querySelector('.add-editor textarea')`);
+await ev(`document.querySelector('.add-editor textarea').focus()`);
+await send('Input.insertText', { text: 'Fix the bt11 thing' });
+await until(`!document.querySelector('.add-kind').disabled`);
+const kinds = await ev(`[...document.querySelectorAll('.add-buttons > :is(.add-kind, .add-sign, .pop)')].map(b=>b.matches('.add-sign')?'👤'+(b.querySelector('input').checked?'☑':'☐'):b.matches('.pop')?'⋯':b.getAttribute('aria-label').replace('Add as ','')).join(' | ')`);
+report(kinds === 'text | question | tip | quote | 👤☑ | high issue | medium issue | low issue | ⋯', 'kinds: ¶ ❓ 💡 ❝ 👤 🔴 🟠 ⚪ ⋯', kinds);
+await click(`document.querySelector('.add-editor .add-more')`);
+await until(`!!document.querySelector('.pop-menu:popover-open')`);
+const more = await ev(`[...document.querySelectorAll('.pop-menu:popover-open button')].map(b=>b.textContent.trim()).join(' | ')`);
+report(more === '⁉️ disagreement | 💬 answer', '⋯: ⁉️ disagreement · 💬 answer', more);
+await key('Escape', 'Escape', 0, 27);
+await shot(out, 'bt11-add-kinds-light-1280');
+await click(`document.querySelector('.add-kind[data-kind=issue-high]')`);
+report(await until(`!document.querySelector('.add-editor')`, 6000), 'Add as 🔴 issue closes the form');
+const file = await Bun.file(FILE).text();
+report(/\n- 🔴 Fix the bt11 thing\n/.test(file), 'the file has "- 🔴 Fix the bt11 thing"');
+await until(`!!document.querySelector('.md h2 .header-anchor')`);
+await click(`document.querySelector('.md h2 .header-anchor')`);
+report(await until(`document.querySelector('.md h2 .header-anchor').hasAttribute('data-copied')`), '`#`: "Copied" shows');
+report((await ev(`location.hash`)) === (await ev(`'#'+document.querySelector('.md h2').id`)), '`#`: the address has the heading');
+await shot(out, 'bt11-copied-light-1280');
+report(await until(`!document.querySelector('.md h2 .header-anchor').hasAttribute('data-copied')`, 3000), '"Copied" goes after a moment');
 await open('/repo/bt.md', ready, 1280, 900, 'dark');
 await shot(out, 'bt11-toolbar-dark-1280');
 await open('/repo/bt.md', ready, 760, 900, 'light');
 report(await ev(`(()=>{const r=document.querySelector('.doc-actions').getBoundingClientRect();return r.right<=innerWidth+1})()`), '760: the toolbar fits');
 await shot(out, 'bt11-toolbar-light-760');
+// touch (the mouse wrapper still says hover; the touch rules match pointer: coarse here): the ⋯ menu lists Edit section · Add after heading · Add at end, each ≥44
+await open('/repo/bt.md', ready, 1024, 900, 'light', true);
+await click(`document.querySelector('.md h2 .heading-more')`);
+const tm = await ev(`[...document.querySelector('.md h2').querySelectorAll('.heading-menu .heading-act')].filter(b=>b.getBoundingClientRect().width).map(b=>b.querySelector('.tl')?.textContent+':'+Math.round(b.getBoundingClientRect().height)).join(' | ')`);
+report(/^Edit section:4\d \| Add after heading:4\d \| Add at end:4\d$/.test(tm), 'touch ⋯: Edit section · Add after heading · Add at end, ≥44', tm);
+await shot(out, 'bt11-heading-touch-1024');
 finish();

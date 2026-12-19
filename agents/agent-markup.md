@@ -360,7 +360,7 @@ Search falls back to a JS regex when rg is missing.
 > 👉 **why:** "falls back" — is the fallback ever hit in practice?
 ```
 
-- verbs: `ask` · `why` · `elaborate` · `rewrite` · `remove` — adding to a section is ↓ ⇊ on its heading already
+- verbs: `ask` · `why` · `elaborate` · `rewrite` · `remove` — adding to a section is ＋ Add ▾ on its heading already
 - a sentence inside a block: quote it in the request (`"falls back"`)
 - the agent answers under it (`> 💬👾 done — …`) or just does it and turns 👉 into ✅:
   `> ✅ 👉 **rewrite:** one pass …`

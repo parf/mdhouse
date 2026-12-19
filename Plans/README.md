@@ -124,7 +124,7 @@ including overlap addressing; UI hides write controls, external editing and Agen
 `src/lib/insert.ts`: top-level headings render with `data-hash` (`lineHash` of the heading line);
 `insertBlock` re-checks it, then inserts right under the heading or at the end of its section —
 the next top-level heading of its level or higher, from the renderer's block parse (`sectionOf`),
-trailing blank lines kept after the block — separated by blank lines, in the chosen kind's syntax;
+trailing blank lines kept after the block — separated by blank lines, in the chosen kind's syntax (an issue: `- 🔴 …` list item);
 new lines end as the line before them (`insertLines`, shared with `applyQa`). A signed quote takes
 the repository's `git config user.name` (else the login), resolved on the server.
 
@@ -190,7 +190,7 @@ diff passes `--no-ext-diff --no-textconv`.
 ### `data-line` on every rendered block
 
 A `markdown-it` core rule copies `token.map[0]` onto each block element. The marked-up diff view,
-ticks, Q&A writes and ↓ ⇊ use it; section → AI and editor scroll-sync will. Do not remove it.
+ticks, Q&A writes and ＋ Add ▾ use it; section → AI and editor scroll-sync will. Do not remove it.
 
 ### One anchor scheme
 

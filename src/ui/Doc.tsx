@@ -304,6 +304,16 @@ export function Doc({
         const target = el.querySelector(`[id="${CSS.escape(href.slice(1))}"]`);
         target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         history.replaceState(null, '', href);
+        // A heading's `#` also copies its link, and says "Copied".
+        if (link.classList.contains('header-anchor') && doc) {
+          void navigator.clipboard?.writeText(`${location.origin}${doc.url.split('#')[0]}${href}`).catch(() => {});
+          link.dataset.copied = '';
+          link.title = 'Copied';
+          setTimeout(() => {
+            delete link.dataset.copied;
+            link.title = 'Copy link';
+          }, 1500);
+        }
       }
     };
 
@@ -877,7 +887,7 @@ export function Doc({
       if (!own) continue;
       const actions = document.createElement('span');
       actions.className = 'heading-actions';
-      // On touch the three actions sit behind one ⋯ (see .heading-menu); with a pointer they are the row they always were.
+      // On touch the actions sit behind one ⋯ (see .heading-menu); with a pointer: ✎ and ＋ ▾, whose two places open under it.
       const more = document.createElement('button');
       more.type = 'button';
       more.className = 'heading-more';
@@ -907,9 +917,18 @@ export function Doc({
         edit.title = `Edit at line ${line}`;
         menu.append(edit);
       }
+      const addMore = document.createElement('button');
+      addMore.type = 'button';
+      addMore.className = 'heading-act heading-add-more';
+      addMore.textContent = '＋ Add ▾';
+      addMore.title = 'Add a block: after the heading or at the end of the section';
+      addMore.setAttribute('aria-label', 'Add');
+      addMore.setAttribute('aria-haspopup', 'true');
+      addMore.setAttribute('aria-expanded', 'false');
+      menu.append(addMore);
       for (const [where, glyph, text, title] of [
-        ['below', '↓', 'Add below', 'Add a block right under this heading'],
-        ['end', '⇊', 'Add at end', 'Add a block at the end of this section'],
+        ['below', '＋', 'Add after heading', 'Add a block right under this heading'],
+        ['end', '＋', 'Add at end', 'Add a block at the end of this section'],
       ] as const) {
         const b = document.createElement('button');
         b.type = 'button';
@@ -919,14 +938,6 @@ export function Doc({
         label(b, glyph, text);
         b.title = title;
         menu.append(b);
-      }
-      if (h.id) {
-        const copy = document.createElement('button');
-        copy.type = 'button';
-        copy.className = 'heading-act heading-copy';
-        copy.dataset.id = h.id;
-        label(copy, '🔗', 'Copy link');
-        menu.append(copy);
       }
       actions.append(more, menu);
       (h.querySelector('.header-anchor') ?? h.lastChild)?.after(actions);
@@ -942,10 +953,11 @@ export function Doc({
       }
     }
     const closeMenus = (except?: Element | null) => {
-      for (const m of el.querySelectorAll('.heading-actions.open')) {
+      for (const m of el.querySelectorAll('.heading-actions:is(.open, .adding)')) {
         if (m === except) continue;
-        m.classList.remove('open');
+        m.classList.remove('open', 'adding');
         m.querySelector('.heading-more')?.setAttribute('aria-expanded', 'false');
+        m.querySelector('.heading-add-more')?.setAttribute('aria-expanded', 'false');
       }
     };
     const click = (e: Event) => {
@@ -957,13 +969,16 @@ export function Doc({
         toggle.setAttribute('aria-expanded', String(box.classList.toggle('open')));
         return;
       }
-      const copy = target.closest<HTMLElement>('.heading-copy');
-      if (copy?.dataset.id) {
-        void navigator.clipboard?.writeText(`${location.origin}${doc.url.split('#')[0]}#${copy.dataset.id}`);
-        copy.querySelector('.tl')!.textContent = 'Copied';
-        setTimeout(() => copy.isConnected && (copy.querySelector('.tl')!.textContent = 'Copy link'), 1500);
+      const addMore = target.closest<HTMLElement>('.heading-add-more');
+      if (addMore) {
+        const box = addMore.closest('.heading-actions')!;
+        closeMenus(box);
+        const on = box.classList.toggle('adding');
+        addMore.setAttribute('aria-expanded', String(on));
+        if (on) box.querySelector<HTMLElement>('.heading-add')?.focus();
         return;
       }
+
       closeMenus();
       const every = target.closest<HTMLElement>('.heading-accept-all');
       const list = every && acceptsOf.get(every);

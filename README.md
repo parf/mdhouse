@@ -79,8 +79,9 @@ Writes need a project served with `--rw`: `mdhouse -p --rw folder(s)`. The marku
 **Edit while reading**
 
 - ☑️ Tick a checkbox — that one line is saved
-- Hover a heading: ↓ add a block right under it · ⇊ at the end of its section — as text, quote,
-  my quote, tip, question, disagreement or answer; Ctrl+Enter — the last one used, my quote at first
+- Hover a heading: ＋ Add ▾ — after the heading · at the end of its section — as text, question, tip,
+  quote (👤 signs it), 🔴 🟠 ⚪ issue; ⁉️ disagreement and 💬 answer behind ⋯; Ctrl+Enter — the last one used, a signed quote at first
+- `#` on a heading copies its link
 - 👤 Settings → Your name — what your replies and quotes are signed with, in this browser only; a name, not a login
 - **Edit** / `e` — the whole source on its own page (`<doc>?edit`): Markdown styled in place, its marks shown on the line you are on; **Preview** shows the unsaved text rendered; **Save** / Ctrl+S keeps you editing
 - ↗ Open in editor / `x` — open in your external editor; Alt+E in a form opens at that line (`edit:/path:line`; Settings → Scheme changes `edit`, e.g. `mdedit:/path:line` for Typora)
@@ -105,7 +106,7 @@ Writes need a project served with `--rw`: `mdhouse -p --rw folder(s)`. The marku
 
 **Ask the agent**
 
-- Add your own `- ❓` or `⁉️` (↓ ⇊ → question), select 🎯 — the agent replies `💬👾` / `💡👾`
+- Add your own `- ❓` or `⁉️` (＋ Add ▾ → question), select 🎯 — the agent replies `💬👾` / `💡👾`
 - 🗨 / `a` — Agent Bus (`mdhouse --agent-bus`): tell a running AI session the page changed, see its answer — [Agent Bus integration](doc/agent-bus.md)
 
 **Commit from the page**
