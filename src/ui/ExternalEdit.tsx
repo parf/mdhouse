@@ -22,12 +22,17 @@ export function EditLink({ href, onOpen, labeled }: { href: string; onOpen: () =
   );
 }
 
-/** What a form shows once the file was handed to the external editor: the form is set aside. */
-export function OpenedNotice({ onBack, onClose }: { onBack: () => void; onClose: () => void }) {
+/**
+ * What a form shows once the file was handed to the external editor: the form is set aside. `External editor` ·
+ * `Opened <file>` (from the edit link), then Back (the primary, with your text) at the left and Close at the right.
+ */
+export function OpenedNotice({ onBack, onClose, href }: { onBack: () => void; onClose: () => void; href?: string | null }) {
+  const file = href ? editTarget(href).replace(/:\d+$/, '').split('/').pop() : '';
   return (
     <div class="form-opened" role="status">
-      <span>Opened in external editor</span>
-      <button class="answer-cancel" onClick={onBack} title="Back to the form, with your text">
+      <strong>External editor</strong>
+      <span class="opened-what">{file ? `Opened ${file}` : 'Opened in your editor'}</span>
+      <button class="opened-back" onClick={onBack} title="Back to the form, with your text">
         Back
       </button>
       <button

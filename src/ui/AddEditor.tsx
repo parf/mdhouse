@@ -106,7 +106,7 @@ export function AddEditor({ initial = '', onText, onAdd, onCancel, saving, note,
     </button>
   );
 
-  if (opened) return <OpenedNotice onBack={() => setOpened(false)} onClose={onCancel} />;
+  if (opened) return <OpenedNotice onBack={() => setOpened(false)} onClose={onCancel} href={editHref} />;
   return (
     <div class="add-editor" role="group" aria-label="Add a block">
       <textarea

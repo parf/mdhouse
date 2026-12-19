@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { EditLink, OpenedNotice, isEditKey } from './ExternalEdit';
+import { IconAlert } from './icons';
 import { VoiceInputControls, useVoiceInput } from './VoiceInput';
 import { loadSign } from './sign';
 
@@ -179,7 +180,7 @@ export function QaEditor({ kind, issue, answers, needs, initial, onText, onAct, 
     </button>
   );
 
-  if (opened) return <OpenedNotice onBack={() => setOpened(false)} onClose={onCancel} />;
+  if (opened) return <OpenedNotice onBack={() => setOpened(false)} onClose={onCancel} href={editHref} />;
   return (
     <div
       class={`qa-edit${need ? ' need' : ''}`}
@@ -283,17 +284,24 @@ export function QaEditor({ kind, issue, answers, needs, initial, onText, onAct, 
         {editHref && <EditLink href={editHref} onOpen={() => setOpened(true)} labeled />}
       </div>
       {note && <p class="answer-note">{note}</p>}
-      {voice.error && <p class="answer-note">{voice.error}</p>}
-      {asking && (
-        <p class="answer-note discard" role="alertdialog" aria-label="Discard draft?">
-          Discard draft?{' '}
-          <button type="button" onClick={onCancel}>
-            Discard
-          </button>{' '}
-          <button type="button" ref={keep} onClick={resume}>
-            Keep
-          </button>
+      {voice.error && (
+        <p class="form-error" role="alert">
+          <IconAlert size={15} /> {voice.error}
         </p>
+      )}
+      {asking && (
+        <div class="discard" role="alertdialog" aria-label="Discard draft?">
+          <strong>Discard draft?</strong>
+          <span class="discard-text">{text}</span>
+          <span class="discard-acts">
+            <button type="button" class="keep" ref={keep} onClick={resume}>
+              Keep
+            </button>
+            <button type="button" class="drop" onClick={onCancel}>
+              Discard
+            </button>
+          </span>
+        </div>
       )}
     </div>
   );

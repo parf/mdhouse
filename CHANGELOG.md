@@ -32,6 +32,7 @@
 
 ### Changed
 
+- Q&A forms: **Discard draft?** shows the draft with **Keep** first; handing the file to your editor shows **External editor · Opened <file>** with Back and Close; a microphone that fails says so in red with an alert triangle and keeps your text; after a save the line reads **✓ Saved** On this page only, with Next ? (n) and **Ask AI** at the right.
 - Q&A replies are chat bubbles without a colored side rail: a person's (👤, 👥, 📡, or unsigned) on the right in blue, an agent's 👾 and its 💡 on the left in purple; an agent's record (`→ abc1234`) stays a plain grey line.
 - ＋ Add form: rounded tabs under the field like the Q&A form — ¶ Text · ? Question · 💡 Tip · ❝ Quote · 🔴 🟠 ⚪, ⋯ More (!? Disagreement · 💬 Answer · ↗ Open in editor) and Esc. Questions and disagreements show as amber `?` and `!?`; the file still gets ❓ and ⁉️. The 👤 box is gone: a quote is signed when Settings → **Sign my replies and quotes** is on (off by default, so new quotes are unsigned until you turn it on).
 - Checklists: **💬** at the end of a task — checked or not — opens a reply form under it; the reply is saved as a quoted 💬 under the task and the box stays as it is. In a quote, `> [ ] x` is a task too — the same as `> - [ ] x`; a reply turns a one-line `> - [ ] x` into `> [ ] x` with the reply on the next line. It shows on hover and keyboard focus, always on touch. An unchecked task has an amber left edge. A page older than the file says so and keeps your text; a read-only folder refuses.

@@ -29,9 +29,9 @@ const recognitionConstructor = (): RecognitionConstructor | undefined => {
 };
 
 const errorText = (error: string): string => {
-  if (error === 'not-allowed' || error === 'service-not-allowed') return 'Microphone access was not allowed';
+  if (error === 'not-allowed' || error === 'service-not-allowed') return 'Microphone access was not allowed. You can keep typing.';
   if (error === 'no-speech') return 'No speech heard — try again';
-  if (error === 'audio-capture') return 'No microphone is available';
+  if (error === 'audio-capture') return 'Microphone unavailable. You can keep typing.';
   if (error === 'network') return 'Voice recognition could not reach its service';
   return `Voice input failed: ${error}`;
 };

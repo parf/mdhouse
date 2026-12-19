@@ -144,7 +144,7 @@ The strip starts with `? 3` and `All 6`. Hover over the question count or focus 
 
 In a writable folder the strip ends with **Next ? (n)**: n open questions and issues; a click opens the next one
 below the item you last opened or answered, after the last one the first. After each save, a line under the item:
-`Saved to <file> · not sent to the AI` · **Next ? (n)** · **Send** (Ask AI, when on) — until the next action.
+**✓ Saved** On this page only (the tooltip names the file: not sent to the AI) · **Next ? (n)** · **Ask AI** (when on) — until the next action.
 
 A level with 0 is not shown.
 
