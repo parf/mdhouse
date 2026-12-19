@@ -131,10 +131,10 @@ process.exit(await guarded(env, async () => {
   report(/\(x\) beta/.test(await text(A)), 'genuine radio pick writes (x)');
   await restore(A); await open(A);
   await click(`${li('GEN-DONE')}.querySelector('button.c-done')`);
-  report((await text(A)) !== before && /done/.test(await text(A)), 'genuine ✓ done writes');
+  report((await text(A)) !== before && /done/.test(await text(A)), 'genuine ✓ Confirm picks writes');
   await restore(A); await open(A);
   await click(`${li('GEN-AGREE')}.querySelector('button.accept')`);
-  report(/✅ 💡/.test(await text(A)), 'genuine ✓ agree writes ✅ 💡');
+  report(/✅ 💡/.test(await text(A)), 'genuine ✓ Accept writes ✅ 💡');
   await restore(A); await open(A);
   await click(`${li('GEN-REPLY')}.querySelector('span.g-answered')`);
   report(await formOpen(), 'genuine answered ? opens the edit form of the last reply');
@@ -145,6 +145,8 @@ process.exit(await guarded(env, async () => {
   await click(`[...document.querySelectorAll('.md input.task-checkbox')][0]`);
   report(/- \[x\] GEN-TASK/.test(await text(A)), 'genuine task checkbox ticks');
   await restore(A); await open(A);
+  // Without hover (headless Chrome matches `hover: none`) ↓ sits in the heading's ⋯ menu: open it first, as a person does.
+  if (!(await ev(`document.querySelector('.md h2 .heading-add[data-where=below]')?.getBoundingClientRect().width`))) await click(`document.querySelector('.md h2 .heading-more')`);
   await click(`document.querySelector('.md h2 .heading-add[data-where=below]')`);
   report(await formOpen(), 'genuine heading add opens its editor');
 
@@ -202,7 +204,7 @@ process.exit(await guarded(env, async () => {
 
   // ── authored nodes inside genuine controls and items: the control itself must be what was clicked ──
   await open(A);
-  for (const [name, ctl] of [['🎯', "button.tgt"], ['✓ done', 'button.c-done'], ['✓ agree', 'button.accept']] as const) {
+  for (const [name, ctl] of [['🎯', "button.tgt"], ['✓ Confirm picks', 'button.c-done'], ['✓ Accept', 'button.accept']] as const) {
     const host = ctl === 'button.tgt' ? li('GEN-TGT') : ctl === 'button.c-done' ? li('GEN-DONE') : li('GEN-AGREE');
     await ev(`(()=>{const b=${host}.querySelector('${ctl}');const s=document.createElement('span');s.id='inside';s.textContent='x';b.append(s)})()`);
     const found = await click(`document.getElementById('inside')`);

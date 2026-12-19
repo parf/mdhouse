@@ -32,8 +32,8 @@ Not supported: `:smile:`, `==highlight==`, `H~2~O`, `x^2^`, `$math$`, `[[page]]`
 | `- ❓ q` · `> ❓ q` | question — waiting on me |
 | `- ⁉️ …` · `> ⁉️ …` | disagreement — two sources contradict |
 | `> 💬 a` | answer / reply |
-| `> 💬 ⚠️ …` | need more — the question stays open |
-| `> 💡 …` | suggested answer — ✓ agree / ✗ cancel |
+| `> 💬 ⚠️ …` | a partial answer — the question stays open |
+| `> 💡 …` | suggested answer — ✓ Accept / ✗ Dismiss |
 | `> 💬👾 …` · `> 💬 👤parf …` | reply with its author |
 | `>` (blank) between turns | thread |
 | `- 🔴 …` `- 🟠 …` `- ⚪ …` · `> 🟠 …` | finding: high · medium · low |
@@ -43,7 +43,7 @@ Not supported: `:smile:`, `==highlight==`, `H~2~O`, `x^2^`, `$math$`, `[[page]]`
 | `- 🔴 D1 …` · `Q-R1` · `RW.2` | item id — anchor `#D1` |
 | `№D1` · `№H` in the text · `[№Q3](DECISIONS.md#Q3)` | badge, a link to `#D1` |
 | `- ( )` · `- (x)` under a question | pick one |
-| `- [ ]` · `- [x]` under a question | pick several — ✓ done |
+| `- [ ]` · `- [x]` under a question | pick several — ✓ Confirm picks |
 | `🌟` · `⭐` on an option | suggested · runner-up |
 | `- 🎯 …` first in the line | selected for the next run |
 | `> 👉 **rewrite:** …` after a block | request: `ask` `why` `elaborate` `rewrite` `remove` |

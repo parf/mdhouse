@@ -1153,7 +1153,7 @@ main {
 .md .markdown-alert-tip > :first-child::before { content: '💡'; margin-right: 8px; }
 .md :is(.markdown-alert-note, .markdown-alert-tip) > :first-child { margin-top: 0; }
 
-/* The Q&A form: a reply being written, under its item — 💬, the actions that fit, ESC, 👤. */
+/* The Q&A form: a reply being written, under its item — 💬 Reply, the actions that fit, Cancel, 👤. */
 .md .qa-edit { display: grid; gap: 4px; margin: 6px 0 4px calc(1.6em + 4px); font-weight: 400; color: var(--fg); }
 .md .c-wrap > .answer-host .qa-edit { margin-left: 34px; }
 .md .qa-edit textarea {
@@ -1172,7 +1172,12 @@ main {
 .md .qa-edit .bar .n { font: 600 10px/1 var(--mono); color: var(--fg-muted); border: 1px solid var(--border); border-radius: 3px; padding: 1px 3px; margin-right: 1px; }
 .md .qa-edit .bar .default .n { color: inherit; border-color: currentColor; }
 .md .qa-edit .bar span.xtra { display: contents; }
-.md .qa-edit .bar :is(.more, .tc) { display: none; }
+.md .qa-edit .bar:not(.more-open) :is(.xtra, span.xtra) { display: none; }
+.md .qa-edit .bar.more-open .sign { margin-left: 0; }
+.md .qa-edit .bar .kb { font: 600 10px/1 var(--mono); color: var(--fg-muted); border: 1px solid var(--border); border-radius: 3px; padding: 1px 3px; margin-left: 2px; }
+.md .qa-edit .discard { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; color: var(--fg); }
+.md .qa-edit .discard button { font: inherit; font-size: 12px; padding: 1px 8px; border-radius: 4px; border: 1px solid var(--border);
+  background: var(--bg-raised); color: var(--fg); cursor: pointer; }
 .md .qa-edit .bar .sign { margin-left: auto; font-size: 12px; color: var(--fg-muted); display: inline-flex; gap: 4px; align-items: center; cursor: pointer; position: relative; }
 .md .qa-edit .bar .sign[data-tip]:hover::after { left: auto; right: 0; }
 .md .answer-cancel { color: var(--fg-muted); background: transparent; border: 1px solid var(--border-strong); }
@@ -1339,6 +1344,11 @@ main {
 .qa-strip .chip[aria-pressed="true"] { border-color: var(--qa-pick); background: var(--qa-pick-bg); }
 .qa-strip .qa-chips { display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 100%; }
 .qa-strip .sep { color: var(--border-strong); font-size: 18px; line-height: 1; margin: 0 2px; }
+.qa-strip .qa-next-chip { margin-left: auto; border-color: var(--qa-question); color: var(--qa-question); }
+.qa-strip .qa-next-chip[data-tip]:hover::after { left: auto; right: 0; }
+.md button.qa-next { display: block; margin: 4px 0 6px calc(1.6em + 4px); font: inherit; font-size: 13px; padding: 1px 10px; border-radius: 10px;
+  border: 1px solid var(--qa-question); background: var(--bg-raised); color: var(--qa-question); cursor: pointer; user-select: none; }
+.md button.qa-next:hover { background: var(--qa-question); color: #fff; }
 .md.qa-filtered li.item.qa-hide { display: none; }
 @media (max-width: 720px) {
   .md li.item[data-k~="🎯"]::before { display: none; }
@@ -2344,7 +2354,7 @@ h1:hover .view-add, .crumbs:hover .view-add, .view-add:focus-within { opacity: 1
   :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, select) { font-size: 16px; }
   .git-message, .doc-commit .git-message { min-height: 44px; font-size: 16px; padding: 4px 10px; }
   .md .qa-edit .bar { gap: 8px; }
-  :is(.md .qa-edit .bar button, .md .add-kind, .md .answer-cancel, .editor-actions button, .editor-note button, .ab-bar button, .ab-pick, .diff-reset, .git-list h2 .fold, button.sync-chip) { min-height: 44px; min-width: 44px; padding: 4px 12px; font-size: 14px; }
+  :is(.md .qa-edit .bar button, .md button.qa-next, .qa-strip .qa-next-chip, .md .add-kind, .md .answer-cancel, .editor-actions button, .editor-note button, .ab-bar button, .ab-pick, .diff-reset, .git-list h2 .fold, button.sync-chip) { min-height: 44px; min-width: 44px; padding: 4px 12px; font-size: 14px; }
   .md .qa-edit .bar .sign { min-height: 44px; padding-inline: 6px; }
   .md .form-edit { min-width: 44px; min-height: 44px; justify-content: center; }
   .md .qa-edit textarea, .ab-input { padding-right: 56px; }
@@ -2369,13 +2379,10 @@ h1:hover .view-add, .crumbs:hover .view-add, .view-add:focus-within { opacity: 1
   :is(.row.small > .label, .hit.small .hit-name, .dir-table tr.small .link) { color: var(--fg-muted); }
 }
 
-/* The Q&A form on touch: 💬 and the one or two actions that close an item; the other five sit behind More ▾ (Alt+number still works). */
+/* The Q&A form on touch: no key hint; 44px targets. */
 @media (pointer: coarse) {
-  .md .qa-edit .bar .more { display: inline-flex; align-items: center; }
   .md .qa-edit .bar .cancel .kb { display: none; }
-  .md .qa-edit .bar .cancel .tc { display: inline; }
-  .md .qa-edit .bar:not(.more-open) :is(.xtra, span.xtra) { display: none; }
-  .md .qa-edit .bar.more-open .sign { margin-left: 0; }
+  .md .qa-edit .discard button { min-height: 44px; min-width: 44px; padding: 4px 12px; font-size: 14px; }
 }
 
 /* The Agent Bus panel on a phone: a bottom sheet about 60% high, so the page stays in view while you ask; the bus address is behind "Connection". */

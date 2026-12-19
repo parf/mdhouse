@@ -20,6 +20,20 @@ describe('markdown rendering', () => {
     expect(html.match(/data-k=/g)).toHaveLength(1);
   });
 
+  test('verdict words: ✓ Accept · ✗ Dismiss · 💬 Reply on a 💡 of a question and of an issue; ✓ Confirm picks', async () => {
+    for (const src of ['- ❓ keep it?\n  > 💡👾 yes\n', '- 🟠 a bug\n  > 💡👾 fix it\n']) {
+      const { html } = await render(src, ctx);
+      expect(html).toMatch(/<button class="accept"[^>]*>✓ Accept<\/button>/);
+      expect(html).toMatch(/<button class="reject" type="button" data-tip="Closes the item — [^"]*"[^>]*>✗ Dismiss<\/button>/);
+      expect(html).toMatch(/<button class="s-reply"[^>]*>💬 Reply<\/button>/);
+      expect(html).not.toMatch(/>✓ (agree|accept)<|>✗ (cancel|ignore)<|>💬 reply</);
+      // The page's sanitizer (DOMPurify) drops a value that reads as a URL scheme once its whitespace is gone: `word:`.
+      for (const [, tip] of html.matchAll(/data-tip="([^"]*)"/g)) expect(tip!.replace(/\s/g, '')).not.toMatch(/^[a-z+.\-]+:/i);
+    }
+    const { html } = await render('- ❓ which?\n  - [ ] a\n  - [ ] b\n', ctx);
+    expect(html).toMatch(/<button class="c-done"[^>]*>✓ Confirm picks<\/button>/);
+  });
+
   test('№A2 in the text is a badge linking to #A2 — not in code', async () => {
     const { html } = await render('See №A2, №H. `№X1` [№Y](#y)\n\n- 🔴 D1 see №RW.2\n', ctx);
     expect(html).toContain('See <a class="who" data-kind="ref" href="#A2">№A2</a>, <a class="who" data-kind="ref" href="#H">№H</a>.');

@@ -16,11 +16,11 @@ import { Ago } from './Ago';
 import { Diff, DiffHead } from './Diff';
 import { markChanges } from './mark-changes';
 import { QaEditor } from './QaEditor';
-import { actOf, formFor, itemsOf, markFolded, openTarget, wireQa, type Act, type QaTarget } from './qa-page';
+import { actOf, formFor, itemsOf, markFolded, nextIndex, openItems, openSuggestion, openTarget, wireQa, type Act, type QaTarget } from './qa-page';
 import type { QaAction, QaChange } from '../lib/qa';
 import { AddEditor } from './AddEditor';
 import type { FileDiff } from '../lib/git';
-import { QaStrip } from './QaStrip';
+import { QA_UNFILTER, QaStrip } from './QaStrip';
 import { DialogBar } from './DialogBar';
 import { usePhone } from './phone';
 import { ASK_EVENT, ASK_STATE } from './nav';
@@ -376,7 +376,7 @@ export function Doc({
   /**
    * Q&A in place (qa-page.ts, QaEditor). In a writable folder and the plain document view, an
    * item's first glyph, its 💬 / 💡 buttons and its replies open a form under it; 🎯, a pick, a
-   * tick and ✓ done write at once. The draft lives here, not in the DOM: the HTML is replaced
+   * tick and ✓ Confirm picks write at once. The draft lives here, not in the DOM: the HTML is replaced
    * whenever the file changes, and the form is mounted again under the same item with the text
    * the reader typed. Leaving the document keeps the draft for when the reader comes back.
    */
@@ -406,6 +406,8 @@ export function Doc({
   const openForm = async (t: QaTarget) => {
     const d = docNow.current;
     if (!d) return;
+    nextFrom.current = { url: d.url, line: t.line };
+    savedAt.current = null;
     // The same button again, while its form is open: closes it, as Cancel does.
     const cur = editingNow.current;
     if (cur && cur.line === t.line && cur.kind === t.kind && cur.at === t.at && cur.first === t.first) {
@@ -427,7 +429,7 @@ export function Doc({
     setEditing({ ...t, id: ++opened.current, note: null, saving: false });
   };
 
-  /** One change at once — 🎯, a pick, a tick, ✓ done — then the page as the file now is. */
+  /** One change at once — 🎯, a pick, a tick, ✓ Confirm picks — then the page as the file now is. */
   const acting = useRef(false);
   const act = async (line: number, hash: string, change: QaChange) => {
     const d = docNow.current;
@@ -436,6 +438,11 @@ export function Doc({
     try {
       await api.qa({ p: `${d.root}/${d.rel}`, line, hash, ...change });
       setTaskNote(null);
+      // A verdict, a pick, ✓ Confirm picks answer the item: Next ❓ shows under it and steps on from it.
+      if (change.op === 'verdict' || change.op === 'done' || (change.op === 'pick' && change.on)) {
+        nextFrom.current = { url: d.url, line };
+        savedAt.current = { url: d.url, line };
+      }
     } catch (err) {
       setTaskNote(
         (err as { status?: number }).status === 409
@@ -449,7 +456,7 @@ export function Doc({
   };
 
   /**
-   * ✓ agree on every open 💡 of a section, one verdict at a time from the bottom up: a verdict adds lines inside its
+   * ✓ Accept on every open 💡 of a section, one verdict at a time from the bottom up: a verdict adds lines inside its
    * own item only, so each item above keeps the line and fingerprint the page rendered. A stale item stops the run.
    */
   const acceptAll = async (items: Act[]) => {
@@ -659,27 +666,80 @@ export function Doc({
   /** Saved with Ctrl+Shift+Enter: once the page is back, open the next open question. */
   const nextAfter = useRef<{ url: string; line: number } | null>(null);
   useEffect(() => {
-    const el = body.current;
     const after = nextAfter.current;
-    if (!el || !after || !doc || !answerable || after.url !== doc.url) return;
+    if (!after || !doc || !answerable || after.url !== doc.url) return;
     nextAfter.current = null;
-    const next = itemsOf(el, actToken).find(({ li, act }) => li.matches('.wait-me, .finding') && act.line > after.line);
-    if (next) {
-      next.li.scrollIntoView({ block: 'center' });
-      void openForm(formFor(next.act));
-    } else setTaskNote('No open question below.');
+    goNext(after.line);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [doc?.html, answerable]);
+
+  /**
+   * Next ❓ (n): the open questions and issues — the set Ctrl+Shift+Enter steps through — counted on a
+   * writable page; Next opens the one below the item last opened or saved, wrapping to the top. It
+   * shows in the strip and, after a save, under the saved item.
+   */
+  const [openCount, setOpenCount] = useState(0);
+  useEffect(() => {
+    const el = body.current;
+    setOpenCount(el && answerable ? openItems(el, actToken).length : 0);
+  }, [doc?.html, answerable, actToken]);
+  const goNext = (from: number | null) => {
+    const el = body.current;
+    if (!el) return;
+    const items = openItems(el, actToken);
+    const next = items[nextIndex(items.map((x) => x.act.line), from)];
+    if (!next) return setTaskNote('No open question left.');
+    // A strip filter that hides it gives way.
+    if (next.li.classList.contains('qa-hide')) window.dispatchEvent(new CustomEvent(QA_UNFILTER));
+    next.li.scrollIntoView({ block: 'center' });
+    void openForm(formFor(next.act));
+  };
+  const goNextNow = useRef(goNext);
+  goNextNow.current = goNext;
+  const nextFrom = useRef<{ url: string; line: number } | null>(null);
+  const nextFromHere = () => {
+    const f = nextFrom.current;
+    goNext(f && f.url === docNow.current?.url ? f.line : null);
+  };
+  /** The item a reply was last saved on, while no other form has opened since. */
+  const savedAt = useRef<{ url: string; line: number } | null>(null);
+  useEffect(() => {
+    const el = body.current;
+    if (!el) return;
+    for (const old of el.querySelectorAll('button.qa-next')) old.remove();
+    const at = savedAt.current;
+    if (!at || !doc || at.url !== doc.url || !answerable || !openCount || editingNow.current) return;
+    const li = itemsOf(el, actToken).find(({ act }) => act.line === at.line)?.li;
+    if (!li) return;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'qa-next';
+    b.textContent = `Next ❓ (${openCount})`;
+    b.title = 'Open the next open question — after the last it starts at the top';
+    b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      goNextNow.current(at.line);
+    });
+    li.append(b);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [doc?.html, answerable, openCount, editing]);
   useEffect(() => {
     const spot = host.current;
     if (!spot || !editing || !doc) return;
+    const asks = editing.kind === 'question' || editing.kind === 'finding';
+    const sug = asks && body.current ? openSuggestion(body.current, actToken, editing.line, editing.hash) : undefined;
     const save = async (action: string | null, sign: boolean, next: boolean) => {
       if (saving.current) return; // a repeated Ctrl+Enter before the first save is back
       saving.current = true;
       setEditing((e) => (e ? { ...e, saving: true, note: null } : e));
       const text = draft.current;
+      // An empty Reply answers as it is: the item's open 💡 accepted, else the question closed ✅.
       const change: QaChange =
-        editing.kind === 'edit'
+        action === 'answer'
+          ? sug !== undefined
+            ? { op: 'verdict', sug, yes: true, text: '' }
+            : { op: 'say', text: '', sign, action: '✅' }
+          : editing.kind === 'edit'
           ? { op: 'edit', reply: editing.at ?? 0, text }
           : editing.kind === 'proposal' && (action === 'yes' || action === 'no')
             ? { op: 'verdict', sug: editing.at ?? 0, yes: action === 'yes', text }
@@ -689,6 +749,7 @@ export function Doc({
       try {
         await api.qa({ p: `${doc.root}/${doc.rel}`, line: editing.line, hash: editing.hash, ...change });
         if (next) nextAfter.current = { url: doc.url, line: editing.line };
+        else savedAt.current = { url: doc.url, line: editing.line };
         draft.current = '';
         setEditing(null);
       } catch (err) {
@@ -713,8 +774,9 @@ export function Doc({
       <QaEditor
         key={editing.id}
         kind={editing.kind}
-        first={editing.first}
         issue={editing.issue}
+        answers={editing.kind === 'question' || (editing.kind === 'finding' && sug !== undefined)}
+        needs={editing.kind === 'finding' ? 'Write what was done, or Dismiss' : 'Write a reply first'}
         initial={draft.current}
         me={me}
         onText={(text) => (draft.current = text)}
@@ -864,7 +926,7 @@ export function Doc({
         all.type = 'button';
         all.className = 'heading-accept-all';
         all.textContent = `✓ Accept all ${open.length}`;
-        all.title = `Agree to every open 💡 in this section (${open.length})`;
+        all.title = `Accept every open 💡 in this section (${open.length})`;
         acceptsOf.set(all, open);
         actions.after(all);
       }
@@ -1508,7 +1570,7 @@ export function Doc({
       {/* Hidden rather than unmounted: the rendered body carries the link handler, the mermaid
           diagrams and the scroll target, and none of that should be rebuilt by a toggle. */}
       {taskNote && <p class="task-note">{taskNote}</p>}
-      {view === 'doc' && md && <QaStrip body={body} html={doc.html} url={doc.url} />}
+      {view === 'doc' && md && <QaStrip body={body} html={doc.html} url={doc.url} next={answerable && openCount ? { n: openCount, go: nextFromHere } : null} />}
       {view === 'doc' && md && doc.dialog && writable && !viewer && (
         <DialogBar key={doc.url} p={`${doc.root}/${doc.rel}`} root={doc.root} named={doc.ab ?? []} body={body} html={doc.html} state={doc.dialog} canSend={abOn} onNavigate={onNavigate} />
       )}

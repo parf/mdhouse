@@ -55,7 +55,7 @@ Always append at the end of the file — never rewrite an existing section:
   - ( ) `7778`, next to the live one ⭐
 ```
 
-**Any of** — checkboxes (GFM); the user ticks, then **✓ done**:
+**Any of** — checkboxes (GFM); the user ticks, then **✓ Confirm picks**:
 
 ```markdown
 - ❓ Q5 What should ship in the npm package besides the code?

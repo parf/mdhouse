@@ -86,6 +86,25 @@ export function itemsOf(root: HTMLElement, token: string): Array<{ li: HTMLEleme
   return [...out].map(([li, act]) => ({ li, act }));
 }
 
+/**
+ * Next ❓: of the open items' lines, in page order, the index of the first one below `from`;
+ * past the last it wraps to the first. -1 when nothing is open. With no `from`, the first.
+ */
+export function nextIndex(lines: number[], from: number | null): number {
+  if (!lines.length) return -1;
+  const i = from === null ? 0 : lines.findIndex((l) => l > from);
+  return i < 0 ? 0 : i;
+}
+
+/** The open questions and issues — what waits on me, what Next ❓ steps through and counts. */
+export const openItems = (root: HTMLElement, token: string) => itemsOf(root, token).filter(({ li }) => li.matches('.wait-me, .finding'));
+
+/** The item's open 💡 — the one its own ✓ Accept decides — as the line of that 💡; undefined when it has none. */
+export function openSuggestion(root: HTMLElement, token: string, line: number, hash: string): number | undefined {
+  const own = ofItem(root, token, { line, hash, k: [], sev: '' }, 'button.accept[data-act-reply]').find((b) => !b.closest('.opts'));
+  return actOf(own, token)?.reply;
+}
+
 /** A question's form or an issue's: an issue is an item with a severity that does not ask; a 📌 decision takes a reply. */
 export function formFor(a: Act): QaTarget {
   const ask = a.k[0] === '❓' || a.k[0] === '⁉️';
@@ -113,12 +132,12 @@ export function wireQa(el: HTMLElement, h: QaHandlers, token: string): () => voi
       e.stopPropagation();
       return h.act(line, hash, { op: 'target' });
     }
-    // ✓ done on an any-of question
+    // ✓ Confirm picks on an any-of question
     if (exact && node.matches('button.c-done')) {
       e.preventDefault();
       return h.act(line, hash, { op: 'done' });
     }
-    // 💡: ✓ agree / accept and ✗ cancel / ignore answer at once; 💬 reply opens the form
+    // 💡: ✓ Accept and ✗ Dismiss answer at once; 💬 Reply opens the form
     if (exact && node.matches('button.accept, button.reject, button.s-reply') && a.reply !== undefined) {
       e.preventDefault();
       if (node.matches('.accept, .reject')) return h.act(line, hash, { op: 'verdict', sug: a.reply, yes: node.matches('.accept') });

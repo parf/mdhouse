@@ -76,7 +76,7 @@ export function qaHtml(r: QaRender) {
   /** The whole reply as one run of text — a folded item shows its first lines. */
   const firstLine = (rep: Reply) => `${rep.who ? whoChip(rep.who) : ''}${inline(rep.body.replace(/^\s*[-*+]\s+/gm, '• '))}`;
 
-  /** `issue`: the 💡 of an issue is accepted or ignored; a question's is answered yes or no. */
+  /** `issue`: the tooltips name the issue rather than the question; both take ✓ Accept / ✗ Dismiss. */
   function replyHtml(rep: Reply, quiet: boolean, issue: boolean, a: Act | null): string {
     const line = ` data-line="${rep.start + 1}"`;
     const at = actAttrs(a, { reply: rep.start + 1 });
@@ -87,12 +87,9 @@ export function qaHtml(r: QaRender) {
     if (rep.suggest && quiet) return `<div class="reply proposal decided"${line}>💡 ${who}<span class="txt">${inline(rep.body)}</span></div>`;
     if (rep.suggest) {
       const acts =
-        (issue
-          ? `<span class="s-act"><button class="accept" type="button" data-tip="Accept the solution — the agent does it"${at}>✓ accept</button>` +
-            `<button class="reject" type="button" data-tip="Ignore — the issue is closed 🚫"${at}>✗ ignore</button>`
-          : `<span class="s-act"><button class="accept" type="button" data-tip="Agree — it is the answer"${at}>✓ agree</button>` +
-            `<button class="reject" type="button" data-tip="Cancel — the question is closed 🚫"${at}>✗ cancel</button>`) +
-        `<button class="s-reply" type="button" data-tip="Reply — a form: a reply, or ${issue ? 'accept / ignore' : 'agree / cancel'} with a note"${at}>💬 reply</button></span>`;
+        `<span class="s-act"><button class="accept" type="button" data-tip="${issue ? 'Accept the solution — the agent does it' : 'It is the answer'}"${at}>✓ Accept</button>` +
+        `<button class="reject" type="button" data-tip="Closes the item — the ${issue ? 'issue' : 'question'} becomes 🚫"${at}>✗ Dismiss</button>` +
+        `<button class="s-reply" type="button" data-tip="A form — a reply, or Accept / Dismiss with a note"${at}>💬 Reply</button></span>`;
       return `<div class="reply proposal"${line}>💡 ${who}<span class="txt">${inline(rep.body)}</span>${acts}</div>`;
     }
     const cls = `reply${rep.partial ? ' partial' : ''}${isRecord(rep) ? ' record' : ''}`;
@@ -222,7 +219,7 @@ export function qaHtml(r: QaRender) {
       .join(' ');
     // checkboxes (any of): ticking does not settle the question — ✓ done does
     const doneBtn = options.some((o) => o.option === 'check')
-      ? `<button class="c-done" type="button" data-tip="Done picking: answers the question"${actAttrs(a)}>✓ done</button>`
+      ? `<button class="c-done" type="button" data-tip="Answers the question with the ticked options"${actAttrs(a)}>✓ Confirm picks</button>`
       : '';
     const chip = status === '🎫' ? '<span class="btn">ticket pending</span>' : status === '⏳' || st.triaged ? '<span class="btn">waiting on agent</span>' : doneBtn;
     // an open question or finding opens its form when its body is clicked

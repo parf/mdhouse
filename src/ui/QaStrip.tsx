@@ -41,18 +41,33 @@ const LEVELS: Array<{ key: string; test: (k: string[]) => boolean; tip: (n: numb
   { key: '🎯', test: (k) => has(k, '🎯'), tip: (n) => `Selected for the next run — ${n}` },
 ];
 
+/** Asks the strip to drop its filter: Next ❓ is opening an item the filter hides. */
+export const QA_UNFILTER = 'mdhouse:qa-unfilter';
+
 const rowsOf = (el: HTMLElement | null) => [...(el?.querySelectorAll<HTMLElement>('[data-k]') ?? [])];
 const keyOf = (r: HTMLElement) => (r.dataset.k ?? '').split(' ');
+
+/** Next ❓ (n) at the strip's end: the open questions and issues, and what opens the next one. */
+export interface StripNext {
+  n: number;
+  go: () => void;
+}
 
 /**
  * The summary strip over a page with Q&A items: counts by level, and a filter — one level at a
  * time, a second click or the total shows everything. View only: it works on a read-only folder.
+ * On a writable page it ends with Next ❓ (n).
  */
-export function QaStrip({ body, html, url }: { body: RefObject<HTMLDivElement>; html: string; url: string }) {
+export function QaStrip({ body, html, url, next }: { body: RefObject<HTMLDivElement>; html: string; url: string; next: StripNext | null }) {
   const [counts, setCounts] = useState<number[]>([]);
   const [on, setOn] = useState<string | null>(null);
 
   useEffect(() => setOn(null), [url]);
+  useEffect(() => {
+    const drop = () => setOn(null);
+    window.addEventListener(QA_UNFILTER, drop);
+    return () => window.removeEventListener(QA_UNFILTER, drop);
+  }, []);
   useEffect(() => {
     const keys = rowsOf(body.current).map(keyOf);
     const next = LEVELS.map((l) => keys.filter(l.test).length);
@@ -91,10 +106,16 @@ export function QaStrip({ body, html, url }: { body: RefObject<HTMLDivElement>; 
       </button>
     </>
   ));
+  const nextBtn = next && (
+    <button type="button" class="chip qa-next-chip" data-tip="Open the next open question — after the last it starts at the top" onClick={next.go}>
+      Next ❓ ({next.n})
+    </button>
+  );
   if (!compact) {
     return (
       <div class="qa-strip" role="toolbar" aria-label="Filter questions and issues">
         {chips}
+        {nextBtn}
       </div>
     );
   }
@@ -104,6 +125,7 @@ export function QaStrip({ body, html, url }: { body: RefObject<HTMLDivElement>; 
       <button type="button" class="chip qa-toggle" aria-expanded={expanded} aria-pressed={on !== null} onClick={() => setExpanded((v) => !v)}>
         {toggleLabel(on, level < 0 ? 0 : (counts[level] ?? 0), counts[0] ?? 0)} <span aria-hidden="true">{expanded ? '▴' : '▾'}</span>
       </button>
+      {nextBtn}
       {expanded && <div class="qa-chips">{chips}</div>}
     </div>
   );

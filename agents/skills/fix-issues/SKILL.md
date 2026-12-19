@@ -24,7 +24,7 @@ in parallel read-only subagents, before any edit; then group by group.
 | State | Do |
 |---|---|
 | answered | **do it** as qa-states.md "Doing a task" says — what the answer names (a `no — <another way>`: that way) → `✅` |
-| asks for more (incl. a bare `no`) | reply: the next `💡` or options; nothing left → "🚫 reject or ⏸️ defer?"; set `❓` |
+| asks for more (incl. a bare `no`) | reply: the next `💡` or options; nothing left → "🚫 Dismiss or ⏸️ Defer?"; set `❓` |
 | `⏳` `⚠️` `🎫` | as qa-states.md says |
 | `🎯` + untriaged | **do it** (qa-states.md "🎯 Selected") → `✅` |
 | untriaged | **AUTO** only (below) |

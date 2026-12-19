@@ -6,12 +6,12 @@ by label (`scripts/`, `Plans/*/scripts/`) — in one commit. Alt+1…9 keep thei
 
 ## Wave B1 — Q&A items and the form
 
-- [ ] BT.5 Verdict words: ✓ Accept · ✗ Dismiss (tooltip: closes the item) · ✅ Done · 💬 Reply; the file keeps today's
+- [x] BT.5 Verdict words: ✓ Accept · ✗ Dismiss (tooltip: closes the item) · ✅ Done · 💬 Reply; the file keeps today's
   words (BTQ1, BTQ2)
   - also: ✓ Confirm picks · 🔍 Elaborate · Cancel (Esc a key hint; a non-empty draft asks) · Save comment and select
     (a plain comment never changes the pick)
   - [BT-D2](DECISIONS.md#answers): no ⏳ button (the AI's status only), no Partial, no Done in the form
-- [ ] BT.6 The form, desktop and touch: **Reply** (default; it answers) · **Dismiss** · **Elaborate** · ⋯ More (🎫 Ticket ·
+- [x] BT.6 The form, desktop and touch: **Reply** (default; it answers) · **Dismiss** · **Elaborate** · ⋯ More (🎫 Ticket ·
   ⏸️ Defer); form 🎯 goes ([BT-D2](DECISIONS.md#answers), replaces BTQ8)
   - the 💡 form: **Accept** (default) · **Dismiss** · **Elaborate** — no "with note" labels; every action takes the
     note when typed, none needs it — an empty Reply answers as is ([BT-D3](DECISIONS.md#answers))
@@ -19,7 +19,7 @@ by label (`scripts/`, `Plans/*/scripts/`) — in one commit. Alt+1…9 keep thei
 - [ ] BT.7 Item rows: visible 💬 Reply at the row end of every open item · ✎ Edit reply · green `?` status only +
   Change answer (BTQ4) · double-click 🎯 goes (BTQ3) · row 🎯 tooltip "Select for the next run", 0.4 on pointer ·
   "waiting on agent" / "ticket pending" plain tags · ☐ Sign as 👤name · ❓ n waiting on you, first strip filter
-- [ ] BT.8 Next ❓ (n) in the strip and after each save
+- [x] BT.8 Next ❓ (n) in the strip and after each save
 
 ## Wave B2 — document page, top bar, sidebar
 
@@ -44,3 +44,4 @@ by label (`scripts/`, `Plans/*/scripts/`) — in one commit. Alt+1…9 keep thei
   - Gate: independent review (commit and push paths)
 - [ ] BT.16 Settings: Allow editing switch · Save project · Approve this version · Revoke approval · About shortcut
   table (Alt+1…9, Ctrl+S, Ctrl+Shift+Space)
+- [ ] BT.18 Refresh README screenshots after B3
