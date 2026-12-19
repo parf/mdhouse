@@ -69,7 +69,7 @@ auto-ignores the issue: `🚫 💡` + `💬 👤parf ignore`, the issue `🚫`.
 | `❓` + severity | waiting on **me** | loudest |
 | `⏳` + severity | waiting on the agent | normal |
 | `⏸️` + severity | deferred | muted |
-| `🎫` + severity | a ticket requested (who: `👤name` / `👥team`, required) — the agent files it, then `✅` + `🎫<ID>` | open, "ticket pending"; filed: "🎫 Ticketed to 👥team · ID" |
+| `🎫` + severity | a ticket requested (who: `👤name` / `👥team`, required) — the agent files it, then `✅` + `🎫<ID>` | open, "ticket pending"; filed: "🎫 Ticketed to 👥team · ID", the ID a link when the agent wrote `🎫[ID](https://…)` |
 | `✅` `🚫` + severity | settled | muted, folded |
 | `🔵` | informational — treated as done or not relevant | muted, folded |
 

@@ -38,7 +38,7 @@ One `💬` per turn, indented into its item, a blank `>` between turns. A partia
 ```
 
 Append; never edit or delete a turn, never touch the user's words. The agent's **records** —
-`💬👾 → …`, `` 💬👾 `<sha>` — … ``, `💬👾 🎫<ID> → …` — are not turns: they never
+`💬👾 → …`, `` 💬👾 `<sha>` — … ``, `💬👾 🎫<ID> → …`, `💬👾 🎫[<ID>](<url>) → …` — are not turns: they never
 reopen an item and never count as its last word.
 
 For plan answers, follow the [carry-over steps](resolve-questions/SKILL.md#carry-over). They reconcile
@@ -74,7 +74,7 @@ carry; `✅` without it — the agent, and for the agent the `✅` alone is enou
 | | the agent's own `💬` is last (it proposed something) | the user said yes: do what you proposed → `✅` |
 | | no `💬` — a question / an issue with one `💡` / with options | find out, reply, `❓` / do the `💡` → `✅` / reply "which one?", `❓` |
 | `⚠️` | the user's `💬` (else the item text) says what is missing | finish → `✅`; unclear → reply "what is missing?", `❓` |
-| `🎫` | a ticket requested; the user's `💬` names who (`👤name` / `👥team`) | file it where the repo tracks work (the 🎫 is the go-ahead): `gh issue create` on its GitHub — title in English, body the item and its thread, `--assignee` when the name is a login; no tracker → `- [ ] <item> 👤name` in `TODO.md` (the ID: `TODO.md`) → `✅` + `💬👾 🎫<ID> → 👤name` |
+| `🎫` | a ticket requested; the user's `💬` names who (`👤name` / `👥team`) | file it with the tracker tool you already have — `gh issue create` for GitHub, your connector for Linear, Jira, Asana… — the one this repo or team uses (the 🎫 is the go-ahead; mdhouse keeps no tracker setting): title in English, body the item and its thread, the assignee when the name is an account; no tracker → `- [ ] <item> 👤name` in `TODO.md` (the ID: `TODO.md`) → `✅` + `💬👾 🎫[<ID>](<url>) → 👤name` with the URL the tool returned; none returned → `💬👾 🎫<ID> → 👤name`, never a guessed URL |
 | `⛔` `❌` | blocked / failed | nobody — list them in the report |
 | `✅` `🚫` `⏸️` | closed | nobody |
 | `📌` | a current rule | follow it until the owner approves a replacement or withdrawal; ask about proposed changes in `QUESTIONS.md` |

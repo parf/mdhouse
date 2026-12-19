@@ -102,9 +102,20 @@ export function qaHtml(r: QaRender) {
         `<button class="s-reply" type="button" data-tip="A form — a reply, or Accept / Dismiss with a note"${at}>💬 Reply</button></span>`;
       return `<div class="reply proposal${by}"${line}>💡 ${who}<span class="txt">${inline(rep.body)}</span>${acts}</div>`;
     }
-    // a filed ticket (`🎫ID → 👥team`): who has it and its ID as text — the tracker URL is not known (BT-D18)
-    const filed = isRecord(rep) ? /^🎫(\S+)\s*→\s*(.+)$/u.exec(rep.body.trim()) : null;
-    if (filed) return `<div class="reply record ticketed"${line}>🎫 Ticketed to ${badges(esc(filed[2]!))} · <span class="tid">${esc(filed[1]!)}</span></div>`;
+    // A filed ticket (`🎫ID → 👥team`, or `🎫[ID](url) → …` when the tracker gave a URL): who has it and its ID.
+    // The ID links to the ticket only for an http(s) URL, through the inline renderer; any other URL leaves it text (BT-D18).
+    const filed = isRecord(rep) ? /^🎫(?:\[([^\]\s]+)\]\((\S+)\)|(\S+))\s*→\s*(.+)$/u.exec(rep.body.trim()) : null;
+    if (filed) {
+      const [, id, url, bare, to] = filed;
+      const href = url === undefined ? null : URL.parse(url);
+      // One link with exactly that URL: the parsed href has < > and spaces encoded, so it fits a <…> destination;
+      // the ID stays text, every ASCII punctuation mark backslash-escaped for Markdown.
+      const tid =
+        href && /^https?:$/.test(href.protocol)
+          ? inline(`[${id!.replace(/[!-/:-@[-`{-~]/g, '\\$&')}](<${href.href}>)`)
+          : esc((id ?? bare)!);
+      return `<div class="reply record ticketed"${line}>🎫 Ticketed to ${badges(esc(to!))} · <span class="tid">${tid}</span></div>`;
+    }
     const cls = `reply${rep.partial ? ' partial' : ''}${isRecord(rep) ? ' record' : by}`;
     const lead = `${rep.partial && !/^elaborate\b/i.test(rep.body) ? '⚠️ ' : ''}${who}`;
     // a plain reply opens its own form when clicked, and ends with ✎ Edit reply; a record does neither

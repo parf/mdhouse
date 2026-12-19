@@ -81,5 +81,6 @@ Questions: [proposal](reports/proposal.md#questions) · tasks: [TODO.md](TODO.md
   - Show digits beside the labels. Ticket and Defer stay under More. Ctrl+Enter remains the default.
   - Implementation must remove conflicting Alt+1 Done/Accept bindings before switching to this layout.
 - 📌 BT-D18 [Ticketed findings](../../../doc/qa-ask.md#findings-and-decisions) — show “Ticketed to” with the person or team and link the ticket ID to the tracker. Use “Ticket pending” only while filing.
+  - Owner: “External ai should provide u connectivity” · “Even right now u have a claude connection with all required connectors” — mdhouse keeps no tracker setting; the agent files with the tracker tool it has and writes `🎫[ID](url)` with the URL the tool returned; none → `🎫ID`.
 - 📌 BT-D19 [Checklist](../../../doc/qa-ask.md#add-a-block) — every item supports comments, checked or unchecked. Reveal Reply on hover and keyboard focus. Keep it visible on touch. Commenting leaves the checkbox unchanged.
 - 📌 BT-D20 [Plan dialog](../../../doc/qa-ask.md#plan-dialog) — show only `Ctrl ↵` for Send answers, with the action name in its tooltip and accessible label. Keep robot icons off user controls.

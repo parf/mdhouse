@@ -110,7 +110,7 @@ The first glyph is the stage; the severity stays after it:
 | `- ❓ 🔴 A1 …` | waits on the person | the person |
 | `- ⏳ 🔴 A1 …` | the person decided | you: do it → `✅` |
 | `- ⚠️ 🔴 A1 …` | partly done | you: finish → `✅` |
-| `- 🎫 🔴 A1 …` | to a ticket; the person's `💬` names who | you: file it → `✅` + `> 💬👾 🎫RLM-412 → 👤name` |
+| `- 🎫 🔴 A1 …` | to a ticket; the person's `💬` names who | you: file it with your tracker tool → `✅` + `> 💬👾 🎫[RLM-412](<url>) → 👤name`; no URL returned → `🎫RLM-412` |
 | `- ⏸️ 🔴 A1 …` | deferred | nobody |
 | `- ⛔ 🔴 A1 …` · `- ❌ 🔴 A1 …` | blocked · failed | nobody — report it |
 | `- ✅ 🔴 A1 …` · `- 🚫 🔴 A1 …` | done · rejected | nobody |
@@ -283,7 +283,7 @@ auto-ignores the issue: `🚫 💡` + `💬 👤parf ignore`, the issue `🚫`.
 | `❓` + severity | waiting on **me** | loudest |
 | `⏳` + severity | waiting on the agent | normal |
 | `⏸️` + severity | deferred | muted |
-| `🎫` + severity | a ticket requested (who: `👤name` / `👥team`, required) — the agent files it, then `✅` + `🎫<ID>` | open, "ticket pending" |
+| `🎫` + severity | a ticket requested (who: `👤name` / `👥team`, required) — the agent files it, then `✅` + `🎫[<ID>](<url>)` (no URL returned → `🎫<ID>`) | open, "ticket pending" |
 | `✅` `🚫` + severity | settled | muted, folded |
 
 ### 2b. Decisions — 📌

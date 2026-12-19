@@ -44,6 +44,8 @@ the field. Accepting a solution leaves the fix pending.
 
 [Glyphs](../agents/skills/glyphs.md) · 🔴 Critical · 🟠 Important · ⚪ Minor · ✅ Fixed · 🔵 FYI
 
+A filed ticket reads 🎫 Ticketed to 👥team · ID — the ID links to the ticket when the agent wrote its http(s) URL.
+
 A verified fix turns the edge light green. 🟢 means all is well. Optional actions alone leave the edge clear.
 
 ![Severity colors, a verified fix, an informational note and status labels without edges](qa-ask/findings.png)

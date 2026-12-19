@@ -79,7 +79,7 @@ These take precedence over earlier layouts and shortcut assignments.
   - [x] BT-D17 keys: Alt+1 Dismiss · 2 Elaborate · 3 Ticket · 4 Defer with digits on the labels; Alt+5 / Alt+8 dropped; ↗ Open in editor `E` under More
   - [x] ＋ Add form: rounded tabs, amber `?` / `!?` (Markdown keeps ❓ / ⁉️), ⋯ More row; the 👤 box gone — quotes follow Settings → Sign my replies and quotes
   - [x] Author bubbles: people (👤 👥 📡, unsigned) right in blue, 👾 and its 💡 left in purple, records neutral; no side rails on replies
-  - [x] BT-D18 a filed ticket: 🎫 Ticketed to <who> · <ID> (text; tracker URL ❓ with the owner via CTO)
+  - [x] BT-D18 a filed ticket: 🎫 Ticketed to <who> · <ID>; `🎫[ID](url)` links the ID for an http(s) URL, a bare `🎫ID` stays text
   - [x] 💡 ✓ Accept and ✓ Confirm picks as ✓ `Ctrl ↵`; Ctrl+Enter only with focus on the item's own marked control (passive-actions)
   - [x] Choices: 🌟 / ⭐ alone (name in tooltip); form titles ✎ Edit reply · 💬 Comment · 💬 Comment and select · 💬 Reply (task)
   - [x] A refused save (409 / 403) gives focus back to the Q&A field, so Esc works (w2's ⚪)

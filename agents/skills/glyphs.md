@@ -29,7 +29,7 @@ is the **first symbol of the line** — status first, then severity
 | 🚫 | cancelled / rejected — by decision, nothing failed | the deciding evidence in the 💬 | muted, folded |
 | ⏸️ | deferred / on hold | why it waits | muted |
 | 📌 | a decision that matters — a rule much other work keeps following; a usual decision is ✅ | `- 📌 <id> <title>`, the body under it, `- 🚫 …` under it a rejected alternative | a card, never folded; the 🚫 lines muted |
-| 🎫 | a ticket requested — the agent files it | the user's 💬 names who: `👤name` / `👥team` (required); the agent then sets ✅ + `🎫<ID> → 👤name` | open, "ticket pending" |
+| 🎫 | a ticket requested — the agent files it | the user's 💬 names who: `👤name` / `👥team` (required); the agent then sets ✅ + `🎫[<ID>](<url>) → 👤name` with the URL its tracker tool returned (none → `🎫<ID> → 👤name`) | open, "ticket pending" |
 | ⛔ | cannot be done — blocked, nothing ran | name the obstacle | strong |
 | ❌ | failed — it ran and did not pass. Nothing else | the output | loud |
 | ⚠️ | partial — follow-up required | what is missing | strong |
