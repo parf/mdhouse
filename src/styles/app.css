@@ -1174,7 +1174,8 @@ main {
 .md .qa-edit .bar span.xtra { display: contents; }
 .md .qa-edit .bar:not(.more-open) :is(.xtra, span.xtra) { display: none; }
 .md .qa-edit .bar.more-open .sign { margin-left: 0; }
-.md .qa-edit .bar .kb { font: 600 10px/1 var(--mono); color: var(--fg-muted); border: 1px solid var(--border); border-radius: 3px; padding: 1px 3px; margin-left: 2px; }
+:is(.md .qa-edit .bar, .md .add-kind, .md .answer-cancel) .kb { font: 600 10px/1 var(--mono); color: var(--fg-muted); border: 1px solid var(--border); border-radius: 3px; padding: 1px 3px; margin-left: 2px; }
+.md .qa-edit .bar button.default .kb { color: inherit; background: transparent; border-color: color-mix(in srgb, currentColor 55%, transparent); }
 .md .qa-edit .discard { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; color: var(--fg); }
 .md .qa-edit .discard button { font: inherit; font-size: 12px; padding: 1px 8px; border-radius: 4px; border: 1px solid var(--border);
   background: var(--bg-raised); color: var(--fg); cursor: pointer; }
@@ -2384,7 +2385,8 @@ h1:hover .view-add, .crumbs:hover .view-add, .view-add:focus-within { opacity: 1
 
 /* The Q&A form on touch: no key hint; 44px targets. */
 @media (pointer: coarse) {
-  .md .qa-edit .bar .cancel .kb { display: none; }
+  :is(.md .qa-edit .bar .save, .md .add-kind) .kb { display: none; }
+  :is(.md .qa-edit .bar .cancel, .md .answer-cancel) .kb { font-size: 13px; padding: 2px 5px; }
   .md .qa-edit .discard button { min-height: 44px; min-width: 44px; padding: 4px 12px; font-size: 14px; }
 }
 

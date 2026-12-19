@@ -81,7 +81,7 @@ interface Props {
   issue?: boolean;
   /**
    * An empty 💬 Reply answers the item as it is (`'answer'`): a question, or an issue with an open 💡.
-   * Otherwise Reply needs text, and `needs` says why in its tooltip.
+   * Otherwise Reply needs text, and `needs` says what in its tooltip.
    */
   answers?: boolean;
   needs?: string;
@@ -162,6 +162,8 @@ export function QaEditor({ kind, issue, answers, needs, initial, me, onText, onA
     }
     onAct(action, sign, next);
   };
+  /** The send button's words — it shows only 💬 and its key; they are its name and tooltip. */
+  const send = kind === 'edit' ? 'Save changes' : kind === 'comment' || kind === 'option' ? 'Comment' : 'Reply';
   /** The default: Ctrl+Enter, the filled button. A 💡's form has no plain reply — its default is ✓ Accept. */
   const save = kind === 'proposal' ? 'yes' : null;
   /** Cancel: a draft that would be lost — typed, or changed from the reply being edited — asks first. */
@@ -274,15 +276,20 @@ export function QaEditor({ kind, issue, answers, needs, initial, me, onText, onA
           <button
             type="button"
             class="save default"
+            aria-label={send}
             disabled={saving || (!text.trim() && !answers)}
             onClick={() => act(null)}
             data-tip={
-              !text.trim() && !answers && needs
-                ? needs
-                : `${!text.trim() && answers ? 'Answers it as it is' : 'Save'} — Ctrl+Enter · Ctrl+Shift+Enter: save and open the next open question`
+              !text.trim() && !answers
+                ? `${send} — ${needs ?? 'write it first'}`
+                : `${send} — ${!text.trim() && answers ? 'answers it as it is' : 'saves'} · Ctrl+Enter · Ctrl+Shift+Enter: save and open the next open question`
             }
           >
-            {saving ? '…' : '💬 Reply'}
+            {saving ? '…' : (
+              <>
+                💬 <kbd class="kb">Ctrl ↵</kbd>
+              </>
+            )}
           </button>
         )}
         {shown.map(button)}
@@ -292,8 +299,8 @@ export function QaEditor({ kind, issue, answers, needs, initial, me, onText, onA
           </button>
         )}
         {extra.map(button)}
-        <button type="button" class="cancel" disabled={saving} onClick={cancel}>
-          Cancel <kbd class="kb">Esc</kbd>
+        <button type="button" class="cancel" aria-label="Cancel" data-tip="Cancel — Esc; a draft asks first" disabled={saving} onClick={cancel}>
+          <kbd class="kb">Esc</kbd>
         </button>
         {editHref && (
           <span class="xtra">

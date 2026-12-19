@@ -79,7 +79,7 @@ if (mode === 'ro') {
   await until(`!!document.querySelector('.qa-edit')`);
   report((await ev(formItem)) === 'Q1', 'Next with nothing opened → Q1', await ev(formItem));
   const bar = await ev(`[...document.querySelectorAll('.qa-edit .bar button, .qa-edit .bar label')].map(b=>b.textContent.trim()).join(' | ')`);
-  report(bar.startsWith('💬 Reply | 2 🚫 Dismiss | 7 🔍 Elaborate | ⋯ More | 6 🎫 Ticket | 3 ⏸️ Defer | Cancel Esc'), 'question form: BT-D2 labels in order', bar);
+  report(bar.startsWith('💬 Ctrl ↵ | 2 🚫 Dismiss | 7 🔍 Elaborate | ⋯ More | 6 🎫 Ticket | 3 ⏸️ Defer | Esc'), 'question form: BT-D2 labels in order', bar);
   await shot('form-light-1280');
   // Cancel with a draft asks; Esc on the prompt keeps the text
   await typeText('half a thought');
@@ -135,7 +135,7 @@ if (mode === 'ro') {
   await ev(`(()=>{const d=[...document.querySelectorAll('.md li.item')].find(l=>l.querySelector('.iid')?.textContent==='Q4').querySelector('details'); if (d) d.open = true})()`);
   await opens(`${replyOf}.click()`);
   report((await ev(`document.querySelector('.qa-edit textarea')?.value`)) === 'forty is right', 'edit form opens with the reply', await ev(`document.querySelector('.qa-edit textarea')?.value`));
-  report((await ev(`document.querySelector('.qa-edit .bar .save')?.textContent`)) === '💬 Reply', 'edit form saves with 💬 Reply');
+  report((await ev(`document.querySelector('.qa-edit .bar .save')?.getAttribute('aria-label')`)) === 'Save changes', 'edit form saves with Save changes (💬 Ctrl ↵)');
   await key('Escape', 'Escape', 0, 27);
   report(await until(`!document.querySelector('.qa-edit')`), 'edit form, unchanged: Esc closes at once');
   await ev(`(()=>{const d=[...document.querySelectorAll('.md li.item')].find(l=>l.querySelector('.iid')?.textContent==='Q4').querySelector('details'); if (d) d.open = true})()`);

@@ -214,7 +214,7 @@ turns so GitHub keeps them apart:
 - the item glyph is the state: `❓` waiting on me · `⏳` waiting on the agent · `✅` settled
 - a `❓` / `⁉️` item is answered, as a quote one is, when its last 💬 is whole (not ⚠️) and from a
   person — a reply from 👾 / 📡 asks me again
-- every editor: 💬 Reply (the default; empty, it answers as it is), Dismiss, Elaborate, ⋯ More (Ticket, Defer, ✎ and `[ ] 👤` — sign as me, the name in its tooltip), Cancel (Esc; a draft asks first) —
+- every editor: 💬 `Ctrl ↵` (Reply, the default; empty, it answers as it is), Dismiss, Elaborate, ⋯ More (Ticket, Defer, ✎ and `[ ] 👤` — sign as me, the name in its tooltip), `Esc` (Cancel; a draft asks first) —
   set, the reply starts with my badge
   (`💬 👤parf …`); remembered per browser. The name: this browser's own (Settings → Your name; a cookie, attribution only — it gives no
   access), else `"me"` in prefs.json settings; default from git — the local part of `user.email` (a badge name is one word), else `user.name`

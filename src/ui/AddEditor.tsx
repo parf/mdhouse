@@ -39,7 +39,7 @@ interface Props {
 
 /**
  * A block being added under a heading: a textarea that grows with the text, and one button per
- * kind of block below it. Ctrl/⌘+Enter adds it as the kind last used — kept in this browser, "my
+ * kind of block below it; the kind Ctrl+Enter adds as shows its glyph and `Ctrl ↵`. Ctrl/⌘+Enter adds it as the kind last used — kept in this browser, "my
  * quote" until there is one; Esc cancels; Alt+E opens the file at the heading instead. The editor
  * keeps its own text — see QaEditor.
  */
@@ -105,13 +105,16 @@ export function AddEditor({ initial = '', onText, onAdd, onCancel, saving, note,
             data-kind={a.kind}
             disabled={empty || saving}
             onClick={() => add(a.kind)}
-            title={a.title}
+            aria-label={`Add as ${a.label}`}
+            title={a.kind === last ? `Add as ${a.label} — Ctrl+Enter · ${a.title}` : a.title}
           >
-            <span aria-hidden="true">{a.glyph}</span> {a.label}
+            {/* The send (Ctrl+Enter) is the glyph and its key, as every form's send; the other kinds keep their word. */}
+            <span aria-hidden="true">{a.glyph}</span>{' '}
+            {a.kind === last ? <kbd class="kb">Ctrl ↵</kbd> : a.label}
           </button>
         ))}
-        <button class="answer-cancel" disabled={saving} onClick={onCancel} title="Cancel (Esc)">
-          Cancel
+        <button class="answer-cancel" disabled={saving} onClick={onCancel} aria-label="Cancel" title="Cancel — Esc">
+          <kbd class="kb">Esc</kbd>
         </button>
       </div>
     </div>

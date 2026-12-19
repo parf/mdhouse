@@ -44,7 +44,7 @@ turns so GitHub keeps them apart:
 - 💡 is a proposed answer — the question still waits on me
 - **✓ Accept** — at once: `💡` → `✅ 💡`, and an answer `💬 👤parf agree` — signed, always
 - **✗ Dismiss** — at once: `💡` → `🚫 💡`, an answer `💬 👤parf cancel`, and the question `🚫`
-- **💬 Reply** — the form: a reply, the question stays open; or ✓ Accept / ✗ Dismiss with a note
+- **💬 Reply** — the field under the row: a reply, the question stays open; the row's ✓ Accept / ✗ Dismiss stay and take the typed text as the reason
 
 ## Findings — stages
 
@@ -177,9 +177,9 @@ In a folder served with `--rw`, in the plain document view (not a diff): a click
 first glyph — or anywhere on an unanswered question or an open finding — opens its form; 💬 at
 the right of a line comments on it; a click on a reply edits it.
 
-A question's or an issue's form: **💬 Reply** (the default — Ctrl+Enter; Ctrl+Shift+Enter saves and opens the next
+A question's or an issue's form: **💬** `Ctrl ↵` (Reply, the default — Ctrl+Enter; Ctrl+Shift+Enter saves and opens the next
 open question) · **🚫 Dismiss** · **🔍 Elaborate** · **⋯ More** (🎫 Ticket · ⏸️ Defer, the form's ✎ and `[ ] 👤` sign as
-me — the name in its tooltip) · **Cancel** (Esc; a draft asks "Discard draft?" first). An empty Reply answers as
+me — the name in its tooltip) · `Esc` (Cancel — the button and its key; a draft asks "Discard draft?" first). Every send button is its icon and key: 💬 `Ctrl ↵` is Reply, Comment or Save changes, by the form. An empty Reply answers as
 it is: a 💡 accepted, else the question ✅; an issue without a 💡 needs a reply or Dismiss. A 💡's form: **✓ Accept**
 (the default) · **✗ Dismiss** · **🔍 Elaborate**. Every action takes the note when one is typed. The
 microphone or Ctrl+Shift+Space starts voice input; press it again to accept, or Esc to cancel and

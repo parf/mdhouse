@@ -30,6 +30,7 @@
 
 ### Changed
 
+- Every form's send button is its icon and key, no word: **💬** `Ctrl ↵` is Reply, Comment or Save changes (its name and tooltip say which; 💬 alone on touch); the add editor's default kind is its glyph and `Ctrl ↵`. Cancel is one **`Esc`** button; a draft still asks first. On a 💡, 💬 Reply opens the field under the row and the row's ✓ Accept / ✗ Dismiss stay: each takes the typed text as the reason.
 - Tree rows: **⋯ File actions** (★ Favorite · Mute) on every Markdown row, in the compact sidebar too, by touch and keyboard (↓ ↑ in the menu, Esc closes); it replaces the ★ and Mute that showed only on hover in the open sidebar.
 - Head tabs: a document's title row shows **Changes n** · **Flows** · **⋯** (Recent, Mine, Commits, Tracked) instead of **Project ▾**; on a folder page **GIT** is a group mark, not a link (Recent opens the git view), **Files** is **Tracked** and **Run Flow** is **Flows**. The addresses stay.
 - Q&A buttons say one word per verdict: **✓ Accept** · **✗ Dismiss** (closes the item) · **💬 Reply**; **✓ Confirm picks** on a pick-several question; an option's **Save comment and select**. The file keeps the words it had (`agree`, `cancel`, `accept`, `ignore`, `done`).

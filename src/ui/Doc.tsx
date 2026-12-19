@@ -432,14 +432,24 @@ export function Doc({
     setEditing({ ...t, id: ++opened.current, note: null, saving: false });
   };
 
-  /** One change at once — 🎯, a pick, a tick, ✓ Confirm picks — then the page as the file now is. */
+  /**
+   * One change at once — 🎯, a pick, a tick, ✓ Confirm picks, a 💡's ✓ / ✗ — then the page as the file now is.
+   * A 💡's ✓ / ✗ while its own form is open takes the typed text as the reason, and closes the form.
+   */
   const acting = useRef(false);
   const act = async (line: number, hash: string, change: QaChange) => {
     const d = docNow.current;
     if (!d || acting.current) return;
+    const e = editingNow.current;
+    const own = change.op === 'verdict' && e?.kind === 'proposal' && e.line === line && e.at === change.sug;
+    const sent: QaChange = own && change.op === 'verdict' ? { ...change, text: draft.current.trim() ? draft.current : '' } : change;
     acting.current = true;
     try {
-      await api.qa({ p: `${d.root}/${d.rel}`, line, hash, ...change });
+      await api.qa({ p: `${d.root}/${d.rel}`, line, hash, ...sent });
+      if (own) {
+        draft.current = '';
+        setEditing(null);
+      }
       setTaskNote(null);
       // A verdict, a pick, ✓ Confirm picks answer the item: Next ❓ shows under it and steps on from it.
       if (change.op === 'verdict' || change.op === 'done' || (change.op === 'pick' && change.on)) {
@@ -779,7 +789,7 @@ export function Doc({
         kind={editing.kind}
         issue={editing.issue}
         answers={editing.kind === 'question' || (editing.kind === 'finding' && sug !== undefined)}
-        needs={editing.kind === 'finding' ? 'Write what was done, or Dismiss' : 'Write a reply first'}
+        needs={editing.kind === 'finding' ? 'write what was done, or Dismiss' : undefined}
         initial={draft.current}
         me={me}
         onText={(text) => (draft.current = text)}
