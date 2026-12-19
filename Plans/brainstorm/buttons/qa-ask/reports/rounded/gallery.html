@@ -124,7 +124,7 @@ const box=t=>row(t,'box');
 const area=(text,buttons=actions,placeholder='',voice=true)=>'<div class="entry"><textarea rows="2" aria-label="Note" placeholder="'+placeholder+'">'+text+'</textarea>'+(voice?mic:'')+'</div>'+bar(buttons);
 const msg=(side,text,time='',editable=false)=>{
  const mine=side==='mine', stamp=time?'<time>'+time+'</time>':'';
- const identity='<span class="identity">'+(mine?person+'You':robot+'AI')+'</span>';
+ const identity=mine?'<span class="identity" role="img" aria-label="You">'+person+'</span>':'<span class="identity">'+robot+'AI</span>';
  const author=mine?(editable?edit:'')+stamp+identity:identity+stamp;
  return row(row(author,'author')+text,'msg '+side);
 };

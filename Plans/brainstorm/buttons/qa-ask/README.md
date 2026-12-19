@@ -14,9 +14,9 @@ Keep actions usable by mouse and touch. Omit repeated context and separate short
 
 ### Message identity
 
-- You (person icon) — right, blue label, pale blue background.
+- Your messages — right, pale blue background. Show the time and blue person icon. Keep “You” as the accessible name only.
 - AI (rounded robot icon) — left, purple label, pale purple background.
-- Mirror the bottom corners. Keep the icon and label on every message, including suggestions. Show the robot only for AI messages and actions the agent took on its own. Show only `Ctrl ↵` on Send.
+- Mirror the bottom corners. Show the robot only for AI messages and actions the agent took on its own. Show only `Ctrl ↵` on Send.
 - Use the same blue primary tab in every form. Dismiss stays red.
 
 ### Item edges
