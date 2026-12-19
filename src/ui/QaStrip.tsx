@@ -1,5 +1,5 @@
 import type { RefObject } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 
 /** A phone's strip is one row: its chips sit behind a toggle. */
 const COMPACT = '(pointer: coarse) and (max-width: 720px)';
@@ -71,7 +71,8 @@ export function QaStrip({ body, html, url, next }: { body: RefObject<HTMLDivElem
     window.addEventListener(QA_UNFILTER, drop);
     return () => window.removeEventListener(QA_UNFILTER, drop);
   }, []);
-  useEffect(() => {
+  // Mount the strip before Doc scrolls to a URL fragment.
+  useLayoutEffect(() => {
     const keys = rowsOf(body.current).map(keyOf);
     const next = LEVELS.map((l) => keys.filter(l.test).length);
     setCounts(next);
@@ -90,6 +91,23 @@ export function QaStrip({ body, html, url, next }: { body: RefObject<HTMLDivElem
   useEffect(() => setExpanded(false), [url]);
 
   const total = counts[totalIndex];
+  const strip = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const bar = strip.current;
+    const main = bar?.closest('main');
+    if (!bar || !main) return;
+    // Anchor and focus jumps must clear every row, including wrapped and expanded filters.
+    const sync = () => {
+      main.style.scrollPaddingTop = `${bar.offsetHeight}px`;
+    };
+    sync();
+    const observer = new ResizeObserver(sync);
+    observer.observe(bar);
+    return () => {
+      observer.disconnect();
+      main.style.scrollPaddingTop = '';
+    };
+  }, [!!total]);
   if (!total) return null;
   // A level with nothing in it is left out; a │ stands only between groups that both show.
   const shown = LEVELS.map((l, i) => ({ l, n: counts[i] ?? 0 })).filter(({ l, n }) => l.key === 'all' || n > 0);
@@ -130,7 +148,7 @@ export function QaStrip({ body, html, url, next }: { body: RefObject<HTMLDivElem
   );
   if (!compact) {
     return (
-      <div class="qa-strip" role="toolbar" aria-label="Filter questions and issues">
+      <div ref={strip} class="qa-strip" role="toolbar" aria-label="Filter questions and issues">
         {chips}
         {nextBtn}
       </div>
@@ -138,7 +156,7 @@ export function QaStrip({ body, html, url, next }: { body: RefObject<HTMLDivElem
   }
   const level = LEVELS.findIndex((l) => l.key === on);
   return (
-    <div class="qa-strip compact" role="toolbar" aria-label="Filter questions and issues">
+    <div ref={strip} class="qa-strip compact" role="toolbar" aria-label="Filter questions and issues">
       <button type="button" class="chip qa-toggle" aria-expanded={expanded} aria-pressed={on !== null} onClick={() => setExpanded((v) => !v)}>
         {toggleLabel(on, level < 0 ? 0 : (counts[level] ?? 0), total)} <span aria-hidden="true">{expanded ? '▴' : '▾'}</span>
       </button>

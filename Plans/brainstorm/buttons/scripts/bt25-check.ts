@@ -17,6 +17,9 @@ await Bun.write(`${root}/attention.md`, `# Attention
   > 💬 👤sam Here.
 `);
 await Bun.write(`${root}/quiet.md`, '# Quiet\n\n- ✅ ⚪ B6 Fixed\n');
+const filler = 'Paragraph.\n\n'.repeat(30);
+await Bun.write(`${root}/jump.md`, `- ❓ Q5 Jump?\n\n${filler}## Destination\n\n[Plain page](plain.md)\n\n${filler}`);
+await Bun.write(`${root}/plain.md`, '# Plain page\n');
 for (const theme of ['light', 'dark']) {
   const width = touch ? 390 : 1280;
   await open('/repo/attention.md', '!!document.querySelector("#Q1")', width, 900, theme, touch);
@@ -59,5 +62,18 @@ for (const theme of ['light', 'dark']) {
   await open('/repo/quiet.md', '!!document.querySelector("#B6")', width, 900, theme, touch);
   if (touch) await click(toggle);
   report(await ev(`!${first} && document.querySelector('.qa-strip').textContent.includes('All 1')`), theme + ' strip survives zero open questions');
+  await open('/repo/jump.md#destination', '!!document.querySelector("#destination")', width, 900, theme, touch);
+  const bar = 'document.querySelector(".qa-strip")';
+  const target = 'document.querySelector("#destination")';
+  const clear = `${target}.getBoundingClientRect().top >= ${bar}.getBoundingClientRect().bottom && ${target}.getBoundingClientRect().bottom < innerHeight`;
+  report(await ev(clear), theme + ' heading link clears sticky strip');
+  if (touch) {
+    await click(toggle);
+    await until(`!!document.querySelector(".qa-chips") && parseInt(getComputedStyle(document.querySelector("main")).scrollPaddingTop) === ${bar}.offsetHeight`);
+    await ev(`${target}.scrollIntoView()`);
+    report(await ev(clear), theme + ' heading clears expanded filters');
+  }
+  await click(`document.querySelector('.md a[href$="plain.md"]')`);
+  report(await until('!!document.querySelector("#plain-page") && !document.querySelector("main").style.scrollPaddingTop'), theme + ' plain page clears strip offset');
 }
 finish();
