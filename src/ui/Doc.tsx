@@ -26,6 +26,7 @@ import { usePhone } from './phone';
 import { ASK_EVENT, ASK_STATE } from './nav';
 import { FlowBar } from './FlowBar';
 import { follow, HeadTabs } from './PageHead';
+import { PopMenu } from './PopMenu';
 import { useTeam } from './team';
 import { flowPageUrl } from './flow-model';
 import { editTarget, isPageHref } from '../lib/urls';
@@ -1245,16 +1246,75 @@ export function Doc({
     </a>
   );
   const extEditEl = editAt && (
-    <a class="icon-btn edit-link" href={editAt} title={`Edit ${editTarget(editAt)} externally (x)`} aria-label="Edit in an external editor" aria-keyshortcuts="X">
-      <IconEdit />
-      <span class="lbl">Edit in an external editor</span>
+    <a class="icon-btn edit-link" href={editAt} title={`Open ${editTarget(editAt)} in your editor (x)`} aria-label="Open in editor" aria-keyshortcuts="X">
+      <span class="glyph" aria-hidden="true">↗</span>
+      <span class="lbl">Open in editor</span>
     </a>
   );
   const editBtn = canEdit && (
-    <a class="icon-btn doc-src-btn" href={editPage} onClick={(e) => follow(e, () => onNavigate(editPage))} title="Edit the whole source (e)" aria-keyshortcuts="E">
-      <IconCode size={15} />
+    <a class="icon-btn doc-src-btn worded" href={editPage} onClick={(e) => follow(e, () => onNavigate(editPage))} title="Edit the whole source (e)" aria-keyshortcuts="E">
+      <IconEdit size={15} />
       <span class="lbl">Edit</span>
     </a>
+  );
+  const askBtn = abOn && (
+    <button
+      class={`icon-btn ab-btn worded ${abState}`}
+      aria-pressed={abOpen}
+      title={`Ask AI (a)${abState === 'waiting' ? ' — waiting for a reply' : abState === 'answered' ? ' — a reply came' : ''}`}
+      onClick={() => (abOpen ? setAbOpen(false) : openAb())}
+    >
+      <IconBus size={15} />
+      <span class="lbl">Ask AI</span>
+    </button>
+  );
+  /** One Changes toggle: on, it shows the change as a patch or marked on the page — the switch beside it picks which. */
+  const changesToggle = diffButtons && (
+    <span class="diff-switch" role="group" aria-label="Changes">
+      <button
+        class="icon-btn worded"
+        aria-pressed={view !== 'doc'}
+        title={view !== 'doc' ? 'Show the document' : whatDiff(dirty, md ? 'as a patch or marked on the page' : 'as a patch')}
+        onClick={() => (view === 'doc' ? pick(md ? diffView : 'patch') : pick(view as DiffView))}
+      >
+        <IconDiff size={15} />
+        <span class="lbl">Changes</span>
+      </button>
+      {view !== 'doc' && md && (
+        <span class="seg">
+          {(['patch', 'marked'] as const).map((v) => (
+            <button key={v} type="button" aria-pressed={view === v} title={v === 'patch' ? 'As a patch' : 'Marked on the page'} onClick={() => view !== v && pick(v)}>
+              {v}
+            </button>
+          ))}
+        </span>
+      )}
+    </span>
+  );
+  /** Set once and left: Width, and Mute — behind ⋯ on a desktop. */
+  const setOnce = (
+    <PopMenu label="More document actions" title="Width, Mute" btnClass="icon-btn doc-set-more">
+      <button type="button" role="menuitemcheckbox" aria-checked={fullWidth} onClick={() => setFullWidth((w) => !w)}>
+        <IconWide size={14} inward={fullWidth} /> {fullWidth ? 'Reading column' : 'Full width'}
+      </button>
+      {!viewer && (
+        <button type="button" role="menuitemcheckbox" aria-checked={isMuted} onClick={() => onMark(doc.rel, 'muted', !isMuted)}>
+          <IconMute size={14} /> {isMuted ? 'Unmute' : 'Mute'}
+        </button>
+      )}
+    </PopMenu>
+  );
+  const htmlSource = doc.kind === 'html' && (
+    <button class="icon-btn src-toggle" aria-pressed={source} title={source ? 'Show the page' : 'Show the source'} onClick={() => setSource((v) => !v)}>
+      &lt;/&gt;
+      <span class="lbl">{source ? 'Show the page' : 'Show the source'}</span>
+    </button>
+  );
+  const copyLink = (
+    <button class="icon-btn" title="Copy link" onClick={() => void navigator.clipboard?.writeText(location.origin + doc.url)}>
+      <IconLink size={15} />
+      <span class="lbl">Copy link</span>
+    </button>
   );
   /** The file's uncommitted state: one chip that opens Changes scoped to this file, where it is reviewed and committed. */
   const changesUrl = rootInRepo && rootDirUrl ? `${rootDirUrl}?git=changes&file=${encodeURIComponent(doc.rel)}` : null;
@@ -1465,13 +1525,17 @@ export function Doc({
             </span>
           )}
 
-          {/* ✎ hands the file to whatever handles `edit:` URLs (Settings turns it off where nothing does).
-              Edit sits right of it, last in the row; on a phone it stays in the title row. */}
+          {/* ✎ Edit first, ↗ hands the file to whatever handles `edit:` URLs (Settings turns it off where nothing does);
+              Width and Mute behind ⋯. On a phone Edit stays in the title row and the rest is the ⋯ sheet. */}
           {!phone && (
             <span class="doc-actions">
-              {actionBtns}
-              {extEditEl}
               {editBtn}
+              {extEditEl}
+              {askBtn}
+              {changesToggle}
+              {htmlSource}
+              {copyLink}
+              {setOnce}
             </span>
           )}
         </div>

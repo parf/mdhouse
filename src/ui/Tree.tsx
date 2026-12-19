@@ -1,4 +1,3 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
 import { useViewer } from './viewer';
 import type { Node, DirNode, FileNode } from './tree-model';
 import type { Mark } from '../lib/prefs';
@@ -6,6 +5,7 @@ import { IconChevron, IconFolder, IconStar, IconMute } from './icons';
 import { docName, fileSize, shortAgo } from './format';
 import { Ago, RecentHeat } from './Ago';
 import { follow } from './PageHead';
+import { PopMenu } from './PopMenu';
 import { gitStateClass, shownStatus } from './git-state';
 import { GitStateBadge } from './GitStateBadge';
 import { MD_EXT } from '../lib/filetypes';
@@ -182,94 +182,18 @@ function Row({ node, depth, ...p }: Props & { node: Node; depth: number }) {
   );
 }
 
-/**
- * ⋯ File actions: ★ Favorite and Mute in a menu, on every Markdown row — pointer, touch and keyboard.
- * The menu is a popover (the top layer, not clipped by the tree's scroll); Esc and a click outside close it.
- * It sits inside the row's link, so no click in it reaches the link.
- */
+/** ⋯ File actions: ★ Favorite and Mute, on every Markdown row — pointer, touch and keyboard. */
 function FileActions({ name, fav, muted, onFav, onMute }: { name: string; fav: boolean; muted: boolean; onFav: () => void; onMute: () => void }) {
-  const button = useRef<HTMLButtonElement>(null);
-  const menu = useRef<HTMLSpanElement>(null);
-  const [open, setOpen] = useState(false);
-  // Open or closed, however it happened (a pick, Esc, a click outside).
-  useEffect(() => {
-    const m = menu.current;
-    if (!m) return;
-    const toggled = (e: Event) => setOpen((e as ToggleEvent).newState === 'open');
-    m.addEventListener('toggle', toggled);
-    return () => m.removeEventListener('toggle', toggled);
-  }, []);
-  /** Closes the menu from inside it: focus goes back to ⋯. */
-  const close = () => {
-    menu.current?.hidePopover();
-    button.current?.focus();
-  };
-  // A mark moves the row (favorites first, muted last), and a moved node loses focus: ⋯ takes it back once the mark lands.
-  const refocus = useRef(false);
-  useEffect(() => {
-    if (!refocus.current) return;
-    refocus.current = false;
-    button.current?.focus();
-  }, [fav, muted]);
-  const pick = (run: () => void) => () => {
-    refocus.current = true;
-    run();
-    close();
-  };
   return (
     <span class="file-actions">
-      <button
-        ref={button}
-        type="button"
-        class="file-more"
-        aria-label={`File actions: ${name}`}
-        title="File actions"
-        aria-haspopup="menu"
-        aria-expanded={open}
-        onClick={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          const m = menu.current;
-          if (!m) return;
-          if (open) return m.hidePopover();
-          refocus.current = false;
-          const r = button.current!.getBoundingClientRect();
-          m.style.top = `${r.bottom + 2}px`;
-          m.style.right = `${Math.max(4, innerWidth - r.right)}px`;
-          m.showPopover();
-          m.querySelector<HTMLButtonElement>('button')?.focus();
-        }}
-      >
-        ⋯
-      </button>
-      <span
-        ref={menu}
-        popover="auto"
-        role="menu"
-        class="file-menu"
-        onClick={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-        }}
-        onKeyDown={(e) => {
-          if (e.key === 'Escape') {
-            e.preventDefault();
-            return close();
-          }
-          if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-          e.preventDefault();
-          const items = [...(menu.current?.querySelectorAll<HTMLButtonElement>('button') ?? [])];
-          const at = items.indexOf(document.activeElement as HTMLButtonElement);
-          items[(at + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length]?.focus();
-        }}
-      >
-        <button type="button" role="menuitemcheckbox" aria-checked={fav} onClick={pick(onFav)}>
+      <PopMenu label={`File actions: ${name}`} title="File actions" btnClass="file-more" settle={`${fav}${muted}`}>
+        <button type="button" role="menuitemcheckbox" aria-checked={fav} onClick={onFav}>
           <IconStar size={13} filled={fav} /> {fav ? 'Unfavorite' : 'Favorite'}
         </button>
-        <button type="button" role="menuitemcheckbox" aria-checked={muted} onClick={pick(onMute)}>
+        <button type="button" role="menuitemcheckbox" aria-checked={muted} onClick={onMute}>
           <IconMute size={13} /> {muted ? 'Unmute' : 'Mute'}
         </button>
-      </span>
+      </PopMenu>
     </span>
   );
 }
