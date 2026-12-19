@@ -107,7 +107,7 @@ export function QaStrip({ body, html, url, next }: { body: RefObject<HTMLDivElem
       observer.disconnect();
       main.style.scrollPaddingTop = '';
     };
-  }, [!!total]);
+  }, [!!total, compact]);
   if (!total) return null;
   // A level with nothing in it is left out; a │ stands only between groups that both show.
   const shown = LEVELS.map((l, i) => ({ l, n: counts[i] ?? 0 })).filter(({ l, n }) => l.key === 'all' || n > 0);

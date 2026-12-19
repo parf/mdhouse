@@ -18,7 +18,7 @@ await Bun.write(`${root}/attention.md`, `# Attention
 `);
 await Bun.write(`${root}/quiet.md`, '# Quiet\n\n- ✅ ⚪ B6 Fixed\n');
 const filler = 'Paragraph.\n\n'.repeat(30);
-await Bun.write(`${root}/jump.md`, `- ❓ Q5 Jump?\n\n${filler}## Destination\n\n[Plain page](plain.md)\n\n${filler}`);
+await Bun.write(`${root}/jump.md`, `[Jump](#destination)\n\n- ❓ Q5 Jump?\n\n${filler}## Destination\n\n[Plain page](plain.md)\n\n${filler}`);
 await Bun.write(`${root}/plain.md`, '# Plain page\n');
 for (const theme of ['light', 'dark']) {
   const width = touch ? 390 : 1280;
@@ -68,8 +68,16 @@ for (const theme of ['light', 'dark']) {
   const clear = `${target}.getBoundingClientRect().top >= ${bar}.getBoundingClientRect().bottom && ${target}.getBoundingClientRect().bottom < innerHeight`;
   report(await ev(clear), theme + ' heading link clears sticky strip');
   if (touch) {
+    await open('/repo/jump.md', '!!document.querySelector(".qa-strip:not(.compact)")', 1280, 900, theme, true);
+    await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 900, deviceScaleFactor: 1, mobile: true });
+    // A desktop sidebar becomes an open drawer when the viewport narrows.
+    await ev('document.querySelector(".scrim")?.click()');
+    const sized = `parseInt(getComputedStyle(document.querySelector("main")).scrollPaddingTop) === ${bar}.offsetHeight`;
+    report(await until(`${toggle} && ${sized}`), theme + ' compact strip after resize');
+    await click(`document.querySelector('.md a[href="#destination"]:not(.header-anchor)')`);
+    report(await until(`location.hash === '#destination' && ${clear} && ${target}.getBoundingClientRect().top < ${bar}.getBoundingClientRect().bottom + 18`), theme + ' anchor after 1280 → 390');
     await click(toggle);
-    await until(`!!document.querySelector(".qa-chips") && parseInt(getComputedStyle(document.querySelector("main")).scrollPaddingTop) === ${bar}.offsetHeight`);
+    report(await until(`!!document.querySelector(".qa-chips") && ${sized}`), theme + ' expanded strip height');
     await ev(`${target}.scrollIntoView()`);
     report(await ev(clear), theme + ' heading clears expanded filters');
   }
