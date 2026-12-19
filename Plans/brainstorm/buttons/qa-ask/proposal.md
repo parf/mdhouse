@@ -1,53 +1,61 @@
-# Ask AI and in-page forms
+# Ask AI
 
-[Ask AI](#ask-ai) · [Reply](#reply-to-a-question) · [Choices](#answer-choices) · [Suggestions](#comment-on-a-suggestion) · [Findings](#findings-and-decisions) · [Drafts](#replies-and-drafts) · [Voice](#voice-input)
+## Send a page
 
-[Review](#review-a-page) · [Insert](#add-a-block) · [Plan](#plan-dialog) · [Flow](#flow-run)
+**Ctrl+Enter** sends the 🎯 selection by default. With nothing selected, it sends the page. A note is optional.
 
-## Ask AI
+![Send with zero or two marked items, choose a recipient and continue a conversation](reports/rounded/boards/ask.png)
 
-![Send with zero or two marked items, choose a recipient and continue a conversation](reports/rounded/ask.png)
+## Connection states
 
-### Connection states
+![Waiting for a reply, no recipient, unreachable bus, offline agent and AI turned off](reports/rounded/boards/connection.png)
 
-![Waiting for a reply, no recipient, unreachable bus, offline agent and AI turned off](reports/rounded/connection.png)
+# In-page forms
 
 ## Reply to a question
 
-![Reply, expand More, follow up and see keyboard shortcuts](reports/rounded/reply.png)
+![Reply, expand More, follow up and see keyboard shortcuts](reports/rounded/boards/reply.png)
 
-### Answer choices
+## Answer choices
 
-![Choose one or several answers, comment on a question or option and change an answer](reports/rounded/choices.png)
+![Choose one or several answers, comment on a question or option and change an answer](reports/rounded/boards/choices.png)
 
-### Comment on a suggestion
+## Comment on a suggestion
 
-![Accept or dismiss a suggestion with an optional note](reports/rounded/suggestions.png)
+![Accept a suggestion with an optional note while the fix remains pending](reports/rounded/boards/suggestions.png)
 
-### Findings and decisions
+## Findings and decisions
 
-![Reply to a finding, comment on a decision and inspect deferred items](reports/rounded/findings.png)
+[Glyphs](../../../../agents/skills/glyphs.md) · 🔴 Critical · 🟠 Important · ⚪ Minor · ✅ Fixed · 🔵 FYI
 
-### Replies and drafts
+Only these items have a colored left edge. A fix turns the edge light green. 🟢 means all is well.
 
-![Edit a reply, keep or discard a draft and move to the next question](reports/rounded/thread.png)
+![Severity colors, a verified fix, an informational note and status labels without edges](reports/rounded/boards/findings.png)
 
-### Voice input
+## Replies and drafts
 
-![Dictate, review the transcript and continue typing if the microphone is unavailable](reports/rounded/voice.png)
+![Edit a reply, keep or discard a draft and move to the next question](reports/rounded/boards/thread.png)
+
+## Voice input
+
+![Dictate, review the transcript and continue typing if the microphone is unavailable](reports/rounded/boards/voice.png)
+
+# Page actions
 
 ## Review a page
 
-![Filter items, double-click to mark them and review hidden suggestions before accepting all](reports/rounded/review.png)
+![Filter items, double-click to mark them and review hidden suggestions before accepting all](reports/rounded/boards/review.png)
 
-### Add a block
+## Add a block
 
-![Insert a question, quote or checklist under a heading](reports/rounded/insert.png)
+![Insert a question, quote or checklist under a heading](reports/rounded/boards/insert.png)
 
-### Plan dialog
+# Planning and flows
 
-![Send answers, generate a plan and finish a brainstorm](reports/rounded/plan.png)
+## Plan dialog
 
-### Flow run
+![Send answers, generate a plan and finish a brainstorm](reports/rounded/boards/plan.png)
 
-![Check evidence, report an outcome or confirm cancellation](reports/rounded/run.png)
+## Flow run
+
+![Check evidence, report an outcome or confirm cancellation](reports/rounded/boards/run.png)

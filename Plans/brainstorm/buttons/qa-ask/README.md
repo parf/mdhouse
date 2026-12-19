@@ -22,7 +22,7 @@ Keep actions usable by mouse and touch. Omit repeated context and separate short
 ### Item edges
 
 - [BT-D15](../DECISIONS.md#answers) — red (critical) → orange (important) → light grey (minor) → light green (solved) → blue (information only, safe to ignore).
-- Decisions use gold, deferred items slate and waiting for AI the agent’s purple.
+- Use small labels for decisions, deferred items and waiting for AI. Waiting is grey. Errors use a bright red alert triangle and text. Only a completed fix gets the green edge.
 - Omit side rails on chat bubbles, Ask AI panels and ordinary forms.
 
 ## Scope
@@ -55,5 +55,7 @@ Reports: `reports/`
 
 - [x] BT.17a Compare two Astra and two Fable layouts for each form.
 - [x] BT.17b Revise layouts in one light palette. [Review notes and questions](QUESTIONS.md)
-- [x] BT.17c [Rounded tabs](proposal.md) — 53 states across 12 boards, based on the [Q&A playground](../../../../test/fixtures/qa-playground.md). [HTML source](reports/rounded/gallery.html) checked at 390 and 908 px.
+- [x] BT.17c [Rounded tabs](proposal.md) — 56 states across 12 boards, based on the [Q&A playground](../../../../test/fixtures/qa-playground.md). [HTML source](reports/rounded/gallery.html) checked at 390 and 908 px.
 - [x] BT.17d [Message identity](#message-identity) — checked author colors and alignment in Ask AI, replies and suggestions at 390 and 908 px.
+- [x] BT.17e Match item edges to [Glyphs](../../../../agents/skills/glyphs.md). Verified all 12 H2 links in the default table of contents at 390 and 1280 px.
+- [x] BT.17f Check [connection states](proposal.md#connection-states) and Ctrl+Enter with and without a selection.

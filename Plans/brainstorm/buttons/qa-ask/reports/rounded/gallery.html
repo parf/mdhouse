@@ -18,12 +18,11 @@ section{background:white;border-radius:11px;padding:11px 14px 0;min-width:0}
 section.critical{border-left:3px solid #ef7171}
 section.warning{border-left:3px solid #ff9800}
 section.minor{border-left:3px solid #c2cad4}
-section.decision{border-left:3px solid #dca127}
-section.deferred{border-left:3px solid #748da4}
 section.info{border-left:3px solid #3386df}
-section.waiting{border-left:3px solid var(--agent)}
+section.decision .tag{color:#85551b;background:#faf0e5}
+
 section.solved{border-left:3px solid #54b984}
-.solved .ok{color:#248254}
+.solved .ok,.answered .ok,.complete .ok{color:#248254}
 section+section,.split+section,section+.split,.split+.split{margin-top:14px}
 section.plain{padding-bottom:12px}
 .line+.line,.stack,.title+.line,.title+.msg{margin-top:8px}
@@ -44,7 +43,7 @@ textarea:focus{outline:2px solid #5b92fc;outline-offset:-1px}
 textarea::placeholder{color:#748093}
 .mic{position:absolute;bottom:7px;right:7px;width:32px;height:32px;padding:0;border:1px solid var(--line);border-radius:9px;display:grid;place-items:center;background:white;color:#6b6b64}
 nav{gap:3px}
-nav button,.count{height:21px;padding:0 11px;font:500 12px "DejaVu Sans",sans-serif;color:var(--ink);border:1px solid var(--edge);border-top:none;border-radius:0 0 7px 7px;background:var(--secondary);justify-content:center;gap:5px;white-space:nowrap}
+nav button{height:21px;padding:0 11px;font:500 12px "DejaVu Sans",sans-serif;color:var(--ink);border:1px solid var(--edge);border-top:none;border-radius:0 0 7px 7px;background:var(--secondary);justify-content:center;gap:5px;white-space:nowrap}
 nav button:hover,nav button:focus-visible{filter:brightness(.94)}
 nav .fill{background:var(--primary);color:white;border-color:transparent;background-origin:border-box;font-weight:bold}
 .avatar{width:16px;height:16px;vertical-align:-.25em;flex:none}
@@ -53,7 +52,9 @@ nav .fill{background:var(--primary);color:white;border-color:transparent;backgro
 nav .cancel{margin-left:auto}
 nav .danger,.danger{color:var(--red)}
 nav .inactive{color:#707b8b;border-color:#c4ccd7;background:#e9edf2}
-.count{display:flex;align-items:center;padding:0 7px;color:var(--ink);font-weight:600}
+.pending,.pending .ai-name,section.waiting .tag,section.waiting .line{color:var(--sub)}
+.line.error{color:#df1019;font-weight:600;display:grid;grid-template-columns:18px 1fr;gap:6px}
+.error svg{width:18px;height:18px}
 .extra{margin:4px 0 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:4px 0 8px;font-size:12px;color:#3c4e67}
 .extra kbd,kbd{font:500 12px "DejaVu Sans",sans-serif;background:#f6f8fa;border:1px solid #d5dce3;border-radius:4px;padding:1px 5px}
 .ai-name{color:var(--agent);font-size:13px;font-weight:bold}
@@ -93,7 +94,7 @@ label input{margin:0;accent-color:#2362dc;width:14px;height:14px;flex-shrink:0}
  article{padding:12px 10px}section{padding:9px 9px 0}.split{grid-template-columns:minmax(0,1fr)}
  header{font-size:17px}header span{font-size:10px}
  nav button,.mic{min-height:44px;min-width:44px}nav button{padding:0 6px}
- .count{height:44px}textarea{padding-right:58px;min-height:60px}
+ textarea{padding-right:58px;min-height:60px}
  .choices label{min-height:44px}.more{font-size:0}.more::after{content:"⋯";font-size:16px}
  .line,.title{gap:6px}.panel .inside{padding-inline:10px}
 }
@@ -128,19 +129,22 @@ const choice=(text,checked=false,type='checkbox',hint='')=>'<label><input type="
 const opts=s=>row(s,'choices');
 const board=(id,heading,context,body)=>document.body.insertAdjacentHTML('beforeend','<article id="'+id+'"><header>'+heading+'<span>'+context+'</span></header>'+body+'</article>');
 const panel=(body,to='#md/cto')=>card(title('<span class="ai-name">'+robot+'Ask AI</span> <span class="ai-name right">'+(to.startsWith('#')?'To ':'')+to+' ▾</span><span class="sub">✕</span>')+row(body,'inside'),'panel');
-const send=(text,n=0,disabled=false)=>area(text,(disabled?off(robot+'Ctrl ↵'):ai('Ctrl ↵'))+(n?'<span class="count">🎯 '+n+'</span>':''),'Add a note…');
+const send=(text,n=0,disabled=false)=>area(text,
+ button((n?'🎯 '+n+' ':robot)+'Ctrl ↵',disabled?'inactive':'fill',n?'Send '+n+' selected items':'Send page'),'Add a note…');
+const warning='<svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M8.5 2.8a1.7 1.7 0 0 1 3 0l8 13.5a1.6 1.6 0 0 1-1.5 2.3H2A1.6 1.6 0 0 1 .5 16.3Z"/><path stroke="white" stroke-width="2" stroke-linecap="round" d="M10 7v4.5m0 3.5v.1"/></svg>';
+const errorLine=text=>'<div role="alert" class="line error">'+warning+'<span>'+text+'</span></div>';
 </script>
 <body>
 <script>
 board('ask','Ask AI','Send a page',
- pair(panel(send('')),panel(send('Review the two marked findings.',2)))+
+ pair(panel(send('')),panel(send('',2)))+
  pair(panel(opts(choice('<span class="ai-name">#md/cto</span>',true)+choice('<span class="ai-name">#md/review</span>')+'<label class="sub"><input type="checkbox" disabled><span class="ai-name">#md/docs</span> '+sub('Offline')+'</label>')+send('Check the fixes.',2),'Choose agent'),
  panel(mine('Does the test cover Friday?','10:34')+bot('It covers weekdays. Friday has a separate test.','10:35')+send('Show me that test.'))));
 board('connection','Ask AI','Waiting and unavailable',
- pair(panel(mine('Check the two marked findings.','10:36')+row('<span class="ai-name">'+robot+'AI</span> Waiting for a reply…')+send('')),
+ pair(panel(mine('Check the two marked findings.','10:36')+row('<span class="ai-name">'+robot+'AI</span> Waiting for a reply…','line pending')+send('')),
  panel(row('Select an agent to send this note.')+send('Check the build time.',0,true),'Choose agent'))+
- pair(panel(row('Agent Bus is unreachable.')+row(link('Connection settings')+side('Copy link'))+send('Keep this note.',0,true)),
- panel(row('This agent is offline.')+row(link('Choose another agent')+side('Copy link'))+send('Check the two findings.',2,true),'#md/docs'))+
+ pair(panel(errorLine('Agent Bus is unreachable.')+row(link('Connection settings')+side('Copy link'))+send('Keep this note.',0,true)),
+ panel(errorLine('This agent is offline.')+row(link('Choose another agent')+side('Copy link'))+send('Check the two findings.',2,true),'#md/docs'))+
  card(row('<span class="ai-name">'+robot+'Ask AI</span> Agent Bus is off.'+side('Settings')+link('Copy link')),'plain'));
 board('reply','Reply to a question','Answer and follow up',
  card(title('❓ Who keeps eating the yoghurt labelled “DO NOT TOUCH”?')+area('Not me — ask the intern.'))+
@@ -160,25 +164,29 @@ board('choices','Choose an answer','One or several',
  card(title('❓ What goes into the release party?'+side('💬 Reply'))+
  opts(choice('Cake',true,'checkbox',bubble)+choice('A demo that works',true,'checkbox',bubble)+choice('A demo that almost works',false,'checkbox',bubble))+
  bar(ok('✓ Confirm picks')))+
- card(row('<span class="ok">✓</span> Who gets the coffee machine’s on-call rotation?'+side('Change answer'))+row(sub('The coffee machine itself　·　▸ Show replies')),'plain solved'));
+ card(row('<span class="ok">?</span> Who gets the coffee machine’s on-call rotation?'+side('Change answer'))+row(sub('The coffee machine itself　·　▸ Show replies')),'plain answered'));
 board('suggestions','Comment on a suggestion','Accept or dismiss',
  card(title('❓ Should the meeting about fewer meetings be a meeting?'+target)+
  suggestion('An email. A short one.')+bar(ok('✓ Accept')+dismiss+button('💬 Reply')))+
  card(title('❓ Should the meeting about fewer meetings be a meeting?')+
  suggestion('An email. A short one.')+area('One paragraph is plenty.',accept))+
- card(title('🔴 <code>printer.c:1987</code> The printer only jams before a deadline.')+
- suggestion('Print the night before.')+area('',accept,'Optional note…'),'critical')+
- card(row('<span class="ok">✓ Accepted</span> Print the night before.'+side('▸ Show replies'))+row('Two fixes accepted'+side('Resolve 2 issues')),'plain solved'));
+ card(title('🔴 <code>save.ts:42</code> Saving a stale draft overwrites a newer edit.')+
+ suggestion('Check the revision before writing.')+area('',accept,'Optional note…'),'critical')+
+ card(row('<span class="tag">✓ Accepted</span> Check the revision before writing.'+side('▸ Show replies'))+row(sub('Fix pending')+side('Resolve issue')),'plain'));
 board('findings','Findings and decisions','Review in place',
+ card(title('🔴 <code>save.ts:42</code> Saving a stale draft overwrites a newer edit.'+side('💬 Reply')+target),'critical plain')+
  card(title('🟠 <code>coffee.yml:3</code> The coffee machine makes only decaf.'+side('🎯'))+
  area('Restore the regular blend before Monday.'),'warning')+
  card(title('⚪ <code>fridge.md</code> The shelves have no team labels.'+side('💬 Reply')+target)+
  row(sub('🎫 Ticket pending　·　👥 Facilities')),'plain minor')+
- card(title('📌 '+link('P1')+' Friday is pizza day'+target)+row('Order by Thursday noon, from the same place.')+
- area('Can we add a dairy-free option?',comment),'decision')+
- card(row('⏸️　Rewrite everything in a language invented last Tuesday.'+side('▸ Show all')),'plain deferred')+
+ card(row('<span class="ok">✅ Fixed</span> Stale drafts now keep the newer edit.'+side('▸ Show replies'))+
+ row(sub('Verified with two open tabs.')),'plain solved')+
  card(row('🔵　The office plant was watered.'+side('▸ Show all')),'plain info')+
- card(row('⏳　Waiting on the AI'+side('Open thread')),'plain waiting'));
+ card(title('<span class="tag">📌 P1</span> Friday is pizza day'+target)+row('Order by Thursday noon, from the same place.')+
+ area('Can we add a dairy-free option?',comment),'decision')+
+ card(row('<span class="tag">⏸ Deferred</span> Rewrite everything in a language invented last Tuesday.'+side('▸ Show all')),'plain deferred')+
+ card(row('<span class="tag">⏳ Waiting on AI</span> Check the release notes.'+side('Open thread')),'plain waiting')+
+ card(row('🟢　All build checks passed.'),'plain'));
 board('thread','Replies and drafts','Thread controls',
  card(title('❓ What is the plan for Friday deploys?'+target)+
  bot('Avoid them. Bring snacks for the on-call if you must deploy.')+
@@ -191,7 +199,7 @@ board('voice','Voice input','Reply and Ask AI',
  card(title('❓ Does “works on my machine” count as a test environment?')+area('',actions,'Reply…'))+
  card(title('🎙 Listening…')+box(row([6,9,12,17,30,20,9,14,19,10,7,18,25,31,15,8,10,22,27,12,8,7,23,12,7].map(h=>'<i style="height:'+h+'px"></i>').join('')+sub('　00:04'),'wave')+'Only if your machine ships with the product.')+bar(ok('✓ Ctrl ⇧ Space')+esc))+
  card(title('❓ Does “works on my machine” count as a test environment?')+area('Only if your machine ships with the product.'))+
- card(row('🎙 Microphone unavailable. You can keep typing.'),'plain'));
+ card(errorLine('Microphone unavailable. You can keep typing.'),'plain'));
 board('insert','Add a block','Section actions',
  card(title('Release checklist '+link('#')+side('✎ Edit section')+link('＋ Add ▾')+link('Copy link'))+
  row('↓ After heading　　⇊ At end','line borderline')+
@@ -210,7 +218,7 @@ board('review','Review a page','Filter and select',
 board('plan','Plan dialog','Brainstorm on the page',
  card(title('New feature'+side('Hide 2 unanswered'))+box('4 of 6 answered'+sub('　·　First round'))+
  bar(ai('Send answers')+button('Generate plan')+button('Ask more questions')))+
- card(title('<span class="ai-name">'+robot+'#md/cto</span> is reading your answers')+box('Keep answering while the agent writes.')+bar(off('Send answers')+off('Generate plan')))+
+ card(row('<span class="ai-name">'+robot+'#md/cto</span> is reading your answers','title pending')+box('Keep answering while the agent writes.')+bar(off('Send answers')+off('Generate plan')))+
  card(title('Draft the plan')+box('6 of 6 answered')+bar(button('Send answers')+ai('Generate plan')+button('Ask more questions')))+
  card(title('Plan ready'+side('Show 2 hidden'))+box('Review '+link('README.md')+' and '+link('TODO.md')+' before finishing.')+
  bar(button('Send answers')+button('Ask more questions')+ai('Finish brainstorm')))+
@@ -223,7 +231,7 @@ board('run','Flow run','Evidence and outcomes',
  row('❓ Are checks green?'+side('Reopen'))+
  area('Waiting for the owner to review the release.',ok('✓ Done')+button('⛔ Blocked')+red('✕ Failed')+button('Cancel run','cancel'),'',false))+
  card(title('Cancel this run?')+area('The release was postponed.',red('Confirm cancel'),'',false))+
- card(row('<span class="ok">✓ Done</span> Verify the release'+side('Open report')),'plain solved'));
+ card(row('<span class="ok">✓ Done</span> Verify the release'+side('Open report')),'plain complete'));
 </script>
 </body>
 </html>

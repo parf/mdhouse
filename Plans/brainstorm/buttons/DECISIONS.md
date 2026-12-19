@@ -58,11 +58,15 @@ Questions: [proposal](reports/proposal.md#questions) · tasks: [TODO.md](TODO.md
   - Keep `Ctrl+Shift+Enter` (Reply and next) in the Reply tooltip on hover or focus. Keep the shortcut.
     Omit the save destination. Signing lives in Settings.
 - 📌 BT-D13 [Ask AI](qa-ask/proposal.md#ask-ai) — 👤parf "near send button - no extra texts" (BTQ22).
-  - Recipient once at the top. Show only 🎯 and the count immediately after Send, hidden at zero.
-    Omit the page name and item IDs. Still send the page URL, optional note and all marked items.
+  - Recipient once at the top. Show 🎯 and the count on the single Ctrl+Enter button when items are selected.
+    Ctrl+Enter asks the agent to act on the selected items, or read the page if none are selected.
+    Omit the page name and item IDs. Still send the page URL and optional note.
 - 📌 BT-D14 Keep double-click on the item to toggle 🎯 — 👤parf "right now we can doubleclick on item anywhere - i use it".
   Keep the row button and Alt+9. Show `just doubleclick` on 🎯 hover or focus. Replaces BTQ3.
 - 📌 BT-D15 [Attention scale](qa-ask/proposal.md#findings-and-decisions) — 👤parf 📅2026-12-18
-  - Left edge, highest attention first — 🔴 critical → 🟠 important → ⚪ minor → 🟢 solved → 🔵 information only (safe to ignore).
-  - Reserve red for open critical items. On resolution, replace the severity color with light green.
+  - Left edge, highest attention first — 🔴 critical → 🟠 important → ⚪ minor → ✅ solved → 🔵 information only (safe to ignore).
+  - Reserve red for open critical items. Light green marks a verified fix. Accepting a suggestion alone leaves the fix pending.
+  - [Glyphs](../../../agents/skills/glyphs.md) — 🟢 means OK. Keep it and other callouts, decisions, forms and chat messages free of colored edges.
   - Blue on a message identifies the user. The attention scale applies only to item edges.
+- 📌 BT-D16 [Connection states](qa-ask/proposal.md#connection-states) — 👤parf 📅2026-12-18
+  - Waiting — grey icon, label and text. Errors — bright red text and alert triangle. Keep the panel free of side rails.
