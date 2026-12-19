@@ -7,7 +7,7 @@ Questions: [proposal](reports/proposal.md#questions) · tasks: [TODO.md](TODO.md
 - 📌 BT-D1 The proposal as written — 👤parf 📅2026-12-18: "берём все 🌟 в BTQ1–BTQ8"
   - verdicts: one word everywhere — **Accept** · **Dismiss** · **Done** · **Reply** (BTQ1)
   - the file keeps today's words (`agree | cancel | accept | ignore | done`); only buttons change (BTQ2)
-  - double-click = 🎯 goes; the row 🎯 and Alt+9 stay (BTQ3)
+  - item selection follows BT-D14 (replaces BTQ3)
   - green `?` is status only; **Change answer** opens the form with the pick kept (BTQ4)
   - Run Flow keeps its names; **Work report** → **Write work report** (BTQ5)
   - head tabs: **Changes n** · **Flows** · **⋯**; tab **Run Flow** → **Flows** (BTQ6)
@@ -36,7 +36,7 @@ Questions: [proposal](reports/proposal.md#questions) · tasks: [TODO.md](TODO.md
   declining user can add a reason"
 - 📌 BT-D7 Every form's send button is one shape: icon + key hint, no text — 👤parf 📅2026-12-18, extends BT-D5: "with
   [💬 Reply Ctrl ↵] button - be consistent - make it alwways like this [icon [CTRL]] instad of many forms"
-  - Fable's forms: Reply · Reply and next ❓ · Comment · Save changes
+  - Fable's forms: Reply · Comment · Save changes
 - 📌 BT-D8 Cancel is one `Esc` button: the button and its key hint at once — 👤parf 📅2026-12-18, on Fable's
   "Cancel `Esc`": "just [ESC] button and help at the same time"
 - 📌 BT-D9 The option comment form: Reply only; "Save comment and select" goes — 👤parf 📅2026-12-18, on "💬 Reply ·
@@ -46,3 +46,15 @@ Questions: [proposal](reports/proposal.md#questions) · tasks: [TODO.md](TODO.md
   should add it to task automatically; and use same button with [CTRL enter]"
   - Send note · Do 🎯 · Resolve · Review go
   - with BTQ12's note: always send; the page URL instead of the word "UPDATED"
+- 📌 BT-D11 Wide text fields — 👤parf on [Astra 2](qa-ask/proposal.md#reply-to-a-question):
+  "cant have buttons on right of wide textarea". Keep form actions together at the left edge so
+  the pointer travel from the start of the text stays short as the field grows.
+- 📌 BT-D12 [Fable 2](qa-ask/proposal.md#reply-to-a-question) — 👤parf, BTQ20 and BTQ16.
+  - Compact field with 💬 `Ctrl ↵` and mic inside, bottom left. Show `Ctrl+Shift+Enter` (Reply and next)
+    only in the Reply tooltip on hover or focus. Keep the shortcut.
+  - Bottom row — red ✕ Dismiss · 🔍 Elaborate · ⋯ More · Esc. Omit the save destination. Signing lives in Settings.
+- 📌 BT-D13 [Ask AI](qa-ask/proposal.md#ask-ai) — 👤parf "near send button - no extra texts" (BTQ22).
+  - Recipient once at the top. Show only 🎯 and the count immediately after Send, hidden at zero.
+    Omit the page name and item IDs. Still send the page URL, optional note and all marked items.
+- 📌 BT-D14 Keep double-click on the item to toggle 🎯 — 👤parf "right now we can doubleclick on item anywhere - i use it".
+  Keep the row button and Alt+9. Show `just doubleclick` on 🎯 hover or focus. Replaces BTQ3.

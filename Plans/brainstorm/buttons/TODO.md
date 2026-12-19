@@ -22,9 +22,13 @@ by label (`scripts/`, `Plans/*/scripts/`) — in one commit. Alt+1…9 keep thei
   - the 💡 form: **Accept** (default) · **Dismiss** · **Elaborate** — no "with note" labels; every action takes the
     note when typed, none needs it — an empty Reply answers as is ([BT-D3](DECISIONS.md#answers))
   - Gate: touch 44px targets inside ⋯; keyboard reaches every action
+- [ ] BT.6a [Fable 2](qa-ask/proposal.md#reply-to-a-question) — compact field, Reply and mic inside at left.
+  Red ✕ Dismiss · Elaborate · More · Esc below. Signing in Settings. Check full width, touch and
+  Reply tooltip on hover and focus, including Ctrl+Shift+Enter ([BT-D11 and BT-D12](DECISIONS.md#answers)).
 - [ ] BT.7 Item rows: visible 💬 Reply at the row end of every open item · ✎ Edit reply · green `?` status only +
-  Change answer (BTQ4) · double-click 🎯 goes (BTQ3) · row 🎯 tooltip "Select for the next run", 0.4 on pointer ·
-  "waiting on agent" / "ticket pending" plain tags · ☐ Sign as 👤name · ❓ n waiting on you, first strip filter
+  Change answer (BTQ4) · keep item double-click · row 🎯 tooltip `just doubleclick`, 0.4 on pointer ·
+  "waiting on agent" / "ticket pending" plain tags · ❓ n waiting on you, first strip filter
+  - [BT-D14](DECISIONS.md#answers) Check item double-click, 🎯 click and Alt+9 each toggle once.
 - [x] BT.8 Next ❓ (n) in the strip and after each save
 
 ## Wave B2 — document page, top bar, sidebar
@@ -44,6 +48,7 @@ by label (`scripts/`, `Plans/*/scripts/`) — in one commit. Alt+1…9 keep thei
 - [ ] BT.13 Agent Bus panel: one **Send** button, `Ctrl ↵` — the page URL, the note, the 🎯 when any; no Send note
   only · Do selected · Resolve questions · Review page ([BT-D10](DECISIONS.md#answers)) · the chips open the picker ·
   `a` toggles · phone nav Ask AI
+  - [BT-D13](DECISIONS.md#answers) Recipient once at top. 🎯 count beside Send only when positive. No page name or IDs.
 - [ ] BT.14 Dialog and Run Flow: the next step is the one filled button · Send answers · Write work report (BTQ5) ·
   All flows → Custom run → Preview → Run · target Folder · FlowBar ✅ Done
 - [ ] BT.15 Git: Commit n files… → the Changes tab · Push n, off with "Nothing to push" · no remote → off with the
