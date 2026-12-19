@@ -31,6 +31,7 @@ import { flowPageUrl } from './flow-model';
 import { editTarget, isPageHref } from '../lib/urls';
 import { loadDraft } from './edit-source';
 import { NewFile } from './NewFile';
+import { ImageZoom, scaledDown } from './ImageZoom';
 import { canCreateFile, newFileDir } from './create-file';
 
 /** The two diff views; either can be the one a toggle turns on. */
@@ -118,6 +119,7 @@ export function Doc({
   const safeBody = useMemo(() => (doc ? safeHtml(doc.html) : ''), [doc?.html]);
   /** The file line the page landed on (`#L<n>`) — the ✎ link opens the file there. */
   const [atLine, setAtLine] = useState<number | null>(null);
+  const [zoom, setZoom] = useState<{ src: string; alt: string } | null>(null);
   /** An HTML file: its source instead of the page it renders. */
   const [source, setSource] = useState(false);
   useEffect(() => setSource(false), [doc?.url]);
@@ -275,6 +277,7 @@ export function Doc({
   }, [overlaid, diff, doc?.url, doc?.html]);
 
   // In-app navigation: a link to a page in a root does not reload the page.
+  // An image shown smaller than its own size, outside a link, opens at its size.
   useEffect(() => {
     const el = body.current;
     if (!el) return;
@@ -282,7 +285,11 @@ export function Doc({
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
       const link = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href]');
-      if (!link) return;
+      if (!link) {
+        const img = e.target instanceof HTMLImageElement ? e.target : null;
+        if (img && scaledDown(img)) setZoom({ src: img.currentSrc || img.src, alt: img.alt });
+        return;
+      }
 
       const href = link.getAttribute('href') ?? '';
       if (isPageHref(href)) {
@@ -300,9 +307,21 @@ export function Doc({
       }
     };
 
+    // The zoom-in cursor marks only an image that opens larger.
+    const onOver = (e: MouseEvent) => {
+      const img = e.target;
+      if (img instanceof HTMLImageElement) img.classList.toggle('zoomable', !img.closest('a[href]') && scaledDown(img));
+    };
+
     el.addEventListener('click', onClick);
-    return () => el.removeEventListener('click', onClick);
-  }, [onNavigate]);
+    el.addEventListener('mouseover', onOver);
+    return () => {
+      el.removeEventListener('click', onClick);
+      el.removeEventListener('mouseover', onOver);
+    };
+  }, [onNavigate, !error && !!doc]);
+
+  useEffect(() => setZoom(null), [doc?.url]);
 
   useEffect(() => {
     const container = body.current;
@@ -1509,6 +1528,7 @@ export function Doc({
         hidden={view === 'patch' || (view === 'marked' && diff?.current === false) || (!md && (!byLines || !!doc.tooBig))}
         dangerouslySetInnerHTML={{ __html: safeBody }}
       />
+      {zoom && <ImageZoom src={zoom.src} alt={zoom.alt} onClose={() => setZoom(null)} />}
     </article>
   );
 }

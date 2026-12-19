@@ -1093,6 +1093,11 @@ main {
 
 .md hr { border: 0; border-top: 1px solid var(--border); margin: 1.8em 0; }
 .md img { max-width: 100%; border-radius: var(--radius); }
+.md img.zoomable { cursor: zoom-in; }
+/* Fitted to the width; a tall image scrolls. `margin: auto` centres it without clipping its top. */
+.img-zoom { cursor: zoom-out; padding: 12px; align-items: flex-start; overflow: auto; }
+.img-zoom img { max-width: 100%; height: auto; margin: auto; background: var(--bg); border-radius: var(--radius); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35); }
+.img-zoom .modal-close { position: fixed; background: var(--bg-raised); }
 
 .md .header-anchor { color: var(--fg-faint); opacity: 0; margin-left: 0.35em; font-weight: 400; text-decoration: none; }
 .md h1:hover .header-anchor, .md h2:hover .header-anchor,

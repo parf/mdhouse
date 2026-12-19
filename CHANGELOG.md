@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Documents: click an image shown smaller than its size to open it full width (a tall one scrolls); a click, Esc or × closes it.
+- Documents: links inside a document open in the app again instead of reloading the page, and `#heading` links scroll smoothly — the click handler was never attached when the page first loaded.
 ### Added
 
 - **Plan something new** on the Run Flow page: pick New feature or Business idea, name it, and **Create brainstorm** makes `Plans/<name>/BRAINSTORM.md` from the template and opens it. A name already taken offers **Open existing brainstorm**.
