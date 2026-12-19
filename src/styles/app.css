@@ -615,9 +615,9 @@ main {
 }
 :is(.home-head, .doc-title-row) .tabs > a:hover { background: var(--bg-hover); text-decoration: none; }
 :is(.home-head, .doc-title-row) .tabs > a[aria-selected="true"] { background: var(--bg-raised); color: var(--fg); box-shadow: inset 0 0 0 1px var(--border-strong); }
-/* GIT switches pages, the rest are the git view's tabs: a little room between them. */
-:is(.home-head, .doc-title-row) .tabs > a.git-tab { margin-right: 8px; font-weight: 650; letter-spacing: 0.04em; }
-:is(.home-head, .doc-title-row) .tabs > a.git-tab[aria-selected="true"] { color: var(--ok); }
+/* GIT names the group of the git view's tabs; it is not a link. */
+.home-head .tabs > .git-mark { display: flex; align-items: center; gap: 5px; margin-right: 6px; font-size: 12px; font-weight: 650; letter-spacing: 0.04em; color: var(--fg-muted); }
+:is(.home-head, .doc-title-row) .tabs > a .n { padding: 0 6px; border-radius: 8px; font-size: 11px; font-weight: 600; background: var(--bg-hover); color: var(--fg); }
 .home-head h1 { min-width: 0; }
 .home-head .head-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .home-head .head-name { color: inherit; text-decoration: none; border-radius: 3px; }
@@ -860,28 +860,23 @@ main {
 /* The folder the document lives in, not the path that leads to it. */
 .crumbs .crumb.here { font-size: 15px; font-weight: 650; color: var(--dir); letter-spacing: -0.01em; }
 .crumbs > span:has(.here) { display: flex; align-items: baseline; }
-/* Fit the project's links beside the full title, or give them a compact disclosure. */
+/* The title, then the project's Changes n · Flows · ⋯ at the right. */
 .doc-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
 .doc-title-row > .doc-title { flex: 1 1 10em; min-width: 0; }
-.doc-title-row:has(.doc-project-nav) { flex-wrap: nowrap; }
 .doc-title-text { min-width: 0; overflow-wrap: anywhere; }
-.doc-project-nav { position: relative; flex: none; margin-left: auto; }
-.doc-title-row .doc-project-nav .head-tabs { flex-wrap: nowrap; }
-.doc-project-toggle {
-  padding: 5px 9px; font: inherit; font-size: 12px; color: var(--fg-muted);
-  background: var(--bg-raised); border: 1px solid var(--border); border-radius: var(--radius); cursor: pointer;
+.doc-title-row .doc-head-tabs { flex: none; flex-wrap: nowrap; align-items: center; margin-left: auto; }
+.head-more { position: relative; display: flex; }
+.head-more-btn {
+  padding: 3px 10px; font: inherit; font-size: 14px; line-height: 1; color: var(--fg-muted);
+  background: none; border: 1px solid transparent; border-radius: var(--radius); cursor: pointer;
 }
-.doc-project-toggle:hover, .doc-project-toggle[aria-expanded="true"] { background: var(--bg-hover); }
-.doc-title-row:not([data-measure-nav]) .doc-project-nav[data-compact] .doc-project-links {
-  position: absolute; inset-inline-end: 0; inset-block-start: 100%; z-index: 20; width: max-content;
-  padding: 4px; border: 1px solid var(--border-strong); border-radius: var(--radius);
-  background: var(--bg-raised); box-shadow: 0 4px 12px #0002;
+.head-more-btn:hover, .head-more-btn[aria-expanded="true"] { background: var(--bg-hover); border-color: var(--border); }
+.head-more-menu {
+  position: absolute; inset-inline-end: 0; inset-block-start: 100%; z-index: 20; display: flex; flex-direction: column; width: max-content;
+  padding: 4px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--bg-raised); box-shadow: 0 4px 12px #0002;
 }
-.doc-title-row:not([data-measure-nav]) .doc-project-nav[data-compact] .head-tabs { flex-direction: column; }
-.doc-title-row:not([data-measure-nav]) .doc-project-nav[data-compact] .head-tabs > a { margin: 0; }
-.doc-title-row[data-measure-nav] > .doc-title { flex: none; width: max-content; }
-.doc-title-row[data-measure-nav] .doc-project-toggle { display: none; }
-.doc-title-row[data-measure-nav] .doc-project-links { display: block; }
+.doc-title-row .head-more-menu > a { display: flex; align-items: center; gap: 5px; padding: 6px 10px; font-size: 12px; color: var(--fg-muted); border-radius: var(--radius); white-space: nowrap; text-decoration: none; }
+.doc-title-row .head-more-menu > a:hover { background: var(--bg-hover); color: var(--fg); }
 .notice-gear { float: right; margin-top: calc((var(--head-band) - 26px) / 2); }
 .head-gear { margin-left: auto; }
 .doc-title { font-size: 22px; font-weight: 680; letter-spacing: -0.02em; margin: 4px 0 6px; color: var(--doc-title);
@@ -2310,7 +2305,7 @@ h1:hover .view-add, .crumbs:hover .view-add, .view-add:focus-within { opacity: 1
   .badge.count { position: relative; }
   .badge.count::after { content: ''; position: absolute; inset: -14px -14px; }
   main .icon-btn { min-width: 44px; min-height: 44px; }
-  :is(.doc-edit-btn, .chip, .tabs button, .home-head .tabs a, .git-tab, .head-name, .view-tab, .git-btn, .uncommitted, .root-select, .filters select, .summary) { min-height: 44px; }
+  :is(.doc-edit-btn, .chip, .tabs button, .home-head .tabs a, .doc-title-row .tabs a, .head-more-btn, .head-more-menu > a, .head-name, .view-tab, .git-btn, .uncommitted, .root-select, .filters select, .summary) { min-height: 44px; }
   :is(.chip, .git-btn, .doc-edit-btn) { padding-inline: 12px; min-width: 44px; }
   .tabs button { display: inline-flex; align-items: center; justify-content: center; }
   .row { min-height: 44px; }

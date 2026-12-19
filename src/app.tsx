@@ -149,10 +149,10 @@ function App({ entry: first }: { entry: AdminEntry }) {
     setSearchTargetState(t);
   }, []);
   const phone = usePhone();
-  // How many files are changed, for the bar's Changes: asked of the project's git view, again whenever the tree moves. No git, no badge.
+  // How many files are changed, for the bar's and the document head's Changes: asked of the project's git view, again whenever the tree moves. No git, no count.
   const [changeCount, setChangeCount] = useState(0);
   useEffect(() => {
-    if (!phone || !rootId) return;
+    if (!rootId) return;
     let live = true;
     api.git(rootId).then(
       (g) => live && setChangeCount(changeSummary(g.dirty ?? []).total),
@@ -161,7 +161,7 @@ function App({ entry: first }: { entry: AdminEntry }) {
     return () => {
       live = false;
     };
-  }, [phone, rootId, revision]);
+  }, [rootId, revision]);
   // The page's Agent Bus panel, as its document reports it: the bar's Ask shows when it is open.
   const [askOpen, setAskOpen] = useState(false);
   useEffect(() => {
@@ -1037,6 +1037,7 @@ function App({ entry: first }: { entry: AdminEntry }) {
           onUnmark={(mark) => missing && void setMark(missing.rel, mark, false, missing.root)}
           dirUrl={(dir) => dirPageUrl(dir, doc?.root)}
           rootDirUrl={dirPageUrl('', doc?.root)}
+          changes={doc?.root === rootId ? changeCount : undefined}
           onOpenRootDir={() => openDirPage('', doc?.root)}
           rootGitUrl={`${dirPageUrl('', doc?.root)}?git`}
           onOpenRootGit={() => go(`${dirPageUrl('', doc?.root)}?git`)}

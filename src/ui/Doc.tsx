@@ -67,6 +67,8 @@ interface Props {
   /** The root, first in the breadcrumb, linking to its folder page. */
   rootName?: string;
   rootDirUrl?: string;
+  /** How many files the root's repo has changed — the head's Changes n; undefined when not known. */
+  changes?: number;
   /** The root's git view; the button shows only when the root is inside a repo. */
   rootGitUrl?: string;
   onOpenRootGit?: () => void;
@@ -101,6 +103,7 @@ export function Doc({
   gear,
   rootName,
   rootDirUrl,
+  changes,
   rootGitUrl,
   onOpenRootGit,
   onOpenRootDir,
@@ -1421,8 +1424,8 @@ export function Doc({
               </span>
             )}
           </h1>
-          {/* The project's places, as its folder page has them: GIT, then Recent … Files. A phone has its bottom bar. */}
-          {!phone && rootDirUrl && <HeadTabs dirUrl={rootDirUrl} view={null} repo={rootInRepo} go={onNavigate} flowHref={flowPageUrl(rootDirUrl, doc.rel)} fitTitle={title} />}
+          {/* The project's places: Changes n and Flows, the rest behind ⋯. A phone has its bottom bar. */}
+          {!phone && rootDirUrl && <HeadTabs dirUrl={rootDirUrl} view={null} repo={rootInRepo} go={onNavigate} flowHref={flowPageUrl(rootDirUrl, doc.rel)} docRow changes={changes} />}
           {phone && editBtn}
           {phone && (
             <button

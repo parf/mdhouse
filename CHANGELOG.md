@@ -30,6 +30,7 @@
 
 ### Changed
 
+- Head tabs: a document's title row shows **Changes n** · **Flows** · **⋯** (Recent, Mine, Commits, Tracked) instead of **Project ▾**; on a folder page **GIT** is a group mark, not a link (Recent opens the git view), **Files** is **Tracked** and **Run Flow** is **Flows**. The addresses stay.
 - Q&A buttons say one word per verdict: **✓ Accept** · **✗ Dismiss** (closes the item) · **💬 Reply**; **✓ Confirm picks** on a pick-several question; an option's **Save comment and select**. The file keeps the words it had (`agree`, `cancel`, `accept`, `ignore`, `done`).
 - The Q&A form, desktop and touch: **💬 Reply** (the default; empty, it answers as it is — a 💡 accepted, else the question ✅) · **🚫 Dismiss** · **🔍 Elaborate** · **⋯ More** (🎫 Ticket · ⏸️ Defer, ✎, sign). A 💡's form: **✓ Accept** (the default) · **✗ Dismiss** · **🔍 Elaborate**; every action takes the typed note. No button or key sets ⏳ any more (Alt+4 is gone); Done, Partial and 🎯 stay as Alt+1, Alt+5 and Alt+9.
 - The Q&A form's **Cancel** (Esc) asks "Discard draft?" when the text would be lost.
