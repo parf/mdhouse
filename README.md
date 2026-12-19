@@ -149,7 +149,7 @@ text is kept
 | `e` | open the mdhouse Markdown editor |
 | `x` | open the document in an external editor (when enabled) |
 | `a` | speak with AI: open Agent Bus on the document (when it is on) |
-| `Ctrl+Enter` | in a form: save; in Agent Bus: `[1] Send` |
+| `Ctrl+Enter` | in a form: save; in Agent Bus: Send |
 | `Ctrl+S` / `⌘S` | on the editor page: save |
 | `Ctrl+Shift+Enter` | in an answer form: save, open the next open question |
 | `Ctrl+Shift+Space` | in Agent Bus or a reply form: start or accept voice input |

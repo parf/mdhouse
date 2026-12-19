@@ -47,7 +47,7 @@ by label (`scripts/`, `Plans/*/scripts/`) — in one commit. Alt+1…9 keep thei
 
 ## Wave B3 — Agent Bus, dialog, Run Flow, Git, Settings
 
-- [ ] BT.13 Agent Bus panel: one **Send** button, `Ctrl ↵` — the page URL, the note, the 🎯 when any; no Send note
+- [x] BT.13 Agent Bus panel: one **Send** button, `Ctrl ↵` — the page URL, the note, the 🎯 when any; no Send note
   only · Do selected · Resolve questions · Review page ([BT-D10](DECISIONS.md#answers)) · the chips open the picker ·
   `a` toggles · phone nav Ask AI
   - [BT-D13](DECISIONS.md#answers) Recipient once at top. 🎯 count beside Send only when positive. No page name or IDs.

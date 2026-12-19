@@ -402,6 +402,12 @@ export function looseThread(open: Token, lines: string[]): Reply[] | null {
 export const blockMd = new MarkdownIt({ html: true }).use(footnote);
 
 /** The document's items, in body lines (`\r` off); `offset` is where the body starts in the file. */
+/** Whether any item of the document, nested ones too, is selected 🎯 for the next run. */
+export function hasTargets(src: string): boolean {
+  const walk = (ns: QaNode[]): boolean => ns.some((n) => n.target || walk(n.children));
+  return walk(parseQa(src, 0).items);
+}
+
 export function parseQa(src: string, offset: number): { lines: string[]; items: QaItem[] } {
   const body = src.split('\n').slice(offset).join('\n');
   const lines = body.split('\n').map((l) => l.replace(/\r$/, ''));

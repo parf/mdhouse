@@ -206,7 +206,7 @@ if (want('ab')) {
   if (await ev("!!document.querySelector('.doc-more')")) { await tap('.doc-more', 0); await tap('.doc-sheet .ab-btn', 0); } else await tap('.ab-btn', 0);
   await sleep(900);
   await audit('ab-panel');
-  await tap('.ab-pick', 0);
+  await tap('.ab-to .ab-chip', 0);
   await audit('ab-pick');
   await tap('.ab-pick', 0);
   await tap('.ab-panel textarea', 0);

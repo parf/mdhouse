@@ -4,7 +4,7 @@ import { NAV, badgeText, changesUrl, currentNav, navItems, onChanges, type NavSt
 const base: NavState = { askAvailable: true, askOpen: false, changes: false, rag: false, drawerOpen: false };
 
 describe('the phone destinations', () => {
-  test('Files · Changes · Search · Ask, in that order', () => expect(NAV.map((n) => n.label)).toEqual(['Files', 'Changes', 'Search', 'Ask']));
+  test('Files · Changes · Search · Ask AI, in that order', () => expect(NAV.map((n) => n.label)).toEqual(['Files', 'Changes', 'Search', 'Ask AI']));
   test('Ask is there only when it can do something', () => {
     expect(navItems({ askAvailable: true })).toEqual(['files', 'changes', 'search', 'ask']);
     expect(navItems({ askAvailable: false })).toEqual(['files', 'changes', 'search']);

@@ -550,7 +550,8 @@ export function Doc({
       const t = e.target as HTMLElement;
       if (t.closest('input, textarea, select, [contenteditable]')) return;
       e.preventDefault();
-      openAb();
+      if (abOpenNow.current) setAbOpen(false);
+      else openAb();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
@@ -705,6 +706,12 @@ export function Doc({
     const el = body.current;
     setOpenCount(el && answerable ? openItems(el, actToken).length : 0);
   }, [doc?.html, answerable, actToken]);
+  /** The page's 🎯 items — read from the render's own marked controls — for Ask AI's Send. */
+  const [targetCount, setTargetCount] = useState(0);
+  useEffect(() => {
+    const el = body.current;
+    setTargetCount(el ? itemsOf(el, actToken).filter(({ act }) => act.k.includes('🎯')).length : 0);
+  }, [doc?.html, actToken]);
   const goNext = (from: number | null) => {
     const el = body.current;
     if (!el) return;
@@ -1576,6 +1583,7 @@ export function Doc({
           p={`${doc.root}/${doc.rel}`}
           root={doc.root}
           named={doc.ab ?? []}
+          targets={targetCount}
           onState={setAbState}
         />
       )}

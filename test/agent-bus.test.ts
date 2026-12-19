@@ -342,6 +342,44 @@ describe('agent bus — plan dialog sends', () => {
   });
 });
 
+describe('agent bus — one Send (BT-D10)', () => {
+  test('Send on a page with a 🎯 item asks to do the 🎯 items; without one, to read the page; the URL and note go along', async () => {
+    const { Registry } = await import('../src/lib/roots');
+    const { Prefs } = await import('../src/lib/prefs');
+    const { serve } = await import('../src/server');
+    const d = await fakeDaemon();
+    const dir = await mkdtemp(join(tmpdir(), 'mdhouse-ab-send-'));
+    await writeFile(join(dir, 't.md'), '# t\n\n- ❓ Q1 one\n  - 🎯 ❓ Q2 nested and selected\n');
+    await writeFile(join(dir, 'n.md'), '# n\n\n- ❓ Q1 one\n');
+    const prefs = await Prefs.load(join(dir, 'prefs.json'));
+    const registry = await Registry.create([dir]);
+    const id = registry.list()[0]!.id;
+    const port = testPort(61967);
+    const { server, watcher, control } = await serve({ registry, prefs, port, hostname: '127.0.0.1', noGit: true });
+    const at = (path: string) => `http://127.0.0.1:${port}${path}`;
+    const post = (body: unknown) => fetch(at('/api/ab/send'), { method: 'POST', headers: { 'content-type': 'application/json', origin: at('') }, body: JSON.stringify(body) });
+    try {
+      await prefs.setAgentBus({ enabled: true, socket: d.socket });
+      expect((await post({ p: `${id}/t.md`, targets: ['#claude/a@h'], action: 'updated', note: 'see Q2' })).status).toBe(200);
+      expect((await post({ p: `${id}/n.md`, targets: ['#claude/a@h'], action: 'updated', note: '' })).status).toBe(200);
+      const until = Date.now() + 3000;
+      while (d.bodies.length < 2 && Date.now() < until) await Bun.sleep(20);
+      const [t, n] = [d.bodies.find((b) => b.includes('t.md'))!, d.bodies.find((b) => b.includes('n.md'))!];
+      expect(t).toContain('Do the 🎯 items in');
+      expect(t).toMatch(new RegExp(`\\nPage: http://127\\.0\\.0\\.1:${port}/[^/]+/t\\.md\\n`));
+      expect(t).toContain('see Q2');
+      expect(n).toContain('was updated — read it and reply.');
+      expect(n).toContain('Page: ');
+    } finally {
+      server.stop(true);
+      watcher.close();
+      control?.stop();
+      await d.stop();
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+});
+
 describe('agent bus — Run Flow steps (PF.21)', () => {
   test('`flow` sends a known step on a writable project; `resolve` only on the newest issues file with triage', async () => {
     const { Registry } = await import('../src/lib/roots');

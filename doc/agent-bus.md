@@ -12,7 +12,10 @@ Runs on [Agent Bus](https://github.com/parf/ai-agent-bus) — https://github.com
 - 💾 History preserved — every page keeps its own chat
 - 📄 The document is the shared workspace; the chat only points an agent at it
 - 🔁 The agent edits the file → the page follows live → you answer on the page → "updated" hands it back
-- 🎯 One click asks for the usual next step: re-read, do the 🎯 items, carry answers over, review
+- 📨 One **Send** (`Ctrl ↵`): the page URL and your note; the page's 🎯 items go with it by themselves — `🎯 n` beside
+  Send says how many
+- 👤 Whom: once, at the top — a chip opens the picker; an agent not running cannot be picked
+- ⌨️ `a` opens and closes the panel; on a phone the bar's **Ask AI**
 - 🎙 The note accepts browser voice input: click the microphone or press `Ctrl+Shift+Space` to
   start and accept; `Esc` cancels without changing the note
 - 📌 A page can belong to an agent — it writes its bus name into the file
