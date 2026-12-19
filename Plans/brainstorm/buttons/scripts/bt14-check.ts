@@ -23,8 +23,8 @@ ws.addEventListener('message', async (e) => {
 });
 await send('Fetch.enable', { patterns: [{ urlPattern: '*/api/doc?*', requestStage: 'Response' }, { urlPattern: '*/api/ab?*', requestStage: 'Request' }] });
 
-await open('/repo/Plans/x/BRAINSTORM.md', `!!document.querySelector('.dialog-actions button')`, 1280, 900);
-const steps = await ev(`[...document.querySelectorAll('.dialog-actions button')].map(b=>[b.textContent.trim(), b.classList.contains('primary')])`);
+await open('/repo/Plans/x/BRAINSTORM.md', `!!document.querySelector('.dialog-bar .field-tabs button')`, 1280, 900);
+const steps = await ev(`[...document.querySelectorAll('.dialog-bar .field-tabs button')].map(b=>[b.getAttribute('aria-label') || b.textContent.trim(), b.classList.contains('primary')])`);
 report(JSON.stringify(steps) === JSON.stringify([['Send answers', true], ['Generate plan', false]]), 'dialog bar: Send answers, the one filled button; Generate plan outlined', steps);
 await shot(out, 'bt14-dialog-light-1280');
 await open('/repo/?flow=notes.md', `!!document.querySelector('.flow-all-toggle')`, 1280, 900);

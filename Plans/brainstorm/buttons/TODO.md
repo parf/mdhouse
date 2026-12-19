@@ -71,9 +71,10 @@ by label (`scripts/`, `Plans/*/scripts/`) — in one commit. For form shortcuts 
 These take precedence over earlier layouts and shortcut assignments.
 
 - [x] BT.17l Promote the 12 approved boards to docs and link the design from Q&A and Agent Bus.
-- [ ] BT.25 Attention — amber question and disagreement marks, colored edges by action and severity,
+- [x] BT.25 Attention — amber question and disagreement marks, colored edges by action and severity,
   compact question count first with hover and focus text. Preserve filtering, selection and settled states.
-- [ ] BT.21 In-page forms — apply rounded controls, default and alternate shortcuts, suggestions,
+  - ✅ #md/ceo `338d114` + touch `489587d` + anchor `eb7ef79`, review PASS, merged `aea26d6` · `0fad119` · `829e918`
+- [x] BT.21 In-page forms — apply rounded controls, default and alternate shortcuts, suggestions,
   choices, author identity, ticket links, drafts and voice. Update help, tests and docs together.
   - [x] BT-D17 keys: Alt+1 Dismiss · 2 Elaborate · 3 Ticket · 4 Defer with digits on the labels; Alt+5 / Alt+8 dropped; ↗ Open in editor `E` under More
   - [x] ＋ Add form: rounded tabs, amber `?` / `!?` (Markdown keeps ❓ / ⁉️), ⋯ More row; the 👤 box gone — quotes follow Settings → Sign my replies and quotes
@@ -83,11 +84,15 @@ These take precedence over earlier layouts and shortcut assignments.
   - [x] Choices: 🌟 / ⭐ alone (name in tooltip); form titles ✎ Edit reply · 💬 Comment · 💬 Comment and select · 💬 Reply (task)
   - [x] A refused save (409 / 403) gives focus back to the Q&A field, so Esc works (w2's ⚪)
   - [x] Drafts and notices: Discard draft? card (Keep first), External editor · Opened <file> · Back · Close, mic errors in red with a triangle, ✓ Saved · On this page only · Next ? · Ask AI
+  - ✅ #md/w1 `f8d8952`, security review PASS, merged `8f33501`
 - [x] BT.22 Ask AI, plan dialog and flow — match author sides, colors, icons, send/count, errors,
   waiting, selection defaults and action states. Keep existing permissions and delivery.
   - check: `scripts/bt22-check.ts` (Ask AI and the run bar, faked bus), `Plans/project-flow/scripts/dialog-check.ts`
+  - ✅ #md/w2 `512e0dd`, review PASS, merged `e59d34b`
 - [x] BT.23 Checklist — comment on checked and unchecked tasks without changing the checkbox.
   Hover, focus and touch, safe saves, stale and read-only refusals.
   - check: `scripts/bt23-check.ts`
-- [ ] BT.24 Integration — compare all boards with the app on desktop and phone in both themes.
+  - ✅ #md/w2 `5b1efb8` + quoted tasks `66aa991`, security review PASS, merged `5c6810a`
+- [x] BT.24 Integration — compare all boards with the app on desktop and phone in both themes.
   Check keyboard and pointer, run tests and types, review the integrated changes before closing.
+  - ✅ main `8f33501`: tsc · bun test 1895/0 · 23 Buttons browser checks ALL PASS (desktop and 390, mouse and touch, light and dark; `bt14-check` selector moved to the BT.22 tabs) · boards compared · integrated review PASS (one 🟠 CHANGELOG line, fixed in the release entry)
