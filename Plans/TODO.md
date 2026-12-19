@@ -18,3 +18,8 @@ Kitty launcher and plan-accountability rules used to deliver work across release
   what people use; rename or remove — research and brainstorm with Fable and Astra first
 - [Project Flow](project-flow/README.md) ([TODO](project-flow/TODO.md)) — plan new work as a live AI
   dialog: templates, `BRAINSTORM.md`, generated plan, Grill-Me rounds, grouped Run Flow page
+
+## Open items
+
+- [ ] T1 Mermaid 13 — the served bundle carries its own DOMPurify 3.4.12 (`mermaid/dist/chunks/mermaid.esm.min/chunk-*.mjs`);
+  unreachable under `securityLevel: strict` with `dompurifyConfig` in `secure`, but only a Mermaid upgrade replaces it
