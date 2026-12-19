@@ -12,6 +12,7 @@
  */
 import { createHash } from 'node:crypto';
 import type { FlowError, FlowRange, FlowStarted, FlowStartRequest } from './flow-host';
+import { isScheduledStep, SCHEDULED_STEPS, type ScheduledStep } from './flow-steps';
 
 export const AUTO_VERSION = 1;
 /** The topic a bus schedule delivers on, always. */
@@ -35,12 +36,14 @@ const RFC3339 = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z$/;
 const REQUEST_ID = /^[A-Za-z0-9._:-]{1,160}$/;
 const CRON_FIELD = /^(\*|\d{1,2}(-\d{1,2})?)(\/\d{1,2})?(,(\*|\d{1,2}(-\d{1,2})?)(\/\d{1,2})?)*$/;
 
-/** What a registration file holds: what to run, when, over what, and who hears of it. Where it runs is not in the file. */
-export interface Registration {
+/**
+ * What a registration file holds: what to run — a package of the installed catalog over a range, or a Run Flow step
+ * (`step`) sent to the project's default Ask AI agent — when, and who hears of it. Where it runs is not in the file.
+ */
+export type Registration = RegistrationBase & ({ flow: string; range: FlowRange; step?: undefined } | { step: ScheduledStep; flow?: undefined; range?: undefined });
+
+interface RegistrationBase {
   id: string;
-  /** A package of the installed catalog. */
-  flow: string;
-  range: FlowRange;
   /** The timer, as an Agent Bus schedule takes it: five or six cron fields, or one instant. */
   when: { cron: string } | { at: string };
   /** A firing later than this is skipped. */
@@ -51,7 +54,7 @@ export interface Registration {
   notify?: string;
 }
 
-const KEYS = ['id', 'flow', 'range', 'when', 'maxLate', 'overlap', 'notify'] as const;
+const KEYS = ['id', 'flow', 'range', 'step', 'when', 'maxLate', 'overlap', 'notify'] as const;
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
@@ -71,8 +74,9 @@ export function validCron(expr: string): boolean {
 export type Parsed<T> = { ok: true; value: T } | { ok: false; error: string };
 
 /**
- * One registration file, strictly: exactly the known keys, the id the file's own name, a package id (that it is a
- * runnable package is the loader's check, against the catalog), a range that names no path, a cron or an instant.
+ * One registration file, strictly: exactly the known keys, the id the file's own name, either a package id (that it
+ * is a runnable package is the loader's check, against the catalog) with a range that names no path, or a scheduled
+ * Run Flow step and no range; a cron or an instant.
  */
 export function parseRegistration(text: string, fileId: string): Parsed<Registration> {
   const bad = (error: string): Parsed<Registration> => ({ ok: false, error });
@@ -87,12 +91,20 @@ export function parseRegistration(text: string, fileId: string): Parsed<Registra
   for (const k of Object.keys(raw)) if (!(KEYS as readonly string[]).includes(k)) return bad(`unknown key "${k}"`);
   if (typeof raw.id !== 'string' || !ID.test(raw.id)) return bad('id: a-z 0-9 _ -, at most 64');
   if (raw.id !== fileId) return bad(`id "${raw.id}" is not the file's name "${fileId}"`);
-  if (typeof raw.flow !== 'string' || !PACKAGE.test(raw.flow)) return bad('flow: a package id');
-  let range: FlowRange;
-  if (raw.range === 'since-last-run') range = { kind: 'since-last-run' };
-  else if (isObject(raw.range) && raw.range.kind === 'baseline' && Object.keys(raw.range).length === 2 && typeof raw.range.commit === 'string' && COMMIT.test(raw.range.commit)) {
-    range = { kind: 'baseline', commit: raw.range.commit };
-  } else return bad('range: "since-last-run" or {"kind":"baseline","commit":"<4-40 hex>"}');
+  let what: { flow: string; range: FlowRange } | { step: ScheduledStep };
+  if (raw.step !== undefined) {
+    if (!isScheduledStep(raw.step)) return bad(`step: one of ${SCHEDULED_STEPS.join(', ')}`);
+    if (raw.flow !== undefined || raw.range !== undefined) return bad('a step takes no flow and no range');
+    what = { step: raw.step };
+  } else {
+    if (typeof raw.flow !== 'string' || !PACKAGE.test(raw.flow)) return bad('flow: a package id, or step: a Run Flow step');
+    let range: FlowRange;
+    if (raw.range === 'since-last-run') range = { kind: 'since-last-run' };
+    else if (isObject(raw.range) && raw.range.kind === 'baseline' && Object.keys(raw.range).length === 2 && typeof raw.range.commit === 'string' && COMMIT.test(raw.range.commit)) {
+      range = { kind: 'baseline', commit: raw.range.commit };
+    } else return bad('range: "since-last-run" or {"kind":"baseline","commit":"<4-40 hex>"}');
+    what = { flow: raw.flow, range };
+  }
   let when: Registration['when'];
   if (isObject(raw.when) && Object.keys(raw.when).length === 1 && typeof raw.when.cron === 'string' && validCron(raw.when.cron)) when = { cron: raw.when.cron.trim().replace(/\s+/g, ' ') };
   else if (isObject(raw.when) && Object.keys(raw.when).length === 1 && typeof raw.when.at === 'string' && RFC3339.test(raw.when.at) && !Number.isNaN(Date.parse(raw.when.at))) when = { at: raw.when.at };
@@ -101,7 +113,7 @@ export function parseRegistration(text: string, fileId: string): Parsed<Registra
   if (maxLateMs === null) return bad('maxLate: 1s to 7d, e.g. "30m"');
   if (raw.overlap !== undefined && raw.overlap !== 'skip') return bad('overlap: only "skip" is built');
   if (raw.notify !== undefined && (typeof raw.notify !== 'string' || !/^#[A-Za-z0-9._/@-]{1,120}$/.test(raw.notify))) return bad('notify: an agent name, #name@host');
-  return { ok: true, value: { id: raw.id, flow: raw.flow, range, when, maxLateMs, overlap: 'skip', ...(raw.notify ? { notify: raw.notify as string } : {}) } };
+  return { ok: true, value: { id: raw.id, ...what, when, maxLateMs, overlap: 'skip', ...(raw.notify ? { notify: raw.notify as string } : {}) } };
 }
 
 /** The identity an approval is of: the file's exact bytes. A pull or a commit that changes them is a different registration. */
@@ -246,6 +258,11 @@ export interface AutoDeps {
   approval: Approval;
   /** The flow host's `startFlowRun({ request })`. */
   start(req: FlowStartRequest): Promise<FlowStarted | FlowError>;
+  /**
+   * Sends a Run Flow step to the project's default Ask AI agent, as its button does; the files it writes, relative
+   * to the project. Absent: a step registration fails.
+   */
+  sendStep?(req: { rootId: string; step: ScheduledStep }): Promise<{ outputs: string[] } | { error: string; reason: string }>;
   index: RunIndex;
   audit(level: 'notice' | 'warning' | 'alert', line: string): void;
   /** Tells `agent` how a run went; best effort, never throws into the handler. */
@@ -374,23 +391,35 @@ export class Automation {
 
     this.busy.add(key);
     try {
-      const started = await deps.start({ rootId, packageId: reg.flow, range: reg.range, trigger: { kind: 'schedule', id: stamp.id, slot: stamp.slot } });
-      if ('reason' in started) {
-        if (started.reason === 'open-run') return skip('overlap');
-        const s = await deps.index.outcome(rootId, regId, 'failed', { requestId, why: `${started.reason}: ${started.error}` });
+      const failed = async (reason: string, error: string): Promise<string> => {
+        const s = await deps.index.outcome(rootId, regId, 'failed', { requestId, why: `${reason}: ${error}` });
         if (s.disabled) deps.audit('alert', `automation ${clean(key)} stopped after ${AUTO_FAILURES_OFF} failures`);
-        else deps.audit('warning', `automation ${clean(key)} could not start: ${clean(started.reason)}`);
-        await this.tell(reg, `${reg.id}: could not start (${started.reason})`);
-        return out(refuse(requestId, 'failed', `${started.reason}: ${started.error}`));
-      }
-      if (started.created) {
+        else deps.audit('warning', `automation ${clean(key)} could not start: ${clean(reason)}`);
+        await this.tell(reg, `${reg.id}: could not start (${reason})`);
+        return out(refuse(requestId, 'failed', `${reason}: ${error}`));
+      };
+      const begun = async (runPath: string, status?: string): Promise<void> => {
         state.lastStartMs = now;
         state.started = state.day === day ? state.started + 1 : 1;
         state.day = day;
         await deps.index.save(rootId, regId, state);
-        await deps.index.record(rootId, regId, { requestId, outcome: 'started', runPath: started.runPath, status: started.status });
-        await this.tell(reg, `${reg.id}: run started — ${started.runPath}`);
+        await deps.index.record(rootId, regId, { requestId, outcome: 'started', runPath, ...(status ? { status } : {}) });
+        await this.tell(reg, `${reg.id}: run started — ${runPath}`);
+      };
+      if (reg.step) {
+        // A step has no run document: the agent writes its files and answers on the bus; the first file is the run's.
+        const sent = deps.sendStep ? await deps.sendStep({ rootId, step: reg.step }) : { error: 'steps are not served here', reason: 'no-step' };
+        if ('error' in sent) return failed(sent.reason, sent.error);
+        const runPath = sent.outputs[0] ?? '';
+        await begun(runPath);
+        return out({ v: AUTO_VERSION, requestId, ok: true, status: 'sent', step: reg.step, runPath, created: true });
       }
+      const started = await deps.start({ rootId, packageId: reg.flow, range: reg.range, trigger: { kind: 'schedule', id: stamp.id, slot: stamp.slot } });
+      if ('reason' in started) {
+        if (started.reason === 'open-run') return skip('overlap');
+        return failed(started.reason, started.error);
+      }
+      if (started.created) await begun(started.runPath, started.status);
       return out({ v: AUTO_VERSION, requestId, ok: true, status: started.status, runPath: started.runPath, url: started.url, created: started.created });
     } finally {
       this.busy.delete(key);

@@ -1,8 +1,8 @@
 /**
  * The registration loader: `$PROJECT/.mdhouse/automation/<id>.json`, team data under Git. Every path goes through
  * the registry's jail; a file is read only if it is a plain file of a bounded size, parsed strictly, and names a
- * package this host runs with no code of its own (`runnableFlow`). A file that fails any of that is an error
- * with its reason, never a registration. Nothing here writes.
+ * package this host runs with no code of its own (`runnableFlow`) or a scheduled Run Flow step. A file that fails
+ * any of that is an error with its reason, never a registration. Nothing here writes.
  */
 import { readdir, stat } from 'node:fs/promises';
 import { AUTO_MAX_FILE, contentHash, parseRegistration, type AutoDeps, type LoadedRegistration } from './automation';
@@ -31,6 +31,7 @@ export async function readRegistration(registry: Registry, rootId: string, id: s
   if (text === null) return { error: 'unreadable' };
   const parsed = parseRegistration(text, id);
   if (!parsed.ok) return { error: parsed.error };
+  if (parsed.value.step) return { loaded: { rootId: root.id, reg: parsed.value, hash: contentHash(text) } };
   const pkg = catalog.find((p) => p.manifest.id === parsed.value.flow);
   if (!pkg) return { error: `flow "${parsed.value.flow}" is not an installed package` };
   if (!runnableFlow(pkg.manifest)) return { error: `flow "${parsed.value.flow}" is not analysis-only with a range` };

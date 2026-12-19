@@ -40,14 +40,14 @@ import { AdminSessions, adminCookie, clearAdminCookie, readAdminCookie, type Adm
 import { commitable, dirtyFiles, folderLog, remoteState, repoRel, run, suggestMessage, syncState, trackedFiles } from './lib/gitpage';
 import { commitOf, dirtyPaths, headCommit, isAncestor, rangeCommits, repoHead } from './lib/git';
 import { applyFlowAction, docFlow, isFlowError, verifyRun, listRuns, openRunOf, planFlowRun, runnableFlow, runsDir, sealKeyAt, startFlowRun, type FlowError, type FlowHostDeps, type FlowWrite } from './lib/flow-host';
-import { AUTO_TOPIC, AUTO_VERSION, Automation, RunIndex, type LoadedRegistration } from './lib/automation';
+import { AUTO_TOPIC, AUTO_VERSION, Automation, parseRegistration, RunIndex, type AutoDeps, type LoadedRegistration } from './lib/automation';
 import { Approvals, busStore, folderKey } from './lib/automation-state';
-import { loadRegistrations, readRegistration, registrationLookup } from './lib/automation-registry';
+import { AUTOMATION_DIR, loadRegistrations, readRegistration, registrationLookup } from './lib/automation-registry';
 import type { Schedule } from 'ai-agent-bus-sdk';
 import { advanceDestination, readFlowRunDocument, readFlowRunMeta } from './lib/flow-run-markdown';
 import { loadFlowCatalog, type LoadedFlowPackage } from './lib/flow-package';
 import { attachCommand } from './lib/first-launch';
-import { FLOW_STEPS, flowOutput, isFlowStep, ISSUES_DIR, ISSUES_FILE, issuesState, latestIssues } from './lib/flow-steps';
+import { FLOW_STEPS, flowOutput, isFlowStep, isScheduledStep, SCHEDULED_STEPS, type FlowStep, ISSUES_DIR, ISSUES_FILE, issuesState, latestIssues } from './lib/flow-steps';
 import { BRAINSTORM_FILE, DIALOG_STEPS, dialogState, fillTemplate, isPlanDialog, PLAN_TEMPLATE_DIR, PLANS_DIR, planFolder, planTitle, templateId, templateTitle, type DialogStep } from './lib/plan-dialog';
 import { AB_ACTIONS, abTargets, AgentBus, badPatterns, defaultSocket, flowText, passes, requestText, safeError, validEndpoint, validTarget, type AbAction, type Endpoint } from './lib/agent-bus';
 import { readdir, stat } from 'node:fs/promises';
@@ -367,19 +367,41 @@ export async function serve(opts: ServeOptions) {
       abs = root.path;
       url = `${registry.docUrl(root, '')}?flow=`;
     }
-    if (root.kind === 'reference') return fail(403, 'mdhouse reference material — not sent to agents');
-    if (!root.writable) return fail(403, 'the project is read-only');
+    const sent = await stepAsk(root, step, abs, new URL(url, req.url).href, targets);
+    return 'job' in sent ? json({ job: sent.job }) : fail(sent.status, sent.error);
+  };
+  /**
+   * Sends a Run Flow step to `targets` on the project's bus: `abs` is what it acts on (the project, or the issues
+   * file for `resolve`), `page` the address the agent may open. The agent writes into the project, so a reference
+   * or read-only project is refused. Returns the job and the files the step writes, relative to the project.
+   */
+  const stepAsk = async (root: Root, step: FlowStep, abs: string, page: string, targets: string[]): Promise<{ job: unknown; outputs: string[] } | { status: number; error: string; reason: string }> => {
+    if (root.kind === 'reference') return { status: 403, error: 'mdhouse reference material — not sent to agents', reason: 'reference' };
+    if (!root.writable) return { status: 403, error: 'the project is read-only', reason: 'read-only' };
     const where = busOf(root);
-    if ('error' in where) return fail(503, where.error);
-    const outputs = flowOutput(step, new Date()).map((rel) => join(root.path, rel));
+    if ('error' in where) return { status: 503, error: where.error, reason: 'bus' };
+    const outputs = flowOutput(step, new Date());
     try {
       const own = registry.ownReference();
       const protocol = own ? join(own.path, 'flow-steps.md') : undefined;
-      const text = flowText(step, abs, new URL(url, req.url).href, outputs, protocol);
-      return json({ job: await bus.ask([...new Set(targets)], text, where.ep) });
+      const text = flowText(step, abs, page, outputs.map((rel) => join(root.path, rel)), protocol);
+      return { job: await bus.ask([...new Set(targets)], text, where.ep), outputs };
     } catch (err) {
-      return fail(503, safeError(err));
+      return { status: 503, error: safeError(err), reason: 'bus' };
     }
+  };
+  /**
+   * A scheduled step (`AutoDeps.sendStep`): sent as its Run Flow button sends it, to the project's default Ask AI
+   * agents — the project's own, else the instance's; none → refused.
+   */
+  const scheduledStep: NonNullable<AutoDeps['sendStep']> = async ({ rootId, step }) => {
+    const root = registry.get(rootId);
+    if (!root) return { error: 'no such project', reason: 'no-root' };
+    const targets = abPublicOf(root).default ?? prefs.agentBus.default;
+    if (!targets.length) return { error: 'no default agent for Ask AI', reason: 'no-agent' };
+    const origin = localAdminOrigin(hostname, server.port ?? port) ?? pageUrl(hostname, server.port ?? port);
+    const sent = await stepAsk(root, step, root.path, new URL(`${registry.docUrl(root, '')}?flow=`, origin).href, targets);
+    return 'job' in sent ? { outputs: sent.outputs } : { error: sent.error, reason: sent.reason };
   };
   /** A project's day issues files, `Plans/issues/YYYY-MM/YYYY-MM-DD.md`, by name only. */
   const issueFiles = async (root: Root): Promise<string[]> => {
@@ -541,6 +563,7 @@ export async function serve(opts: ServeOptions) {
     registration: registrationLookup(registry, flowDeps.catalog),
     approval: approvals.check((id) => registry.get(id)?.path ?? null),
     start: (request) => (opts.noGit ? Promise.resolve({ error: 'git is off', reason: 'no-git' as const }) : startFlowRun(flowDeps, flowIo, { request })),
+    sendStep: scheduledStep,
     index: runIndex,
     audit: (level, line) => {
       console.log(`mdhouse  ${level}: ${line}`);
@@ -569,8 +592,7 @@ export async function serve(opts: ServeOptions) {
     const file = {
       id: reg.reg.id,
       file: `.mdhouse/automation/${reg.reg.id}.json`,
-      flow: reg.reg.flow,
-      range: reg.reg.range,
+      ...(reg.reg.step ? { step: reg.reg.step } : { flow: reg.reg.flow, range: reg.reg.range }),
       when: reg.reg.when,
       maxLateMs: reg.reg.maxLateMs,
       maxLate: durationWords(reg.reg.maxLateMs),
@@ -2988,6 +3010,44 @@ export async function serve(opts: ServeOptions) {
             if (before && before.scheduleId !== made.id) await bus.scheduleDelete(before.scheduleId).catch(() => false);
             return noStore(json({ registration: id, approval: 'approved', hash, approved: { hash, scheduleId: made.id }, schedule: { id: made.id, enabled: made.enabled, next: made.next ?? null } }));
           });
+        }),
+      },
+
+      /**
+       * Sets up a scheduled Run Flow step: writes `.mdhouse/automation/<step>.json` — `{id, step, when: {cron}}` —
+       * into the project, never over a file (409 `exists`). It runs only once approved, as any registration.
+       */
+      '/api/automation/new': {
+        POST: mutation('automation', async (req) => {
+          const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
+          const keys = body && typeof body === 'object' && !Array.isArray(body) ? Object.keys(body).sort() : [];
+          if (keys.join() !== 'cron,root,step' || typeof body!.root !== 'string' || typeof body!.cron !== 'string') return json({ error: 'expected exactly {root, step, cron}', reason: 'invalid' }, 400);
+          if (!isScheduledStep(body!.step)) return json({ error: `step: one of ${SCHEDULED_STEPS.join(', ')}`, reason: 'invalid' }, 400);
+          const step = body!.step;
+          const text = `${JSON.stringify({ id: step, step, when: { cron: body!.cron } }, null, 2)}\n`;
+          const parsed = parseRegistration(text, step);
+          if (!parsed.ok) return json({ error: parsed.error, reason: 'invalid' }, 400);
+          const root = registry.get(body!.root as string);
+          if (!root || root.kind === 'reference') return json({ error: 'no such project', reason: 'no-root' }, 404);
+          const top = await registry.resolve(root.id);
+          if (!top) return json({ error: 'no such project', reason: 'no-root' }, 404);
+          if (!registry.writableAt(top)) return readOnly(top, 'set up automations');
+          const [dot, sub] = AUTOMATION_DIR.split('/') as [string, string];
+          const file = `${AUTOMATION_DIR}/${step}.json`;
+          try {
+            const made = await queueWrite(newFilePath(newFilePath(newFilePath(top.abs, dot), sub), `${step}.json`), async () => {
+              const outer = await registry.makeDir(root.id, dot);
+              const dir = outer && (await registry.makeDir(registry.encode(outer.root, outer.rel), sub));
+              return dir && registry.createFile(registry.encode(dir.root, dir.rel), `${step}.json`, text);
+            });
+            if (!made) return json({ error: 'no such folder', reason: 'not-found' }, 404);
+            return noStore(json({ registration: step, file }, 201));
+          } catch (err) {
+            if (err instanceof ExistsError) return json({ error: `${file} already exists — edit it, or approve it as it is`, reason: 'exists', registration: step, file }, 409);
+            if (err instanceof ReadOnlyError) return readOnly(top, 'set up automations');
+            console.error(err);
+            return fail(500, 'the automation could not be set up');
+          }
         }),
       },
 

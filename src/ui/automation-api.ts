@@ -21,5 +21,6 @@ async function call<T>(base: string, method: 'GET' | 'POST', path: string, body?
 export const automationApi = (base = '') => ({
   state: (root: string) => call<AutomationState>(base, 'GET', `/api/automation?root=${encodeURIComponent(root)}`),
   approve: (root: string, registration: string, hash: string) => call<{ registration: string; approval: 'approved'; hash: string }>(base, 'POST', '/api/automation/approve', { root, registration, hash }),
+  create: (root: string, step: string, cron: string) => call<{ registration: string; file: string }>(base, 'POST', '/api/automation/new', { root, step, cron }),
   revoke: (root: string, registration: string) => call<{ registration: string; approval: 'none'; revoked?: boolean; scheduleError?: string }>(base, 'POST', '/api/automation/revoke', { root, registration }),
 });

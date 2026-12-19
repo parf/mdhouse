@@ -1,4 +1,5 @@
 /** The Automation page's contract with the server (MW.11 slice 2) and the words it shows. */
+import { isScheduledStep, SCHEDULED_STEPS, STEP_RESULT, STEP_WORDS, type ScheduledStep } from '../lib/flow-steps';
 
 /** `no-timer`: approved, but the bus schedule is gone or was made with an older body, so nothing fires it. `unknown`: the bus's key-value store could not be read, so what this machine approved cannot be said (the state's `busError` says why). */
 export type ApprovalState = 'none' | 'approved' | 'changed' | 'no-timer' | 'unknown';
@@ -19,8 +20,10 @@ export type AutoRange = 'since-last-run' | { kind: 'since-last-run' } | { kind: 
 export interface AutoRegistration {
   id: string;
   file: string;
-  flow: string;
-  range: AutoRange;
+  /** A package over a range — or a Run Flow step (`step`), which has neither. */
+  flow?: string;
+  range?: AutoRange;
+  step?: string;
   when: AutoWhen;
   maxLate: string;
   maxLateMs?: number;
@@ -127,11 +130,26 @@ const WHY_WORDS: Record<string, string> = {
 /** The server's reason approving is not possible, in words; a reason this page does not know is shown as sent. */
 export const approveWhyWords = (why: string | undefined): string | null => (why ? (WHY_WORDS[why] ?? `Approving is not possible now: ${why}.`) : null);
 
+/** A scheduled step's name: its Run Flow button's, the week's code review said in full. */
+export const stepName = (step: ScheduledStep): string => (step === 'report-week' ? 'Code review, last 7 days' : STEP_WORDS[step][0]);
+
+/** What a registration runs, in a line. */
+export const whatWords = (reg: Pick<AutoRegistration, 'flow' | 'range' | 'step'>): string =>
+  reg.step ? (isScheduledStep(reg.step) ? `Run Flow: ${stepName(reg.step)}` : `step ${reg.step}`) : `${reg.flow ?? '?'} over the commits ${reg.range ? rangeWords(reg.range) : '?'}`;
+
 /** What a firing of this registration will do, as the Approve confirmation says it. */
 export function willRun(reg: AutoRegistration): string[] {
+  if (reg.step) {
+    const step = isScheduledStep(reg.step) ? reg.step : null;
+    return [
+      `Send the Run Flow step ${step ? stepName(step) : reg.step} ${whenWords(reg.when)} to the project's default Ask AI agent; a run later than ${reg.maxLate} is skipped`,
+      `the agent writes ${step ? STEP_RESULT[step] : 'what the step says'} — never code`,
+      ...(reg.notify ? [`and tell ${reg.notify} that it was sent`] : []),
+    ];
+  }
   return [
     `Start the flow ${reg.flow} ${whenWords(reg.when)}`,
-    `over the commits ${rangeWords(reg.range)}; a run later than ${reg.maxLate} is skipped`,
+    `over the commits ${reg.range ? rangeWords(reg.range) : '?'}; a run later than ${reg.maxLate} is skipped`,
     'analysis only: it writes its run document under Plans/flows/runs/ and nothing else',
     ...(reg.notify ? [`and tell ${reg.notify} how it went`] : []),
   ];
@@ -181,3 +199,50 @@ export function latest() {
 export const automationUrl = (rootId: string): string => `/${rootId}/?automation`;
 /** Whether an address's query asks for it. */
 export const onAutomation = (search: string): boolean => new URLSearchParams(search).has('automation');
+
+// ---------------------------------------------------------------- New automation (PF.27)
+
+/** The clocks New automation offers; `custom` takes a cron as typed (UTC). */
+export type Clock = 'weekdays' | 'friday' | 'daily' | 'custom';
+export const CLOCKS: Array<[Clock, string]> = [
+  ['weekdays', 'Weekdays at'],
+  ['friday', 'Fridays at'],
+  ['daily', 'Every day at'],
+  ['custom', 'Custom cron (UTC)'],
+];
+const CLOCK_DAYS: Record<Exclude<Clock, 'custom'>, number[] | null> = { weekdays: [1, 2, 3, 4, 5], friday: [5], daily: null };
+
+/** Each scheduled step's suggested clock: Detect on weekday mornings, the rest Friday evening. */
+export const STEP_CLOCK: Record<ScheduledStep, { clock: Clock; time: string }> = {
+  detect: { clock: 'weekdays', time: '08:00' },
+  'docs-update': { clock: 'friday', time: '17:00' },
+  report: { clock: 'friday', time: '17:00' },
+  'report-week': { clock: 'friday', time: '17:00' },
+  delivery: { clock: 'friday', time: '17:00' },
+};
+
+export { SCHEDULED_STEPS };
+
+/**
+ * A clock at a local `HH:MM` as the bus's cron, in UTC: `offset` is `Date#getTimezoneOffset()` (minutes UTC is ahead of
+ * local); a time that crosses midnight moves the days with it. Null for a time that is not `HH:MM`.
+ */
+export function clockCron(clock: Exclude<Clock, 'custom'>, time: string, offset: number): string | null {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(time);
+  if (!m || Number(m[1]) > 23 || Number(m[2]) > 59) return null;
+  const total = Number(m[1]) * 60 + Number(m[2]) + offset;
+  const shift = Math.floor(total / 1440);
+  const at = ((total % 1440) + 1440) % 1440;
+  const days = CLOCK_DAYS[clock];
+  const dow = days ? [...new Set(days.map((d) => (((d + shift) % 7) + 7) % 7))].sort((a, b) => a - b) : null;
+  const field = !dow ? '*' : dow.join(',') === '1,2,3,4,5' ? '1-5' : dow.join(',');
+  return `${at % 60} ${Math.floor(at / 60)} * * ${field}`;
+}
+
+/** New automation's link from a Run Flow button: the Automation page with that step picked. */
+export const newAutomationUrl = (rootId: string, step: ScheduledStep): string => `/${rootId}/?automation&new=${step}`;
+/** The step an address asks New automation to start with; null when none or not a scheduled step. */
+export const newStepOf = (search: string): ScheduledStep | null => {
+  const s = new URLSearchParams(search).get('new');
+  return isScheduledStep(s) ? s : null;
+};

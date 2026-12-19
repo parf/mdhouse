@@ -4,6 +4,7 @@
 // README.md with three open 💡 suggestions; finish writes the Finished line.
 // Run Flow (`flow`): detect writes the named issues file with two untriaged issues; resolve marks each accepted one ✅;
 // report / report-week / delivery write the named report; the docs steps only answer.
+// Automation: schedules and key-value pairs of the instance's record, kept in memory.
 // bun fake-bus.ts <socket> <log>
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
@@ -11,6 +12,8 @@ const socket = process.argv[2]!;
 const log = process.argv[3]!;
 const DELAY_MS = 2500;
 const queued = new Map<string, object[]>();
+const schedules = new Map<string, Record<string, unknown>>();
+const kv = new Map<string, unknown>();
 let n = 0;
 let me = '#mdhouse@h';
 writeFileSync(log, '');
@@ -70,6 +73,24 @@ Bun.serve({
         queued.get(m.tag)!.push({ ...base, message_id: `${id}-b`, body: `Round ${r} added` });
       }, DELAY_MS);
       return Response.json({ message_id: id, from: me, ...m });
+    }
+    if (url.pathname === '/schedule/add') {
+      const spec = (await req.json()) as Record<string, unknown>;
+      const s = { id: `sch-${schedules.size + 1}`, holder: spec.record, kind: spec.expr ? 'recurring' : 'once', ...spec, enabled: true, next: '2026-12-21T13:00:00Z', runs: 0, sent: 0, dropped: 0, creator: me, created: '', changed: '' };
+      schedules.set(s.id, s);
+      return Response.json({ schedule: s, warning: '' });
+    }
+    if (url.pathname === '/schedule/list') return Response.json({ schedules: [...schedules.values()] });
+    if (url.pathname === '/schedule/delete') return Response.json({ deleted: schedules.delete(((await req.json()) as { id: string }).id) });
+    if (url.pathname === '/kv') {
+      const name = url.searchParams.get('name')!;
+      return kv.has(name) ? Response.json({ value: kv.get(name) }) : Response.json({ error: 'not found', kind: 'not_found' }, { status: 404 });
+    }
+    if (url.pathname === '/kv/list') return Response.json({ values: { string: [], int: [], json: [...kv.keys()].map((name) => ({ name })) } });
+    if (url.pathname === '/kv/set' || url.pathname === '/kv/delete') {
+      const b = (await req.json()) as { name: string; value?: unknown };
+      if (url.pathname === '/kv/set') return kv.set(b.name, b.value), Response.json({});
+      return Response.json({ deleted: kv.delete(b.name) });
     }
     if (url.pathname === '/consume') {
       const next = queued.get(url.searchParams.get('tag') ?? '')?.shift();

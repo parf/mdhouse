@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { ApiError } from '../src/ui/api';
 import { automationApi } from '../src/ui/automation-api';
 import {
-  APPROVAL_WORDS, actionFailure, approveWhyWords, automationUrl, latest, needsReapprove, onAutomation, rangeWords, REAPPROVE_WORDS, revokeNote, scheduleLine, autoReasonText, canApproveReg, canRevokeReg, cronWords, runLine, shortHash, whenWords, willRun,
+  APPROVAL_WORDS, actionFailure, clockCron, newAutomationUrl, newStepOf, whatWords, approveWhyWords, automationUrl, latest, needsReapprove, onAutomation, rangeWords, REAPPROVE_WORDS, revokeNote, scheduleLine, autoReasonText, canApproveReg, canRevokeReg, cronWords, runLine, shortHash, whenWords, willRun,
   type AutoRegistration, type AutomationState,
 } from '../src/ui/automation-model';
 import { VIEWER_DENIED, VIEWER_MESSAGE } from '../src/ui/viewer-text';
@@ -30,6 +30,37 @@ describe('a schedule in words, in UTC', () => {
   test('an instant', () => {
     expect(whenWords({ at: '2026-12-01T09:00:00Z' })).toBe('once, 2026-12-01 09:00 UTC');
     expect(whenWords({ cron: '30 8 * * 1-5' })).toBe('weekdays at 08:30 UTC');
+  });
+});
+
+describe('New automation (PF.27): a local time as a UTC cron', () => {
+  test('the offset moves the time, and the days when it crosses midnight', () => {
+    expect(clockCron('weekdays', '08:00', 0)).toBe('0 8 * * 1-5');
+    // New York in winter: UTC is 5 h ahead
+    expect(clockCron('weekdays', '08:00', 300)).toBe('0 13 * * 1-5');
+    expect(clockCron('friday', '17:00', 300)).toBe('0 22 * * 5');
+    expect(clockCron('friday', '21:30', 300)).toBe('30 2 * * 6');
+    // Tokyo: UTC is 9 h behind; a weekday morning is the evening before
+    expect(clockCron('weekdays', '08:00', -540)).toBe('0 23 * * 0,1,2,3,4');
+    expect(clockCron('daily', '00:15', 60)).toBe('15 1 * * *');
+    expect(clockCron('daily', '25:00', 0)).toBeNull();
+    expect(clockCron('daily', '8', 0)).toBeNull();
+  });
+  test('a Run Flow ⏰ link names a scheduled step; anything else is no step', () => {
+    expect(newAutomationUrl('p', 'delivery')).toBe('/p/?automation&new=delivery');
+    expect(newStepOf('?automation&new=delivery')).toBe('delivery');
+    expect(newStepOf('?automation&new=resolve')).toBeNull();
+    expect(newStepOf('?automation')).toBeNull();
+    expect(onAutomation('?automation&new=detect')).toBe(true);
+  });
+  test('a step registration in words: what runs and what it leaves, never code', () => {
+    const step = reg({ flow: undefined, range: undefined, step: 'report-week', when: { cron: '0 22 * * 5' } });
+    expect(whatWords(step)).toBe('Run Flow: Code review, last 7 days');
+    expect(willRun(step)).toEqual([
+      "Send the Run Flow step Code review, last 7 days Fridays at 22:00 UTC to the project's default Ask AI agent; a run later than 1h is skipped",
+      'the agent writes a code review in Plans/reports/work/ and its errors in today’s issues file — never code',
+    ]);
+    expect(whatWords(reg())).toBe('recent-commits-review over the commits since the last run');
   });
 });
 
