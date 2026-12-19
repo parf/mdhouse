@@ -34,3 +34,6 @@ Questions: [proposal](reports/proposal.md#questions) · tasks: [TODO.md](TODO.md
 - 📌 BT-D6 A 💡 row's Reply opens the text field and keeps Accept · Dismiss — 👤parf 📅2026-12-18, on Fable's 💡 row
   (✓ Accept · ✗ Dismiss · 💬 Reply): "when Reply is clicked - u show textaere but keep buttons; even when accepting or
   declining user can add a reason"
+- 📌 BT-D7 Every form's send button is one shape: icon + key hint, no text — 👤parf 📅2026-12-18, extends BT-D5: "with
+  [💬 Reply Ctrl ↵] button - be consistent - make it alwways like this [icon [CTRL]] instad of many forms"
+  - Fable's forms: Reply · Reply and next ❓ · Comment · Save changes
