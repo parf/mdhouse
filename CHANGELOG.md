@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Security
+
+- dompurify 3.5.0 (from 3.4.17): fixes two `SAFE_FOR_TEMPLATES` bypasses (high, moderate). mdhouse does not use that option.
+
 ## 2.3.5 — 2026-12-18
 
 ### Added
