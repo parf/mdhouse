@@ -155,3 +155,5 @@ vite.config.ts.timestamp-*
 
 # Agent role handoffs — local per session
 .ai-team/*/HANDOFF.md
+# Team holds — local state of the ai-team engine
+.ai-team/hold

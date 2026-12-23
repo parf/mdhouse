@@ -144,13 +144,13 @@ consumed handoff. A handoff is not completion and grants no restart authority.
 
 ## Agent availability and recovery
 
-CEO/CTO check availability before assigning work. When a peer is silent, inspect its actual Kitty
-screen first: working, prompt, usage limit or stuck. Use `kitty @ --to "$KITTY_LISTEN_ON" ls` to
-identify the exact mdhouse tab; `get-text --match 'id:<window-id>'` reads it. Do not infer identity
-from a similar title or expose credentials from scrollback. Record unavailable diagnostics honestly.
+CEO/CTO check availability before assigning work. When a peer is silent, read its screen
+first: working, prompt, usage limit or stuck. `herdr-core ls --table` lists the terminals; find
+`mdhouse / <tab title>` in the WHERE column, then `herdr-core read <terminal>` reads it. Other teams'
+terminals are in the same list: check the space name. Do not infer identity from a similar title or expose credentials from scrollback. Record unavailable diagnostics honestly.
 
 Only CEO/CTO may press Escape in a verified mdhouse session waiting on a question/permission prompt:
-`kitty @ --to "$KITTY_LISTEN_ON" send-key --match 'id:<window-id>' escape`.
+`herdr-core keys <terminal> esc`.
 Then tell the agent to route the unresolved question to its coordinator. Never type an answer,
 approve the prompt or bypass an approval refusal. Never control another team's session.
 

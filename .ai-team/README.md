@@ -76,28 +76,28 @@ checks account usage at least hourly and adjusts assignments to available capaci
 
 ## Start and status
 
+The team runs on the shared engine `~/src/ai-team`; [start-agents.sh](start-agents.sh) only calls it.
+
 ```bash
-.ai-team/start-agents.sh
-.ai-team/start-agents.sh --run
-.ai-team/start-agents.sh --run --to "$KITTY_LISTEN_ON"
-.ai-team/start-agents.sh --stop
+.ai-team/start-agents.sh                 # help, roster and status only
+.ai-team/start-agents.sh --check         # validate roster and team.conf; show each role's launcher
+.ai-team/start-agents.sh -r              # roster: each role's account, its usage and state
+.ai-team/start-agents.sh --run           # open tabs for missing roles (held roles are skipped)
+.ai-team/start-agents.sh --run w1        # only w1; add --fresh for a new session
+.ai-team/start-agents.sh --run --dry-run # show what would start
+.ai-team/start-agents.sh --stop          # close all team tabs, or name the roles
+.ai-team/start-agents.sh --hold w2 3h "reason"    # pause a role or an account; --unhold w2 resumes it
+.ai-team/start-agents.sh --switch w2 <account>    # move a role to another account for good
 ```
 
-`--stop` closes all mdhouse team role windows on the selected Kitty socket, including the caller
-when it is a team window. Other teams are untouched. It cannot be combined with `--run` or `--roles`.
+Each role's account is named once, in [roster](roster); team settings are in [team.conf](team.conf). Holds are
+local state in `.ai-team/hold` (untracked). Each started session is told to read its role. No command tells
+running roles to read it again: send them a bus message.
 
-Without `--run` or `--stop`, the script is status-only. It never invokes raw `codex`, `claude` or `opencode`;
-session identity, resume and Agent Bus integration always go through the corresponding `ab-*`
-launcher.
-
-Claude account 3 is on hold. The team launcher skips `#md/cto` and `#md/w3` until
-Parf resumes it. Route work to eligible accounts during the hold.
+`#md/cto` and `#md/w3` (Claude account 3) are on hold until Parf resumes them:
+`start-agents.sh --unhold cto`, `--unhold w3`. Route work to other roles during the hold.
 
 ## Notes
 
-Kitty and the Agent Bus `ab-*` launchers are required parts of the team. The launcher uses a
-reachable Kitty remote-control socket (`KITTY_LISTEN_ON` or `--to`) and passes it to every tab so CTO
-can read status lines. With `--run`, if the socket is unavailable it opens a detached Kitty with a
-local socket and continues starting the team inside that window. A desktop display is required to
-create the window; a failed bootstrap stops without opening further windows. Without `--run`, only
-help/status are shown.
+The sessions run in the herdr app, space `mdhouse`, one tab per role. The Agent Bus `ab-*` launchers own session
+identity, resume and live-name protection; raw `codex`, `claude` or `opencode` is never started.

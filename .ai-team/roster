@@ -1,0 +1,12 @@
+# mdhouse team roster — the ONE place that says which account each role runs on.
+# Switch an account for good: start-agents.sh --switch <role> <account>; for one run only: --run --as w2=claude-4.
+# Pause a role: --hold <role>, resume: --unhold <role> (see README). Order = start order. The bus name is #md/<role>.
+# Accounts and their launchers: ~/.config/ai-team/accounts.toml.
+#
+# role   account   title       description
+ceo      codex     md/ceo      mdhouse CEO — product and coordination
+cto      claude-3  MDH-CTO     mdhouse CTO — technical direction
+w1       claude-1  MDH-W1      mdhouse worker 1 — server, access and security
+w2       claude-5  MDH-W2      mdhouse worker 2 — UI, editing and mobile
+w3       claude-3  MDH-W3      mdhouse worker 3 — implementation
+review   glm       MDH-Review  mdhouse independent code review
