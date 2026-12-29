@@ -48,11 +48,13 @@ Parf's rule (2026-12-29): the CTO keeps every mdhouse agent on a reasonably rece
 restarts agents for this without asking. This covers mdhouse roles only.
 
 - Check once a day while the team works, and after news of a release: `.ai-team/start-agents.sh -r`, column
-  MODEL (in brackets: the default of a stopped role). New versions: `/model` for Claude,
-  `jq -r '.models[].slug' ~/.codex/models_cache.json` for Codex, `agy models` for Gemini.
+  MODEL (in brackets: the default of a stopped role). New versions:
+  `jq -r '.models[].slug' ~/.codex/models_cache.json` for Codex, `agy models` for Gemini,
+  `opencode models | grep glm` for GLM. For Claude no command lists them: rely on release news and on the model a
+  restarted role shows.
 - Launch models are in `~/.config/ai-team/accounts.toml`. Claude accounts 1, 2, 3 and 5 start with `--model opus`,
-  the latest Opus, so for them a restart is enough. That file serves all teams: do not edit it, ask
-  `#claude/parf-home`. Newer version, same family and price only; another family, account or paid API is
+  the latest Opus, so for them a restart is enough. That file and the OpenCode (GLM) config serve
+  all teams: do not edit them, ask `#claude/parf-home`. Newer version, same family and price only; another family, account or paid API is
   Parf's decision, through CEO.
 - Restart one role at a time, only when it is idle and its work is committed; for unfinished work ask for its
   `HANDOFF.md` first. Read its tab (`herdr-core read <terminal>`): no running task or background helper.
@@ -62,6 +64,8 @@ restarts agents for this without asking. This covers mdhouse roles only.
   3. `.ai-team/start-agents.sh --run w1` (the conversation is resumed; no `--fresh`)
   4. `.ai-team/start-agents.sh -r`: the role is `live` on the new model. Effort may change to the account's
      default: compare with before and tell CEO if it did.
+- Compare the live account with the roster first: if they differ, a restart starts another runtime without the
+  old conversation. Settle that with the role and CEO before stopping it.
 - Never stop your own role: the tab closes and nobody runs step 3. Ask CEO to do the same steps for `cto`.
 - Restarting does not lift a hold.
 
