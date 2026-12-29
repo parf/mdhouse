@@ -11,7 +11,7 @@ Role instructions: [CEO](ceo.md), [CTO](cto.md), [W1](w1.md), [W2](w2.md), [W3](
 
 | Agent | Launcher | Responsibility |
 |---|---|---|
-| `#md/ceo` | `ab-claude` (Claude 1, Remote Control) | Owner contact, product goals, priorities, decisions and progress reporting. Handles simple tasks directly; delegates larger technical work to CTO. |
+| `#md/ceo` | `ab-codex` | Owner contact, product goals, priorities, decisions and progress reporting. Handles simple tasks directly; delegates larger technical work to CTO. |
 | `#md/cto` | `ab-claude -3` | Technical direction, work split, worker assignments, acceptance and review coordination. Keeps project plans synchronized with actual work. |
 | `#md/w1` | `ab-claude` | Implementation worker, initially aligned with server, access and security work. |
 | `#md/w2` | `ab-claude -5` | Implementation worker on Claude account 5, initially aligned with UI, editing and mobile work. |

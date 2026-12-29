@@ -75,7 +75,7 @@ leaving verified `№ID` pointers.
   never kill a listener to free a port or test against another worker's instance.
 - Simple tasks can be completed directly by CEO/CTO. Larger tasks go to a worker. Prefer successive
   tasks from one plan/domain to preserve context.
-- CEO always uses Claude account 1 with Remote Control. GLM is for independent review only.
+- CEO runs on Codex (Parf, 2026-12-29). GLM is for independent review only.
   Change accounts between tasks only.
 - CEO and CTO follow [usage and workload control](cto.md#usage-and-workload-control): run
   `~/bin/ai-usage -c` at least hourly during active work and assign by account limits and reset times.

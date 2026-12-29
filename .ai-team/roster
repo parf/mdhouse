@@ -4,7 +4,7 @@
 # Accounts and their launchers: ~/.config/ai-team/accounts.toml.
 #
 # role   account   title       description
-ceo      claude-1  md/ceo      mdhouse CEO — product and coordination
+ceo      codex     md/ceo      mdhouse CEO — product and coordination
 cto      claude-3  MDH-CTO     mdhouse CTO — technical direction
 w1       claude-1  MDH-W1      mdhouse worker 1 — server, access and security
 w2       claude-5  MDH-W2      mdhouse worker 2 — UI, editing and mobile
