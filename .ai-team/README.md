@@ -94,8 +94,8 @@ Each role's account is named once, in [roster](roster); team settings are in [te
 local state in `.ai-team/hold` (untracked). Each started session is told to read its role. No command tells
 running roles to read it again: send them a bus message.
 
-`#md/cto` and `#md/w3` (Claude account 3) are on hold until Parf resumes them:
-`start-agents.sh --unhold cto`, `--unhold w3`. Route work to other roles during the hold.
+`#md/w3` (Claude account 3) is on hold until Parf resumes it: `start-agents.sh --unhold w3`. Route work to
+other roles during the hold. `#md/cto` was resumed on 2026-12-29.
 
 ## Notes
 

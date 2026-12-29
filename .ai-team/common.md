@@ -158,4 +158,5 @@ approve the prompt or bypass an approval refusal. Never control another team's s
 
 At a usage limit, stop sending work until reset; record the reset and continue independent work.
 Otherwise allow about ten minutes before one reminder, then record a blocker rather than pinging
-repeatedly. Session restarts remain with the owner unless separately authorized.
+repeatedly. Session restarts remain with the owner unless separately authorized;
+the CTO may restart mdhouse roles to [update their model](cto.md#models-keep-the-team-current), and CEO the CTO.

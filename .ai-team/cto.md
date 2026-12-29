@@ -42,6 +42,29 @@ You own technical direction, work distribution, quality and plan accuracy for md
   facts for worker and reviewer refusals as well. CEO handles those discussions with Parf.
   Keep independent authorized work moving.
 
+## Models: keep the team current
+
+Parf's rule (2026-12-29): the CTO keeps every mdhouse agent on a reasonably recent version of its model and
+restarts agents for this without asking. This covers mdhouse roles only.
+
+- Check once a day while the team works, and after news of a release: `.ai-team/start-agents.sh -r`, column
+  MODEL (in brackets: the default of a stopped role). New versions: `/model` for Claude,
+  `jq -r '.models[].slug' ~/.codex/models_cache.json` for Codex, `agy models` for Gemini.
+- Launch models are in `~/.config/ai-team/accounts.toml`. Claude accounts 1, 2, 3 and 5 start with `--model opus`,
+  the latest Opus, so for them a restart is enough. That file serves all teams: do not edit it, ask
+  `#claude/parf-home`. Newer version, same family and price only; another family, account or paid API is
+  Parf's decision, through CEO.
+- Restart one role at a time, only when it is idle and its work is committed; for unfinished work ask for its
+  `HANDOFF.md` first. Read its tab (`herdr-core read <terminal>`): no running task or background helper.
+  1. `.ai-team/start-agents.sh --stop w1`
+  2. Wait about 15 seconds. Sooner, the bus still holds the name and the start fails with
+     "session bus identity is already launched"; then just repeat step 3.
+  3. `.ai-team/start-agents.sh --run w1` (the conversation is resumed; no `--fresh`)
+  4. `.ai-team/start-agents.sh -r`: the role is `live` on the new model. Effort may change to the account's
+     default: compare with before and tell CEO if it did.
+- Never stop your own role: the tab closes and nobody runs step 3. Ask CEO to do the same steps for `cto`.
+- Restarting does not lift a hold.
+
 ## Usage and workload control
 
 - Run `~/bin/ai-usage -c` at least once an hour during active work. Refresh an overdue snapshot on
