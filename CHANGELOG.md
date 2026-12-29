@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Syntax highlighting for BML `*.schema` files and `schema` Markdown fences, including embedded JSON, YAML and CSV.
+
 ## 2.3.6 — 2026-12-22
 
 ### Changed

@@ -253,6 +253,7 @@ contents list, so a heading link and its contents entry cannot disagree.
 - Every file has a page. `src/lib/filetypes.ts` `kindOf()`: `md | code | text | image | pdf | html |
   video | audio | binary` — by name; `langOf()` (Shiki ids + aliases + `Dockerfile`, `.h`, `.conf` …)
   → `code`; an unknown name: no NUL in its first 8 kB → `text`, else `binary`.
+  BML `*.schema` files and `schema` fences share the Shiki grammar in `src/lib/bml-schema.ts`.
 - `/api/doc` answers every kind: `{kind, raw, …}`; Markdown rendered; `code` / `text` / `html` →
   `html` by `src/lib/render.ts` `highlightFile()` — one `<span class="line" id="L<n>">` per line, plain `<pre>`
   over 300 kB, no body over 5 MB (`tooBig`). Write routes stay Markdown-only (`docAt`).

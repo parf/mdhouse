@@ -8,6 +8,10 @@ Test trees named below: **the docs tree** — ~1 000 `.md` files in one large re
 tables, nested lists, task lists and Cyrillic text; **the scratch tree** — a directory its own
 repository ignores; `~/src` — ~30 sibling repositories.
 
+## Syntax highlighting
+
+- [x] BML1 BML files and fences — [render tests](../test/bml-schema.test.ts), 138 schemas checked for unchanged text and line anchors, Chrome in both themes at 1280 and 390 px.
+
 ## Scanning and roots
 
 - `git ls-files -co --exclude-standard` per repository: the docs tree is 1 036 files in 51 ms;

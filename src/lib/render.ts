@@ -25,6 +25,7 @@ export { lineHash };
 import type { DiffHunk } from './git';
 import { createHighlighter, bundledLanguages, type Highlighter } from 'shiki';
 import { parseWiki, wikiTargets, type WikiTarget } from './wikilinks';
+import { bmlSchema } from './bml-schema';
 import { MD_EXT } from './filetypes';
 import { authored, passive } from './passive';
 
@@ -119,10 +120,7 @@ async function highlighted(file: string, lang: string | null): Promise<string> {
   // The newline that ends the last line starts no line of its own.
   const text = file.endsWith('\n') ? file.slice(0, -1) : file;
   const hl = await highlighter();
-  if (lang && !loadedLangs.has(lang) && lang in bundledLanguages) {
-    await hl.loadLanguage(lang as keyof typeof bundledLanguages).catch(() => {});
-    loadedLangs.add(lang);
-  }
+  if (lang && needsLanguage(lang)) await loadLanguage(hl, lang);
   if (lang && loadedLangs.has(lang) && text.length <= HIGHLIGHT_FILE_MAX) {
     try {
       return hl.codeToHtml(text, {
@@ -146,6 +144,21 @@ async function highlighted(file: string, lang: string | null): Promise<string> {
   return `<pre class="shiki plain"><code>${body}</code></pre>`;
 }
 
+function needsLanguage(lang: string): boolean {
+  return !loadedLangs.has(lang) && (lang === bmlSchema.name || Object.hasOwn(bundledLanguages, lang));
+}
+
+async function loadLanguage(hl: Highlighter, lang: string): Promise<void> {
+  try {
+    // JSON and YAML are preloaded. CSV is needed only when the schema grammar is loaded.
+    if (lang === bmlSchema.name) await hl.loadLanguage('csv', bmlSchema);
+    else await hl.loadLanguage(lang as keyof typeof bundledLanguages);
+    loadedLangs.add(lang);
+  } catch {
+    /* show plain text */
+  }
+}
+
 /**
  * markdown-it's `highlight` hook is synchronous but shiki loads grammars asynchronously, so
  * every language used by this document is loaded before rendering starts.
@@ -154,17 +167,12 @@ async function preloadLanguages(src: string): Promise<void> {
   const wanted = new Set<string>();
   for (const m of src.matchAll(/^[ \t]*(?:```|~~~)[ \t]*([A-Za-z0-9_+#-]+)/gm)) {
     const lang = m[1]!.toLowerCase();
-    if (!loadedLangs.has(lang) && lang in bundledLanguages) wanted.add(lang);
+    if (needsLanguage(lang)) wanted.add(lang);
   }
   if (!wanted.size) return;
 
   const hl = await highlighter();
-  await Promise.all(
-    [...wanted].map(async (lang) => {
-      await hl.loadLanguage(lang as keyof typeof bundledLanguages).catch(() => {});
-      loadedLangs.add(lang);
-    }),
-  );
+  await Promise.all([...wanted].map((lang) => loadLanguage(hl, lang)));
 }
 
 function slugify(text: string): string {

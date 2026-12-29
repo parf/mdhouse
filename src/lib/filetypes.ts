@@ -44,6 +44,7 @@ const BY_NAME: Record<string, string> = {
 
 /** Extensions shiki does not know, to the language that reads them. */
 const BY_EXT: Record<string, string> = {
+  schema: 'schema',
   h: 'c',
   hpp: 'cpp',
   hh: 'cpp',

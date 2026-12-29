@@ -130,6 +130,7 @@ Every heading gets an `id` from its text — any language, `## Привет ми
 
 Fenced blocks are highlighted by shiki, light and dark. Common languages are ready at once; any
 other language shiki knows is loaded the first time a document uses it.
+Use a `schema` fence for BML. It shares highlighting with `*.schema` files.
 
 ```ts
 const greet = (name: string) => `hello, ${name}`;
