@@ -49,7 +49,7 @@ You own technical direction, work distribution, quality and plan accuracy for md
   until reset]`. Use `-h` for a readable view and add `-r` to bypass the 15-minute cache. Record
   unavailable usage data.
 - Count shared accounts once. Among eligible accounts, start with weight 4 each for `claude-2`,
-  `claude-3` and `glm`, and 3 each for the primary `claude` (account 1) and `codex`.
+  `claude-3` and `glm` (review only), and 3 each for the primary `claude` (account 1) and `codex`.
   Give fewer new tasks to accounts that are ahead after considering usage and time to reset across
   their available windows.
 - Record check time, remaining limits/reset and workload decision in persistent context; reflect
