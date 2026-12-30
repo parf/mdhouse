@@ -22,6 +22,7 @@ Before work, read these canonical repository documents, including when resuming 
 Use these forms in plans, questions, decisions, reports and templates. Preserve IDs, wording,
 human answers and quoted history. Keep facts plain, tasks as checkboxes and Q&A choices distinct.
 Verify rendered anchors; add explicit supported anchors when an existing ID does not auto-anchor.
+For document links sent to Parf, follow “Domains” in `~/.agents/AGENTS.md` and verify HTTP 200 before sending.
 
 Follow the [planning guide](../agents/plans.md) for current `README.md`, `TODO.md` and `DECISIONS.md`.
 Apply resolved answers in the owning plan and archive full threads and superseded rules before
