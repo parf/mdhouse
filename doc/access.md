@@ -32,6 +32,7 @@ mdhouse --allow reset             # every address again
 - `.env` and `.env.*` always return 404, including `.env.example`. Show ignored cannot reveal them.
 - Edit one rule per line. Names ignore case. `*` stays within a name, `?` matches one character.
 - Name rules also match folders above a project. A project under `credentials` is hidden too.
+  Settings shows the matching rule to the administrator. Adding a hidden folder is refused.
 - An absolute path hides a file or a whole folder. `/srv/projects/**/config` includes `/srv/projects/config`
   and copies at any depth. Paths can be absent. Both the requested and real paths count.
 - Save applies immediately. Removing a rule can expose files. Only a direct loopback administrator or

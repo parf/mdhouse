@@ -83,7 +83,12 @@ test('hidden files stay private across roots, links, listings, Git and live sett
     expect((await save(rules)).status).toBe(401);
     const cookie = await adminLogin(port);
     expect((await save(['!bad'], cookie)).status).toBe(400);
-    expect((await save(rules, cookie)).status).toBe(200);
+    const saved = await save(rules, cookie);
+    expect(saved.status).toBe(200);
+    expect((await saved.json()).hiddenProjects).toContainEqual({ id: 'config', rule: rules[0] });
+    const add = await post('roots/add', { path: join(repo, 'copy/task/config'), mode: 'ro' }, cookie);
+    expect(add.status).toBe(400);
+    expect((await add.json()).error).toContain(rules[0]);
     expect((await Prefs.load(cfg)).hiddenFiles).toContain(rules[0]!);
     expect(await (await get('/api/settings')).text()).not.toContain(repo);
     await hidden('repo/.env.example');
@@ -200,10 +205,19 @@ test('a resolved document must still be the checked path at open, including its 
   const port = testPort(61886);
   const instance = await serve({ registry, prefs: await Prefs.load(join(base, 'prefs.json')), port, hostname: '127.0.0.1', noGit: true });
   try {
-    const large = '0123456789'.repeat(24000);
+    const large = '0123456789'.repeat(150000);
     await writeFile(join(repo, 'large.txt'), large);
-    const streamed = await fetch('http://127.0.0.1:' + port + '/api/raw?p=repo/large.txt');
-    expect((await streamed.text()) === large).toBe(true);
+    const raw = (range = '', method = 'GET') => fetch('http://127.0.0.1:' + port + '/api/raw?p=repo/large.txt', { method, headers: { range } });
+    expect((await (await raw()).text()) === large).toBe(true);
+    expect((await raw('', 'HEAD')).headers.get('content-length')).toBe(String(large.length));
+    const part = await raw('bytes=20001-21000');
+    expect(part.status).toBe(206);
+    expect(part.headers.get('content-range')).toBe('bytes 20001-21000/' + large.length);
+    expect(part.headers.get('content-length')).toBe('1000');
+    expect(await part.text()).toBe(large.slice(20001, 21001));
+    expect(await (await raw('bytes=-7')).text()).toBe(large.slice(-7));
+    expect((await (await raw('bytes=4567-')).text()) === large.slice(4567)).toBe(true);
+    expect((await raw('bytes=1500000-')).status).toBe(416);
     for (const route of ['/api/raw?p=', '/api/doc?p=', '/api/source?p=', '/']) {
       for (const path of ['notes/page.md', 'notes']) {
         const at = join(repo, path);

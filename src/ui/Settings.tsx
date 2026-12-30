@@ -595,6 +595,9 @@ export function Settings({ roots, onChanged, gear, options, onOptions, rootUrl, 
                 </button>
               )}
             </header>
+            {isAdmin && options.hiddenProjects?.filter(p => p.id === project.id).map(p => (
+              <p key={p.id} class="settings-error" role="alert">⚠ Project hidden by <code>{p.rule}</code> in Instance → Hidden files.</p>
+            ))}
             <dl class="project-facts">
               <dt>Folder</dt>
               <dd class="path" title={project.path}>
@@ -941,6 +944,9 @@ export function Settings({ roots, onChanged, gear, options, onOptions, rootUrl, 
           onCheck={() => void checkAb()}
         />
       </details>
+      {isAdmin && options.hiddenProjects?.map(({ id, rule }) => (
+        <p key={id} class="settings-error" role="alert">⚠ Project <b>{id}</b> hidden by <code>{rule}</code>.</p>
+      ))}
       {options.hiddenFilesInvalid ? (
         <p role="alert" class="settings-error">⚠ Fix hiddenFiles in prefs.json before saving settings. Use file names or absolute paths.</p>
       ) : isAdmin && (

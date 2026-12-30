@@ -46,6 +46,7 @@ export interface Settings {
   hiddenFilesInvalid?: boolean;
   alwaysHidden?: string[];
   hiddenFiles?: string[];
+  hiddenProjects?: { id: string; rule: string }[];
   /** `viewer`: every project is read-only and the page offers nothing to change. Absent from an older server. */
   mode?: InstanceMode;
   /** Team access is active: Git, flows, Agent Bus and RAG are refused for now. Absent from an older server. */

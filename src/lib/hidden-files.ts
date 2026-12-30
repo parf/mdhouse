@@ -48,39 +48,48 @@ function canonicalRule(path: string): string {
 }
 
 export class HiddenFiles {
-  private readonly names: Bun.Glob[] = [];
-  private readonly parents = new Map<string, boolean>();
-  private readonly paths: Bun.Glob[] = [];
+  private readonly names: { rule: string; glob: Bun.Glob }[] = [];
+  private readonly parents = new Map<string, string | null>();
+  private readonly paths: { rule: string; glob: Bun.Glob }[] = [];
 
   constructor(readonly rules: readonly string[] = DEFAULT_HIDDEN) {
     for (const rule of rules) {
       if (!rule.startsWith('/')) {
-        this.names.push(new Bun.Glob(rule.toLowerCase()));
+        this.names.push({ rule, glob: new Bun.Glob(rule.toLowerCase()) });
         continue;
       }
       const path = resolve(rule);
       for (const p of new Set([path.toLowerCase(), canonicalRule(path).toLowerCase()])) {
-        this.paths.push(new Bun.Glob(p), new Bun.Glob(join(p, '**')));
+        this.paths.push({ rule, glob: new Bun.Glob(p) }, { rule, glob: new Bun.Glob(join(p, '**')) });
       }
     }
   }
 
   matches(abs: string): boolean {
+    return this.ruleFor(abs) !== null;
+  }
+
+  ruleFor(abs: string): string | null {
     const path = abs.toLowerCase();
-    if (this.paths.some(g => g.match(path))) return true;
     const slash = path.lastIndexOf('/');
-    if (this.matchesName(path.slice(slash + 1))) return true;
+    const direct = this.paths.find(g => g.glob.match(path)) ?? this.nameRule(path.slice(slash + 1));
+    if (direct) return direct.rule;
     // A nested root must not reopen a blocked folder. Sibling files share this pure check.
     const parent = path.slice(0, slash);
     const cached = this.parents.get(parent);
     if (cached !== undefined) return cached;
-    const blocked = parent.split('/').some(part => part && this.matchesName(part));
+    let blocked: string | null = null;
+    for (const part of parent.split('/')) {
+      if (!part) continue;
+      blocked = this.nameRule(part)?.rule ?? null;
+      if (blocked) break;
+    }
     if (this.parents.size >= 2048) this.parents.clear();
     this.parents.set(parent, blocked);
     return blocked;
   }
 
-  private matchesName(name: string): boolean {
-    return this.names.some(g => g.match(name));
+  private nameRule(name: string) {
+    return this.names.find(g => g.glob.match(name));
   }
 }

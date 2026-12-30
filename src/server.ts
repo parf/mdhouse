@@ -273,18 +273,23 @@ export async function serve(opts: ServeOptions) {
   const { registry, prefs, port, hostname } = opts;
   const store = new Store(registry, prefs, { noGit: opts.noGit, gitLogLimit: opts.gitLogLimit });
   let invalidHidden = false;
-  const syncHiddenFiles = () => {
+  const hiddenProjects = () => registry.all().flatMap(root => {
+    const rule = registry.hiddenFiles.ruleFor(root.path);
+    return rule ? [{ id: root.id, rule }] : [];
+  });
+  const syncHiddenFiles = (initial = false) => {
     const invalid = prefs.accessBlocked() === INVALID_HIDDEN;
     if (invalid && !invalidHidden) console.error('mdhouse: invalid hiddenFiles in prefs.json — correct the list before saving settings');
     invalidHidden = invalid;
     const rules = prefs.hiddenFiles;
     const prev = registry.hiddenFiles.rules;
-    if (rules === prev || (rules.length === prev.length && rules.every((r, i) => r === prev[i]))) return false;
+    if (!initial && (rules === prev || (rules.length === prev.length && rules.every((r, i) => r === prev[i])))) return false;
     registry.hiddenFiles = new HiddenFiles(rules);
+    for (const { id, rule } of hiddenProjects()) console.error(`mdhouse: project ${id} hidden by rule ${rule}`);
     for (const root of registry.all()) store.drop(root.id);
     return true;
   };
-  syncHiddenFiles();
+  syncHiddenFiles(true);
   registry.autoRw = (dir) => prefs.autoRwCovers(dir);
   registry.accessBlocked = () => prefs.accessBlocked() !== null;
   registry.viewer = () => prefs.mode() === 'viewer';
@@ -305,7 +310,7 @@ export async function serve(opts: ServeOptions) {
   /** The settings page's options, and the auto-rw paths its switch is about (set from the CLI). */
   const settingsPayload = (req: Request) => {
     prefs.refresh();
-    const files = invalidHidden ? { hiddenFilesInvalid: true } : canManageFiles(req) ? { hiddenFiles: prefs.hiddenFiles.slice(ALWAYS_HIDDEN.length), alwaysHidden: ALWAYS_HIDDEN } : {};
+    const files = invalidHidden ? { hiddenFilesInvalid: true } : canManageFiles(req) ? { hiddenFiles: prefs.hiddenFiles.slice(ALWAYS_HIDDEN.length), alwaysHidden: ALWAYS_HIDDEN, hiddenProjects: hiddenProjects() } : {};
     return { ...prefs.settings, ...files, autoRwPaths: prefs.autoRw, mode: prefs.mode() };
   };
   /** The Agent Bus integration — on and off from the CLI (`--agent-bus`); its events go to every tab. */
@@ -2216,6 +2221,8 @@ export async function serve(opts: ServeOptions) {
               return fail(err.code === 'missing' ? 404 : err.code === 'reference' ? 403 : 400, err.message);
             }
             if (registry.inReference(prep.abs)) return fail(403, `${prep.abs} is inside mdhouse reference material — it cannot be added`);
+            const rule = registry.hiddenFiles.ruleFor(resolvePath(path)) ?? registry.hiddenFiles.ruleFor(prep.abs);
+            if (rule) return canManageFiles(req) ? fail(400, `This project is hidden by the rule ${rule} in Settings → Instance → Hidden files`) : fail(404, 'not found');
             const servedAs = (root: Root) => json({ error: `${prep.abs} is served already`, reason: 'served', id: root.id }, 409);
             const served = registry.list().find((r) => r.path === prep.abs);
             if (served) return servedAs(served);
