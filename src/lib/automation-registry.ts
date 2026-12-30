@@ -4,6 +4,7 @@
  * package this host runs with no code of its own (`runnableFlow`) or a scheduled Run Flow step. A file that fails
  * any of that is an error with its reason, never a registration. Nothing here writes.
  */
+import { checkedText } from './checked-file';
 import { readdir, stat } from 'node:fs/promises';
 import { AUTO_MAX_FILE, contentHash, parseRegistration, type AutoDeps, type LoadedRegistration } from './automation';
 import { runnableFlow } from './flow-host';
@@ -27,7 +28,7 @@ export async function readRegistration(registry: Registry, rootId: string, id: s
   const st = await stat(loc.abs).catch(() => null);
   if (!st?.isFile()) return null;
   if (st.size > AUTO_MAX_FILE) return { error: `over ${AUTO_MAX_FILE} bytes` };
-  const text = await Bun.file(loc.abs).text().catch(() => null);
+  const text = await checkedText(loc.abs).catch(() => null);
   if (text === null) return { error: 'unreadable' };
   const parsed = parseRegistration(text, id);
   if (!parsed.ok) return { error: parsed.error };

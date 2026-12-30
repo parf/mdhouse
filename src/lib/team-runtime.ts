@@ -220,6 +220,8 @@ export type ScopedOutcome = { ok: true; response: Response } | { ok: false; why:
 export async function runScoped(check: { valid: () => boolean; fingerprint: () => string }, run: () => Response | Promise<Response>): Promise<ScopedOutcome> {
   const before = check.fingerprint();
   const response = await run();
-  if (!check.valid()) return { ok: false, why: 'login' };
-  return check.fingerprint() === before ? { ok: true, response } : { ok: false, why: 'changed' };
+  const valid = check.valid();
+  if (valid && check.fingerprint() === before) return { ok: true, response };
+  await response.body?.cancel();
+  return { ok: false, why: valid ? 'changed' : 'login' };
 }

@@ -14,7 +14,8 @@ import { realpath } from 'node:fs/promises';
 import { homedir, hostname as machineName, userInfo } from 'node:os';
 import { dirname, join, resolve as resolvePath } from 'node:path';
 import { ALWAYS_HIDDEN, HiddenFiles, hiddenRules, INVALID_HIDDEN } from './lib/hidden-files';
-import { HiddenFileError, ExistsError, newFilePath, ProjectDirError, Registry, ReadOnlyError, RootScopeError, currentRootScope, withRootScope, type AccessMode, type Resolved, type Root } from './lib/roots';
+import { checkedBytes, checkedResponse, checkedText, HiddenFileError } from './lib/checked-file';
+import { ExistsError, newFilePath, ProjectDirError, Registry, ReadOnlyError, RootScopeError, currentRootScope, withRootScope, type AccessMode, type Resolved, type Root } from './lib/roots';
 import { agentReferenceUrl, dirUrl, normalizeEditScheme } from './lib/urls';
 import { listFiles, repoToplevel } from './lib/scan';
 import { inGitDir, kindOf, langOf, MD_EXT, newFileName, type Kind } from './lib/filetypes';
@@ -263,7 +264,7 @@ function wantsMarkdown(req: Request): boolean {
 }
 
 /** A file's first 8 kB — enough to tell text from binary. */
-const headOf = async (abs: string): Promise<Uint8Array> => new Uint8Array(await Bun.file(abs).slice(0, 8192).arrayBuffer());
+const headOf = async (abs: string): Promise<Uint8Array> => checkedBytes(abs, 8192);
 
 /** Resolved once at startup; mermaid is a direct dependency so this always exists. */
 const MERMAID_DIST = new URL('../node_modules/mermaid/dist', import.meta.url).pathname;
@@ -466,7 +467,7 @@ export async function serve(opts: ServeOptions) {
    * Every render and every write reads it so, and a write writes it converted.
    */
   const readDoc = async (abs: string): Promise<string> => {
-    const raw = await Bun.file(abs).text();
+    const raw = await checkedText(abs);
     return convertLegacy(raw, splitFrontmatter(raw).offset);
   };
 
@@ -1014,7 +1015,10 @@ export async function serve(opts: ServeOptions) {
     if (denied) return denied;
     const policy = registry.hiddenFiles;
     const response = await h(req);
-    if (policy !== registry.hiddenFiles && (req.method === 'GET' || req.method === 'HEAD')) return fail(404, 'not found');
+    if (policy !== registry.hiddenFiles && (req.method === 'GET' || req.method === 'HEAD')) {
+      await response.body?.cancel();
+      return fail(404, 'not found');
+    }
     return response;
   };
 
@@ -1039,9 +1043,7 @@ export async function serve(opts: ServeOptions) {
     const loc = await registry.resolve(url.searchParams.get('p') ?? '', true);
     if (!loc) return fail(403, 'path outside any root');
     if (inGitDir(loc.rel)) return fail(404, 'not found');
-    if (!(await stat(loc.abs).catch(() => null))?.isFile()) return fail(404, 'not found');
-    const file = Bun.file(loc.abs);
-    return new Response(file, { headers: rawHeaders(kindOf(loc.rel, await headOf(loc.abs)), loc.rel, file.type) });
+    return checkedResponse(req, loc.abs, head => rawHeaders(kindOf(loc.rel, head), loc.rel, Bun.file(loc.abs).type));
   };
   const agentReference = () => registry.get('_mdhouse');
   /**
@@ -1052,7 +1054,7 @@ export async function serve(opts: ServeOptions) {
     const root = registry.ownReference();
     if (!root || templateId(`${id}.md`) !== id) return null;
     const path = join(root.path, PLAN_TEMPLATE_DIR, `${id}.md`);
-    return await registry.fileHidden(path) ? null : Bun.file(path).text().catch(() => null);
+    return await registry.fileHidden(path) ? null : checkedText(path).catch(() => null);
   };
   /** The shipped plan templates, by id: `new-feature` first — ours, the default. */
   const planTemplates = async (): Promise<{ id: string; title: string }[]> => {
@@ -1077,7 +1079,7 @@ export async function serve(opts: ServeOptions) {
     const contentType = MD_EXT.test(loc.rel) ? MARKDOWN_TYPE : /\.json$/i.test(loc.rel) ? 'application/json' : null;
     if (!contentType) return fail(404, 'not found');
     const headers = { ...rawHeaders('text', loc.rel, contentType), 'content-type': contentType };
-    return new Response(req.method === 'HEAD' ? null : Bun.file(loc.abs), { headers });
+    return checkedResponse(req, loc.abs, () => headers);
   };
 
   /** The old `/d/…` address — 301 to the page's own, the query kept. */
@@ -1121,9 +1123,7 @@ export async function serve(opts: ServeOptions) {
             return response;
           }
           const headers = rawHeaders('text', document.rel, MARKDOWN_TYPE);
-          return new Response(req.method === 'HEAD' ? null : Bun.file(document.abs), {
-            headers: { ...headers, 'content-type': MARKDOWN_TYPE, vary: DOCUMENT_VARY },
-          });
+          return checkedResponse(req, document.abs, () => ({ ...headers, 'content-type': MARKDOWN_TYPE, vary: DOCUMENT_VARY }));
         }
         const response = await page(req);
         response.headers.append('vary', DOCUMENT_VARY);
@@ -1725,7 +1725,7 @@ export async function serve(opts: ServeOptions) {
           const loc = await sourceAt(new URL(req.url).searchParams.get('p') ?? '');
           if (!loc) return fail(404, 'not a document');
           // one read, of at most one byte past the cap
-          const raw = await Bun.file(loc.abs).slice(0, SOURCE_MAX + 1).bytes().catch(() => null);
+          const raw = await checkedBytes(loc.abs, SOURCE_MAX + 1).catch(() => null);
           if (!raw) return fail(404, 'not a document');
           if (raw.length > SOURCE_MAX) return fail(413, 'the document is too large to edit here');
           const src = sourceOf(raw);
@@ -1760,7 +1760,7 @@ export async function serve(opts: ServeOptions) {
               const now = await docAt(p);
               if (now?.abs !== loc.abs) return stale();
               // at most one byte past the cap: a file grown past it is stale, never a prefix hashed as the whole
-              const current = await Bun.file(loc.abs).slice(0, SOURCE_MAX + 1).bytes().catch(() => null);
+              const current = await checkedBytes(loc.abs, SOURCE_MAX + 1).catch(() => null);
               if (!current || current.length > SOURCE_MAX || sourceHash(current) !== hash) return stale();
               await registry.writeFile(p, data);
               return json({ hash: sourceHash(data) });
@@ -2574,7 +2574,7 @@ export async function serve(opts: ServeOptions) {
             if (denied) return denied;
             if ((await run(repo, ['ls-files', '--error-unmatch', '--', literal(rel)])).code !== 0) return fail(409, 'git has never seen this file');
             // Only the changes the page showed: saved again since, the file is kept.
-            if (lineHash(await Bun.file(loc.abs).text()) !== body.hash) {
+            if (lineHash(await checkedText(loc.abs)) !== body.hash) {
               return json({ error: 'the file changed since its changes were shown', reason: 'stale' }, 409);
             }
             const r = await run(repo, ['checkout', 'HEAD', '--', literal(rel)]);
@@ -2655,7 +2655,7 @@ export async function serve(opts: ServeOptions) {
         if (kind !== 'md') {
           const shown = kind === 'code' || kind === 'text' || kind === 'html';
           const tooBig = shown && info.size > SHOW_MAX;
-          const text = shown && !tooBig ? await Bun.file(loc.abs).text() : null;
+          const text = shown && !tooBig ? await checkedText(loc.abs) : null;
           const contentHash = text === null ? null : hashOf(text);
           if (contentHash !== null && contentHash === ifContent) return json({ ...common, contentHash, unchanged: true });
           const html = text === null ? '' : await highlightFile(text, kind === 'text' ? null : (langOf(loc.rel) ?? 'html'));
@@ -2833,7 +2833,7 @@ export async function serve(opts: ServeOptions) {
           // A new image or binary has no lines to show.
           const kind = kindOf(loc.rel, await headOf(loc.abs).catch(() => undefined));
           if (kind !== 'md' && kind !== 'code' && kind !== 'text' && kind !== 'html') return json(none);
-          const text = await Bun.file(loc.abs).text().catch(() => null);
+          const text = await checkedText(loc.abs).catch(() => null);
           return text === null ? json(none) : served(newFileDiff(text), true);
         }
 
@@ -2852,7 +2852,7 @@ export async function serve(opts: ServeOptions) {
 
         if (!committed) {
           // Read before the diff: a file changed in between is refused by Reset, never thrown away.
-          const text = await Bun.file(loc.abs).text().catch(() => '');
+          const text = await checkedText(loc.abs).catch(() => '');
           const working = await workingDiff(where.repo, where.repoRel);
           // An empty answer means the index and the working tree agree with HEAD after all —
           // a mode change, say. Fall through to the last commit rather than show nothing.
@@ -2940,7 +2940,7 @@ export async function serve(opts: ServeOptions) {
           if (!loc || loc.root.kind === 'reference' || !loc.rel.startsWith(`${runsDir('')}`) || !loc.rel.endsWith('.md')) return flowFail({ error: 'no such run document', reason: 'no-root' });
           if (!registry.writableAt(loc)) return flowFail({ error: `${loc.root.name} is read-only`, reason: 'not-writable' });
           return queueWrite(loc.abs, async () => {
-            const text = await Bun.file(loc.abs).text().catch(() => null);
+            const text = await checkedText(loc.abs).catch(() => null);
             if (text === null) return flowFail({ error: 'no such run document', reason: 'no-root' });
             const before = readFlowRunDocument(text);
             const refused = before && (await verifyRun(flowDeps, loc.root, loc.rel, before.state, readFlowRunMeta(text)));
@@ -2953,7 +2953,7 @@ export async function serve(opts: ServeOptions) {
               const dest = await registry.resolve(`${loc.root.id}/${sel.destination}`);
               const wrote = dest
                 ? await queueWrite(dest.abs, async () => {
-                    const prev = await Bun.file(dest.abs).text().catch(() => null);
+                    const prev = await checkedText(dest.abs).catch(() => null);
                     const next = advanceDestination(prev, { title: res.state.input.package.title, target: sel.target, base: sel.base, runId: res.state.input.runId, url: registry.docUrl(loc.root, loc.rel) });
                     await registry.writeFile(`${loc.root.id}/${dest.rel}`, next, { parents: true });
                     return true;
@@ -3189,7 +3189,9 @@ export async function serve(opts: ServeOptions) {
       }
       const policy = registry.hiddenFiles;
       const response = await (member ? inScope(req, member, rootPage, true) : guest ? asGuest(req, rootPage) : rootPage(req));
-      return policy === registry.hiddenFiles ? response : fail(404, 'not found');
+      if (policy === registry.hiddenFiles) return response;
+      await response.body?.cancel();
+      return fail(404, 'not found');
     },
 
     websocket: {

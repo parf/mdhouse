@@ -1,5 +1,6 @@
+import { checkedBytes } from './checked-file';
 import { createHash } from 'node:crypto';
-import { readFile, stat } from 'node:fs/promises';
+import { stat } from 'node:fs/promises';
 import { Registry } from './roots';
 import type { Citation } from './rag-sync-runtime';
 
@@ -77,7 +78,8 @@ export async function citeRecords(records: readonly Citation[], rootPath: string
         try {
           const st = await stat(loc.abs);
           if (!st.isFile() || st.size > CITE_MAX_BYTES) return null;
-          const bytes = await readFile(loc.abs);
+          const bytes = await checkedBytes(loc.abs, CITE_MAX_BYTES + 1);
+          if (bytes.length > CITE_MAX_BYTES) return null;
           return { hash: createHash('sha256').update(bytes).digest('hex'), text: bytes.toString('utf8') };
         } catch {
           return null;

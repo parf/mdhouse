@@ -8,6 +8,7 @@
  * result is byte-identical — anything that moved in between (HEAD, the marker, the uncommitted set,
  * the package) is `stale`. Manual and scheduled starts share it.
  */
+import { checkedText } from './checked-file';
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { link, mkdir, readdir, readFile, stat, unlink, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
@@ -209,7 +210,7 @@ export async function listRuns(registry: Registry, root: Root, packageId: string
   for (const name of names) {
     const loc = await registry.resolve(`${root.id}/${runsDir(packageId)}/${name}`);
     if (!loc) continue;
-    const doc = readFlowRunDocument(await Bun.file(loc.abs).text().catch(() => ''));
+    const doc = readFlowRunDocument(await checkedText(loc.abs).catch(() => ''));
     if (doc) out.push({ path: loc.rel, status: doc.state.status, runId: doc.state.input.runId, at: doc.state.input.startedAt });
   }
   return out;
@@ -227,7 +228,7 @@ export async function openRunOf<R extends { path: string; status: FlowRunStatus 
   for (const r of runs) {
     if (!isOpenRun(r.status)) continue;
     const loc = await deps.registry.resolve(`${root.id}/${r.path}`);
-    const text = loc ? await Bun.file(loc.abs).text().catch(() => null) : null;
+    const text = loc ? await checkedText(loc.abs).catch(() => null) : null;
     const doc = text === null ? null : readFlowRunDocument(text);
     if (doc && !(await verifyRun(deps, root, r.path, doc.state, readFlowRunMeta(text!)))) return r;
   }
@@ -268,7 +269,7 @@ export async function planFlowRun(deps: FlowHostDeps, value: unknown, fixed?: { 
 
   const dest = await deps.registry.resolve(`${root.id}/${manifest.defaults.destination}`);
   if (!dest) return fail('invalid', 'the package destination is outside the project');
-  const destText = await Bun.file(dest.abs).text().catch(() => null);
+  const destText = await checkedText(dest.abs).catch(() => null);
 
   let base: string | null;
   if (req.range.kind === 'baseline') {

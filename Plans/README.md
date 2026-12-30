@@ -260,7 +260,8 @@ contents list, so a heading link and its contents entry cannot disagree.
 - **Hidden files** (`lib/hidden-files.ts`, `prefs.json.hiddenFiles`): `.env` and `.env.*` always, plus editable
   [name and absolute path rules](../doc/access.md#hidden-files). Registry checks requested and real locations
   for every role. Git checks raw NUL-delimited names, including rename sources and untracked folder contents.
-  A settings change detaches cached scans and invalidates pending reads.
+  [Project reads](../src/lib/checked-file.ts) bind bytes and streams to the checked file handle.
+  Search verifies ripgrep lines against that handle. A settings change detaches cached scans and invalidates pending reads.
 - **`.git` never:** a path with a `.git` segment is 404 on `/api/doc` and `/api/raw` (remote URLs,
   credentials).
 - `/api/raw` — `Content-Security-Policy: sandbox` without scripts on HTML, SVG/media, code/text and

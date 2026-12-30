@@ -31,13 +31,14 @@ mdhouse --allow reset             # every address again
 - **Settings → Instance → Hidden files** applies to all projects and readers, including administrators.
 - `.env` and `.env.*` always return 404, including `.env.example`. Show ignored cannot reveal them.
 - Edit one rule per line. Names ignore case. `*` stays within a name, `?` matches one character.
+- Name rules also match folders above a project. A project under `credentials` is hidden too.
 - An absolute path hides a file or a whole folder. `/srv/projects/**/config` includes `/srv/projects/config`
   and copies at any depth. Paths can be absent. Both the requested and real paths count.
 - Save applies immediately. Removing a rule can expose files. Only a direct loopback administrator or
   an administrator session can edit the rules. For a proxy-only deployment set `hiddenFiles` in
   [prefs.json](prefs.json.dist) on the host. Keep proxy access restricted.
 - An invalid rule in prefs.json keeps valid rules and defaults in force. Correct the file before saving settings.
-- These are path rules. They do not scrub copies under unrelated names, commit messages or text pasted into other files.
+- These are path rules. A different name, including a hard link, needs its own rule. Commit messages and pasted text are unchanged.
 
 ## Team users and project grants
 

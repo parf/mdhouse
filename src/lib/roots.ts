@@ -10,6 +10,7 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import { constants } from 'node:fs';
 import { chmod, lstat, mkdir, open, readlink, realpath, rename, stat, unlink, writeFile } from 'node:fs/promises';
 import { sep, resolve as resolvePath, relative, dirname, basename, join } from 'node:path';
+import { HiddenFileError } from './checked-file';
 import { HiddenFiles } from './hidden-files';
 import { fileUrl, RESERVED } from './urls';
 
@@ -137,8 +138,6 @@ export const withRootScope = <T>(scope: RootScope, fn: () => T): T => scopes.run
 /** The scope of the request being served, if it has one. */
 export const currentRootScope = (): RootScope | undefined => scopes.getStore();
 const visible = (root: Root): boolean => scopes.getStore()?.allows(root) ?? true;
-
-export class HiddenFileError extends Error {}
 
 export class Registry {
   hiddenFiles = new HiddenFiles();

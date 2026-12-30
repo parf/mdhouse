@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { mkdir, mkdtemp, realpath, rm, symlink, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, realpath, rename, rm, symlink, unlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Prefs } from '../src/lib/prefs';
@@ -175,5 +175,53 @@ test('a name rule covers descendants even when served through a nested project',
     expect(await registry.resolve(nested!.id + '/note.md')).toBeNull();
   } finally {
     await rm(repo, { recursive: true, force: true });
+  }
+});
+
+test('a resolved document must still be the checked path at open, including its parents', async () => {
+  const base = await realpath(await mkdtemp(join(tmpdir(), 'env-read-')));
+  const repo = join(base, 'repo');
+  await mkdir(join(repo, 'notes'), { recursive: true });
+  await mkdir(join(repo, '.env.local'));
+  await writeFile(join(repo, 'notes/page.md'), 'ordinary');
+  await writeFile(join(repo, '.env.local/page.md'), 'invented');
+  const registry = await Registry.create([repo]);
+  const resolve = registry.resolve.bind(registry);
+  let change: (() => Promise<void>) | undefined;
+  registry.resolve = async (...args) => {
+    const loc = await resolve(...args);
+    if (change && loc?.rel === 'notes/page.md') {
+      const replace = change;
+      change = undefined;
+      await replace();
+    }
+    return loc;
+  };
+  const port = testPort(61886);
+  const instance = await serve({ registry, prefs: await Prefs.load(join(base, 'prefs.json')), port, hostname: '127.0.0.1', noGit: true });
+  try {
+    const large = '0123456789'.repeat(24000);
+    await writeFile(join(repo, 'large.txt'), large);
+    const streamed = await fetch('http://127.0.0.1:' + port + '/api/raw?p=repo/large.txt');
+    expect((await streamed.text()) === large).toBe(true);
+    for (const route of ['/api/raw?p=', '/api/doc?p=', '/api/source?p=', '/']) {
+      for (const path of ['notes/page.md', 'notes']) {
+        const at = join(repo, path);
+        change = async () => {
+          await rename(at, at + '.saved');
+          await symlink(join(repo, '.env.local', path === 'notes' ? '' : 'page.md'), at);
+        };
+        const res = await fetch('http://127.0.0.1:' + port + route + 'repo/notes/page.md', { headers: { accept: 'text/markdown' } });
+        expect([route, path, res.status]).toEqual([route, path, 404]);
+        expect(await res.text()).not.toContain('invented');
+        await unlink(at);
+        await rename(at + '.saved', at);
+      }
+    }
+  } finally {
+    instance.server.stop(true);
+    instance.watcher.close();
+    instance.control?.stop();
+    await rm(base, { recursive: true, force: true });
   }
 });

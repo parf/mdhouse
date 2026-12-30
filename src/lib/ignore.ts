@@ -7,6 +7,9 @@
  * The list is the usual build and dependency directories, plus a few big generated trees.
  */
 
+import { realpath } from 'node:fs/promises';
+import { checkedText } from './checked-file';
+
 export const DEFAULT_DENY = [
   '.git',
   'node_modules',
@@ -64,10 +67,14 @@ export function isExplicitlyDenied(rules: IgnoreRules, rel: string): boolean {
  */
 export async function loadRootRules(rootPath: string, extra: string[] = []): Promise<IgnoreRules> {
   const rules = defaultRules(extra);
-  const file = Bun.file(`${rootPath}/.mdhouseignore`);
-  if (!(await file.exists())) return rules;
+  const path = await realpath(`${rootPath}/.mdhouseignore`).catch((err: NodeJS.ErrnoException) => {
+    if (err.code === 'ENOENT') return null;
+    throw err;
+  });
+  if (!path) return rules;
+  const file = await checkedText(path);
 
-  for (const raw of (await file.text()).split('\n')) {
+  for (const raw of file.split('\n')) {
     const line = raw.trim();
     if (!line || line.startsWith('#')) continue;
     if (line.startsWith('!')) {

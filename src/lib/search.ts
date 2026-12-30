@@ -9,6 +9,7 @@
  * tree, so it matches names locally with no round-trip at all.
  */
 
+import { checkedBytes, checkedText } from './checked-file';
 import type { MdFile } from './scan';
 
 export interface SearchHit {
@@ -113,7 +114,6 @@ async function searchWithRipgrep(rootPath: string, listed: Set<string>, query: s
   const decoder = new TextDecoder();
   const reader = proc.stdout.getReader();
   let buffer = '';
-  const checked = new Map<string, boolean>();
 
   for (;;) {
     const { done, value } = await reader.read();
@@ -136,8 +136,12 @@ async function searchWithRipgrep(rootPath: string, listed: Set<string>, query: s
       const rel = path.startsWith(prefix) ? path.slice(prefix.length) : path;
       if (!listed.has(rel)) continue;
       if (opts.resolve) {
-        if (!checked.has(rel)) checked.set(rel, !!(await opts.resolve(rel)));
-        if (!checked.get(rel)) continue;
+        // rg reads independently. Only return a line still present in the checked file.
+        const abs = await opts.resolve(rel);
+        const line = event.data.lines?.text;
+        if (!abs || typeof line !== 'string') continue;
+        const bytes = await checkedBytes(abs, Buffer.byteLength(line), event.data.absolute_offset).catch(() => null);
+        if (bytes?.toString() !== line) continue;
       }
       if (hits.length >= maxHits) {
         truncated = true;
@@ -194,9 +198,7 @@ export async function searchInProcess(
     }
     const path = opts.resolve ? await opts.resolve(file.rel) : `${rootPath}/${file.rel}`;
     if (!path) continue;
-    const content = await Bun.file(path)
-      .text()
-      .catch(() => null);
+    const content = await checkedText(path).catch(() => null);
     if (content === null) continue;
     // Cheap reject before splitting into lines: a plain query that is nowhere in the file
     // cannot match any of its lines.
