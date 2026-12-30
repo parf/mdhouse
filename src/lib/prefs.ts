@@ -17,7 +17,7 @@
  * file, not two — there is nothing about a directory list that wants a file of its own.
  */
 
-import { DEFAULT_HIDDEN, hiddenRules } from './hidden-files';
+import { DEFAULT_HIDDEN, hiddenRules, INVALID_HIDDEN, recoverHiddenRules } from './hidden-files';
 import { homedir } from 'node:os';
 import { mkdir, open, realpath, rename, stat, unlink } from 'node:fs/promises';
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
@@ -440,7 +440,8 @@ function accessProblem(parsed: Partial<PrefsFile>): string | null {
  * an access problem keeps its version and is marked blocked: never written, no write granted.
  */
 function normalizeFile(parsed: Partial<PrefsFile>): PrefsFile {
-  const problem = accessProblem(parsed);
+  const rules = parsed.hiddenFiles === undefined ? [...DEFAULT_HIDDEN] : hiddenRules(parsed.hiddenFiles);
+  const problem = rules ? accessProblem(parsed) : INVALID_HIDDEN;
   const saved = Array.isArray(parsed.saved) ? parsed.saved.filter((d) => typeof d === 'string') : [];
   // Only a saved directory can be saved writable.
   const writable = grants(parsed).filter((d) => saved.includes(d));
@@ -483,7 +484,7 @@ function normalizeFile(parsed: Partial<PrefsFile>): PrefsFile {
   const v2 = parsed.version === PREFS_VERSION || parsed.version === VIEWER_VERSION;
   const data: PrefsFile = {
     ...parsed,
-    hiddenFiles: hiddenRules(parsed.hiddenFiles) ?? [...DEFAULT_HIDDEN],
+    hiddenFiles: rules ?? recoverHiddenRules(parsed.hiddenFiles),
     version: problem ? (parsed.version as number) : v2 ? (parsed.version as number) : 1,
     mode: (parsed as { mode?: unknown }).mode === 'viewer' ? 'viewer' : undefined,
     viewerWritable: undefined,

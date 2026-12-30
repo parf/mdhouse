@@ -292,14 +292,14 @@ export class Store {
   async marks(root: Root): Promise<RootPrefs> {
     const raw = this.prefs.get(root.path);
     const scoped = !!currentRootScope();
-    const canon = async (list: string[]) => {
+    const canon = async (list: string[], asWritten = false) => {
       const names = await Promise.all(list.map(async (entry) => {
         if (!await this.registry.resolve(`${root.id}/${entry}`)) return null;
-        return this.canonicalMark(root, entry);
+        return asWritten ? entry : this.canonicalMark(root, entry);
       }));
       return [...new Set(names.filter((name): name is string => name !== null))].sort();
     };
-    return { favorite: await canon(raw.favorite), muted: await canon(raw.muted), ignored: scoped ? [] : raw.ignored };
+    return { favorite: await canon(raw.favorite), muted: await canon(raw.muted), ignored: scoped ? [] : await canon(raw.ignored, true) };
   }
 
   /**

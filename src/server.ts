@@ -13,7 +13,7 @@ import { existsSync } from 'node:fs';
 import { realpath } from 'node:fs/promises';
 import { homedir, hostname as machineName, userInfo } from 'node:os';
 import { dirname, join, resolve as resolvePath } from 'node:path';
-import { ALWAYS_HIDDEN, HiddenFiles, hiddenRules } from './lib/hidden-files';
+import { ALWAYS_HIDDEN, HiddenFiles, hiddenRules, INVALID_HIDDEN } from './lib/hidden-files';
 import { HiddenFileError, ExistsError, newFilePath, ProjectDirError, Registry, ReadOnlyError, RootScopeError, currentRootScope, withRootScope, type AccessMode, type Resolved, type Root } from './lib/roots';
 import { agentReferenceUrl, dirUrl, normalizeEditScheme } from './lib/urls';
 import { listFiles, repoToplevel } from './lib/scan';
@@ -271,7 +271,11 @@ const MERMAID_DIST = new URL('../node_modules/mermaid/dist', import.meta.url).pa
 export async function serve(opts: ServeOptions) {
   const { registry, prefs, port, hostname } = opts;
   const store = new Store(registry, prefs, { noGit: opts.noGit, gitLogLimit: opts.gitLogLimit });
+  let invalidHidden = false;
   const syncHiddenFiles = () => {
+    const invalid = prefs.accessBlocked() === INVALID_HIDDEN;
+    if (invalid && !invalidHidden) console.error('mdhouse: invalid hiddenFiles in prefs.json — correct the list before saving settings');
+    invalidHidden = invalid;
     const rules = prefs.hiddenFiles;
     const prev = registry.hiddenFiles.rules;
     if (rules === prev || (rules.length === prev.length && rules.every((r, i) => r === prev[i]))) return false;
@@ -300,7 +304,7 @@ export async function serve(opts: ServeOptions) {
   /** The settings page's options, and the auto-rw paths its switch is about (set from the CLI). */
   const settingsPayload = (req: Request) => {
     prefs.refresh();
-    const files = canManageFiles(req) ? { hiddenFiles: prefs.hiddenFiles.slice(ALWAYS_HIDDEN.length), alwaysHidden: ALWAYS_HIDDEN } : {};
+    const files = invalidHidden ? { hiddenFilesInvalid: true } : canManageFiles(req) ? { hiddenFiles: prefs.hiddenFiles.slice(ALWAYS_HIDDEN.length), alwaysHidden: ALWAYS_HIDDEN } : {};
     return { ...prefs.settings, ...files, autoRwPaths: prefs.autoRw, mode: prefs.mode() };
   };
   /** The Agent Bus integration — on and off from the CLI (`--agent-bus`); its events go to every tab. */
@@ -3134,13 +3138,14 @@ export async function serve(opts: ServeOptions) {
           const root = body.root ? registry.get(body.root) : registry.defaultRoot();
           if (!root) return fail(404, 'unknown root');
 
+          if (!await registry.resolve(registry.encode(root, body.path))) return fail(404, 'not found');
           // An ignore rule is a path rule, kept as written. A favorite or mute is the file's: kept at its canonical
           // path, and any entry naming the same file through an alias goes, so one toggle sets or clears it.
           if (body.mark === 'ignored') {
-            const marks = await prefs.set(root.path, body.path, body.mark, body.on !== false);
+            await prefs.set(root.path, body.path, body.mark, body.on !== false);
             // An ignore rule changes what the tree contains.
             store.invalidate(root.id);
-            return json(marks);
+            return json(await store.marks(root));
           }
           const on = body.on !== false;
           const canon = await store.canonicalMark(root, body.path);

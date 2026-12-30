@@ -941,7 +941,9 @@ export function Settings({ roots, onChanged, gear, options, onOptions, rootUrl, 
           onCheck={() => void checkAb()}
         />
       </details>
-      {isAdmin && (
+      {options.hiddenFilesInvalid ? (
+        <p role="alert" class="settings-error">⚠ Fix hiddenFiles in prefs.json before saving settings. Use file names or absolute paths.</p>
+      ) : isAdmin && (
         <details class="settings-quiet">
           <summary>Hidden files <span class="settings-hint">all projects</span></summary>
           {options.hiddenFiles ? (

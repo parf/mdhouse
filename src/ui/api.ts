@@ -43,6 +43,7 @@ export interface Settings {
   me: string;
   /** Set from the CLI, `mdhouse --auto-rw`; shown, not edited, here. */
   autoRwPaths?: string[];
+  hiddenFilesInvalid?: boolean;
   alwaysHidden?: string[];
   hiddenFiles?: string[];
   /** `viewer`: every project is read-only and the page offers nothing to change. Absent from an older server. */

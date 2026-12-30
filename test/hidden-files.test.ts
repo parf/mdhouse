@@ -77,6 +77,7 @@ test('hidden files stay private across roots, links, listings, Git and live sett
     const tree = '/api/tree?root=repo&ignored=1';
     expect(await (await get(tree)).text()).toContain('draft.md');
     expect(await (await get('/api/files?p=repo')).text()).toContain('inside.md');
+    expect((await post('marks', { root: 'repo', path: 'draft.md', mark: 'ignored' })).status).toBe(200);
     const rules = [repo + '/**/config', repo + '/missing', 'dr?ft.md'];
     const save = (hiddenFiles: string[], cookie = '') => post('settings', { hiddenFiles }, cookie);
     expect((await save(rules)).status).toBe(401);
@@ -92,7 +93,7 @@ test('hidden files stay private across roots, links, listings, Git and live sett
     await hidden('repo/copy/task/config/nested.md');
     await hidden('repo/draft.md');
     expect((await get('/api/raw?p=repo/ok.md')).status).toBe(200);
-    for (const route of [tree, '/api/files?p=repo', '/api/search?root=repo&q=needle', '/api/recents?root=repo',
+    for (const route of [tree, '/api/marks?root=repo', '/api/files?p=repo', '/api/search?root=repo&q=needle', '/api/recents?root=repo',
       '/api/digest?root=repo', '/api/git?p=repo', '/api/git/files?p=repo', '/api/git/commits?p=repo']) {
       const r = await get(route);
       expect([route, r.status]).toEqual([route, 200]);
@@ -134,5 +135,45 @@ test('local settings keep the immutable rules and withhold editable ones from a 
     instance.watcher.close();
     instance.control?.stop();
     await rm(base, { recursive: true, force: true });
+  }
+});
+
+test('an invalid hand edit keeps valid protections and blocks overwriting prefs', async () => {
+  const base = await realpath(await mkdtemp(join(tmpdir(), 'env-config-')));
+  const repo = join(base, 'repo');
+  const cfg = join(base, 'prefs.json');
+  const json = JSON.stringify({ hiddenFiles: [repo + '/private', 'not/absolute'] });
+  await writeFile(cfg, json);
+  await mkdir(join(repo, 'private'), { recursive: true });
+  await writeFile(join(repo, 'private/file.md'), 'invented-only');
+  const prefs = await Prefs.load(cfg);
+  const port = testPort(61885);
+  const instance = await serve({ registry: await Registry.create([repo]), prefs, port, hostname: '127.0.0.1', noGit: true });
+  try {
+    const get = (path: string) => fetch('http://127.0.0.1:' + port + path);
+    expect((await get('/api/raw?p=repo/private/file.md')).status).toBe(404);
+    expect((await (await get('/api/settings')).json()).hiddenFilesInvalid).toBe(true);
+    await expect(prefs.updateSettings({ editLink: false })).rejects.toThrow(/hiddenFiles/);
+    expect(await Bun.file(cfg).text()).toBe(json);
+  } finally {
+    instance.server.stop(true);
+    instance.watcher.close();
+    instance.control?.stop();
+    await rm(base, { recursive: true, force: true });
+  }
+});
+
+test('a name rule covers descendants even when served through a nested project', async () => {
+  const repo = await realpath(await mkdtemp(join(tmpdir(), 'env-folders-')));
+  try {
+    const inner = join(repo, '.env.local/deeper');
+    await mkdir(inner, { recursive: true });
+    await writeFile(join(inner, 'note.md'), 'invented');
+    const registry = await Registry.create([repo, inner]);
+    const [outer, nested] = registry.list();
+    expect(await registry.resolve(outer!.id + '/.env.local/deeper/note.md')).toBeNull();
+    expect(await registry.resolve(nested!.id + '/note.md')).toBeNull();
+  } finally {
+    await rm(repo, { recursive: true, force: true });
   }
 });

@@ -36,6 +36,7 @@ mdhouse --allow reset             # every address again
 - Save applies immediately. Removing a rule can expose files. Only a direct loopback administrator or
   an administrator session can edit the rules. For a proxy-only deployment set `hiddenFiles` in
   [prefs.json](prefs.json.dist) on the host. Keep proxy access restricted.
+- An invalid rule in prefs.json keeps valid rules and defaults in force. Correct the file before saving settings.
 - These are path rules. They do not scrub copies under unrelated names, commit messages or text pasted into other files.
 
 ## Team users and project grants

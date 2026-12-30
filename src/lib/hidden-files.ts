@@ -1,5 +1,5 @@
 import { realpathSync } from 'node:fs';
-import { basename, dirname, join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 
 /** The first two rules stay in force even when an administrator clears the editable list. */
 export const ALWAYS_HIDDEN = ['.env', '.env.*'];
@@ -25,6 +25,14 @@ export function hiddenRules(input: unknown): string[] | null {
   return rules.size <= 512 ? [...rules] : null;
 }
 
+// A malformed hand edit must never remove a valid denial. No preference writes until repaired.
+export const INVALID_HIDDEN = 'invalid hiddenFiles in prefs.json';
+export function recoverHiddenRules(input: unknown): string[] {
+  if (!Array.isArray(input) || input.length > 512) return [...ALWAYS_HIDDEN, '*'];
+  const valid = input.flatMap(line => hiddenRules([line]) ?? []);
+  return [...new Set([...DEFAULT_HIDDEN, ...valid])];
+}
+
 /** Resolve the literal prefix too, even for an absent file or a pattern under a symlinked folder. */
 function canonicalRule(path: string): string {
   let prefix = path;
@@ -41,6 +49,7 @@ function canonicalRule(path: string): string {
 
 export class HiddenFiles {
   private readonly names: Bun.Glob[] = [];
+  private readonly parents = new Map<string, boolean>();
   private readonly paths: Bun.Glob[] = [];
 
   constructor(readonly rules: readonly string[] = DEFAULT_HIDDEN) {
@@ -57,10 +66,21 @@ export class HiddenFiles {
   }
 
   matches(abs: string): boolean {
-    const name = basename(abs).toLowerCase();
-    if (this.names.some(g => g.match(name))) return true;
-    if (!this.paths.length) return false;
     const path = abs.toLowerCase();
-    return this.paths.some(g => g.match(path));
+    if (this.paths.some(g => g.match(path))) return true;
+    const slash = path.lastIndexOf('/');
+    if (this.matchesName(path.slice(slash + 1))) return true;
+    // A nested root must not reopen a blocked folder. Sibling files share this pure check.
+    const parent = path.slice(0, slash);
+    const cached = this.parents.get(parent);
+    if (cached !== undefined) return cached;
+    const blocked = parent.split('/').some(part => part && this.matchesName(part));
+    if (this.parents.size >= 2048) this.parents.clear();
+    this.parents.set(parent, blocked);
+    return blocked;
+  }
+
+  private matchesName(name: string): boolean {
+    return this.names.some(g => g.match(name));
   }
 }
