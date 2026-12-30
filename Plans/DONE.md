@@ -12,6 +12,14 @@ repository ignores; `~/src` — ~30 sibling repositories.
 
 - [x] BML1 BML files and fences — [render tests](../test/bml-schema.test.ts), 138 schemas checked for unchanged text and line anchors, Chrome in both themes at 1280 and 390 px.
 
+## Hidden files
+
+- [x] ENV1 Hide secret files — `073ba6e..bad7a7a2f1cea2eadfddc0ea71e233c8c8b9164c`, [tests](../test/hidden-files.test.ts), [rules](../doc/access.md)
+  - Full gate: 1904 pass / 0 fail, `tsc` clean
+  - Chromium → HTTPS nginx → mdhouse without a login: Q&A opened by link, answered and kept after reload; `.env` and a nested config file 404; mask edit 401
+  - Non-author security review by `#md/cto`: PASS. File and folder swaps on content routes 0 leaks, 19 cases leak on `c60c8e1`; lists, Git history, diffs and commits checked against the base
+  - Not checked: the non-Linux branch of `checkedOpen`, a Team account with real grants. Follow-up: T4 in [TODO](TODO.md)
+
 ## Scanning and roots
 
 - `git ls-files -co --exclude-standard` per repository: the docs tree is 1 036 files in 51 ms;

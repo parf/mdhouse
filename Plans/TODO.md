@@ -10,8 +10,6 @@ Kitty launcher and plan-accountability rules used to deliver work across release
 
 ## Active projects
 
-- [ ] ENV1 Hide secret files — [x] synthetic regression [x] shared policy and Git [x] Instance settings [x] browser [ ] full gate and security review
-
 - [R3 — Paradigm Shift](R3/README.md) ([TODO](R3/TODO.md)) — the next release: mdhouse changes from a Markdown viewer/tool
   into a project, collaboration and agent-workflow environment
   - [Workspaces](R3/workspaces/README.md) — personal/team access, directories, installation,
@@ -25,3 +23,5 @@ Kitty launcher and plan-accountability rules used to deliver work across release
 
 - [ ] T1 Mermaid 13 — the served bundle carries its own DOMPurify 3.4.12 (`mermaid/dist/chunks/mermaid.esm.min/chunk-*.mjs`);
   unreachable under `securityLevel: strict` with `dompurifyConfig` in `secure`, but only a Mermaid upgrade replaces it
+- [ ] T4 Save while a path is swapped — `Registry.writeFile()` checks the path, then renames by name: a small window is
+  left in which a local process swapping the file or its folder could redirect the write. Older than ENV1; shows no hidden content
