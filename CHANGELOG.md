@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Security
+
+- Hide `.env` and `.env.*` in every project, including direct downloads, symlinks, search and Git.
+  Settings → Instance → Hidden files lets the administrator protect more names and absolute paths.
+
 ### Added
 
 - Syntax highlighting for BML `*.schema` files and `schema` Markdown fences, including embedded JSON, YAML and CSV.

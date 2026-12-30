@@ -941,6 +941,16 @@ export function Settings({ roots, onChanged, gear, options, onOptions, rootUrl, 
           onCheck={() => void checkAb()}
         />
       </details>
+      {isAdmin && (
+        <details class="settings-quiet">
+          <summary>Hidden files <span class="settings-hint">all projects</span></summary>
+          {options.hiddenFiles ? (
+            <HiddenFileSettings options={options} onOptions={onOptions} refused={refused} />
+          ) : (
+            <p class="settings-hint">Open Settings directly on the host to manage hidden files. A proxy cannot verify a local administrator.</p>
+          )}
+        </details>
+      )}
       <section class="settings-mode danger-zone" aria-label="Danger zone">
         <h2>Danger zone</h2>
         <p>
@@ -1241,5 +1251,59 @@ function AgentBusSettings({
         </>
       )}
     </section>
+  );
+}
+
+function HiddenFileSettings({ options, onOptions, refused }: Pick<Props, 'options' | 'onOptions'> & { refused: (error: unknown) => string }) {
+  const stored = options.hiddenFiles!.join('\n');
+  const [draft, setDraft] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const changed = draft !== null && draft !== stored;
+  const save = async () => {
+    if (!changed || saving) return;
+    const hiddenFiles = draft.split('\n');
+    const removed = options.hiddenFiles!.filter(rule => !hiddenFiles.includes(rule));
+    if (removed.length && !confirm(`Removing these rules may expose files in every project:\n\n${removed.join('\n')}\n\nSave changes?`)) return;
+    setSaving(true);
+    setError('');
+    try {
+      onOptions(await api.setSettings({ hiddenFiles }));
+      setDraft(null);
+    } catch (err) {
+      setError(refused(err));
+    } finally {
+      setSaving(false);
+    }
+  };
+  return (
+    <>
+      <p>Always hidden <code>{options.alwaysHidden?.join(' · ')}</code></p>
+      <p class="settings-hint">
+        One file name or absolute path per line. <code>*</code> matches within a name, <code>**</code> spans zero or more folders.
+        {' '}A folder hides everything inside it.
+      </p>
+      <textarea
+        aria-label="Hidden file rules"
+        class="ab-filter"
+        rows={8}
+        spellcheck={false}
+        disabled={saving}
+        value={draft ?? stored}
+        onInput={e => setDraft(e.currentTarget.value)}
+        onKeyDown={e => {
+          if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+            e.preventDefault();
+            void save();
+          }
+        }}
+      />
+      <div>
+        <button type="button" class="ab-filter-save" disabled={saving || !changed} onClick={() => void save()} title="Save — Ctrl+Enter">
+          Save rules
+        </button>
+        {error && <p class="settings-error" role="alert">⚠ {error}</p>}
+      </div>
+    </>
   );
 }

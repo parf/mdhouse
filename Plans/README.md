@@ -257,6 +257,10 @@ contents list, so a heading link and its contents entry cannot disagree.
 - `/api/doc` answers every kind: `{kind, raw, …}`; Markdown rendered; `code` / `text` / `html` →
   `html` by `src/lib/render.ts` `highlightFile()` — one `<span class="line" id="L<n>">` per line, plain `<pre>`
   over 300 kB, no body over 5 MB (`tooBig`). Write routes stay Markdown-only (`docAt`).
+- **Hidden files** (`lib/hidden-files.ts`, `prefs.json.hiddenFiles`): `.env` and `.env.*` always, plus editable
+  [name and absolute path rules](../doc/access.md#hidden-files). Registry checks requested and real locations
+  for every role. Git checks raw NUL-delimited names, including rename sources and untracked folder contents.
+  A settings change detaches cached scans and invalidates pending reads.
 - **`.git` never:** a path with a `.git` segment is 404 on `/api/doc` and `/api/raw` (remote URLs,
   credentials).
 - `/api/raw` — `Content-Security-Policy: sandbox` without scripts on HTML, SVG/media, code/text and

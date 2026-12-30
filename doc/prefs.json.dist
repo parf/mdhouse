@@ -25,6 +25,14 @@
   // Version 1's place for those paths; version 2 keeps it empty, so an older mdhouse grants nothing by auto-rw
   "autoRw": [],
 
+  // Hidden files across all projects. Omitting the key uses these defaults. .env and .env.* are permanent.
+  // Add absolute paths such as /srv/projects/**/config to hide whole folders, including nested copies.
+  "hiddenFiles": [
+    ".env", ".env.*", "*.env", ".envrc", "*.pem", "*.key", "*.p12", "*.pfx", "*.jks", "*.keystore", "*.ppk",
+    "id_rsa*", "id_ed25519*", "id_ecdsa*", "*.ovpn", "wg*.conf", "*.kdbx", ".vault_pass*", ".netrc",
+    ".pgpass", ".my.cnf", ".npmrc", ".pypirc", ".htpasswd", ".git-credentials", "auth.json", "credentials",
+    "*credentials*.json", "service-account*.json", "*.secret", "*.secrets", "*.tfstate", "*.tfvars"
+  ],
   // The Agent Bus integration: `mdhouse --agent-bus` / `--agent-bus off` / `--agent-bus <x.sock>`
   // `--agent-bus http://host:6767` — a remote daemon: socket holds the URL; its token (asked for) is kept in secrets.json
   // default — the agents a page asks when it names none (<!-- AB: … -->); set on the settings page

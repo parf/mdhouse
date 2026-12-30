@@ -10,6 +10,8 @@ Kitty launcher and plan-accountability rules used to deliver work across release
 
 ## Active projects
 
+- [ ] ENV1 Hide secret files — [x] synthetic regression [x] shared policy and Git [x] Instance settings [x] browser [ ] full gate and security review
+
 - [R3 — Paradigm Shift](R3/README.md) ([TODO](R3/TODO.md)) — the next release: mdhouse changes from a Markdown viewer/tool
   into a project, collaboration and agent-workflow environment
   - [Workspaces](R3/workspaces/README.md) — personal/team access, directories, installation,

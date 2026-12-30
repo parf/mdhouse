@@ -88,24 +88,25 @@ export async function folderLog(repo: string, dir: string, skip = 0, limit = 50)
     `--skip=${skip}`,
     `-n${limit}`,
     '-M',
-    '--name-status',
+    '--name-status', '-z',
     '--format=%x00%H%x1f%an%x1f%ae%x1f%aI%x1f%s',
     '--',
     dir ? literal(dir) : '.',
   ]);
   if (r.code !== 0) return [];
   const commits: LogCommit[] = [];
-  for (const record of r.out.split(REC)) {
+  for (const record of r.out.slice(1).split(REC + REC)) {
     if (!record.trim()) continue;
-    const [header = '', ...lines] = record.split('\n');
+    const [header = '', ...fields] = record.split(REC);
     const [hash = '', author = '', email = '', iso = '', ...rest] = header.split(SEP);
     const date = Date.parse(iso);
     const files: LogFile[] = [];
-    for (const line of lines) {
-      if (!line.trim()) continue;
-      const parts = line.split('\t');
-      const path = parts.length > 2 ? parts[parts.length - 1] : parts[1];
-      if (path) files.push({ status: (parts[0] ?? '?')[0] ?? '?', path });
+    for (let i = 0; i < fields.length; i++) {
+      const status = fields[i]!.trim()[0];
+      if (!status) continue;
+      if (status === 'R' || status === 'C') i++;
+      const path = fields[++i];
+      if (path) files.push({ status, path });
     }
     commits.push({ hash, author, email, date: Number.isNaN(date) ? 0 : date, subject: rest.join(SEP), files });
   }

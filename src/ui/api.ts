@@ -43,6 +43,8 @@ export interface Settings {
   me: string;
   /** Set from the CLI, `mdhouse --auto-rw`; shown, not edited, here. */
   autoRwPaths?: string[];
+  alwaysHidden?: string[];
+  hiddenFiles?: string[];
   /** `viewer`: every project is read-only and the page offers nothing to change. Absent from an older server. */
   mode?: InstanceMode;
   /** Team access is active: Git, flows, Agent Bus and RAG are refused for now. Absent from an older server. */

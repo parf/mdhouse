@@ -10,6 +10,7 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import { constants } from 'node:fs';
 import { chmod, lstat, mkdir, open, readlink, realpath, rename, stat, unlink, writeFile } from 'node:fs/promises';
 import { sep, resolve as resolvePath, relative, dirname, basename, join } from 'node:path';
+import { HiddenFiles } from './hidden-files';
 import { fileUrl, RESERVED } from './urls';
 
 /**
@@ -93,21 +94,6 @@ function isUnder(parent: string, child: string): boolean {
   return child === parent || child.startsWith(parent.endsWith(sep) ? parent : parent + sep);
 }
 
-/**
- * The real location of `candidate`, or null if it is not inside `rootPath`.
- *
- * realpath only answers for a path that exists, and a path that does not exist yet is exactly
- * the case a write has to get right. Resolving just the lexical path would trust the spelling:
- * if `root/ext` is a symlink out of the tree, `root/ext/new.md` *reads* as if it were inside
- * the root while landing wherever the link points. So walk up to the nearest ancestor that
- * does exist, resolve that, and rebuild the tail onto it — then the jail check sees where the
- * file would really be created.
- */
-async function jailedPath(rootPath: string, candidate: string): Promise<string | null> {
-  const abs = await realLocation(candidate);
-  return abs !== null && isUnder(rootPath, abs) ? abs : null;
-}
-
 /** Where `candidate` really is or would be created: its nearest existing ancestor resolved, the tail rebuilt onto it. */
 async function realLocation(candidate: string): Promise<string | null> {
   const tail: string[] = [];
@@ -152,7 +138,18 @@ export const withRootScope = <T>(scope: RootScope, fn: () => T): T => scopes.run
 export const currentRootScope = (): RootScope | undefined => scopes.getStore();
 const visible = (root: Root): boolean => scopes.getStore()?.allows(root) ?? true;
 
+export class HiddenFileError extends Error {}
+
 export class Registry {
+  hiddenFiles = new HiddenFiles();
+
+  /** Git also names deleted files, and paths above a project rooted in a subdirectory. */
+  async fileHidden(path: string): Promise<boolean> {
+    if (this.hiddenFiles.matches(path)) return true;
+    const real = await realLocation(path);
+    return real === null || this.hiddenFiles.matches(real);
+  }
+
   private readonly byId = new Map<string, Root>();
 
   private constructor(roots: Root[]) {
@@ -392,7 +389,7 @@ export class Registry {
    * `/d/<rootId>/<rel>` and single-root `/d/<rel>`: there a leading segment naming a root wins
    * only when it leads somewhere, else the path is under the first root.
    */
-  async fromDocUrl(urlPath: string): Promise<Resolved | null> {
+  async fromDocUrl(urlPath: string, reportHidden = false): Promise<Resolved | null> {
     const legacy = /^\/?d\//.test(urlPath);
     const path = urlPath.replace(/^\/?d\//, '').replace(/^\/+/, '');
     if (!path) return null;
@@ -409,12 +406,12 @@ export class Registry {
       .join('/');
 
     const first = decoded.split('/')[0]!;
-    if (!legacy && first === 'agents') return this.resolve(`_mdhouse${decoded.slice(first.length)}`);
+    if (!legacy && first === 'agents') return this.resolve(`_mdhouse${decoded.slice(first.length)}`, reportHidden);
     if (this.get(first)) {
-      const asRoot = await this.resolve(decoded);
+      const asRoot = await this.resolve(decoded, reportHidden);
       if (asRoot && (!legacy || (await stat(asRoot.abs).catch(() => null)))) return asRoot;
     }
-    return legacy ? this.resolve(`${this.defaultRoot().id}/${decoded}`) : null;
+    return legacy ? this.resolve(`${this.defaultRoot().id}/${decoded}`, reportHidden) : null;
   }
 
   /**
@@ -424,7 +421,7 @@ export class Registry {
    * path, symlinks followed, must still be inside the root). The second is what actually
    * matters — the first just fails fast and cheaply.
    */
-  async resolve(p: string): Promise<Resolved | null> {
+  async resolve(p: string, reportHidden = false): Promise<Resolved | null> {
     if (!p || p.includes('\0')) return null;
 
     const slash = p.indexOf('/');
@@ -437,8 +434,12 @@ export class Registry {
 
     const candidate = resolvePath(root.path, rel);
     if (this.insideNestedProject(root.path, candidate)) return null;
-    const abs = await jailedPath(root.path, candidate);
-    if (this.get(id) !== root || abs === null || this.hidden(root.path, abs) || this.insideNestedProject(root.path, candidate) || this.insideNestedProject(root.path, abs)) return null;
+    const abs = await realLocation(candidate);
+    if (this.hiddenFiles.matches(candidate) || (abs && abs !== candidate && this.hiddenFiles.matches(abs))) {
+      if (reportHidden) throw new HiddenFileError();
+      return null;
+    }
+    if (this.get(id) !== root || abs === null || !isUnder(root.path, abs) || this.hidden(root.path, abs) || this.insideNestedProject(root.path, candidate) || this.insideNestedProject(root.path, abs)) return null;
     const real = relative(root.path, abs).split(sep).join('/');
     const scope = scopes.getStore();
     if (scope?.hides && ((await scope.hides(root, rel)) || (await scope.hides(root, real)) || this.get(id) !== root)) return null;
@@ -503,6 +504,7 @@ export class Registry {
     if (!folder?.isDirectory()) return null;
     if (!this.writableAt(loc)) throw new ReadOnlyError(loc.abs);
     const abs = newFilePath(loc.abs, name);
+    if (this.hiddenFiles.matches(abs)) return null;
     const fh = await open(abs, constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW, 0o666).catch((err: NodeJS.ErrnoException) => {
       if (err.code === 'EEXIST') throw new ExistsError(abs);
       if (err.code === 'ENOENT' || err.code === 'ENOTDIR') return null;
@@ -543,6 +545,7 @@ export class Registry {
     if (!(await lstat(loc.abs).catch(() => null))?.isDirectory()) return null;
     if (!this.writableAt(loc)) throw new ReadOnlyError(loc.abs);
     const abs = join(loc.abs, name);
+    if (this.hiddenFiles.matches(abs)) return null;
     await mkdir(abs).catch(async (err: NodeJS.ErrnoException) => {
       if (err.code !== 'EEXIST') throw err;
       if (!(await lstat(abs).catch(() => null))?.isDirectory()) throw new ExistsError(abs);

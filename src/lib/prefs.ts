@@ -17,6 +17,7 @@
  * file, not two — there is nothing about a directory list that wants a file of its own.
  */
 
+import { DEFAULT_HIDDEN, hiddenRules } from './hidden-files';
 import { homedir } from 'node:os';
 import { mkdir, open, realpath, rename, stat, unlink } from 'node:fs/promises';
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
@@ -50,6 +51,7 @@ export const VIEWER_VERSION = 3;
 export type InstanceMode = 'workspace' | 'viewer';
 
 interface PrefsFile {
+  hiddenFiles: string[];
   /** 1, 2 or 3 (Viewer). Any other value: written by a newer mdhouse — read, never written, grants no writes. */
   version: number;
   /** `viewer` while the instance is a Viewer; absent means workspace. */
@@ -368,6 +370,7 @@ export function marksOf(prefs: RootPrefs, relPath: string): Mark[] {
 
 const fresh = (): PrefsFile => ({
   version: PREFS_VERSION,
+  hiddenFiles: [...DEFAULT_HIDDEN],
   roots: {},
   saved: [],
   names: {},
@@ -480,6 +483,7 @@ function normalizeFile(parsed: Partial<PrefsFile>): PrefsFile {
   const v2 = parsed.version === PREFS_VERSION || parsed.version === VIEWER_VERSION;
   const data: PrefsFile = {
     ...parsed,
+    hiddenFiles: hiddenRules(parsed.hiddenFiles) ?? [...DEFAULT_HIDDEN],
     version: problem ? (parsed.version as number) : v2 ? (parsed.version as number) : 1,
     mode: (parsed as { mode?: unknown }).mode === 'viewer' ? 'viewer' : undefined,
     viewerWritable: undefined,
@@ -761,6 +765,10 @@ export class Prefs {
     await writeDurable(target, JSON.stringify(onDisk(file), null, 2) + '\n');
   }
 
+  get hiddenFiles(): readonly string[] {
+    return this.data.hiddenFiles;
+  }
+
   get settings(): Settings {
     return { ...this.data.settings };
   }
@@ -774,6 +782,11 @@ export class Prefs {
       for (const key of Object.keys(DEFAULT_SETTINGS) as Array<keyof Settings>) {
         const ok = validSetting(key, patch[key]);
         if (ok !== undefined) data.settings[key] = ok as never;
+      }
+      if ('hiddenFiles' in patch) {
+        const rules = hiddenRules(patch.hiddenFiles);
+        if (!rules) throw new Error('Invalid hidden file rules');
+        data.hiddenFiles = rules;
       }
       if (patch.mode === 'viewer') data.mode = 'viewer';
       if (patch.mode === 'workspace') data.mode = undefined;

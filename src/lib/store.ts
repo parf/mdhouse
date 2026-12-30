@@ -236,7 +236,7 @@ export class Store {
     if (cached) return cached;
 
     const allow = async (rel: string) => (await this.allowedRel(root, rel))?.abs ?? null;
-    const exclude = (path: string) => this.registry.insideNestedProject(root.path, path);
+    const exclude = (path: string) => this.registry.hiddenFiles.matches(path) || this.registry.insideNestedProject(root.path, path);
     const result = await scanRoot(root, await this.rules(root), { includeIgnored, noGit: this.opts.noGit, allow, exclude });
     s.scans.set(includeIgnored, result);
     return result;
@@ -262,7 +262,7 @@ export class Store {
     if (s.files) return s.files;
     const rules = await this.rules(root);
     const resolve = async (rel: string) => (await this.allowedRel(root, rel))?.abs ?? null;
-    const exclude = (path: string) => this.registry.insideNestedProject(root.path, path);
+    const exclude = (path: string) => this.registry.hiddenFiles.matches(path) || this.registry.insideNestedProject(root.path, path);
     const all = await listFiles(root.path, root.path, { noGit: this.opts.noGit, rules, resolve, exclude });
     return (s.files = wikiIndex(all.files.map((f) => f.rel), { anyFile: true }));
   }
@@ -294,7 +294,7 @@ export class Store {
     const scoped = !!currentRootScope();
     const canon = async (list: string[]) => {
       const names = await Promise.all(list.map(async (entry) => {
-        if (scoped && !await this.registry.resolve(`${root.id}/${entry}`)) return null;
+        if (!await this.registry.resolve(`${root.id}/${entry}`)) return null;
         return this.canonicalMark(root, entry);
       }));
       return [...new Set(names.filter((name): name is string => name !== null))].sort();
@@ -336,7 +336,7 @@ export class Store {
       limit: REVEAL.files,
       markBlind: true,
       allow: async (f) => (await this.allowedRel(root, `${rel}/${f}`))?.abs ?? null,
-      exclude: (path) => this.registry.insideNestedProject(root.path, path),
+      exclude: (path) => this.registry.hiddenFiles.matches(path) || this.registry.insideNestedProject(root.path, path),
     });
     const files = res.files.map((f) => ({ ...f, rel: `${rel}/${f.rel}`, dir: f.dir ? `${rel}/${f.dir}` : rel }));
     const out = { ...res, files };

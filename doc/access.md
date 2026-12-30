@@ -26,6 +26,18 @@ mdhouse --allow reset             # every address again
 - To require a sign-in, configure users: `mdhouse user-add ann`
 - Not in a Viewer — there sign in with `mdhouse admin`
 
+## Hidden files
+
+- **Settings → Instance → Hidden files** applies to all projects and readers, including administrators.
+- `.env` and `.env.*` always return 404, including `.env.example`. Show ignored cannot reveal them.
+- Edit one rule per line. Names ignore case. `*` stays within a name, `?` matches one character.
+- An absolute path hides a file or a whole folder. `/srv/projects/**/config` includes `/srv/projects/config`
+  and copies at any depth. Paths can be absent. Both the requested and real paths count.
+- Save applies immediately. Removing a rule can expose files. Only a direct loopback administrator or
+  an administrator session can edit the rules. For a proxy-only deployment set `hiddenFiles` in
+  [prefs.json](prefs.json.dist) on the host. Keep proxy access restricted.
+- These are path rules. They do not scrub copies under unrelated names, commit messages or text pasted into other files.
+
 ## Team users and project grants
 
 Open **Settings → Users** to add a GitHub account after reviewing its profile. Select a user to edit

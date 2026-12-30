@@ -38,10 +38,10 @@ describe('the instance config dir inside a served root', () => {
     const t = await start(true, 61983);
     try {
       expect((await readFile(join(t.cfg, 'flow-seal.key'))).length).toBe(32);
-      // Refused exactly as a path outside the root is.
+      // Hidden names are 404. Other config paths are refused as outside the root.
       const jailed = async (route: string) => (await t.get(`/api/${route}?p=${t.id}/../x.md`)).status;
       for (const rel of ['cfg/flow-seal.key', 'cfg/prefs.json', 'cfg/notes.md', 'docs/link/flow-seal.key', 'docs/link/prefs.json']) {
-        expect([rel, (await t.get(`/api/raw?p=${t.id}/${rel}`)).status]).toEqual([rel, await jailed('raw')]);
+        expect([rel, (await t.get(`/api/raw?p=${t.id}/${rel}`)).status]).toEqual([rel, rel.endsWith('.key') ? 404 : await jailed('raw')]);
       }
       expect(await jailed('raw')).toBeGreaterThanOrEqual(400);
       for (const rel of ['cfg/notes.md', 'docs/link/notes.md']) expect([rel, (await t.get(`/api/doc?p=${t.id}/${rel}`)).status]).toEqual([rel, await jailed('doc')]);

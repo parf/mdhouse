@@ -13,7 +13,8 @@ import { existsSync } from 'node:fs';
 import { realpath } from 'node:fs/promises';
 import { homedir, hostname as machineName, userInfo } from 'node:os';
 import { dirname, join, resolve as resolvePath } from 'node:path';
-import { ExistsError, newFilePath, ProjectDirError, Registry, ReadOnlyError, RootScopeError, currentRootScope, withRootScope, type AccessMode, type Resolved, type Root } from './lib/roots';
+import { ALWAYS_HIDDEN, HiddenFiles, hiddenRules } from './lib/hidden-files';
+import { HiddenFileError, ExistsError, newFilePath, ProjectDirError, Registry, ReadOnlyError, RootScopeError, currentRootScope, withRootScope, type AccessMode, type Resolved, type Root } from './lib/roots';
 import { agentReferenceUrl, dirUrl, normalizeEditScheme } from './lib/urls';
 import { listFiles, repoToplevel } from './lib/scan';
 import { inGitDir, kindOf, langOf, MD_EXT, newFileName, type Kind } from './lib/filetypes';
@@ -270,6 +271,15 @@ const MERMAID_DIST = new URL('../node_modules/mermaid/dist', import.meta.url).pa
 export async function serve(opts: ServeOptions) {
   const { registry, prefs, port, hostname } = opts;
   const store = new Store(registry, prefs, { noGit: opts.noGit, gitLogLimit: opts.gitLogLimit });
+  const syncHiddenFiles = () => {
+    const rules = prefs.hiddenFiles;
+    const prev = registry.hiddenFiles.rules;
+    if (rules === prev || (rules.length === prev.length && rules.every((r, i) => r === prev[i]))) return false;
+    registry.hiddenFiles = new HiddenFiles(rules);
+    for (const root of registry.all()) store.drop(root.id);
+    return true;
+  };
+  syncHiddenFiles();
   registry.autoRw = (dir) => prefs.autoRwCovers(dir);
   registry.accessBlocked = () => prefs.accessBlocked() !== null;
   registry.viewer = () => prefs.mode() === 'viewer';
@@ -288,9 +298,10 @@ export async function serve(opts: ServeOptions) {
     ...(process.env.XDG_RUNTIME_DIR ? [`${process.env.XDG_RUNTIME_DIR}/mdhouse`] : []),
   ]);
   /** The settings page's options, and the auto-rw paths its switch is about (set from the CLI). */
-  const settingsPayload = () => {
+  const settingsPayload = (req: Request) => {
     prefs.refresh();
-    return { ...prefs.settings, autoRwPaths: prefs.autoRw, mode: prefs.mode() };
+    const files = canManageFiles(req) ? { hiddenFiles: prefs.hiddenFiles.slice(ALWAYS_HIDDEN.length), alwaysHidden: ALWAYS_HIDDEN } : {};
+    return { ...prefs.settings, ...files, autoRwPaths: prefs.autoRw, mode: prefs.mode() };
   };
   /** The Agent Bus integration — on and off from the CLI (`--agent-bus`); its events go to every tab. */
   const instanceBus = (): Endpoint => ({ addr: prefs.agentBus.socket || defaultSocket(), token: prefs.agentBus.token });
@@ -513,7 +524,8 @@ export async function serve(opts: ServeOptions) {
       commitOf,
       isAncestor,
       commits: rangeCommits,
-      dirty: async (repo, root) => (await dirtyPaths(repo, root.path)).filter((p) => !registry.hidden(root.path, join(root.path, p))),
+      dirty: async (repo, root) => visibleRows(root.path,
+        (await dirtyPaths(repo, root.path)).filter((p) => !registry.hidden(root.path, join(root.path, p))), p => p),
     },
     key: randomBytes(32),
     sealKey: () =>
@@ -638,6 +650,17 @@ export async function serve(opts: ServeOptions) {
   /** `git ls-remote` answers, 30 seconds each — see `/api/git/remote`. */
   const remoteCache = new Map<string, { at: number; state: ReturnType<typeof remoteState> }>();
 
+  /** Repo-relative Git rows bypass the document resolver. Bound the concurrent filesystem lookups. */
+  const gitHidden = (repo: string, path: string) => registry.fileHidden(join(repo, path));
+  const visibleRows = async <T>(repo: string, rows: T[], path: (row: T) => string): Promise<T[]> => {
+    const visible: T[] = [];
+    for (let i = 0; i < rows.length; i += 64) {
+      const batch = rows.slice(i, i + 64);
+      const hidden = await Promise.all(batch.map(row => gitHidden(repo, path(row))));
+      visible.push(...batch.filter((_, j) => !hidden[j]));
+    }
+    return visible;
+  };
   /** The folder a git request names (`p` = `<root>/<dir>`), and its repo. */
   type GitAt = { root: Root; repo: string; dir: string } | { error: Response };
   const gitAt = async (url: URL): Promise<GitAt> => gitFolder(url.searchParams.get('p') ?? '');
@@ -690,6 +713,7 @@ export async function serve(opts: ServeOptions) {
       const ro = args[0] === 'pull' ? readOnlyIn(at.repo) : undefined;
       if (ro) return fail(409, `${ro.name} is read-only and in the same repository — pull in a terminal`);
       const dirty = (await dirtyFiles(at.repo)).filter((f) => f.code !== '??' || f.md);
+      if ((await visibleRows(at.repo, dirty, f => f.path)).length !== dirty.length) return fail(409, 'There are hidden changes — sync in a terminal');
       if (dirty.some((f) => !f.md)) {
         return json({ error: 'You have uncommitted files that are not Markdown — commit them first', files: dirty }, 409);
       }
@@ -725,6 +749,7 @@ export async function serve(opts: ServeOptions) {
   const localAdmins = new WeakSet<Request>();
   const admit = async (req: Request): Promise<Response | null> => {
     const access = await prefs.currentAccess();
+    syncHiddenFiles();
     const peer = server.requestIP(req)?.address;
     if (!allowedAddress(peer, access.allow)) return new Response('access denied\n', { status: 403 });
     const ip = peer ? ipBytes(peer) : null;
@@ -786,6 +811,13 @@ export async function serve(opts: ServeOptions) {
   const isOwner = (req: Request): boolean => {
     const via = actorOf(req).via;
     return via === 'local' || via === 'session';
+  };
+  // A reverse proxy can look like a local administrator. Do not let its visitors change the protection.
+  const canManageFiles = (req: Request) => {
+    const actor = actorOf(req);
+    if (actor.via === 'session') return true;
+    return actor.via === 'local' && /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(req.headers.get('host') ?? '') &&
+      !['forwarded', 'x-forwarded-for', 'x-real-ip', 'x-forwarded-host', 'x-forwarded-proto'].some(h => req.headers.has(h));
   };
   const noStore = (res: Response): Response => {
     res.headers.set('cache-control', 'no-store');
@@ -973,7 +1005,13 @@ export async function serve(opts: ServeOptions) {
   type Handler = (req: Request) => Response | Promise<Response>;
   const check = (h: Handler): Handler => async (req) => {
     await opts.ready;
-    return !trustedHost(req.headers.get('host'), hostname, prefs.currentHostNames()) ? fail(421, 'unrecognised host name') : ((await admit(req)) ?? h(req));
+    if (!trustedHost(req.headers.get('host'), hostname, prefs.currentHostNames())) return fail(421, 'unrecognised host name');
+    const denied = await admit(req);
+    if (denied) return denied;
+    const policy = registry.hiddenFiles;
+    const response = await h(req);
+    if (policy !== registry.hiddenFiles && (req.method === 'GET' || req.method === 'HEAD')) return fail(404, 'not found');
+    return response;
   };
 
   /**
@@ -994,7 +1032,7 @@ export async function serve(opts: ServeOptions) {
   };
   const raw: Handler = async (req) => {
     const url = new URL(req.url);
-    const loc = await registry.resolve(url.searchParams.get('p') ?? '');
+    const loc = await registry.resolve(url.searchParams.get('p') ?? '', true);
     if (!loc) return fail(403, 'path outside any root');
     if (inGitDir(loc.rel)) return fail(404, 'not found');
     if (!(await stat(loc.abs).catch(() => null))?.isFile()) return fail(404, 'not found');
@@ -1009,7 +1047,8 @@ export async function serve(opts: ServeOptions) {
   const planTemplate = async (id: string): Promise<string | null> => {
     const root = registry.ownReference();
     if (!root || templateId(`${id}.md`) !== id) return null;
-    return Bun.file(join(root.path, PLAN_TEMPLATE_DIR, `${id}.md`)).text().catch(() => null);
+    const path = join(root.path, PLAN_TEMPLATE_DIR, `${id}.md`);
+    return await registry.fileHidden(path) ? null : Bun.file(path).text().catch(() => null);
   };
   /** The shipped plan templates, by id: `new-feature` first — ours, the default. */
   const planTemplates = async (): Promise<{ id: string; title: string }[]> => {
@@ -1062,8 +1101,8 @@ export async function serve(opts: ServeOptions) {
       /* matched as written */
     }
     if (!registry.get(first)) return fail(404, 'not found');
+    const loc = segs.length > 2 ? await registry.fromDocUrl(url.pathname, true) : null;
     if (segs.length > 2 && !url.pathname.endsWith('/')) {
-      const loc = await registry.fromDocUrl(url.pathname);
       const entry = loc && (await stat(loc.abs).catch(() => null));
       if (loc && entry?.isDirectory()) return moved(dirUrl(loc.root.id, loc.rel) + url.search);
       if (loc && entry?.isFile() && loc.root === agentReference() && (MD_EXT.test(loc.rel) || /\.json$/i.test(loc.rel)) && !inGitDir(loc.rel)) {
@@ -1887,11 +1926,15 @@ export async function serve(opts: ServeOptions) {
       /** The settings page's options. Changing one is held to the same same-origin rule. */
       '/api/settings': {
         // A Team account gets the shell's defaults and the mode — no auto-rw paths, no name, nothing of the instance's configuration.
-        GET: () => (team.active ? json({ editLink: false, editScheme: 'edit', autoRw: false, me: '', mode: prefs.mode(), team: true }) : json(settingsPayload())),
+        GET: (req) => (team.active ? json({ editLink: false, editScheme: 'edit', autoRw: false, me: '', mode: prefs.mode(), team: true }) : noStore(json(settingsPayload(req)))),
         POST: mutation('instance-config', async (req) => {
           if (!sameOrigin(req)) return fail(403, 'cross-origin request refused');
           const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
           if (!body) return fail(400, 'expected a JSON object');
+          if ('hiddenFiles' in body) {
+            if (!canManageFiles(req)) return adminRequired();
+            if (!hiddenRules(body.hiddenFiles)) return fail(400, 'Use file names or absolute paths with * and ?. No negations or relative paths. Maximum 512 rules.');
+          }
           if ('editScheme' in body && normalizeEditScheme(body.editScheme) === null) return fail(400, 'editScheme: not an allowed URL scheme');
           if ('mode' in body && body.mode !== 'workspace' && body.mode !== 'viewer') return fail(400, "mode: 'workspace' or 'viewer'");
           const before = prefs.settings.autoRw;
@@ -1904,10 +1947,10 @@ export async function serve(opts: ServeOptions) {
             return noStore(json({ error: `prefs.json is ${blocked} — not changed`, reason: 'blocked' }, 409));
           }
           // Auto-rw or the mode changes which folders are writable: every tab shows it.
-          if (prefs.settings.autoRw !== before || prefs.mode() !== beforeMode) {
+          if (syncHiddenFiles() || prefs.settings.autoRw !== before || prefs.mode() !== beforeMode) {
             publishRoots();
           }
-          return json(settingsPayload());
+          return noStore(json(settingsPayload(req)));
         }),
       },
 
@@ -2105,7 +2148,8 @@ export async function serve(opts: ServeOptions) {
           } catch {
             return fail(503, 'the RAG answer was not understood');
           }
-          const records = await citeRecords(reply.records, root.path);
+          const visible = await Promise.all(reply.records.map(r => registry.resolve(registry.encode(root, r.source))));
+          const records = await citeRecords(reply.records.filter((_, i) => visible[i]), root.path);
           const hits = shapeHits(records, (src) => registry.docUrl(root, src));
           return noStore(json({ hits, count: hits.length, took: Date.now() - started }));
         } finally {
@@ -2397,7 +2441,8 @@ export async function serve(opts: ServeOptions) {
       '/api/git': read(async (req) => {
         const at = await gitAt(new URL(req.url));
         if ('error' in at) return at.error;
-        const [head, dirty] = await Promise.all([repoHead(at.repo), dirtyFiles(at.repo)]);
+        const [head, rows] = await Promise.all([repoHead(at.repo), dirtyFiles(at.repo)]);
+        const dirty = await visibleRows(at.repo, rows, f => f.path);
         const sync = head ? await syncState(at.repo, head.branch) : null;
         // Age and size, for the changed-files table — a deleted file has neither.
         const changed = await Promise.all(
@@ -2424,12 +2469,15 @@ export async function serve(opts: ServeOptions) {
         const at = await gitAt(url);
         if ('error' in at) return at.error;
         const skip = Math.max(0, Number(url.searchParams.get('skip')) || 0);
-        return json({ commits: await folderLog(at.repo, at.dir, skip, 50) });
+        const commits = await folderLog(at.repo, at.dir, skip, 50);
+        for (const c of commits) c.files = await visibleRows(at.repo, c.files, f => f.path);
+        return json({ commits: commits.filter(c => c.files.length) });
       }),
       '/api/git/files': read(async (req) => {
         const at = await gitAt(new URL(req.url));
         if ('error' in at) return at.error;
-        return json(await trackedFiles(at.repo, at.dir));
+        const result = await trackedFiles(at.repo, at.dir);
+        return json({ ...result, files: await visibleRows(at.repo, result.files, path => path) });
       }),
       '/api/git/remote': read(async (req) => {
         const url = new URL(req.url);
@@ -2468,8 +2516,12 @@ export async function serve(opts: ServeOptions) {
           return queueWrite(`git:${at.repo}`, async () => {
             const denied = gitStillWritable(at);
             if (denied) return denied;
-            const dirty = await dirtyFiles(at.repo);
+            const policy = registry.hiddenFiles;
+            const all = await dirtyFiles(at.repo);
+            const dirty = await visibleRows(at.repo, all, f => f.path);
             const now = new Map(dirty.map((f) => [f.path, f.code]));
+            const hidden = new Set(all.filter(f => !now.has(f.path)).map(f => f.path));
+            if (chosen.some(f => hidden.has(f.path) || policy.matches(join(at.repo, f.path)))) return fail(404, 'not found');
             if (chosen.some((f) => now.get(f.path) !== f.code)) return json({ error: 'the files changed meanwhile — have a look', files: dirty }, 409);
             const tangled = chosen.filter((f) => /[RCU]/.test(f.code) || f.code === 'AA' || f.code === 'DD');
             if (tangled.length) return json({ error: 'a rename, copy or conflict — commit in a terminal', files: tangled }, 409);
@@ -2478,9 +2530,21 @@ export async function serve(opts: ServeOptions) {
               return !within(abs, at.root.path) || registry.all().some((r) => !r.writable && within(abs, r.path));
             });
             if (foreign.length) return json({ error: `changes outside ${at.root.name} or in a read-only folder — commit in a terminal`, files: foreign }, 409);
-            const untracked = chosen.filter((f) => f.code === '??').map((f) => literal(f.path));
+            // Porcelain collapses untracked folders. Stage only the individual names we checked.
+            const folders = chosen.filter(f => f.path.endsWith('/')).map(f => literal(f.path));
+            const files = chosen.filter(f => !f.path.endsWith('/'));
+            if (folders.length) {
+              const listed = await run(at.repo, ['ls-files', '--others', '--exclude-standard', '-z', '--', ...folders]);
+              const names = listed.out.split('\0').filter(Boolean);
+              if (listed.code || !names.length) return fail(409, 'the files changed meanwhile — have a look');
+              if ((await visibleRows(at.repo, names, p => p)).length !== names.length) return fail(404, 'not found');
+              for (const path of names) files.push({ path, code: '??' });
+            }
+            if (policy !== registry.hiddenFiles) return fail(409, 'hidden files changed — refresh first');
+            const untracked = files.filter(f => f.code === '??').map(f => literal(f.path));
             if (untracked.length && (await run(at.repo, ['add', '--', ...untracked])).code !== 0) return fail(500, 'could not add the new files');
-            const r = await run(at.repo, ['commit', '-m', message, '--', ...chosen.map((f) => literal(f.path))]);
+            if (policy !== registry.hiddenFiles) return fail(409, 'hidden files changed — refresh first');
+            const r = await run(at.repo, ['commit', '-m', message, '--', ...files.map(f => literal(f.path))]);
             return r.code === 0 ? json({ ok: true, output: r.out.trim() }) : fail(500, (r.err || r.out).trim());
           });
         }),
@@ -2550,7 +2614,7 @@ export async function serve(opts: ServeOptions) {
         if (ifContent !== null && !/^[0-9a-f]{64}$/.test(ifContent)) return fail(400, 'ifContent is not a content hash');
         if (meta && ifContent !== null) return fail(400, 'meta and ifContent do not go together');
         const p = url.searchParams.get('p');
-        const loc = p ? await registry.resolve(p) : await registry.fromDocUrl(url.searchParams.get('d') ?? '');
+        const loc = p ? await registry.resolve(p, true) : await registry.fromDocUrl(url.searchParams.get('d') ?? '', true);
         if (!loc) return fail(403, 'path outside any root');
         if (inGitDir(loc.rel)) return fail(404, 'not found');
 
@@ -2645,7 +2709,7 @@ export async function serve(opts: ServeOptions) {
       '/api/files': read(async (req) => {
         const url = new URL(req.url);
         const p = (url.searchParams.get('p') ?? '').replace(/\/+$/, '');
-        const loc = await registry.resolve(p);
+        const loc = await registry.resolve(p, true);
         if (!loc) return fail(403, 'path outside any root');
         // `.git` and explicit exclusions, on the requested and on the resolved path
         const asked = p.includes('/') ? p.slice(p.indexOf('/') + 1) : '';
@@ -2654,7 +2718,7 @@ export async function serve(opts: ServeOptions) {
         if (isExplicitlyDenied(rules, loc.rel)) return fail(404, 'no such folder');
         if (!(await stat(loc.abs).catch(() => null))?.isDirectory()) return fail(404, 'no such folder');
         const resolve = async (rel: string) => (await store.allowedRel(loc.root, rel))?.abs ?? null;
-        const exclude = (path: string) => registry.insideNestedProject(loc.root.path, path);
+        const exclude = (path: string) => registry.hiddenFiles.matches(path) || registry.insideNestedProject(loc.root.path, path);
         const all = await listFiles(loc.root.path, loc.abs, { noGit: opts.noGit, rules, resolve, exclude });
         const git = await store.gitPaths(loc.root);
         const files = all.files.map((f) => {
@@ -2676,7 +2740,7 @@ export async function serve(opts: ServeOptions) {
           regex: flag(url, 'regex'),
           includeIgnored,
           maxHits: limitOf(url, 500, 500),
-          ...(currentRootScope() ? { resolve: async (rel: string) => (await store.allowedRel(root, rel))?.abs ?? null } : {}),
+          resolve: async (rel: string) => (await store.allowedRel(root, rel))?.abs ?? null,
         });
         return json(result);
       }),
@@ -2705,8 +2769,9 @@ export async function serve(opts: ServeOptions) {
 
       '/api/git/log': read(async (req) => {
         const url = new URL(req.url);
-        const loc = await registry.resolve(url.searchParams.get('p') ?? '');
+        const loc = await registry.resolve(url.searchParams.get('p') ?? '', true);
         if (!loc) return fail(403, 'path outside any root');
+        if (!loc.rel || inGitDir(loc.rel) || (await stat(loc.abs).catch(() => null))?.isDirectory()) return fail(404, 'not found');
         const empty = { commits: [], authors: null };
         if (opts.noGit) return json(empty);
 
@@ -2718,7 +2783,7 @@ export async function serve(opts: ServeOptions) {
         // Authorship rides along: finding the creating commit is the expensive part of this
         // page, and the document must not wait for it. Cached in the store per file.
         const [log, by] = await Promise.all([
-          fileHistory(where.repo, where.repoRel, limit),
+          fileHistory(where.repo, where.repoRel, limit, path => gitHidden(where.repo, path)),
           store.authorship(loc.root, loc.rel),
         ]);
         return json({
@@ -2741,9 +2806,10 @@ export async function serve(opts: ServeOptions) {
        */
       '/api/git/diff': read(async (req) => {
         const url = new URL(req.url);
-        const loc = await registry.resolve(url.searchParams.get('p') ?? '');
+        const loc = await registry.resolve(url.searchParams.get('p') ?? '', true);
         if (!loc) return fail(403, 'path outside any root');
 
+        if (!loc.rel || inGitDir(loc.rel) || (await stat(loc.abs).catch(() => null))?.isDirectory()) return fail(404, 'not found');
         const none: FileDiff = { kind: 'none', added: 0, removed: 0, hunks: [], truncated: false };
         if (opts.noGit) return json(none);
 
@@ -2767,9 +2833,12 @@ export async function serve(opts: ServeOptions) {
           return text === null ? json(none) : served(newFileDiff(text), true);
         }
 
+        const checkPath = async (path: string) => {
+          if (await gitHidden(where.repo, path)) throw new HiddenFileError();
+        };
         if (rev) {
           const info = await commitInfo(where.repo, rev);
-          const shown = info && (await commitDiff(where.repo, where.repoRel, info));
+          const shown = info && (await commitDiff(where.repo, where.repoRel, info, checkPath));
           if (!shown) return json(none);
           // The newest commit's result is the file on disk — as long as nothing has been
           // edited since. Any older revision describes a text this page is not showing.
@@ -2788,7 +2857,7 @@ export async function serve(opts: ServeOptions) {
 
         const by = await store.authorship(loc.root, loc.rel);
         if (!by?.last) return json(none);
-        const last = await commitDiff(where.repo, where.repoRel, by.last);
+        const last = await commitDiff(where.repo, where.repoRel, by.last, checkPath);
         return last ? served(last, committed) : json(none);
       }),
 
@@ -3113,7 +3182,9 @@ export async function serve(opts: ServeOptions) {
         if (srv.upgrade(req, { data })) return undefined as unknown as Response;
         return fail(400, 'websocket upgrade failed');
       }
-      return member ? inScope(req, member, rootPage, true) : guest ? asGuest(req, rootPage) : rootPage(req);
+      const policy = registry.hiddenFiles;
+      const response = await (member ? inScope(req, member, rootPage, true) : guest ? asGuest(req, rootPage) : rootPage(req));
+      return policy === registry.hiddenFiles ? response : fail(404, 'not found');
     },
 
     websocket: {
@@ -3158,6 +3229,7 @@ export async function serve(opts: ServeOptions) {
     },
 
     error(err) {
+      if (err instanceof HiddenFileError) return noStore(fail(404, 'not found'));
       if (err instanceof ReadOnlyError) return fail(403, err.message);
       if (err instanceof RootScopeError) return fail(403, err.message);
       console.error(err);
@@ -3167,7 +3239,7 @@ export async function serve(opts: ServeOptions) {
 
   const eventPaths = (root: Root, paths: string[]): string[] => paths.filter((p) => {
     const path = join(root.path, p);
-    return !registry.hidden(root.path, path) && !registry.insideNestedProject(root.path, path);
+    return !registry.hiddenFiles.matches(path) && !registry.hidden(root.path, path) && !registry.insideNestedProject(root.path, path);
   });
   const publishChange = (ev: WatchEvent, paths: string[]): void => {
     // Another file than Markdown: the Markdown scans stand; only git's state (untracked) may be new.

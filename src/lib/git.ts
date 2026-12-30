@@ -178,6 +178,8 @@ export async function workingStatus(repo: string, rootPath: string): Promise<Map
   return result;
 }
 
+type HiddenPath = (path: string) => Promise<boolean>;
+
 /**
  * The last few commits to one file, newest first, with the lines each one added and removed.
  *
@@ -188,8 +190,8 @@ export async function workingStatus(repo: string, rootPath: string): Promise<Map
  * `--follow` chases renames, which is the whole point for a docs tree where a plan folder
  * gets renamed when its ticket does.
  */
-export async function fileHistory(repo: string, repoRelPath: string, limit = 5): Promise<FileHistory> {
-  return { commits: await logNumstat(repo, repoRelPath, [`-n${limit}`]) };
+export async function fileHistory(repo: string, repoRelPath: string, limit = 5, hidden?: HiddenPath): Promise<FileHistory> {
+  return { commits: await logNumstat(repo, repoRelPath, [`-n${limit}`], hidden) };
 }
 
 /**
@@ -230,11 +232,11 @@ async function oneCommit(repo: string, repoRelPath: string, extra: string[]): Pr
 }
 
 /** `git log --follow --numstat` for one file, parsed. One process. */
-async function logNumstat(repo: string, repoRelPath: string, extra: string[]): Promise<Commit[]> {
+async function logNumstat(repo: string, repoRelPath: string, extra: string[], hidden?: HiddenPath): Promise<Commit[]> {
   const out = await git(repo, [
     'log',
     '--follow',
-    '--numstat',
+    '--numstat', '-z',
     '--date=iso-strict',
     `--format=${FMT_REC}%H${FMT_SEP}%an${FMT_SEP}%ae${FMT_SEP}%aI${FMT_SEP}%s`,
     ...extra,
@@ -244,9 +246,9 @@ async function logNumstat(repo: string, repoRelPath: string, extra: string[]): P
   if (out === null) return [];
 
   const commits: Commit[] = [];
-  for (const record of out.split(REC)) {
+  for (const record of out.slice(1).split(REC + REC)) {
     if (!record.trim()) continue;
-    const [header = '', ...lines] = record.split('\n');
+    const [header = '', ...fields] = record.split(REC);
     const [hash = '', author = '', email = '', iso = '', ...rest] = header.split(SEP);
     const date = Date.parse(iso);
 
@@ -258,17 +260,14 @@ async function logNumstat(repo: string, repoRelPath: string, extra: string[]): P
       subject: rest.join(SEP),
     };
 
-    // numstat rows are `added\tdeleted\tpath`; a binary file reports `-`. --follow restricts
-    // the output to this one file, so the first row is always ours.
-    for (const line of lines) {
-      if (!line.trim()) continue;
-      const [added = '', deleted = '', ...where] = line.split('\t');
-      commit.added = added === '-' ? 0 : Number(added) || 0;
-      commit.deleted = deleted === '-' ? 0 : Number(deleted) || 0;
-      // A rename row is `old => new` or `dir/{old => new}/file`; keep it as git wrote it.
-      const path = where.join('\t');
-      if (path) commit.path = path;
-      break;
+    // -z gives both full names on a rename, without quoting or brace compression.
+    const [added, deleted, ...name] = (fields[0] ?? '').replace(/^\n/, '').split('\t');
+    if (deleted !== undefined) {
+      const paths = name.join('\t') ? [name.join('\t')] : fields.slice(1, 3);
+      if (hidden && (await Promise.all(paths.map(hidden))).some(Boolean)) continue;
+      commit.added = Number(added) || 0;
+      commit.deleted = Number(deleted) || 0;
+      commit.path = paths.join(' => ');
     }
     commits.push(commit);
   }
@@ -391,24 +390,40 @@ export function parsePatch(patch: string): Omit<FileDiff, 'kind' | 'rev'> {
  * side-by-side rendering with no `@@` in it at all. `--no-textconv` is the same argument for
  * binary-ish filters.
  */
-const PLAIN_DIFF = ['--no-ext-diff', '--no-textconv', '--no-color', '-U3'];
+const PLAIN_DIFF = ['--raw', '-z', '--patch', '--no-ext-diff', '--no-textconv', '--no-color', '-U3'];
+
+// A literal Git pathspec can still select an entire directory, even one deleted long ago.
+// Accept only patches whose raw, NUL-separated paths are the requested file or its rename.
+function singleFilePatch(output: string, paths: string[]): string {
+  if (!output) return '';
+  const split = output.indexOf(REC + REC);
+  if (split < 0) return '';
+  const fields = output.slice(0, split).split(REC);
+  for (let i = 0; i < fields.length; i++) {
+    const meta = fields[i]!;
+    if (!meta.startsWith(':') || !paths.includes(fields[++i]!)) return '';
+    if (/ [RC]\d+$/.test(meta) && !paths.includes(fields[++i]!)) return '';
+  }
+  return output.slice(split + 2);
+}
 
 /** Uncommitted changes to one file: the working tree, staged or not, against HEAD. */
 export async function workingDiff(repo: string, repoRelPath: string): Promise<FileDiff | null> {
   const patch = await git(repo, ['diff', ...PLAIN_DIFF, 'HEAD', '--', literal(repoRelPath)]);
   if (patch === null) return null;
-  return { kind: 'working', ...parsePatch(patch) };
+  return { kind: 'working', ...parsePatch(singleFilePatch(patch, [repoRelPath])) };
 }
 
 /**
  * What one commit did to one file. `rev` describes it, so the page can say what it is showing.
  * Diffs the file under its name at that commit, and both names of a rename, with `-M`.
  */
-export async function commitDiff(repo: string, repoRelPath: string, rev: Commit): Promise<FileDiff | null> {
+export async function commitDiff(repo: string, repoRelPath: string, rev: Commit, check?: (path: string) => Promise<void>): Promise<FileDiff | null> {
   const paths = (await pathsAt(repo, repoRelPath, rev.hash)) ?? [repoRelPath];
+  if (check) for (const path of paths) await check(path);
   const patch = await git(repo, ['show', ...PLAIN_DIFF, '-M', '--format=', rev.hash, '--', ...paths.map(literal)]);
   if (patch === null) return null;
-  return { kind: 'commit', rev, ...parsePatch(patch) };
+  return { kind: 'commit', rev, ...parsePatch(singleFilePatch(patch, paths)) };
 }
 
 /**
@@ -419,7 +434,7 @@ async function pathsAt(repo: string, repoRelPath: string, hash: string): Promise
   let proc;
   try {
     proc = Bun.spawn(
-      ['git', '-c', 'core.quotepath=false', 'log', '--follow', '-M', '--name-status', `--format=${FMT_REC}%H`, '--', literal(repoRelPath)],
+      ['git', '-c', 'core.quotepath=false', 'log', '--follow', '-M', '--name-status', '-z', `--format=${FMT_REC}%H`, '--', literal(repoRelPath)],
       { cwd: repo, stdout: 'pipe', stderr: 'ignore', env: { ...process.env, GIT_OPTIONAL_LOCKS: '0' } },
     );
   } catch {
@@ -428,26 +443,23 @@ async function pathsAt(repo: string, repoRelPath: string, hash: string): Promise
   const timer = setTimeout(() => proc.kill(), 15_000);
   let buffer = '';
   let found: string[] | null = null;
+  const paths = (record: string) => {
+    const [head, status, ...names] = record.replace(/^\0/, '').split(REC);
+    if (head !== hash || !status) return null;
+    return names.slice(0, /^[RC]/.test(status.trim()) ? 2 : 1).filter(Boolean);
+  };
   const decoder = new TextDecoder();
   for await (const chunk of proc.stdout) {
     buffer += decoder.decode(chunk, { stream: true });
-    // A record is complete once the next one starts.
-    const records = buffer.split(REC);
+    const records = buffer.split(REC + REC);
     buffer = records.pop() ?? '';
     for (const record of records) {
-      const [head = '', ...lines] = record.split('\n');
-      if (head !== hash) continue;
-      const row = lines.find((l) => l.trim());
-      found = row ? row.split('\t').slice(1) : null;
-      break;
+      found = paths(record);
+      if (found) break;
     }
     if (found) break;
   }
-  if (!found && buffer) {
-    const [head = '', ...lines] = buffer.split('\n');
-    const row = head === hash ? lines.find((l) => l.trim()) : undefined;
-    if (row) found = row.split('\t').slice(1);
-  }
+  if (!found && buffer) found = paths(buffer);
   proc.kill();
   clearTimeout(timer);
   await proc.exited;

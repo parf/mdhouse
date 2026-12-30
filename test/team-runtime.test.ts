@@ -1176,10 +1176,12 @@ describe('Team: Public projects for visitors without a Team session', () => {
       expect(Object.keys(await (await guest(w, '/api/settings')).json()).sort()).toEqual(['autoRw', 'editLink', 'editScheme', 'me', 'mode', 'team']);
       expect((await (await guest(w, `/api/qa?p=${a}/note.md`)).json()).me).toBe('unknown');
       expect(JSON.stringify(await (await guest(w, `/api/search?root=${a}&q=note`)).json())).not.toContain(`${b}`);
+      await writeFile(join(w.a.path, '.env.local.md'), 'fictional-private');
       // private, missing project, missing doc: one answer, in the API and in HTML
       const answers = async (paths: string[], headers: Record<string, string> = {}) =>
         Promise.all(paths.map(async (path) => { const r = await guest(w, path, { headers }); return [r.status, r.headers.get('cache-control'), await r.text()]; }));
       const api = await answers([
+        `/api/doc?p=${a}/.env.local.md`, `/api/raw?p=${a}/.env.local.md`,
         `/api/doc?p=${b}/note.md`, `/api/doc?p=nosuch/note.md`, `/api/doc?p=${a}/missing.md`,
         `/api/raw?p=${b}/note.md`, `/api/raw?p=${a}/missing.md`, `/api/tree?root=${b}`, `/api/tree?root=nosuch`, `/api/search?root=${b}&q=note`, `/api/files?p=${b}`,
       ]);
